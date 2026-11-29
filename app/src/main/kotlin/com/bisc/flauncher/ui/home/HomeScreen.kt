@@ -143,8 +143,6 @@ fun HomeScreen(
     val folderOpen = openFolderPath.isNotEmpty()
     val folderHideStatusBar by viewModel.folderHideStatusBar.collectAsState()
     val iconSizeScale by viewModel.iconSizeScale.collectAsState()
-    val searchAppearance by viewModel.searchAppearance.collectAsState()
-    val searchBackground by viewModel.searchBackground.collectAsState()
     val appListAccentColor by viewModel.appListAccentColor.collectAsState()
     val folderHideDock by viewModel.folderHideDock.collectAsState()
     val cornerRadiusPercent by viewModel.cornerRadiusPercent.collectAsState()
@@ -177,7 +175,6 @@ fun HomeScreen(
         return listOf(base + real - pages.size, base + real, base + real + pages.size).minBy { kotlin.math.abs(it - current) }
     }
 
-    val onAppOverviewPage = appListOpen
     val overviewSurfaceDark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), appOverviewBackground)
     val currentPageId = pages.getOrNull(realIndex(pagerState.currentPage))?.id ?: -1L
     val withoutDockPanel by viewModel.pagesWithoutDockPanel.collectAsState()
@@ -190,7 +187,7 @@ fun HomeScreen(
     // else on Home - no dedicated branch.
     val hideStatusBar = when {
         folderOpen -> folderHideStatusBar
-        onAppOverviewPage -> appOverviewHideStatusBar
+        appListOpen -> appOverviewHideStatusBar
         appGridOpen -> appGridHideStatusBar
         categoriesOpen -> categoriesPageLook.first
         searchOpen -> searchHideStatusBar
@@ -227,15 +224,7 @@ fun HomeScreen(
     val appListOrigin = com.bisc.flauncher.ui.rememberOpenOrigin(appListOpen)
     val appGridOrigin = com.bisc.flauncher.ui.rememberOpenOrigin(appGridOpen)
     val searchOrigin = com.bisc.flauncher.ui.rememberOpenOrigin(searchOpen)
-    // The keyboard leaves with the search in one motion, not after the page is already gone.
-    val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
-    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
-    LaunchedEffect(searchOpen) {
-        if (!searchOpen) {
-            keyboardController?.hide()
-            focusManager.clearFocus(force = true)
-        }
-    }
+    HideKeyboardWithSearch(searchOpen)
     // How far a back swipe has gone (Android 14+): the open overlay shrinks with the finger.
     var backProgress by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val backGestureModifier = if (motion == com.bisc.flauncher.ui.MotionLevel.OFF || !motionPrefs.backGesture) Modifier else Modifier.graphicsLayer {
@@ -253,31 +242,7 @@ fun HomeScreen(
         window?.setStatusBarHidden(view, hideStatusBar)
         onDispose { }
     }
-    val currentPageBackground by remember(currentPageId) { viewModel.pageBackgroundConfig(currentPageId) }
-        .collectAsState(initial = BackgroundConfig())
-    // Search draws its own backdrop (searchBackground); its ElementAppearance only adds opacity and text color.
-    val backdropDark = if (searchOpen) {
-        com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(searchAppearance.copy(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE), searchBackground)
-    } else {
-        val statusBarBackdrop = when {
-            appListOpen -> appOverviewBackground
-            appGridOpen -> appGridBackground
-            categoriesOpen -> categoriesPageLook.second
-            else -> currentPageBackground
-        }
-        com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(
-            com.bisc.flauncher.data.model.ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE),
-            statusBarBackdrop
-        )
-    }
-    val appThemeDark = androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val lightIcons = folderOpen || backdropDark
-    DisposableEffect(lightIcons, appThemeDark) {
-        val window = (view.context as? Activity)?.window
-        val controller = window?.let { WindowInsetsControllerCompat(it, view) }
-        controller?.isAppearanceLightStatusBars = !lightIcons
-        onDispose { controller?.isAppearanceLightStatusBars = !appThemeDark }
-    }
+    HomeStatusBarIcons(viewModel, folderOpen, searchOpen, appListOpen, appGridOpen, categoriesOpen, currentPageId, appOverviewBackground, appGridBackground, categoriesPageLook.second)
     var contactActionsFor by remember { mutableStateOf<com.bisc.flauncher.data.model.ContactInfo?>(null) }
     val welcomePending by viewModel.welcomePending.collectAsState()
 
@@ -1681,4 +1646,62 @@ private fun HomeChargingGlow(viewModel: HomeViewModel) {
     val enabled by viewModel.chargingAnimationEnabled.collectAsState()
     val color by viewModel.chargingAnimationColor.collectAsState()
     ChargingGlow(enabled = enabled, color = Color(color))
+}
+
+/** Light or dark status bar symbols, after what is behind them. Kept out of [HomeScreen] so that
+ *  one stays small enough for Android to load. */
+@Composable
+private fun HomeStatusBarIcons(
+    viewModel: HomeViewModel,
+    folderOpen: Boolean,
+    searchOpen: Boolean,
+    appListOpen: Boolean,
+    appGridOpen: Boolean,
+    categoriesOpen: Boolean,
+    currentPageId: Long,
+    appOverviewBackground: BackgroundConfig,
+    appGridBackground: BackgroundConfig,
+    categoriesBackground: BackgroundConfig
+) {
+    val view = LocalView.current
+    val searchAppearance by viewModel.searchAppearance.collectAsState()
+    val searchBackground by viewModel.searchBackground.collectAsState()
+    val currentPageBackground by remember(currentPageId) { viewModel.pageBackgroundConfig(currentPageId) }
+        .collectAsState(initial = BackgroundConfig())
+    // Search draws its own backdrop (searchBackground); its ElementAppearance only adds opacity and text color.
+    val backdropDark = if (searchOpen) {
+        com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(searchAppearance.copy(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE), searchBackground)
+    } else {
+        val statusBarBackdrop = when {
+            appListOpen -> appOverviewBackground
+            appGridOpen -> appGridBackground
+            categoriesOpen -> categoriesBackground
+            else -> currentPageBackground
+        }
+        com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(
+            com.bisc.flauncher.data.model.ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE),
+            statusBarBackdrop
+        )
+    }
+    val appThemeDark = androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val lightIcons = folderOpen || backdropDark
+    DisposableEffect(lightIcons, appThemeDark) {
+        val window = (view.context as? Activity)?.window
+        val controller = window?.let { WindowInsetsControllerCompat(it, view) }
+        controller?.isAppearanceLightStatusBars = !lightIcons
+        onDispose { controller?.isAppearanceLightStatusBars = !appThemeDark }
+    }
+}
+
+/** The keyboard leaves with the search in one motion, not after the page is already gone. */
+@Composable
+private fun HideKeyboardWithSearch(searchOpen: Boolean) {
+    val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    LaunchedEffect(searchOpen) {
+        if (!searchOpen) {
+            keyboardController?.hide()
+            focusManager.clearFocus(force = true)
+        }
+    }
 }
