@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -466,7 +467,8 @@ private fun HomeReplica(
             val count = unitCounts[pageId] ?: 0
             val layout = if (dockHere || sixRows || dock == null) com.bisc.flauncher.ui.home.RowLayout(PageRowDimens.stretchedUnit(viewport, count), PageRowDimens.rowSpacing)
                 else PageRowDimens.grownLayout(viewport, count)
-            CompositionLocalProvider(LocalRowUnitHeight provides layout.unit, com.bisc.flauncher.ui.home.LocalRowSpacing provides layout.spacing) {
+            // As on the home screen, the open Panel hides the page's rows.
+            if (panel == null) CompositionLocalProvider(LocalRowUnitHeight provides layout.unit, com.bisc.flauncher.ui.home.LocalRowSpacing provides layout.spacing) {
                 com.bisc.flauncher.ui.home.PageRowsColumn(
                     rows = rows,
                     entriesByRow = entriesByRow,
@@ -511,6 +513,8 @@ private fun HomeReplica(
                 }
             }
             if (panel != null) {
+                // The same dimming as behind the real Panel.
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
                 val look = panel.appearance()
                 val radius = 28.dp * (panel.cornerRadiusPercent.coerceIn(0, 100) / 100f)
                 val shape = panel.panelRows()

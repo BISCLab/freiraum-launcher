@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Card stack of a page: with the Panel open, the replica hides the page's rows and dims the rest, as on the home screen
+
 ## 0.34.0
 
 - Home screen: code tidied up so it has more room left before Android's size limit; four leftover dialogs that could never open are gone
