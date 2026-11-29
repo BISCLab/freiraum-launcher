@@ -1,0 +1,3 @@
+- "Add row" is greyed out once the page is full
+- Gestures: preview on light or dark only, a hand on each finger for two-finger gestures
+- The list for adding a row fits without scrolling

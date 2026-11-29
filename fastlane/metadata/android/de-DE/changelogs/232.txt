@@ -1,0 +1,3 @@
+- "Zeile hinzufügen" ist ausgegraut, sobald die Seite voll ist
+- Gesten: Vorschau nur hell oder dunkel, bei zwei Fingern eine Hand auf jedem Finger
+- Die Liste zum Hinzufügen einer Zeile passt ohne Scrollen
