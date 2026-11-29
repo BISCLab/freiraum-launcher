@@ -105,6 +105,8 @@ fun SettingsHomeStackScreen(
     val standIns by home.pageDockStandIns.collectAsState()
     val standIn = draft.field("dock_stand_in", standIns[pageId] ?: DockStandIn.NONE) { home.setPageDockStandIn(pageId, it) }
     var addingRow by remember { mutableStateOf(false) }
+    // Room left on the page as stored, counted like adding a row counts it; unknown = allowed.
+    val freeUnits by androidx.compose.runtime.produceState<Int?>(null, pageId, savedOthers) { value = home.freeRowUnits(pageId) }
     var confirmingRemove by remember { mutableStateOf(false) }
 
     // Only what the stack itself changes is kept, and put onto the row as it is stored at Save, so
@@ -358,7 +360,11 @@ fun SettingsHomeStackScreen(
             elements = elements,
             states = if (panel != null) listOf("normal" to stringResource(R.string.stack_state_normal), PANEL to stringResource(R.string.stack_state_panel)) else emptyList(),
             // Below the last row, where a new row lands; the Dock stays last.
-            listAdd = StackListAdd(stringResource(R.string.settings_rows_add), after = elements.lastOrNull { it.id != "dock" }?.id) { addingRow = true },
+            listAdd = StackListAdd(
+                stringResource(R.string.settings_rows_add),
+                after = elements.lastOrNull { it.id != "dock" }?.id,
+                blockedBy = stringResource(R.string.stack_page_full).takeIf { freeUnits == 0 }
+            ) { addingRow = true },
             startElement = startElement
         ) { state, _ ->
             HomeReplica(

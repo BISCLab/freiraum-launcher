@@ -1247,4 +1247,5 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="stack_chips_look_link">Go to categories</string>
     <string name="stack_field_needs_own_search">The search field appears when the search button opens the own app search.</string>
     <string name="stack_name_label">Name and symbol</string>
+    <string name="stack_page_full">This page is full</string>
 </resources>

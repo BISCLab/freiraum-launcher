@@ -860,14 +860,15 @@ private fun ElementsCard(elements: List<StackElement>, selected: StackElement, d
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            if (add != null && e.id == addAfter) item(key = "add") { StackAddRow(add.label, add.onClick) }
+            if (add != null && e.id == addAfter) item(key = "add") { StackAddRow(add.label, add.onClick, add.blockedBy) }
         }
-        if (add != null && addAfter == null) item(key = "add") { StackAddRow(add.label, add.onClick) }
+        if (add != null && addAfter == null) item(key = "add") { StackAddRow(add.label, add.onClick, add.blockedBy) }
     }
 }
 
-/** The row in a stack's list that makes a new part; [after] is the part it follows, null = last. */
-class StackListAdd(val label: String, val after: String? = null, val onClick: () -> Unit)
+/** The row in a stack's list that makes a new part; [after] is the part it follows, null = last.
+ *  With [blockedBy] set it is greyed out and says why, e.g. a full page. */
+class StackListAdd(val label: String, val after: String? = null, val blockedBy: String? = null, val onClick: () -> Unit)
 
 /** The part shown in the replica right now, for replicas that draw only the chosen one. */
 val LocalStackSelected = staticCompositionLocalOf { "" }
@@ -904,21 +905,25 @@ internal fun StackSearchField(query: String, onQuery: (String) -> Unit, hint: St
 
 /** A row that makes a new one, in a list. */
 @Composable
-internal fun StackAddRow(label: String, onClick: () -> Unit) {
+internal fun StackAddRow(label: String, onClick: () -> Unit, blockedBy: String? = null) {
+    val color = if (blockedBy == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .clickable(onClick = onClick)
+            .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (blockedBy == null) 1f else 0.5f))
+            .clickable(enabled = blockedBy == null, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Filled.Add, contentDescription = null, tint = color)
         }
-        Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        Column {
+            Text(label, style = MaterialTheme.typography.titleMedium, color = color)
+            if (blockedBy != null) Text(blockedBy, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

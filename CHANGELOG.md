@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Card stack of a page: "Add row" is greyed out and says the page is full once no row fits any more
+
 - Add row: the list of row kinds shows all of them at once, without scrolling
 
 - Gestures: the preview shows only on light or dark, and two-finger gestures and pinching show a hand on each finger
