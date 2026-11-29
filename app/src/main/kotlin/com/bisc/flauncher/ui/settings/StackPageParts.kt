@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -134,6 +135,14 @@ internal fun DraftStepperRow(title: String, value: String, onLess: () -> Unit, o
 /** The status bar's height on this device, at least a little. */
 @Composable
 internal fun replicaStatusHeight(): Dp = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }.coerceAtLeast(24.dp)
+
+/** What a page keeps free at the top, as on the home screen: the camera's cutout when the page hides
+ *  the status bar, else the taller of the two. */
+@Composable
+internal fun replicaTopInset(hidesStatus: Boolean): Dp {
+    val cutout = with(LocalDensity.current) { WindowInsets.displayCutout.getTop(this).toDp() }
+    return if (hidesStatus) cutout else maxOf(replicaStatusHeight(), cutout)
+}
 
 /** The status bar in plain shapes: the time on the left, signal and battery on the right. */
 @Composable

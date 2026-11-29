@@ -270,7 +270,7 @@ fun SettingsAppGridScreen(
                         onAppClick = {},
                         onFolderClick = {},
                         onOpenTextSearch = {},
-                        modifier = Modifier.padding(top = (if (page.hideStatus.value) 0.dp else statusTop) + 16.dp)
+                        modifier = Modifier.padding(top = replicaTopInset(page.hideStatus.value) + 16.dp)
                     )
                     if (!page.hideStatus.value) StatusBarSketch(statusTop, ink)
                 }

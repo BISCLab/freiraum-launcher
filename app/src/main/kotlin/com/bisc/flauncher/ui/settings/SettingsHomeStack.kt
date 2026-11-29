@@ -463,7 +463,7 @@ private fun HomeReplica(
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             BackgroundFill(background, Modifier.fillMaxSize())
-            val top = (if (page.hideStatus.value) 0.dp else statusTop) + 16.dp
+            val top = replicaTopInset(page.hideStatus.value) + 16.dp
             val inPlace = if (dock != null && !dockHere) standIn else DockStandIn.NONE
             val keepsRoom = dockHere || inPlace != DockStandIn.NONE
             val reserve = dock?.takeIf { keepsRoom }?.let { DockDimens.height(it) + PageRowDimens.rowSpacing + navBottom } ?: (navBottom + 16.dp)
