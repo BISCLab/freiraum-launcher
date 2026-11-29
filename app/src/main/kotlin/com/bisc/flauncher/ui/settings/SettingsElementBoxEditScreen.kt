@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -51,13 +52,7 @@ import com.bisc.flauncher.ui.home.dock.ShortcutSourceAppSheet
  * its entries are added and removed immediately.
  */
 @Composable
-fun SettingsElementBoxEditScreen(
-    pageId: Long,
-    rowId: Long,
-    navController: NavController,
-    onBack: () -> Unit,
-    viewModel: HomeViewModel = hiltViewModel()
-) {
+internal fun ColumnScope.ElementBoxContent(row: com.bisc.flauncher.data.model.PageRow, navController: NavController, viewModel: HomeViewModel) {
     val rowsByPage by viewModel.rowsByPage.collectAsState()
     val rowEntriesByRow by viewModel.rowEntriesByRow.collectAsState()
     val browsableApps by viewModel.labeledApps.collectAsState()
@@ -73,18 +68,6 @@ fun SettingsElementBoxEditScreen(
     val pinnedContacts by viewModel.pinnedContacts.collectAsState()
     val actionButtons by viewModel.actionButtons.collectAsState()
 
-    val savedRow = rowsByPage[pageId]?.find { it.id == rowId }
-    // Only auto-navigate back once we've definitely seen this row exist and then watched it
-    // disappear (e.g. removed from another screen) - reacting to a transient null on the very
-    // first composition, before rowsByPage has had a chance to settle for this exact row, would
-    // pop the screen before its real content ever gets a chance to render.
-    var everSawRow by remember { mutableStateOf(false) }
-    LaunchedEffect(savedRow) {
-        if (savedRow != null) everSawRow = true
-        else if (everSawRow) onBack()
-    }
-    if (savedRow == null) return
-    var row by rememberDraft(savedRow)
     val entries = rowEntriesByRow[row.id].orEmpty()
 
     var showAppPicker by remember { mutableStateOf(false) }
@@ -96,145 +79,65 @@ fun SettingsElementBoxEditScreen(
     var showAddMapTargetDialog by remember { mutableStateOf(false) }
     var showAddWebsiteDialog by remember { mutableStateOf(false) }
     var pendingShortcut by remember { mutableStateOf(false) }
-    var confirmingRemoveRow by remember { mutableStateOf(false) }
 
     // The dock row (PageRowType.SEARCH_BAR) always floats as a single-line pill regardless of its
     // own pillMode column - that flag only matters for an ordinary element box opting in. Showing the
     // toggle (off) and the irrelevant Columns stepper for the dock would be actively misleading.
     val isDock = row.type == PageRowType.SEARCH_BAR
     val isPillLayout = row.pillMode || isDock
-    // The home page's own dock row is permanent.
-    val canRemoveRow = row.type != PageRowType.SEARCH_BAR || pages.find { it.id == pageId }?.isHome != true
 
     val (picked, pick) = rememberPickedEntry(entries)
     val ordered = remember(entries) { entries.sortedBy { it.orderIndex } }
     val look = row.appearance()
-    SettingsSubScreen(
-        title = stringResource(R.string.settings_element_box_edit_title),
-        navController = navController,
-        onBack = onBack,
-        onSave = { viewModel.saveRow(row) },
-        dirty = row != savedRow,
-        // The box as it looks, live with the draft below, and always in sight.
-        header = {
-            androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                RowLiveStage(look, row.cornerRadiusPercent) { _ ->
-                    com.bisc.flauncher.ui.home.GridEntries(
-                        entries = ordered,
-                        columns = if (isPillLayout) (ordered.size + 1).coerceIn(1, 6) else row.columns,
-                        folders = folders,
-                        folderItemsByFolder = folderItemsByFolder,
-                        savedMapTargets = savedMapTargets,
-                        pinnedWebsites = pinnedWebsites,
-                        pages = allPages,
-                        loadIcon = viewModel::loadIcon,
-                        loadPackIcon = viewModel::loadPackIcon,
-                        resolveLabel = viewModel::resolveLabel,
-                        onFolderClick = {},
-                        onShortcutClick = {},
-                        onOpenPageLink = { _, _ -> },
-                        pinnedContacts = pinnedContacts,
-                        loadContactPhoto = viewModel::loadContactPhoto,
-                        onContactClick = {},
-                        actionButtons = actionButtons,
-                        onActionButtonClick = {},
-                        showLabels = row.showLabels && !isPillLayout,
-                        labelColor = com.bisc.flauncher.ui.home.dock.resolveElementColors(look).contentColor,
-                        totalSlots = ordered.size + 1,
-                        onAddEmptySlot = { pick(null); addingElement = true },
-                        onEditEntry = { entry -> pick(entry) },
-                        selectedEntryId = picked?.id
-                    )
-                }
-                picked?.let { entry ->
-                    val index = ordered.indexOfFirst { it.id == entry.id }
-                    RowEntrySelectionBar(
-                        title = com.bisc.flauncher.ui.home.entryLabel(entry, folders, savedMapTargets, pinnedWebsites, allPages, pinnedContacts, viewModel::resolveLabel, actionButtons),
-                        canMoveBack = index > 0,
-                        canMoveOn = index in 0 until ordered.lastIndex,
-                        onMove = { delta -> viewModel.moveRowEntry(entry, delta, ordered, fixedSlots = false, slotCount = ordered.size) },
-                        onOpenSettings = entrySettingsRoute(entry)?.let { route -> { navController.navigate(route) } },
-                        onRemove = { viewModel.removeRowEntry(entry); pick(null) },
-                        onClose = { pick(null) }
-                    )
-                }
-            }
-        }
-    ) {
-        if (picked == null) {
-            Text(
-                stringResource(R.string.settings_live_editor_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp)
+    androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        RowLiveStage(look, row.cornerRadiusPercent) { _ ->
+            com.bisc.flauncher.ui.home.GridEntries(
+                entries = ordered,
+                columns = if (isPillLayout) (ordered.size + 1).coerceIn(1, 6) else row.columns,
+                folders = folders,
+                folderItemsByFolder = folderItemsByFolder,
+                savedMapTargets = savedMapTargets,
+                pinnedWebsites = pinnedWebsites,
+                pages = allPages,
+                loadIcon = viewModel::loadIcon,
+                loadPackIcon = viewModel::loadPackIcon,
+                resolveLabel = viewModel::resolveLabel,
+                onFolderClick = {},
+                onShortcutClick = {},
+                onOpenPageLink = { _, _ -> },
+                pinnedContacts = pinnedContacts,
+                loadContactPhoto = viewModel::loadContactPhoto,
+                onContactClick = {},
+                actionButtons = actionButtons,
+                onActionButtonClick = {},
+                showLabels = row.showLabels && !isPillLayout,
+                labelColor = com.bisc.flauncher.ui.home.dock.resolveElementColors(look).contentColor,
+                totalSlots = ordered.size + 1,
+                onAddEmptySlot = { pick(null); addingElement = true },
+                onEditEntry = { entry -> pick(entry) },
+                selectedEntryId = picked?.id
             )
         }
-        if (isDock) {
-            val visibilityMode = row.dockVisibilityMode
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_dock_visibility_label)) {
-                com.bisc.flauncher.data.model.DockVisibilityMode.entries.forEach { mode ->
-                    RadioPreference(dockVisibilityModeLabel(mode), mode, visibilityMode, { row = row.copy(dockVisibilityMode = it) })
-                }
-            }
+        picked?.let { entry ->
+            val index = ordered.indexOfFirst { it.id == entry.id }
+            RowEntrySelectionBar(
+                title = com.bisc.flauncher.ui.home.entryLabel(entry, folders, savedMapTargets, pinnedWebsites, allPages, pinnedContacts, viewModel::resolveLabel, actionButtons),
+                canMoveBack = index > 0,
+                canMoveOn = index in 0 until ordered.lastIndex,
+                onMove = { delta -> viewModel.moveRowEntry(entry, delta, ordered, fixedSlots = false, slotCount = ordered.size) },
+                onOpenSettings = entrySettingsRoute(entry)?.let { route -> { navController.navigate(route) } },
+                onRemove = { viewModel.removeRowEntry(entry); pick(null) },
+                onClose = { pick(null) }
+            )
         }
-
-        if (!isDock) {
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_element_box_form_label)) {
-                SettingsPreference(
-                    icon = null,
-                    title = stringResource(R.string.settings_element_box_pill_mode_label),
-                    summary = stringResource(R.string.settings_element_box_pill_mode_summary),
-                    onClick = { row = row.copy(pillMode = !row.pillMode) },
-                    trailing = { Switch(checked = row.pillMode, onCheckedChange = { row = row.copy(pillMode = it) }) }
-                )
-            }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_edge_label)) {
-                SettingsPreference(
-                    icon = null,
-                    title = stringResource(R.string.settings_widgets_edge_to_edge_label),
-                    info = stringResource(R.string.settings_edge_to_edge_summary),
-                    onClick = { row = row.copy(edgeToEdge = !row.edgeToEdge) },
-                    trailing = { Switch(checked = row.edgeToEdge, onCheckedChange = { row = row.copy(edgeToEdge = it) }) }
-                )
-            }
-        }
-
-        if (!isPillLayout) {
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_element_box_columns_label)) {
-                SettingsPreference(
-                    icon = null,
-                    title = row.columns.toString(),
-                    onClick = null,
-                    trailing = {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            IconButton(
-                                onClick = { row = row.copy(columns = row.columns - 1) },
-                                enabled = row.columns > GridConstants.MIN_ELEMENT_BOX_COLUMNS
-                            ) { Icon(Icons.Filled.Remove, contentDescription = androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.a11y_less)) }
-                            IconButton(
-                                onClick = { row = row.copy(columns = row.columns + 1) },
-                                enabled = row.columns < GridConstants.MAX_ELEMENT_BOX_COLUMNS
-                            ) { Icon(Icons.Filled.Add, contentDescription = androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.a11y_more)) }
-                        }
-                    }
-                )
-            }
-        }
-
-        ElementAppearanceSection(
-            appearance = row.appearance(),
-            onAppearanceChange = { row = row.withAppearance(it) },
-            styleGroupTitle = stringResource(R.string.settings_dock_background_label)
+    }
+    if (picked == null) {
+        Text(
+            stringResource(R.string.settings_live_editor_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp)
         )
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-            ExpandablePercentSlider(percent = row.cornerRadiusPercent, onSettled = { row = row.copy(cornerRadiusPercent = it) })
-        }
-
-        if (canRemoveRow) {
-            SettingsPreferenceGroup {
-                SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_rows_remove), onClick = { confirmingRemoveRow = true }, trailing = null)
-            }
-        }
     }
 
     if (showPagePicker) {
@@ -342,16 +245,33 @@ fun SettingsElementBoxEditScreen(
         )
     }
 
-    if (confirmingRemoveRow) {
-        AlertDialog(
-            onDismissRequest = { confirmingRemoveRow = false },
-            title = { Text(stringResource(R.string.settings_rows_remove)) },
-            confirmButton = {
-                TextButton(onClick = { confirmingRemoveRow = false; viewModel.removeRow(row); onBack() }) { Text(stringResource(R.string.settings_rows_remove)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmingRemoveRow = false }) { Text(stringResource(R.string.widget_notes_cancel)) }
-            }
-        )
+}
+
+/** An element box's form: as a pill or a grid, its columns, and whether it reaches the screen edges. */
+@Composable
+internal fun ColumnScope.ElementBoxForm(row: com.bisc.flauncher.data.model.PageRow, onRow: (com.bisc.flauncher.data.model.PageRow) -> Unit) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_element_box_form_label)) {
+        DraftSwitchRow(stringResource(R.string.settings_element_box_pill_mode_label), row.pillMode, { onRow(row.copy(pillMode = it)) }, summary = stringResource(R.string.settings_element_box_pill_mode_summary))
     }
+    if (!row.pillMode) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_element_box_columns_label)) {
+            DraftStepperRow(
+                title = stringResource(R.string.settings_element_box_columns_label),
+                value = row.columns.toString(),
+                onLess = { onRow(row.copy(columns = row.columns - 1)) },
+                onMore = { onRow(row.copy(columns = row.columns + 1)) },
+                lessEnabled = row.columns > GridConstants.MIN_ELEMENT_BOX_COLUMNS,
+                moreEnabled = row.columns < GridConstants.MAX_ELEMENT_BOX_COLUMNS
+            )
+        }
+    }
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_edge_label)) {
+        DraftSwitchRow(stringResource(R.string.settings_widgets_edge_to_edge_label), row.edgeToEdge, { onRow(row.copy(edgeToEdge = it)) }, info = stringResource(R.string.settings_edge_to_edge_summary))
+    }
+}
+
+/** An element box, the way in from outside: its page's stack, opened on it. */
+@Composable
+fun SettingsElementBoxEditScreen(pageId: Long, rowId: Long, navController: NavController, onBack: () -> Unit) {
+    SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = onBack, startElement = "row_$rowId")
 }

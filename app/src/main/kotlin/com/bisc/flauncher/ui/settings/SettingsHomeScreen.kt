@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import android.app.Activity
@@ -64,18 +65,10 @@ private fun rememberPanelRow(pageId: Long, viewModel: HomeViewModel): PageRow? {
 }
 
 
-/** The Panel's own grid editor - same "+" preview/chooser idea as [SettingsDockElementsScreen], but
- *  shaped row by row (each sub-row picks its own column count, 1-6) instead of one shared column
- *  count for the whole grid, since the Panel wraps to multiple rows rather than growing/shrinking
- *  width like the dock does - see [com.bisc.flauncher.ui.home.GridEntries]'s rowColumns param
- *  for the centered layout this produces. No separate reorderable entries list underneath either:
- *  tapping a filled slot in the preview itself removes it (see onEditEntry there), since every slot
- *  is already individually picked through the "+" chooser - a second list showing the same content
- *  again underneath was redundant. Adds contacts as a 7th content type (via the same
- *  [AddElementChooserSheet] the Dock now shares). */
+/** What the Panel holds, live: its widgets, its slots, its rows and captions. In the Panel's tab of a page's stack. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsPanelElementsScreen(pageId: Long, navController: NavController, onBack: () -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
+internal fun ColumnScope.PanelContent(pageId: Long, navController: NavController, viewModel: HomeViewModel, lookOverride: com.bisc.flauncher.data.model.ElementAppearance? = null, cornerOverride: Int? = null) {
     val row = rememberPanelRow(pageId, viewModel) ?: return
     val rowEntriesByRow by viewModel.rowEntriesByRow.collectAsState()
     val entries = rowEntriesByRow[row.id].orEmpty()
@@ -114,106 +107,99 @@ fun SettingsPanelElementsScreen(pageId: Long, navController: NavController, onBa
 
     val (picked, pick) = rememberPickedEntry(entries)
     val slotCount = rowShape.sum()
-    val look = row.appearance()
-    SettingsSubScreen(
-        title = stringResource(R.string.settings_panel_content_title),
-        navController = navController,
-        onBack = onBack,
-        header = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                RowLiveStage(look, row.cornerRadiusPercent) { fit ->
-                    com.bisc.flauncher.ui.home.GridEntries(
-                        iconSizeScale = fit(rowShape.maxOrNull() ?: 5),
-                        entries = entries,
-                        columns = 1,
-                        rowColumns = rowShape,
-                        fixedSlots = true,
-                        folders = folders,
-                        folderItemsByFolder = folderItemsByFolder,
-                        savedMapTargets = savedMapTargets,
-                        pinnedWebsites = pinnedWebsites,
-                        pages = allPages,
-                        loadIcon = viewModel::loadIcon,
-                        loadPackIcon = viewModel::loadPackIcon,
-                        resolveLabel = viewModel::resolveLabel,
-                        onFolderClick = {},
-                        onShortcutClick = {},
-                        onOpenPageLink = { _, _ -> },
-                        pinnedContacts = pinnedContacts,
-                        loadContactPhoto = viewModel::loadContactPhoto,
-                        onContactClick = {},
-                        actionButtons = actionButtons,
-                        onActionButtonClick = {},
-                        showLabels = row.showLabels,
-                        labelColor = com.bisc.flauncher.ui.home.dock.resolveElementColors(look).contentColor,
-                        onAddEmptySlot = { slot -> pick(null); viewModel.reserveRowSlot(row.id, slot); showAddChooser = true },
-                        onEditEntry = { entry -> pick(entry) },
-                        selectedEntryId = picked?.id
-                    )
-                }
-                picked?.let { entry ->
-                    RowEntrySelectionBar(
-                        title = com.bisc.flauncher.ui.home.entryLabel(entry, folders, savedMapTargets, pinnedWebsites, allPages, pinnedContacts, viewModel::resolveLabel, actionButtons),
-                        canMoveBack = entry.orderIndex > 0,
-                        canMoveOn = entry.orderIndex < slotCount - 1,
-                        onMove = { delta -> viewModel.moveRowEntry(entry, delta, entries, fixedSlots = true, slotCount = slotCount) },
-                        onOpenSettings = entrySettingsRoute(entry)?.let { route -> { navController.navigate(route) } },
-                        onRemove = { viewModel.removeRowEntry(entry); pick(null) },
-                        onClose = { pick(null) }
-                    )
-                }
-            }
-        }
-    ) {
-        if (picked == null) {
-            Text(
-                stringResource(R.string.settings_live_editor_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp)
+    // The look as drafted in the stack, else as stored.
+    val look = lookOverride ?: row.appearance()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        RowLiveStage(look, cornerOverride ?: row.cornerRadiusPercent) { fit ->
+            com.bisc.flauncher.ui.home.GridEntries(
+                iconSizeScale = fit(rowShape.maxOrNull() ?: 5),
+                entries = entries,
+                columns = 1,
+                rowColumns = rowShape,
+                fixedSlots = true,
+                folders = folders,
+                folderItemsByFolder = folderItemsByFolder,
+                savedMapTargets = savedMapTargets,
+                pinnedWebsites = pinnedWebsites,
+                pages = allPages,
+                loadIcon = viewModel::loadIcon,
+                loadPackIcon = viewModel::loadPackIcon,
+                resolveLabel = viewModel::resolveLabel,
+                onFolderClick = {},
+                onShortcutClick = {},
+                onOpenPageLink = { _, _ -> },
+                pinnedContacts = pinnedContacts,
+                loadContactPhoto = viewModel::loadContactPhoto,
+                onContactClick = {},
+                actionButtons = actionButtons,
+                onActionButtonClick = {},
+                showLabels = row.showLabels,
+                labelColor = com.bisc.flauncher.ui.home.dock.resolveElementColors(look).contentColor,
+                onAddEmptySlot = { slot -> pick(null); viewModel.reserveRowSlot(row.id, slot); showAddChooser = true },
+                onEditEntry = { entry -> pick(entry) },
+                selectedEntryId = picked?.id
             )
         }
-        // Widgets sit on top of the Panel, its elements below them; the Panel scrolls when it is full.
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_panel_widgets_label), info = stringResource(R.string.settings_panel_widgets_info)) {
-            val rowCount = rowShape.size
-            com.bisc.flauncher.ui.home.widgetsAbove(panelWidgets, rowCount).flatten().forEach { item ->
-                val place = minOf(item.orderIndex / com.bisc.flauncher.ui.home.WIDGET_ROW_STEP, rowCount)
-                SettingsPreference(
-                    icon = if (item.type == com.bisc.flauncher.data.model.GridItemType.SYSTEM_WIDGET) androidx.compose.material.icons.Icons.Filled.GridView else widgetKindIcon(item.payload),
-                    title = if (item.type == com.bisc.flauncher.data.model.GridItemType.SYSTEM_WIDGET) stringResource(R.string.picker_widget_more) else widgetKindLabel(item.payload),
-                    summary = if (place >= rowCount) stringResource(R.string.settings_widget_place_bottom) else stringResource(R.string.settings_widget_place_above_row, place + 1),
-                    onClick = { panelFolderId?.let { navController.navigate("settings/folder/$it/widget/${item.id}") } },
-                    trailing = {
-                        Row {
-                            androidx.compose.material3.IconButton(
-                                onClick = { viewModel.saveFolderItems(com.bisc.flauncher.ui.home.moveWidgetStep(panelWidgets, item, -1, rowCount)) },
-                                enabled = com.bisc.flauncher.ui.home.canMoveWidget(panelWidgets, item, -1, rowCount)
-                            ) { Icon(androidx.compose.material.icons.Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.settings_move_up)) }
-                            androidx.compose.material3.IconButton(
-                                onClick = { viewModel.saveFolderItems(com.bisc.flauncher.ui.home.moveWidgetStep(panelWidgets, item, 1, rowCount)) },
-                                enabled = com.bisc.flauncher.ui.home.canMoveWidget(panelWidgets, item, 1, rowCount)
-                            ) { Icon(androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.settings_move_down)) }
-                        }
-                    }
-                )
-            }
-            SettingsPreference(
-                icon = androidx.compose.material.icons.Icons.Filled.Add,
-                title = stringResource(R.string.settings_panel_add_widget),
-                onClick = { choosingWidget = true },
-                trailing = null
+        picked?.let { entry ->
+            RowEntrySelectionBar(
+                title = com.bisc.flauncher.ui.home.entryLabel(entry, folders, savedMapTargets, pinnedWebsites, allPages, pinnedContacts, viewModel::resolveLabel, actionButtons),
+                canMoveBack = entry.orderIndex > 0,
+                canMoveOn = entry.orderIndex < slotCount - 1,
+                onMove = { delta -> viewModel.moveRowEntry(entry, delta, entries, fixedSlots = true, slotCount = slotCount) },
+                onOpenSettings = entrySettingsRoute(entry)?.let { route -> { navController.navigate(route) } },
+                onRemove = { viewModel.removeRowEntry(entry); pick(null) },
+                onClose = { pick(null) }
             )
         }
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_panel_rows_label)) {
-            FolderRowsEditor(rowShape = rowShape, maxColumns = 5) { viewModel.setPanelRowColumns(row, it) }
-        }
-        CaptionsSection(
-            showLabels = row.showLabels,
-            onShowLabelsChange = { viewModel.setRowShowLabels(row, it) },
-            appearance = row.appearance(),
-            onAppearanceChange = { viewModel.setRowAppearance(row, it) }
+    }
+    if (picked == null) {
+        Text(
+            stringResource(R.string.settings_live_editor_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp)
         )
     }
+    // Widgets sit on top of the Panel, its elements below them; the Panel scrolls when it is full.
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_panel_widgets_label), info = stringResource(R.string.settings_panel_widgets_info)) {
+        val rowCount = rowShape.size
+        com.bisc.flauncher.ui.home.widgetsAbove(panelWidgets, rowCount).flatten().forEach { item ->
+            val place = minOf(item.orderIndex / com.bisc.flauncher.ui.home.WIDGET_ROW_STEP, rowCount)
+            SettingsPreference(
+                icon = if (item.type == com.bisc.flauncher.data.model.GridItemType.SYSTEM_WIDGET) androidx.compose.material.icons.Icons.Filled.GridView else widgetKindIcon(item.payload),
+                title = if (item.type == com.bisc.flauncher.data.model.GridItemType.SYSTEM_WIDGET) stringResource(R.string.picker_widget_more) else widgetKindLabel(item.payload),
+                summary = if (place >= rowCount) stringResource(R.string.settings_widget_place_bottom) else stringResource(R.string.settings_widget_place_above_row, place + 1),
+                onClick = { panelFolderId?.let { navController.navigate("settings/folder/$it/widget/${item.id}") } },
+                trailing = {
+                    Row {
+                        androidx.compose.material3.IconButton(
+                            onClick = { viewModel.saveFolderItems(com.bisc.flauncher.ui.home.moveWidgetStep(panelWidgets, item, -1, rowCount)) },
+                            enabled = com.bisc.flauncher.ui.home.canMoveWidget(panelWidgets, item, -1, rowCount)
+                        ) { Icon(androidx.compose.material.icons.Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.settings_move_up)) }
+                        androidx.compose.material3.IconButton(
+                            onClick = { viewModel.saveFolderItems(com.bisc.flauncher.ui.home.moveWidgetStep(panelWidgets, item, 1, rowCount)) },
+                            enabled = com.bisc.flauncher.ui.home.canMoveWidget(panelWidgets, item, 1, rowCount)
+                        ) { Icon(androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.settings_move_down)) }
+                    }
+                }
+            )
+        }
+        SettingsPreference(
+            icon = androidx.compose.material.icons.Icons.Filled.Add,
+            title = stringResource(R.string.settings_panel_add_widget),
+            onClick = { choosingWidget = true },
+            trailing = null
+        )
+    }
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_panel_rows_label)) {
+        FolderRowsEditor(rowShape = rowShape, maxColumns = 5) { viewModel.setPanelRowColumns(row, it) }
+    }
+    CaptionsSection(
+        showLabels = row.showLabels,
+        onShowLabelsChange = { viewModel.setRowShowLabels(row, it) },
+        appearance = row.appearance(),
+        onAppearanceChange = { viewModel.setRowAppearance(row, it) }
+    )
 
     if (choosingWidget) {
         FolderWidgetKindSheet(

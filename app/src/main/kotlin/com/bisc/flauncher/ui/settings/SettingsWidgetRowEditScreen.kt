@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.foundation.layout.WindowInsets
@@ -51,25 +52,17 @@ import com.bisc.flauncher.util.captureViewBitmap
 
 private enum class ClockActionSlot { DATE, TIME }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** How big a widget row on [pageId] may be: in row units, and in pixels for one of free height. */
+internal data class WidgetLimits(val minSpan: Int, val maxSpan: Int, val heightPxRange: IntRange, val gridUnit: androidx.compose.ui.unit.Dp)
+
+/** The page's row grid, computed exactly as HomeScreen lays the page out (see PageGrid): how many
+ *  row units fit - fewer with Home's Dock, which shows on every page - and how tall one is drawn. */
 @Composable
-fun SettingsWidgetRowEditScreen(
-    pageId: Long,
-    rowId: Long,
-    navController: NavController,
-    onBack: () -> Unit,
-    viewModel: HomeViewModel = hiltViewModel()
-) {
+internal fun rememberWidgetLimits(pageId: Long, row: PageRow, viewModel: HomeViewModel): WidgetLimits {
     val rowsByPage by viewModel.rowsByPage.collectAsState()
     val allPages by viewModel.allPages.collectAsState()
-    val savedRow = rowsByPage[pageId]?.find { it.id == rowId }
-
-    LaunchedEffect(savedRow) { if (savedRow == null) onBack() }
-    if (savedRow == null) return
-    val isBuiltIn = savedRow.type == PageRowType.WIDGET
-    val minSpan = if (isBuiltIn) WidgetKind.minSpan(savedRow.payload) else 1
-    // The page's row grid, computed exactly as HomeScreen lays the page out (see PageGrid): how many
-    // row units fit - fewer with Home's Dock, which shows on every page - and how tall one is drawn.
+    val isBuiltIn = row.type == PageRowType.WIDGET
+    val minSpan = if (isBuiltIn) WidgetKind.minSpan(row.payload) else 1
     val homePageId = allPages.find { it.isHome }?.id
     val shownDock = rowsByPage[homePageId].orEmpty().find { it.type == PageRowType.SEARCH_BAR }?.takeIf { it.enabled }
     val rowUnitCounts by viewModel.rowUnitCounts.collectAsState()
@@ -90,101 +83,90 @@ fun SettingsWidgetRowEditScreen(
         ),
         unitCount
     )
-    val maxSpan = if (isBuiltIn) WidgetKind.maxSpan(savedRow.payload) else unitCount.takeIf { it > 0 } ?: 6
-
+    val maxSpan = if (isBuiltIn) WidgetKind.maxSpan(row.payload) else unitCount.takeIf { it > 0 } ?: 6
     // A free-height widget can be anything from one plain row up to the whole page; taller can't fit,
     // since a page doesn't scroll.
     val heightPxRange = with(density) {
         val minPx = PageRowDimens.rowUnitHeight.roundToPx()
         minPx..maxOf(PageRowDimens.spanHeight(gridUnit, maxSpan).roundToPx(), minPx)
     }
-    WidgetEditor(
-        savedRow = savedRow,
-        navController = navController,
-        onBack = onBack,
-        onSave = viewModel::saveRow,
-        onRemove = viewModel::removeRow,
-        minSpan = minSpan,
-        maxSpan = maxSpan,
-        heightPxRange = heightPxRange,
-        gridUnit = gridUnit,
-        showEdgeToEdge = true,
-        viewModel = viewModel
-    )
+    return WidgetLimits(minSpan, maxSpan, heightPxRange, gridUnit)
 }
 
+/** A widget row, the way in from outside: its page's stack, opened on it. */
+@Composable
+fun SettingsWidgetRowEditScreen(pageId: Long, rowId: Long, navController: NavController, onBack: () -> Unit) {
+    SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = onBack, startElement = "row_$rowId")
+}
+
+/** The sides of a widget's options: its size, its look, and what only this kind of widget has. */
+internal enum class WidgetPart { SIZE, LOOK, OWN }
+
+/** Whether this widget has a look of its own to set (the clock and the spacer have none). */
+internal fun PageRow.widgetHasLook(): Boolean = type == PageRowType.SYSTEM_WIDGET ||
+    (type == PageRowType.WIDGET && payload != WidgetKind.CLOCK && payload != WidgetKind.SPACER)
+
+/** Whether this widget has options of its own (the spacer and Android's widgets have none). */
+internal fun PageRow.widgetHasOwn(): Boolean = type == PageRowType.WIDGET && payload != WidgetKind.SPACER
+
 /**
- * Everything about one widget - size, fill, border, corners and the widget's own options (music
- * sources, clock style and taps) - shared by widgets on pages and in folders. [heightPxRange] null
- * means rows only (no free pixel height); folders also have no edge-to-edge.
+ * One side of a widget's options ([part]), drawn from [row] and changed through [onRow]: shared by
+ * widgets in a page's stack and widgets in folders. [heightPxRange] null means rows only (no free
+ * pixel height); folders also have no edge-to-edge.
  */
 @Composable
-internal fun WidgetEditor(
-    savedRow: PageRow,
-    navController: NavController,
-    onBack: () -> Unit,
-    onSave: (PageRow) -> Unit,
-    onRemove: (PageRow) -> Unit,
+internal fun ColumnScope.WidgetParts(
+    part: WidgetPart,
+    row: PageRow,
+    onRow: (PageRow) -> Unit,
+    coverRounded: Boolean,
+    onCover: (Boolean) -> Unit,
+    categoryConfig: com.bisc.flauncher.data.model.CategoryWidgetConfig,
+    onCategoryConfig: (com.bisc.flauncher.data.model.CategoryWidgetConfig) -> Unit,
     minSpan: Int,
     maxSpan: Int,
     heightPxRange: IntRange?,
     gridUnit: androidx.compose.ui.unit.Dp,
     showEdgeToEdge: Boolean,
+    navController: NavController,
     viewModel: HomeViewModel
 ) {
     val allPages by viewModel.allPages.collectAsState()
     val browsableApps by viewModel.labeledApps.collectAsState()
-    var row by rememberDraft(savedRow)
     var hostedWidgetView by remember { mutableStateOf<android.view.View?>(null) }
-    var confirmingRemove by remember { mutableStateOf(false) }
     var pickingActionTypeFor by remember { mutableStateOf<ClockActionSlot?>(null) }
     var pickingAppFor by remember { mutableStateOf<ClockActionSlot?>(null) }
     var pickingPageFor by remember { mutableStateOf<ClockActionSlot?>(null) }
     fun applyClockAction(slot: ClockActionSlot, action: GestureAction) {
         when (slot) {
-            ClockActionSlot.DATE -> row = row.copy(clockDateActionType = action.type.name, clockDateActionPayload = action.payload)
-            ClockActionSlot.TIME -> row = row.copy(clockTimeActionType = action.type.name, clockTimeActionPayload = action.payload)
+            ClockActionSlot.DATE -> onRow(row.copy(clockDateActionType = action.type.name, clockDateActionPayload = action.payload))
+            ClockActionSlot.TIME -> onRow(row.copy(clockTimeActionType = action.type.name, clockTimeActionPayload = action.payload))
         }
     }
     val isBuiltIn = row.type == PageRowType.WIDGET
-    val showsStyleControls = row.type == PageRowType.SYSTEM_WIDGET ||
-        (isBuiltIn && row.payload != WidgetKind.CLOCK && row.payload != WidgetKind.SPACER)
-
-    val savedCoverRounded by viewModel.musicCoverRounded.collectAsState()
-    var coverRounded by rememberDraft(savedCoverRounded)
-    val categoryConfigs by viewModel.categoryWidgetConfigs.collectAsState()
-    val categoryKey = com.bisc.flauncher.data.model.CategoryWidgetConfig.keyFor(savedRow)
-    val savedCategoryConfig = categoryConfigs[categoryKey] ?: com.bisc.flauncher.data.model.CategoryWidgetConfig()
-    var categoryConfig by rememberDraft(savedCategoryConfig)
+    val showsStyleControls = row.widgetHasLook()
     val isCategories = row.type == PageRowType.WIDGET && row.payload == WidgetKind.CATEGORIES
-    SettingsSubScreen(
-        title = rowLabel(row),
-        navController = navController,
-        onBack = onBack,
-        onSave = {
-            onSave(row)
-            if (coverRounded != savedCoverRounded) viewModel.setMusicCoverRounded(coverRounded)
-            if (categoryConfig != savedCategoryConfig) viewModel.setCategoryWidgetConfig(categoryKey, categoryConfig)
-        },
-        dirty = row != savedRow || coverRounded != savedCoverRounded || categoryConfig != savedCategoryConfig
-    ) {
-      // The widget preview shows the choice below before it is saved.
-      androidx.compose.runtime.CompositionLocalProvider(com.bisc.flauncher.ui.home.widgets.LocalCategoryWidgetDraft provides if (isCategories) categoryConfig else null) {
+    // The widget preview shows the choice below before it is saved.
+    androidx.compose.runtime.CompositionLocalProvider(com.bisc.flauncher.ui.home.widgets.LocalCategoryWidgetDraft provides if (isCategories) categoryConfig else null) {
+        when (part) {
+            WidgetPart.SIZE -> {
         WidgetSizeEditor(
             row = row,
             minSpan = minSpan,
             maxSpan = maxSpan,
-            onSpanChange = { row = row.copy(spanY = it) },
+            onSpanChange = { onRow(row.copy(spanY = it)) },
             onSystemWidgetViewReady = { hostedWidgetView = it },
             heightPxRange = heightPxRange,
-            onHeightPxChange = { row = row.copy(heightPx = it) },
+            onHeightPxChange = { onRow(row.copy(heightPx = it)) },
             gridUnit = gridUnit,
             gridUnitCount = maxSpan
         )
+            }
+            WidgetPart.LOOK -> {
         if (showsStyleControls) {
             ElementAppearanceSection(
                 appearance = row.appearance(),
-                onAppearanceChange = { row = row.withAppearance(it) },
+                onAppearanceChange = { onRow(row.withAppearance(it)) },
                 styleGroupTitle = surfaceLabel(R.string.settings_layer_surface_widget),
                 onEyedropperCapture = if (row.type == PageRowType.SYSTEM_WIDGET) {
                     { hostedWidgetView?.let(::captureViewBitmap) }
@@ -196,7 +178,7 @@ internal fun WidgetEditor(
             ) {
                 ExpandablePercentSlider(
                     percent = row.cornerRadiusPercent,
-                    onSettled = { row = row.copy(cornerRadiusPercent = it) },
+                    onSettled = { onRow(row.copy(cornerRadiusPercent = it)) },
                     max = 100
                 )
             }
@@ -205,13 +187,15 @@ internal fun WidgetEditor(
                     icon = null,
                     title = stringResource(R.string.settings_widgets_edge_to_edge_label),
                     info = stringResource(R.string.settings_widgets_edge_to_edge_summary),
-                    onClick = { row = row.copy(edgeToEdge = !row.edgeToEdge) },
-                    trailing = { Switch(checked = row.edgeToEdge, onCheckedChange = { row = row.copy(edgeToEdge = it) }) }
+                    onClick = { onRow(row.copy(edgeToEdge = !row.edgeToEdge)) },
+                    trailing = { Switch(checked = row.edgeToEdge, onCheckedChange = { onRow(row.copy(edgeToEdge = it)) }) }
                 )
             }
         }
+            }
+            WidgetPart.OWN -> {
         if (isBuiltIn && row.payload == WidgetKind.CATEGORIES) {
-            CategoryWidgetSettings(config = categoryConfig, onChange = { categoryConfig = it }, navController = navController, viewModel = viewModel)
+            CategoryWidgetSettings(config = categoryConfig, onChange = { onCategoryConfig(it) }, navController = navController, viewModel = viewModel)
         }
         // Only tabs switch pages; the other ways of the Categories widget have nothing to page.
         val categoriesPage = isCategories && categoryConfig.mode == com.bisc.flauncher.data.model.CategoryWidgetMode.TABS
@@ -220,8 +204,8 @@ internal fun WidgetEditor(
                 title = stringResource(R.string.settings_widget_paging_mode),
                 info = stringResource(R.string.settings_widget_paging_mode_row_info)
             ) {
-                RadioPreference(stringResource(R.string.settings_widget_paging_gesture), false, row.pagingButtons, { row = row.copy(pagingButtons = it) })
-                RadioPreference(stringResource(R.string.settings_widget_paging_buttons), true, row.pagingButtons, { row = row.copy(pagingButtons = it) })
+                RadioPreference(stringResource(R.string.settings_widget_paging_gesture), false, row.pagingButtons, { onRow(row.copy(pagingButtons = it)) })
+                RadioPreference(stringResource(R.string.settings_widget_paging_buttons), true, row.pagingButtons, { onRow(row.copy(pagingButtons = it)) })
                 if (row.pagingButtons) {
                     SettingsPreference(
                         icon = null,
@@ -254,20 +238,20 @@ internal fun WidgetEditor(
                     icon = null,
                     title = stringResource(R.string.settings_music_cover_rounded),
                     info = stringResource(R.string.settings_music_cover_rounded_info),
-                    onClick = { coverRounded = !coverRounded },
-                    trailing = { Switch(checked = coverRounded, onCheckedChange = { coverRounded = it }) }
+                    onClick = { onCover(!coverRounded) },
+                    trailing = { Switch(checked = coverRounded, onCheckedChange = { onCover(it) }) }
                 )
             }
         }
         if (isBuiltIn && row.payload == WidgetKind.CLOCK) {
             SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_style_label)) {
                 ClockStyle.entries.forEach { style ->
-                    RadioPreference(clockStyleLabel(style), style, row.clockStyle, { row = row.copy(clockStyle = it) })
+                    RadioPreference(clockStyleLabel(style), style, row.clockStyle, { onRow(row.copy(clockStyle = it)) })
                 }
             }
             SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_alignment_label)) {
                 ClockAlignment.entries.forEach { alignment ->
-                    RadioPreference(clockAlignmentLabel(alignment), alignment, row.clockAlignment, { row = row.copy(clockAlignment = it) })
+                    RadioPreference(clockAlignmentLabel(alignment), alignment, row.clockAlignment, { onRow(row.copy(clockAlignment = it)) })
                 }
             }
             // The clock isn't a card like the other built-in widgets (no fill/border/corner-shape), so
@@ -280,7 +264,7 @@ internal fun WidgetEditor(
                 title = stringResource(R.string.settings_element_text_color_label),
                 custom = row.appearance().contentColor,
                 automaticSeed = android.graphics.Color.WHITE,
-                onChange = { row = row.withAppearance(row.appearance().copy(contentColor = it)) }
+                onChange = { onRow(row.withAppearance(row.appearance().copy(contentColor = it))) }
             )
             SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_actions_label)) {
                 // Same order as on the widget: the time on top, the date below it.
@@ -299,14 +283,14 @@ internal fun WidgetEditor(
             }
             SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_time_format_label)) {
                 ClockTimeFormat.entries.forEach { format ->
-                    RadioPreference(clockTimeFormatLabel(format), format, row.clockTimeFormat, { row = row.copy(clockTimeFormat = it) })
+                    RadioPreference(clockTimeFormatLabel(format), format, row.clockTimeFormat, { onRow(row.copy(clockTimeFormat = it)) })
                 }
             }
             SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_date_format_label)) {
                 var dateFormatText by remember(row.id) { mutableStateOf(row.clockDateFormat) }
                 OutlinedTextField(
                     value = dateFormatText,
-                    onValueChange = { dateFormatText = it; row = row.copy(clockDateFormat = it) },
+                    onValueChange = { dateFormatText = it; onRow(row.copy(clockDateFormat = it)) },
                     placeholder = { Text(stringResource(R.string.settings_clock_date_format_placeholder)) },
                     supportingText = { Text(stringResource(R.string.settings_clock_date_format_summary)) },
                     singleLine = true,
@@ -319,28 +303,13 @@ internal fun WidgetEditor(
                     icon = null,
                     title = stringResource(R.string.settings_clock_show_next_alarm),
                     info = stringResource(R.string.settings_clock_show_next_alarm_summary),
-                    onClick = { row = row.copy(clockShowNextAlarm = !row.clockShowNextAlarm) },
-                    trailing = { Switch(checked = row.clockShowNextAlarm, onCheckedChange = { row = row.copy(clockShowNextAlarm = it) }) }
+                    onClick = { onRow(row.copy(clockShowNextAlarm = !row.clockShowNextAlarm)) },
+                    trailing = { Switch(checked = row.clockShowNextAlarm, onCheckedChange = { onRow(row.copy(clockShowNextAlarm = it)) }) }
                 )
             }
         }
-        SettingsPreferenceGroup {
-            SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_rows_remove), onClick = { confirmingRemove = true }, trailing = null)
-        }
-      }
-    }
-
-    if (confirmingRemove) {
-        AlertDialog(
-            onDismissRequest = { confirmingRemove = false },
-            title = { Text(stringResource(R.string.settings_rows_remove)) },
-            confirmButton = {
-                TextButton(onClick = { confirmingRemove = false; onRemove(row); onBack() }) { Text(stringResource(R.string.settings_rows_remove)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmingRemove = false }) { Text(stringResource(R.string.widget_notes_cancel)) }
             }
-        )
+        }
     }
 
     pickingActionTypeFor?.let { slot ->
@@ -383,6 +352,61 @@ internal fun WidgetEditor(
                 pickingPageFor = null
             },
             onDismiss = { pickingPageFor = null }
+        )
+    }
+}
+
+/** Everything about one widget on a page of its own (a widget in a folder), with its own Save. */
+@Composable
+internal fun WidgetEditor(
+    savedRow: PageRow,
+    navController: NavController,
+    onBack: () -> Unit,
+    onSave: (PageRow) -> Unit,
+    onRemove: (PageRow) -> Unit,
+    minSpan: Int,
+    maxSpan: Int,
+    heightPxRange: IntRange?,
+    gridUnit: androidx.compose.ui.unit.Dp,
+    showEdgeToEdge: Boolean,
+    viewModel: HomeViewModel
+) {
+    var row by rememberDraft(savedRow)
+    var confirmingRemove by remember { mutableStateOf(false) }
+    val savedCoverRounded by viewModel.musicCoverRounded.collectAsState()
+    var coverRounded by rememberDraft(savedCoverRounded)
+    val categoryConfigs by viewModel.categoryWidgetConfigs.collectAsState()
+    val categoryKey = com.bisc.flauncher.data.model.CategoryWidgetConfig.keyFor(savedRow)
+    val savedCategoryConfig = categoryConfigs[categoryKey] ?: com.bisc.flauncher.data.model.CategoryWidgetConfig()
+    var categoryConfig by rememberDraft(savedCategoryConfig)
+    SettingsSubScreen(
+        title = rowLabel(row),
+        navController = navController,
+        onBack = onBack,
+        onSave = {
+            onSave(row)
+            if (coverRounded != savedCoverRounded) viewModel.setMusicCoverRounded(coverRounded)
+            if (categoryConfig != savedCategoryConfig) viewModel.setCategoryWidgetConfig(categoryKey, categoryConfig)
+        },
+        dirty = row != savedRow || coverRounded != savedCoverRounded || categoryConfig != savedCategoryConfig
+    ) {
+        WidgetPart.entries.forEach { part ->
+            WidgetParts(part, row, { row = it }, coverRounded, { coverRounded = it }, categoryConfig, { categoryConfig = it }, minSpan, maxSpan, heightPxRange, gridUnit, showEdgeToEdge, navController, viewModel)
+        }
+        SettingsPreferenceGroup {
+            SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_rows_remove), onClick = { confirmingRemove = true }, trailing = null)
+        }
+    }
+    if (confirmingRemove) {
+        AlertDialog(
+            onDismissRequest = { confirmingRemove = false },
+            title = { Text(stringResource(R.string.settings_rows_remove)) },
+            confirmButton = {
+                TextButton(onClick = { confirmingRemove = false; onRemove(row); onBack() }) { Text(stringResource(R.string.settings_rows_remove)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingRemove = false }) { Text(stringResource(R.string.widget_notes_cancel)) }
+            }
         )
     }
 }

@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -77,6 +78,8 @@ fun SettingsHomeStackScreen(
     navController: NavController,
     onBack: () -> Unit,
     startElement: String? = null,
+    /** The tab opened first on [startElement] (e.g. a row's contents). */
+    startTab: Int = 0,
     home: HomeViewModel = hiltViewModel()
 ) {
     val draft: StackDraft = viewModel()
@@ -105,13 +108,17 @@ fun SettingsHomeStackScreen(
     val dockEdit = draft.field("dock", savedDock?.edit()) { e -> if (e != null && savedDock != null) home.saveRow(savedDock.with(e)) }
     val panel = savedPanel?.let { r -> panelEdit.value?.let { r.with(it) } ?: r }
     val dock = savedDock?.let { r -> dockEdit.value?.let { r.with(it) } ?: r }
-    val order = draft.field("order", savedOthers.map { it.id }) { ids ->
-        // Panel and Dock go along with their changes, so this write keeps them.
-        val ordered = ids.mapNotNull { id -> savedOthers.find { it.id == id } } + savedOthers.filter { it.id !in ids }
-        home.reorderRows(if (isHome) ordered + listOfNotNull(dock, panel) else ordered)
-    }
+    val order = draft.field("order", savedOthers.map { it.id }) {}
     // Rows added elsewhere meanwhile come last.
     val others = order.value.mapNotNull { id -> savedOthers.find { it.id == id } } + savedOthers.filter { it.id !in order.value }
+    // Each row is one draft, written together with its place at Save, so the two never cross.
+    fun drafted(r: PageRow) = DraftField(draft, "row:${r.id}", r).value
+    draft.saveTogether("rows") {
+        others.forEachIndexed { i, r ->
+            val written = drafted(r).copy(orderIndex = i)
+            if (written != r) home.saveRow(written)
+        }
+    }
 
     val dark = rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), draft.shownBackground(page.shown))
     val off = stringResource(R.string.stack_summary_off)
@@ -134,6 +141,73 @@ fun SettingsHomeStackScreen(
             onClick = { navController.navigate(route) },
             trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
         )
+    }
+
+    fun tabFor(id: String) = if (id == startElement) startTab else 0
+
+    /** One row's options: its contents, form or size, its look, and its place on the page. */
+    @Composable
+    fun ColumnScope.RowTabs(saved: PageRow, index: Int) {
+        val field = draft.field("row:${saved.id}", saved) {}
+        val row = field.value
+        var removing by remember(saved.id) { mutableStateOf(false) }
+        val place: @Composable ColumnScope.() -> Unit = {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_search_bar_position_label)) {
+                SettingsPreference(
+                    icon = null,
+                    title = stringResource(R.string.stack_row_position_value, index + 1, others.size),
+                    onClick = null,
+                    trailing = {
+                        Row {
+                            IconButton(onClick = { move(saved, -1) }, enabled = index > 0) {
+                                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.settings_move_up))
+                            }
+                            IconButton(onClick = { move(saved, 1) }, enabled = index < others.lastIndex) {
+                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.settings_move_down))
+                            }
+                        }
+                    }
+                )
+            }
+            SettingsPreferenceGroup {
+                SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_rows_remove), onClick = { removing = true }, trailing = null)
+            }
+        }
+        if (saved.type == PageRowType.ELEMENT_BOX) {
+            StackTabs(listOf(
+                stringResource(R.string.section_content) to { ElementBoxContent(row, navController, home) },
+                stringResource(R.string.row_tab_form) to { ElementBoxForm(row) { field.value = it } },
+                stringResource(R.string.icons_tab_look) to {
+                    ElementAppearanceSection(row.appearance(), { field.value = row.withAppearance(it) }, stringResource(R.string.settings_element_fill_label))
+                    SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
+                        CornerPercentPicker(percent = row.cornerRadiusPercent, onChange = { field.value = row.copy(cornerRadiusPercent = it) })
+                    }
+                },
+                stringResource(R.string.row_tab_row) to place
+            ), start = tabFor("row_${saved.id}"))
+        } else {
+            val limits = rememberWidgetLimits(pageId, row, home)
+            val cover = draft.field("music_cover", home.musicCoverRounded.collectAsState().value, home::setMusicCoverRounded)
+            val configKey = com.bisc.flauncher.data.model.CategoryWidgetConfig.keyFor(saved)
+            val configs by home.categoryWidgetConfigs.collectAsState()
+            val config = draft.field("catcfg:$configKey", configs[configKey] ?: com.bisc.flauncher.data.model.CategoryWidgetConfig()) { home.setCategoryWidgetConfig(configKey, it) }
+            fun part(p: WidgetPart): @Composable ColumnScope.() -> Unit = {
+                WidgetParts(p, row, { field.value = it }, cover.value, { cover.value = it }, config.value, { config.value = it }, limits.minSpan, limits.maxSpan, limits.heightPxRange, limits.gridUnit, true, navController, home)
+            }
+            StackTabs(listOfNotNull(
+                stringResource(R.string.row_tab_size) to part(WidgetPart.SIZE),
+                if (row.widgetHasLook()) stringResource(R.string.icons_tab_look) to part(WidgetPart.LOOK) else null,
+                if (row.widgetHasOwn()) stringResource(R.string.row_tab_widget) to part(WidgetPart.OWN) else null,
+                stringResource(R.string.row_tab_row) to place
+            ), start = tabFor("row_${saved.id}"))
+        }
+        if (removing) {
+            com.bisc.flauncher.ui.home.ConfirmRemoveDialog(
+                label = rowLabel(row),
+                onConfirm = { removing = false; home.removeRow(saved) },
+                onDismiss = { removing = false }
+            )
+        }
     }
 
     @Composable
@@ -201,10 +275,10 @@ fun SettingsHomeStackScreen(
             ) {
                 StackShowSwitch(stringResource(R.string.stack_show), row.enabled, { panelEdit.value = row.copy(enabled = it).edit() })
                 StackDimmed(!row.enabled) {
-                    SettingsPreferenceGroup {
-                        LinkRow(stringResource(R.string.settings_panel_content_title), stringResource(R.string.settings_hub_panel_content_what), "settings/pages/$pageId/home/panel/elements")
-                    }
-                    RowLook(row) { panelEdit.value = it.edit() }
+                    StackTabs(listOf(
+                        stringResource(R.string.section_content) to { PanelContent(homeId, navController, home, row.appearance(), row.cornerRadiusPercent) },
+                        stringResource(R.string.icons_tab_look) to { RowLook(row) { panelEdit.value = it.edit() } }
+                    ), start = tabFor("panel"))
                 }
             })
         }
@@ -215,34 +289,9 @@ fun SettingsHomeStackScreen(
                 id = "row_${row.id}", number = index + 2,
                 title = if (twin) "$label ${others.filter { rowLabel(it) == label }.indexOf(row) + 1}" else label,
                 summary = stringResource(R.string.stack_row_position_value, index + 1, others.size),
-                draftKeys = listOf("order"),
+                draftKeys = listOf("order", "row:${row.id}"),
                 anchor = Offset(0.92f, 0.5f)
-            ) {
-                SettingsPreferenceGroup {
-                    LinkRow(
-                        stringResource(R.string.stack_row_edit),
-                        stringResource(R.string.stack_row_edit_summary),
-                        if (row.type == PageRowType.ELEMENT_BOX) "settings/pages/$pageId/rows/${row.id}/elementbox" else "settings/pages/$pageId/rows/${row.id}"
-                    )
-                }
-                SettingsPreferenceGroup(title = stringResource(R.string.settings_search_bar_position_label)) {
-                    SettingsPreference(
-                        icon = null,
-                        title = stringResource(R.string.stack_row_position_value, index + 1, others.size),
-                        onClick = null,
-                        trailing = {
-                            Row {
-                                IconButton(onClick = { move(row, -1) }, enabled = index > 0) {
-                                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.settings_move_up))
-                                }
-                                IconButton(onClick = { move(row, 1) }, enabled = index < others.lastIndex) {
-                                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.settings_move_down))
-                                }
-                            }
-                        }
-                    )
-                }
-            })
+            ) { RowTabs(row, index) })
         }
         dock?.let { row ->
             val here = isHome || showsDock.value
@@ -270,15 +319,17 @@ fun SettingsHomeStackScreen(
             ) {
                 StackShowSwitch(stringResource(R.string.stack_show), row.enabled, { dockEdit.value = row.copy(enabled = it).edit() })
                 StackDimmed(!row.enabled) {
-                    SettingsPreferenceGroup {
-                        LinkRow(stringResource(R.string.settings_dock_elements_title), null, "settings/pages/$pageId/home/layout/dock/elements")
-                    }
-                    SettingsPreferenceGroup(title = stringResource(R.string.settings_dock_visibility_label)) {
-                        DockVisibilityMode.entries.forEach { mode ->
-                            RadioPreference(dockVisibilityModeLabel(mode), mode, row.dockVisibilityMode, onSelect = { dockEdit.value = row.copy(dockVisibilityMode = it).edit() })
+                    StackTabs(listOf(
+                        stringResource(R.string.section_content) to { DockContent(homeId, navController, home, row.appearance(), row.cornerRadiusPercent) },
+                        stringResource(R.string.icons_tab_look) to { RowLook(row) { dockEdit.value = it.edit() } },
+                        stringResource(R.string.settings_dock_visibility_label) to {
+                            SettingsPreferenceGroup {
+                                DockVisibilityMode.entries.forEach { mode ->
+                                    RadioPreference(dockVisibilityModeLabel(mode), mode, row.dockVisibilityMode, onSelect = { dockEdit.value = row.copy(dockVisibilityMode = it).edit() })
+                                }
+                            }
                         }
-                    }
-                    RowLook(row) { dockEdit.value = it.edit() }
+                    ), start = tabFor("dock"))
                 }
             })
         }
@@ -300,7 +351,7 @@ fun SettingsHomeStackScreen(
                 pageId = pageId,
                 page = page,
                 dark = dark,
-                rows = others,
+                rows = others.map { drafted(it) },
                 panel = panel?.takeIf { state == PANEL },
                 dock = dock
             )

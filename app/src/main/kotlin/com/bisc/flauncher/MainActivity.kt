@@ -32,8 +32,6 @@ import com.bisc.flauncher.ui.settings.SettingsGesturesScreen
 import com.bisc.flauncher.ui.settings.SettingsListScreen
 import com.bisc.flauncher.ui.settings.SettingsPageIconScreen
 import com.bisc.flauncher.ui.settings.SettingsPagesScreen
-import com.bisc.flauncher.ui.settings.SettingsDockElementsScreen
-import com.bisc.flauncher.ui.settings.SettingsPanelElementsScreen
 import com.bisc.flauncher.ui.settings.SettingsSearchFullScreen
 import com.bisc.flauncher.ui.settings.SettingsViewModel
 import com.bisc.flauncher.ui.settings.SettingsWidgetRowEditScreen
@@ -450,7 +448,7 @@ class MainActivity : ComponentActivity() {
                             arguments = listOf(navArgument("pageId") { type = NavType.LongType })
                         ) { backStackEntry ->
                             val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
-                            SettingsPanelElementsScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() })
+                            com.bisc.flauncher.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "panel")
                         }
                         settingsComposable(
                             "settings/pages/{pageId}/home/layout/dock",
@@ -478,7 +476,7 @@ class MainActivity : ComponentActivity() {
                             arguments = listOf(navArgument("pageId") { type = NavType.LongType })
                         ) { backStackEntry ->
                             val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
-                            SettingsDockElementsScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() })
+                            com.bisc.flauncher.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "dock")
                         }
                         settingsComposable(
                             "settings/pages/{pageId}/icon",

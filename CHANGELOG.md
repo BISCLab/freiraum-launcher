@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Pages: a row is edited right in the stack, in tabs. An element box has Contents, Form, Look and Row; a widget has Size, Look, Widget (clock, weather, music, categories, paging) and Row. No page of its own opens any more
+- The Panel has the tabs Contents and Look, the Dock Contents, Look and Visibility, right in the stack
+- Rows are a draft like everything else: the replica shows every change at once, and Save writes them together with their order
+
 - Every page of the carousel is a card stack like the start page: the page built from its rows, the start page's Panel and Dock with "On this page", name and symbol, and removing the page in ⓪
 - "Add row" sits right in the stack, on every page; the separate pages to arrange Home's rows and a page's look are gone
 

@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.size
@@ -68,12 +69,10 @@ private fun rememberDockRow(pageId: Long, viewModel: HomeViewModel): PageRow? {
     return rowsByPage[pageId]?.find { it.type == PageRowType.SEARCH_BAR }
 }
 
-/** The Dock's own grid editor - the Dock is a mirrored Panel, so this mirrors
- *  [SettingsPanelElementsScreen] exactly (same "+" preview/chooser, same tap-a-filled-slot-to-remove
- *  instead of a separate reorderable list), just capped at 2 sub-rows instead of 6. */
+/** What the Dock holds, live: tap a slot to work on it, an empty one adds something; its rows and captions. In the Dock's tab of a page's stack. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsDockElementsScreen(pageId: Long, navController: NavController, onBack: () -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
+internal fun ColumnScope.DockContent(pageId: Long, navController: NavController, viewModel: HomeViewModel, lookOverride: com.bisc.flauncher.data.model.ElementAppearance? = null, cornerOverride: Int? = null) {
     val row = rememberDockRow(pageId, viewModel) ?: return
     val rowEntriesByRow by viewModel.rowEntriesByRow.collectAsState()
     val entries = rowEntriesByRow[row.id].orEmpty()
@@ -105,83 +104,75 @@ fun SettingsDockElementsScreen(pageId: Long, navController: NavController, onBac
 
     val (picked, pick) = rememberPickedEntry(entries)
     val slotCount = rowShape.sum()
-    val look = row.appearance()
-    SettingsSubScreen(
-        title = stringResource(R.string.settings_dock_elements_title),
-        navController = navController,
-        onBack = onBack,
-        // The Dock stays in sight while its settings below scroll.
-        header = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                RowLiveStage(look, row.cornerRadiusPercent) { fit ->
-                    com.bisc.flauncher.ui.home.GridEntries(
-                        iconSizeScale = fit(rowShape.maxOrNull() ?: 5),
-                        entries = entries,
-                        columns = 1,
-                        rowColumns = rowShape,
-                        fixedSlots = true,
-                        folders = folders,
-                        folderItemsByFolder = folderItemsByFolder,
-                        savedMapTargets = savedMapTargets,
-                        pinnedWebsites = pinnedWebsites,
-                        pages = allPages,
-                        loadIcon = viewModel::loadIcon,
-                        loadPackIcon = viewModel::loadPackIcon,
-                        resolveLabel = viewModel::resolveLabel,
-                        onFolderClick = {},
-                        onShortcutClick = {},
-                        onOpenPageLink = { _, _ -> },
-                        pinnedContacts = pinnedContacts,
-                        loadContactPhoto = viewModel::loadContactPhoto,
-                        onContactClick = {},
-                        actionButtons = actionButtons,
-                        onActionButtonClick = {},
-                        showLabels = row.showLabels,
-                        labelColor = com.bisc.flauncher.ui.home.dock.resolveElementColors(look).contentColor,
-                        onAddEmptySlot = { slot -> pick(null); viewModel.reserveRowSlot(row.id, slot); showAddChooser = true },
-                        onEditEntry = { entry -> pick(entry) },
-                        selectedEntryId = picked?.id,
-                        rowGap = 8.dp
-                    )
-                }
-                picked?.let { entry ->
-                    RowEntrySelectionBar(
-                        title = com.bisc.flauncher.ui.home.entryLabel(entry, folders, savedMapTargets, pinnedWebsites, allPages, pinnedContacts, viewModel::resolveLabel, actionButtons),
-                        canMoveBack = entry.orderIndex > 0,
-                        canMoveOn = entry.orderIndex < slotCount - 1,
-                        onMove = { delta -> viewModel.moveRowEntry(entry, delta, entries, fixedSlots = true, slotCount = slotCount) },
-                        onOpenSettings = entrySettingsRoute(entry)?.let { route -> { navController.navigate(route) } },
-                        onRemove = { viewModel.removeRowEntry(entry); pick(null) },
-                        onClose = { pick(null) }
-                    )
-                }
-            }
-        }
-    ) {
-        if (picked == null) {
-            Text(
-                stringResource(R.string.settings_live_editor_hint),
-                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp)
+    // The look as drafted in the stack, else as stored.
+    val look = lookOverride ?: row.appearance()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        RowLiveStage(look, cornerOverride ?: row.cornerRadiusPercent) { fit ->
+            com.bisc.flauncher.ui.home.GridEntries(
+                iconSizeScale = fit(rowShape.maxOrNull() ?: 5),
+                entries = entries,
+                columns = 1,
+                rowColumns = rowShape,
+                fixedSlots = true,
+                folders = folders,
+                folderItemsByFolder = folderItemsByFolder,
+                savedMapTargets = savedMapTargets,
+                pinnedWebsites = pinnedWebsites,
+                pages = allPages,
+                loadIcon = viewModel::loadIcon,
+                loadPackIcon = viewModel::loadPackIcon,
+                resolveLabel = viewModel::resolveLabel,
+                onFolderClick = {},
+                onShortcutClick = {},
+                onOpenPageLink = { _, _ -> },
+                pinnedContacts = pinnedContacts,
+                loadContactPhoto = viewModel::loadContactPhoto,
+                onContactClick = {},
+                actionButtons = actionButtons,
+                onActionButtonClick = {},
+                showLabels = row.showLabels,
+                labelColor = com.bisc.flauncher.ui.home.dock.resolveElementColors(look).contentColor,
+                onAddEmptySlot = { slot -> pick(null); viewModel.reserveRowSlot(row.id, slot); showAddChooser = true },
+                onEditEntry = { entry -> pick(entry) },
+                selectedEntryId = picked?.id,
+                rowGap = 8.dp
             )
         }
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_panel_rows_label)) {
-            FolderRowsEditor(
-                rowShape = rowShape,
-                maxColumns = 5,
-                onChange = { viewModel.setDockRowColumns(row, it) },
-                maxRows = 2,
-                newRowColumns = 5
+        picked?.let { entry ->
+            RowEntrySelectionBar(
+                title = com.bisc.flauncher.ui.home.entryLabel(entry, folders, savedMapTargets, pinnedWebsites, allPages, pinnedContacts, viewModel::resolveLabel, actionButtons),
+                canMoveBack = entry.orderIndex > 0,
+                canMoveOn = entry.orderIndex < slotCount - 1,
+                onMove = { delta -> viewModel.moveRowEntry(entry, delta, entries, fixedSlots = true, slotCount = slotCount) },
+                onOpenSettings = entrySettingsRoute(entry)?.let { route -> { navController.navigate(route) } },
+                onRemove = { viewModel.removeRowEntry(entry); pick(null) },
+                onClose = { pick(null) }
             )
         }
-        CaptionsSection(
-            showLabels = row.showLabels,
-            onShowLabelsChange = { viewModel.setRowShowLabels(row, it) },
-            appearance = row.appearance(),
-            onAppearanceChange = { viewModel.setRowAppearance(row, it) }
+    }
+    if (picked == null) {
+        Text(
+            stringResource(R.string.settings_live_editor_hint),
+            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp)
         )
     }
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_panel_rows_label)) {
+        FolderRowsEditor(
+            rowShape = rowShape,
+            maxColumns = 5,
+            onChange = { viewModel.setDockRowColumns(row, it) },
+            maxRows = 2,
+            newRowColumns = 5
+        )
+    }
+    CaptionsSection(
+        showLabels = row.showLabels,
+        onShowLabelsChange = { viewModel.setRowShowLabels(row, it) },
+        appearance = row.appearance(),
+        onAppearanceChange = { viewModel.setRowAppearance(row, it) }
+    )
 
     if (showAddChooser) {
         AddElementChooserSheet(
