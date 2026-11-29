@@ -541,6 +541,10 @@ fun HomeScreen(
             }
         }
 
+        // What stands in for the Dock is drawn over the page like the Dock, never under a page's widget.
+        if (homeDockRow != null && !(homeDockRow.enabled && currentPageId !in withoutDockPanel.first) && !(folderOpen && folderHideDock)) {
+            HomeDockStandInLayer(viewModel, homeDockRow, currentPageId, { pageContentAlpha })
+        }
         if (homeDockRow != null && homeDockRow.enabled && currentPageId !in withoutDockPanel.first && !(folderOpen && folderHideDock)) {
             HomeDockLayer(viewModel, homeDockRow, dockExpanded, dockCanCollapse, { dockExpanded = false }, onOpenPageLink, onActionButtonClick, iconSizeScale)
         }
@@ -1582,22 +1586,6 @@ private fun HomePageContent(
             unitsPerColumn = ((rowUnitCounts[page.id] ?: 0) + 1) / 2,
             modifier = contentModifier.graphicsLayer { alpha = pageContentAlpha() }
         )
-        if (keptDock != null && standIn != com.bisc.flauncher.data.model.DockStandIn.NONE) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(bottom = dockStandInBottom(keptDock, navigationBar)),
-                contentAlignment = Alignment.BottomCenter
-            ) {
-                DockStandInBar(
-                    standIn = standIn,
-                    viewModel = viewModel,
-                    onSearch = viewModel::openSearch,
-                    modifier = Modifier
-                        .widthIn(max = com.bisc.flauncher.ui.MaxContentWidth)
-                        .padding(horizontal = DockDimens.horizontalMargin)
-                        .graphicsLayer { alpha = pageContentAlpha() }
-                )
-            }
-        }
     }
 }
 
@@ -1704,4 +1692,30 @@ private fun HideKeyboardWithSearch(searchOpen: Boolean) {
             focusManager.clearFocus(force = true)
         }
     }
+}
+
+/** A search field or an empty row where the Dock would be, on a page without the Dock: one row gap
+ *  below the rows, as wide as them, over the page like the Dock itself. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.HomeDockStandInLayer(
+    viewModel: HomeViewModel,
+    dock: com.bisc.flauncher.data.model.PageRow,
+    pageId: Long,
+    pageContentAlpha: () -> Float
+) {
+    val standIns by viewModel.pageDockStandIns.collectAsState()
+    val standIn = standIns[pageId] ?: com.bisc.flauncher.data.model.DockStandIn.NONE
+    if (standIn == com.bisc.flauncher.data.model.DockStandIn.NONE) return
+    val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    DockStandInBar(
+        standIn = standIn,
+        viewModel = viewModel,
+        onSearch = viewModel::openSearch,
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .padding(bottom = dockStandInBottom(dock, navigationBar))
+            .widthIn(max = com.bisc.flauncher.ui.MaxContentWidth)
+            .padding(horizontal = DockDimens.horizontalMargin)
+            .graphicsLayer { alpha = pageContentAlpha() }
+    )
 }

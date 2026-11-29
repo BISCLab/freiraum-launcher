@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Search field or empty row instead of the Dock: drawn over the page like the Dock, so a page's app widget can no longer hide it
+
 - Start page: switching the Dock off there only takes it off the start page, like on every other page
 
 - Card stacks: "Add" sits in the list below the parts there are, on pages "Add row" right below the last row; it is no longer in the options
