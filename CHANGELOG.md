@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Card stacks: a zoom below the replica (1x, 2x, 3x) enlarges it around the chosen part; a finger moves the view, numbers and taps work as before
+
 - Card stacks: the background buttons sit below the replica, so "Normal" and "Panel open" keep their room on top; numbers that would lie on each other move aside
 
 - Pages without the Dock (switched off, or left out on that page) keep their 5 rows, the rows and the gaps between them grown together to fill the page; pages with the Dock stay as they are

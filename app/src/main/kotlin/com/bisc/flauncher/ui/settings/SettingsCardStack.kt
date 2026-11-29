@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.gestures.detectDragGestures
 import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.layout.Spacer
@@ -146,6 +147,9 @@ class StackDraft : ViewModel() {
 
     /** The replica's backdrop; only for looking, never saved. */
     var backdrop by mutableStateOf(ReplicaBackdrop.PAGE)
+
+    /** How much the replica is enlarged: 1, 2 or 3; only for looking, never saved. */
+    var zoom by mutableStateOf(1)
     private val savers = HashMap<String, (Any?) -> Unit>()
     private val together = LinkedHashMap<String, () -> Unit>()
 
@@ -469,6 +473,36 @@ private fun CardStrip(card: StackCard, selected: StackElement, onOpen: (StackCar
     }
 }
 
+/** 1x, 2x, 3x: how much the replica is enlarged around the chosen part. */
+@Composable
+private fun ZoomSwitch(current: Int, onChange: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        listOf(1, 2, 3).forEach { value ->
+            val chosen = value == current
+            val label = stringResource(R.string.replica_zoom, value)
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                    .clickable(onClick = { onChange(value) })
+                    .semantics { contentDescription = label; role = Role.RadioButton; selected = chosen },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    "$value×",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
 /** Four small buttons for what the replica stands on: the page, light, dark, the phone's mode. */
 @Composable
 private fun BackdropSwitch(current: ReplicaBackdrop, onChange: (ReplicaBackdrop) -> Unit) {
@@ -570,11 +604,15 @@ private fun ScreenCard(
             selected = selected,
             markers = markers,
             onChoose = onChoose,
+            zoom = draft.zoom,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             content = replica
         )
-        // What the replica stands on, below it, so the states above keep their room.
-        BackdropSwitch(draft.backdrop) { draft.backdrop = it }
+        // What the replica stands on and how near, below it, so the states above keep their room.
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            BackdropSwitch(draft.backdrop) { draft.backdrop = it }
+            ZoomSwitch(draft.zoom) { draft.zoom = it }
+        }
     }
 }
 
@@ -590,6 +628,7 @@ private fun Replica(
     selected: StackElement,
     markers: StackMarkers,
     onChoose: (StackElement) -> Unit,
+    zoom: Int,
     modifier: Modifier,
     content: @Composable () -> Unit
 ) {
@@ -607,6 +646,22 @@ private fun Replica(
         val selectedColor = stackNumberColor(selected.number)
         val outline = MaterialTheme.colorScheme.outline
         val density = LocalDensity.current
+        // Enlarged around a point of the page (in the page's own pixels): the chosen part, moved by a finger.
+        val eff = scale * zoom
+        val fullWpx = with(density) { screenW.toPx() }
+        val fullHpx = with(density) { screenH.toPx() }
+        val wPx = with(density) { w.toPx() }
+        val hPx = with(density) { h.toPx() }
+        val last = remember { floatArrayOf(0f, 0f, 1f) }
+        var focus by remember { mutableStateOf(Offset(fullWpx / 2, fullHpx / 2)) }
+        LaunchedEffect(selected.id, zoom) {
+            val r = markers.bounds[selected.id]
+            focus = if (r != null && selected !== page) Offset((r.center.x - last[0]) / last[2], (r.center.y - last[1]) / last[2])
+            else Offset(fullWpx / 2, fullHpx / 2)
+        }
+        val tx = if (zoom == 1) 0f else (wPx / 2 - focus.x * eff).coerceIn(wPx - fullWpx * eff, 0f)
+        val ty = if (zoom == 1) 0f else (hPx / 2 - focus.y * eff).coerceIn(hPx - fullHpx * eff, 0f)
+        last[0] = tx; last[1] = ty; last[2] = eff
         Box(
             modifier = Modifier
                 .size(w, h)
@@ -628,7 +683,8 @@ private fun Replica(
                     layout(with(density) { w.roundToPx() }, with(density) { h.roundToPx() }) {
                         placeables.forEach {
                             it.placeWithLayer(0, 0) {
-                                scaleX = scale; scaleY = scale
+                                scaleX = eff; scaleY = eff
+                                translationX = tx; translationY = ty
                                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
                             }
                         }
@@ -652,6 +708,16 @@ private fun Replica(
                             drawRoundRect(selectedColor, Offset(r.left - pad, r.top - pad), androidx.compose.ui.geometry.Size(r.width + 2 * pad, r.height + 2 * pad), CornerRadius(8.dp.toPx()), style = Stroke(2.dp.toPx()))
                         }
                     }
+                    // Enlarged, a finger moves the view.
+                    .pointerInput(zoom) {
+                        if (zoom > 1) detectDragGestures { change, drag ->
+                            change.consume()
+                            focus = Offset(
+                                (focus.x - drag.x / eff).coerceIn(0f, fullWpx),
+                                (focus.y - drag.y / eff).coerceIn(0f, fullHpx)
+                            )
+                        }
+                    }
                     // Lies over the page, so no touch reaches it: a tap chooses a part.
                     .pointerInput(elements) {
                         detectTapGestures { at ->
@@ -671,6 +737,8 @@ private fun Replica(
             elements.forEach { e ->
                 val at = if (e === page) Offset(with(density) { w.toPx() } - half, half)
                 else markers.bounds[e.id]?.let { r -> Offset(r.left + r.width * e.anchor.x, r.top + r.height * e.anchor.y) } ?: return@forEach
+                // Enlarged, a part out of view has no number.
+                if (e !== page && markers.bounds[e.id]?.let { r -> r.right < 0f || r.left > wPx || r.bottom < 0f || r.top > hPx } == true) return@forEach
                 var x = (at.x - half).coerceIn(-half, with(density) { w.toPx() } - half)
                 var y = (at.y - half).coerceIn(-half, with(density) { h.toPx() } - half)
                 // Where a number would cover one already there, it moves left, and down when there is no room.
