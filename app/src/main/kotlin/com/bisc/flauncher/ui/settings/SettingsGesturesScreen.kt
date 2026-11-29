@@ -1,10 +1,10 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
-import com.bisc.flauncher.ui.stackElement
 import android.content.ComponentName
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,9 +62,9 @@ import com.bisc.flauncher.ui.home.dock.PagePickerSheet
 import com.bisc.flauncher.ui.home.dock.ShortcutSourceAppSheet
 
 /**
- * The gestures as a card stack: the start page with every gesture where it happens, numbered;
- * ⓪ the start page, then one part per gesture with what it does. A gesture the Dock or the Panel
- * takes is shown faint with the reason. Everything is a draft until Save.
+ * The gestures as a card stack that opens on the list: one part per gesture with what it does, and
+ * the screen showing a hand doing the chosen gesture. A gesture the Dock or the Panel takes says so
+ * and links to it. Everything is a draft until Save.
  */
 @Composable
 fun SettingsGesturesScreen(navController: NavController, onBack: () -> Unit, startElement: String? = null, viewModel: SettingsViewModel = hiltViewModel()) {
@@ -87,13 +87,17 @@ fun SettingsGesturesScreen(navController: NavController, onBack: () -> Unit, sta
     val actions = HomeGesture.entries.associateWith { g ->
         stack.field("g_${g.name}", saved[g] ?: GestureAction.NONE) { viewModel.setGestureAction(g, it) }
     }
-    val dockReason = stringResource(R.string.settings_gesture_locked_by_dock)
-    val panelReason = stringResource(R.string.settings_gesture_locked_by_panel)
-    fun locked(g: HomeGesture): String? = when {
-        g == HomeGesture.SWIPE_UP && homeDockRow?.enabled == true && homeDockRow?.dockVisibilityMode == DockVisibilityMode.MANUAL -> dockReason
-        g == HomeGesture.SWIPE_DOWN && homePanelRow?.enabled == true -> panelReason
+    val pages by home.pages.collectAsState()
+    val homeId = pages.find { it.isHome }?.id ?: -1L
+    fun locked(g: HomeGesture): TakenBy? = when {
+        g == HomeGesture.SWIPE_UP && homeDockRow?.enabled == true && homeDockRow?.dockVisibilityMode == DockVisibilityMode.MANUAL -> TakenBy.DOCK
+        g == HomeGesture.SWIPE_DOWN && homePanelRow?.enabled == true -> TakenBy.PANEL
         else -> null
     }
+    val takenSummary = mapOf(
+        TakenBy.DOCK to stringResource(R.string.gesture_opens_dock),
+        TakenBy.PANEL to stringResource(R.string.gesture_opens_panel)
+    )
     fun pick(g: HomeGesture, type: GestureActionType) {
         when (type) {
             GestureActionType.APP -> pickingAppFor = g
@@ -103,62 +107,49 @@ fun SettingsGesturesScreen(navController: NavController, onBack: () -> Unit, sta
             else -> actions.getValue(g).value = GestureAction(type)
         }
     }
-    val summaries = HomeGesture.entries.associateWith { g -> gestureActionSummary(actions.getValue(g).value, allPages, labeledApps) }
+    val summaries = HomeGesture.entries.associateWith { g -> locked(g)?.let(takenSummary::getValue) ?: gestureActionSummary(actions.getValue(g).value, allPages, labeledApps) }
 
-    val elements = buildList {
-        add(StackElement(
-            id = "page", number = 0,
-            title = stringResource(R.string.settings_pages_home),
-            summary = stringResource(R.string.gestures_page_summary)
+    val elements = HomeGesture.entries.mapIndexed { i, g ->
+        val taken = locked(g)
+        val field = actions.getValue(g)
+        StackElement(
+            id = "g_${g.name}", number = i + 1,
+            title = gestureLabel(g),
+            summary = summaries.getValue(g),
+            draftKeys = listOf("g_${g.name}")
         ) {
-            PartIntro(stringResource(R.string.gestures_intro))
-            SettingsPreferenceGroup {
-                SettingsPreference(
-                    icon = null,
-                    title = stringResource(R.string.settings_section_pages),
-                    summary = stringResource(R.string.gestures_pages_link),
-                    onClick = { navController.navigate("settings/pages") },
-                    trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
-                )
-            }
-        })
-        HomeGesture.entries.forEachIndexed { i, g ->
-            val reason = locked(g)
-            val field = actions.getValue(g)
-            add(StackElement(
-                id = "g_${g.name}", number = i + 1,
-                title = gestureLabel(g),
-                summary = reason ?: summaries.getValue(g),
-                shown = reason == null,
-                draftKeys = listOf("g_${g.name}"),
-                anchor = Offset(0.5f, 0f)
-            ) {
-                if (reason != null) PartIntro(reason)
-                StackDimmed(reason != null) {
-                    SettingsPreferenceGroup(title = stringResource(R.string.settings_gesture_action_title)) {
-                        GestureActionType.entries.forEach { type ->
-                            RadioPreference(gestureActionTypeLabel(type), type, field.value.type, onSelect = { if (reason == null) pick(g, it) })
-                        }
-                    }
-                    val type = field.value.type
-                    if (type == GestureActionType.APP || type == GestureActionType.PAGE || type == GestureActionType.CATEGORY || type == GestureActionType.SHORTCUT) {
-                        SettingsPreferenceGroup {
-                            SettingsPreference(
-                                icon = null,
-                                title = summaries.getValue(g),
-                                summary = stringResource(R.string.gestures_change_target),
-                                onClick = { if (reason == null) pick(g, type) },
-                                trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
-                            )
-                        }
+            if (taken != null) {
+                PartIntro(stringResource(if (taken == TakenBy.PANEL) R.string.gesture_taken_panel else R.string.gesture_taken_dock))
+                SettingsPreferenceGroup {
+                    SettingsPreference(
+                        icon = null,
+                        title = stringResource(if (taken == TakenBy.PANEL) R.string.stack_set_up_panel else R.string.stack_set_up_dock),
+                        onClick = { navController.navigate(if (taken == TakenBy.PANEL) "settings/pages/$homeId/home/panel" else "settings/pages/$homeId/home/layout/dock") },
+                        trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+                    )
+                }
+            } else {
+                SettingsPreferenceGroup(title = stringResource(R.string.settings_gesture_action_title)) {
+                    GestureActionType.entries.forEach { type ->
+                        RadioPreference(gestureActionTypeLabel(type), type, field.value.type, onSelect = { pick(g, it) })
                     }
                 }
-            })
+                val type = field.value.type
+                if (type == GestureActionType.APP || type == GestureActionType.PAGE || type == GestureActionType.CATEGORY || type == GestureActionType.SHORTCUT) {
+                    SettingsPreferenceGroup {
+                        SettingsPreference(
+                            icon = null,
+                            title = summaries.getValue(g),
+                            summary = stringResource(R.string.gestures_change_target),
+                            onClick = { pick(g, type) },
+                            trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+                        )
+                    }
+                }
+            }
         }
     }
 
-    val pages by home.pages.collectAsState()
-    val homeId = pages.find { it.isHome }?.id ?: -1L
     val global by home.globalBackground.collectAsState()
     val background by remember(homeId) { home.pageBackgroundConfig(homeId) }.collectAsState(initial = global)
     val dark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(com.bisc.flauncher.data.model.ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE), stack.shownBackground(background))
@@ -169,38 +160,30 @@ fun SettingsGesturesScreen(navController: NavController, onBack: () -> Unit, sta
             onBack = onBack,
             draft = stack,
             elements = elements,
-            startElement = startElement
+            startElement = startElement,
+            firstCard = StackCard.ELEMENTS,
+            listName = stringResource(R.string.settings_section_gestures),
+            zoomable = false,
+            listHeader = {
+                Text(
+                    stringResource(R.string.gestures_intro),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                )
+            }
         ) { _, _ ->
             val ink = if (dark) Color.White else Color.Black
             val statusTop = replicaStatusHeight()
+            val selectedId = LocalStackSelected.current
+            val gesture = HomeGesture.entries.find { "g_${it.name}" == selectedId } ?: HomeGesture.entries.first()
             Box(Modifier.fillMaxSize()) {
                 com.bisc.flauncher.ui.home.dock.BackgroundFill(stack.shownBackground(background), Modifier.fillMaxSize())
-                // Where each gesture happens: down at the top, taps and pinch in the middle, up at the bottom;
-                // one finger on the left, two on the right.
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, top = statusTop + 24.dp, bottom = 48.dp),
-                    verticalArrangement = Arrangement.SpaceBetween
-                ) {
-                    @Composable
-                    fun Zone(g: HomeGesture, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
-                        GestureZone(g, icon, summaries.getValue(g), ink, modifier.stackElement("g_${g.name}"))
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Zone(HomeGesture.SWIPE_DOWN, Icons.Filled.ArrowDownward, Modifier.weight(1f))
-                        Zone(HomeGesture.TWO_FINGER_SWIPE_DOWN, Icons.Filled.SwipeDown, Modifier.weight(1f))
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Zone(HomeGesture.DOUBLE_TAP, Icons.Filled.TouchApp, Modifier.fillMaxWidth())
-                            Zone(HomeGesture.LONG_PRESS, Icons.Filled.Timer, Modifier.fillMaxWidth())
-                        }
-                        Zone(HomeGesture.PINCH_IN, Icons.Filled.Pinch, Modifier.weight(1f))
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Zone(HomeGesture.SWIPE_UP, Icons.Filled.ArrowUpward, Modifier.weight(1f))
-                        Zone(HomeGesture.TWO_FINGER_SWIPE_UP, Icons.Filled.SwipeUp, Modifier.weight(1f))
-                    }
-                }
+                GestureDemo(gesture, ink, Modifier.fillMaxSize().padding(top = statusTop))
+                GestureZone(
+                    gesture, zoneIcon(gesture), summaries.getValue(gesture), ink,
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp).fillMaxWidth(0.7f)
+                )
                 StatusBarSketch(statusTop, ink)
             }
         }
@@ -578,6 +561,116 @@ private fun GestureMarkerChip(
             maxLines = 2,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+    }
+}
+
+/** What holds a gesture so it cannot be set here. */
+private enum class TakenBy { DOCK, PANEL }
+
+private fun zoneIcon(gesture: HomeGesture) = when (gesture) {
+    HomeGesture.LONG_PRESS -> Icons.Filled.Timer
+    HomeGesture.DOUBLE_TAP -> Icons.Filled.TouchApp
+    HomeGesture.SWIPE_UP -> Icons.Filled.ArrowUpward
+    HomeGesture.SWIPE_DOWN -> Icons.Filled.ArrowDownward
+    HomeGesture.TWO_FINGER_SWIPE_UP -> Icons.Filled.SwipeUp
+    HomeGesture.TWO_FINGER_SWIPE_DOWN -> Icons.Filled.SwipeDown
+    HomeGesture.PINCH_IN -> Icons.Filled.Pinch
+}
+
+/** A hand doing [gesture] on the screen, over and over: the fingers' marks, their trails, and the
+ *  hand on the last finger. Stands still halfway when the system asks for no animations. */
+@Composable
+private fun GestureDemo(gesture: HomeGesture, ink: Color, modifier: Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val still = remember {
+        android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
+    val time = remember(gesture) { androidx.compose.animation.core.Animatable(if (still) 0.5f else 0f) }
+    androidx.compose.runtime.LaunchedEffect(gesture, still) {
+        if (still) return@LaunchedEffect
+        while (true) {
+            time.snapTo(0f)
+            time.animateTo(1f, androidx.compose.animation.core.tween(2400, easing = androidx.compose.animation.core.LinearEasing))
+        }
+    }
+    val t = time.value
+    // The move itself runs from 0.15 to 0.75; before it the hand comes in, after it the hand goes.
+    val move = androidx.compose.animation.core.FastOutSlowInEasing.transform(((t - 0.15f) / 0.6f).coerceIn(0f, 1f))
+    val handAlpha = when {
+        t < 0.1f -> t / 0.1f
+        t > 0.85f -> ((1f - t) / 0.15f).coerceAtLeast(0f)
+        else -> 1f
+    }
+    fun lerp(a: Offset, b: Offset, f: Float) = Offset(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f)
+    // Each finger from where it starts to where it ends, as parts of the screen.
+    val paths: List<Pair<Offset, Offset>> = when (gesture) {
+        HomeGesture.SWIPE_DOWN -> listOf(Offset(0.5f, 0.12f) to Offset(0.5f, 0.5f))
+        HomeGesture.SWIPE_UP -> listOf(Offset(0.5f, 0.78f) to Offset(0.5f, 0.4f))
+        HomeGesture.TWO_FINGER_SWIPE_DOWN -> listOf(Offset(0.4f, 0.12f) to Offset(0.4f, 0.5f), Offset(0.6f, 0.12f) to Offset(0.6f, 0.5f))
+        HomeGesture.TWO_FINGER_SWIPE_UP -> listOf(Offset(0.4f, 0.78f) to Offset(0.4f, 0.4f), Offset(0.6f, 0.78f) to Offset(0.6f, 0.4f))
+        HomeGesture.PINCH_IN -> listOf(Offset(0.28f, 0.28f) to Offset(0.44f, 0.42f), Offset(0.72f, 0.62f) to Offset(0.56f, 0.48f))
+        HomeGesture.DOUBLE_TAP, HomeGesture.LONG_PRESS -> listOf(Offset(0.5f, 0.45f) to Offset(0.5f, 0.45f))
+    }
+    val swipe = gesture != HomeGesture.DOUBLE_TAP && gesture != HomeGesture.LONG_PRESS
+    // When the finger is on the glass.
+    val down = when (gesture) {
+        HomeGesture.DOUBLE_TAP -> t in 0.2f..0.32f || t in 0.44f..0.56f
+        HomeGesture.LONG_PRESS -> t in 0.15f..0.8f
+        else -> t in 0.15f..0.75f
+    }
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+        val w = constraints.maxWidth.toFloat()
+        val h = constraints.maxHeight.toFloat()
+        val points = paths.map { (a, b) -> lerp(a, b, move).let { Offset(it.x * w, it.y * h) } }
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            val dot = 22.dp.toPx()
+            paths.forEachIndexed { i, (a, _) ->
+                val from = Offset(a.x * w, a.y * h)
+                val at = points[i]
+                if (swipe && t in 0.15f..0.95f) {
+                    val fade = if (t > 0.75f) 1f - (t - 0.75f) / 0.2f else 1f
+                    drawLine(ink.copy(alpha = 0.3f * fade), from, at, strokeWidth = dot * 1.4f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                }
+                if (down) {
+                    drawCircle(ink.copy(alpha = 0.3f), dot, at)
+                    drawCircle(ink.copy(alpha = 0.8f), dot, at, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+                }
+            }
+            val at = points.last()
+            when (gesture) {
+                HomeGesture.DOUBLE_TAP -> listOf(0.2f, 0.44f).forEach { start ->
+                    // A ring spreading out after each tap.
+                    val f = (t - start) / 0.3f
+                    if (f in 0f..1f) drawCircle(ink.copy(alpha = 0.6f * (1f - f)), dot * (1f + 1.5f * f), at, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+                }
+                HomeGesture.LONG_PRESS -> if (down) {
+                    // A ring filling up while the finger holds.
+                    val r = dot * 1.8f
+                    drawArc(
+                        ink.copy(alpha = 0.85f), -90f, 360f * ((t - 0.15f) / 0.65f), false,
+                        topLeft = Offset(at.x - r, at.y - r), size = androidx.compose.ui.geometry.Size(r * 2, r * 2),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                    )
+                }
+                else -> {}
+            }
+        }
+        // The hand, its fingertip on the last finger's mark; it lifts a little between touches.
+        val hand = 96.dp
+        val handPx = with(androidx.compose.ui.platform.LocalDensity.current) { hand.toPx() }
+        val lift = if (down) 0f else handPx * 0.08f
+        Icon(
+            Icons.Filled.TouchApp,
+            contentDescription = null,
+            tint = ink,
+            modifier = Modifier
+                .size(hand)
+                .graphicsLayer {
+                    translationX = points.last().x - handPx * 0.48f
+                    translationY = points.last().y - handPx * 0.31f + lift
+                    alpha = handAlpha
+                }
         )
     }
 }

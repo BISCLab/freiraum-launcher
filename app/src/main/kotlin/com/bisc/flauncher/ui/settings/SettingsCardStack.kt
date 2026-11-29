@@ -272,6 +272,10 @@ fun SettingsCardStackScreen(
     firstCard: StackCard = StackCard.SCREEN,
     /** On top of the list: a search, a way to make a new one. */
     listHeader: (@Composable () -> Unit)? = null,
+    /** The list card's name when its parts are not elements, e.g. "Gestures". */
+    listName: String? = null,
+    /** Whether the replica shows the parts, numbered and zoomable; off where it only shows the chosen one. */
+    zoomable: Boolean = true,
     replica: @Composable (state: String?, markers: StackMarkers) -> Unit
 ) {
     var card by rememberSaveable { mutableStateOf(if (startElement != null) StackCard.ADJUST else firstCard) }
@@ -297,6 +301,7 @@ fun SettingsCardStackScreen(
     }
 
     SettingsSubScreen(title = title, navController = navController, onBack = onBack, onSave = draft::save, dirty = draft.dirty, scrollable = false) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalListName provides listName) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val columns = when {
                 maxWidth >= 840.dp -> 3
@@ -320,6 +325,7 @@ fun SettingsCardStackScreen(
                     onState = { stateId = it },
                     markers = markers,
                     onChoose = choose,
+                    zoomable = zoomable,
                     replica = { androidx.compose.runtime.CompositionLocalProvider(LocalStackSelected provides selected.id) { replica(stateId, markers) } }
                 )
             }
@@ -357,8 +363,11 @@ fun SettingsCardStackScreen(
                 )
             }
         }
+        }
     }
 }
+
+private val LocalListName = androidx.compose.runtime.compositionLocalOf<String?> { null }
 
 /** Whether the system asks for no animations. */
 @Composable
@@ -436,7 +445,7 @@ private fun CardRow(
 @Composable
 private fun cardName(card: StackCard): String = when (card) {
     StackCard.SCREEN -> stringResource(R.string.stack_card_screen)
-    StackCard.ELEMENTS -> stringResource(R.string.stack_card_elements)
+    StackCard.ELEMENTS -> LocalListName.current ?: stringResource(R.string.stack_card_elements)
     StackCard.ADJUST -> stringResource(R.string.stack_card_adjust)
 }
 
@@ -583,6 +592,7 @@ private fun ScreenCard(
     onState: (String?) -> Unit,
     markers: StackMarkers,
     onChoose: (StackElement) -> Unit,
+    zoomable: Boolean,
     replica: @Composable () -> Unit
 ) {
     Column(
@@ -599,19 +609,20 @@ private fun ScreenCard(
             }
         }
         Replica(
-            elements = elements.filter { it.state == null || it.state == stateId },
+            // Without parts to show, no numbers and no taps.
+            elements = if (zoomable) elements.filter { it.state == null || it.state == stateId } else emptyList(),
             page = elements.first(),
             selected = selected,
             markers = markers,
-            onChoose = onChoose,
-            zoom = draft.zoom,
+            onChoose = if (zoomable) onChoose else { _ -> },
+            zoom = if (zoomable) draft.zoom else 1,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             content = replica
         )
         // What the replica stands on and how near, below it, so the states above keep their room.
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             BackdropSwitch(draft.backdrop) { draft.backdrop = it }
-            ZoomSwitch(draft.zoom) { draft.zoom = it }
+            if (zoomable) ZoomSwitch(draft.zoom) { draft.zoom = it }
         }
     }
 }

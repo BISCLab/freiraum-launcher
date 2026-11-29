@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Gestures: the settings open on the list of gestures, and the screen card shows a hand doing the chosen gesture. Swipe down and swipe up say when they open the Panel or the Dock, with a link to it, instead of "No action"
+
 - Card stack of a page: with the Panel open, the replica hides the page's rows and dims the rest, as on the home screen
 
 ## 0.34.0

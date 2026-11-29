@@ -1257,9 +1257,11 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="pages_open_with_all_gestures">Alle Gesten einstellen</string>
     <string name="pages_open_with_replace">Diese Geste öffnet gerade: %1$s. Soll sie stattdessen %2$s öffnen?</string>
     <string name="pages_open_with_replace_ok">Ersetzen</string>
-    <string name="gestures_page_summary">Wo die Gesten wirken</string>
+    <string name="gesture_opens_panel">Öffnet das Panel</string>
+    <string name="gesture_opens_dock">Klappt das Dock auf und zu</string>
+    <string name="gesture_taken_panel">Diese Geste öffnet das Panel. Schalte das Panel aus, wenn sie etwas anderes tun soll.</string>
+    <string name="gesture_taken_dock">Diese Geste klappt das Dock auf und zu. Stell das Dock auf immer sichtbar, wenn sie etwas anderes tun soll.</string>
     <string name="gestures_intro">Die Gesten wirken auf der Startseite. Tipp auf eine Geste, um festzulegen, was sie tut.</string>
-    <string name="gestures_pages_link">Wie deine Seiten zusammenhängen</string>
     <string name="gestures_change_target">Tippen zum Ändern</string>
     <string name="pages_way_symbol">Über ein Symbol</string>
     <string name="pages_way_none">Noch kein Weg</string>
