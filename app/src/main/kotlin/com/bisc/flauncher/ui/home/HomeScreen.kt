@@ -142,10 +142,7 @@ fun HomeScreen(
     val openFolderPath by viewModel.openFolderPath.collectAsState()
     val folderOpen = openFolderPath.isNotEmpty()
     val folderHideStatusBar by viewModel.folderHideStatusBar.collectAsState()
-    val iconShape by viewModel.iconShape.collectAsState()
     val iconSizeScale by viewModel.iconSizeScale.collectAsState()
-    val chargingAnimationEnabled by viewModel.chargingAnimationEnabled.collectAsState()
-    val chargingAnimationColor by viewModel.chargingAnimationColor.collectAsState()
     val searchAppearance by viewModel.searchAppearance.collectAsState()
     val searchBackground by viewModel.searchBackground.collectAsState()
     val appListAccentColor by viewModel.appListAccentColor.collectAsState()
@@ -282,11 +279,6 @@ fun HomeScreen(
         onDispose { controller?.isAppearanceLightStatusBars = !appThemeDark }
     }
     var contactActionsFor by remember { mutableStateOf<com.bisc.flauncher.data.model.ContactInfo?>(null) }
-    var editingNote by remember { mutableStateOf<Note?>(null) }
-    var showNoteEditor by remember { mutableStateOf(false) }
-    var showAddMapTargetDialog by remember { mutableStateOf(false) }
-    var showAddWebsiteDialog by remember { mutableStateOf(false) }
-    var showFolderCreator by remember { mutableStateOf(false) }
     val welcomePending by viewModel.welcomePending.collectAsState()
 
     // See the background-crossfade layer below for why this exists: a stable, append-only cache instead
@@ -576,7 +568,6 @@ fun HomeScreen(
                             onOpenPageLink = onOpenPageLink,
                             openPageById = openPageById,
                             openSettingsFromGesture = openSettingsFromGesture,
-                            iconShape = iconShape,
                             iconSizeScale = iconSizeScale
                         )
                     }
@@ -613,7 +604,7 @@ fun HomeScreen(
         }
 
         // Charging animation above the pages, below overlays and dock.
-        ChargingGlow(enabled = chargingAnimationEnabled, color = Color(chargingAnimationColor))
+        HomeChargingGlow(viewModel)
 
         HomePanelLayer(
             viewModel = viewModel,
@@ -862,38 +853,8 @@ fun HomeScreen(
         )
     }
 
-    if (showNoteEditor) {
-        NoteEditorDialog(
-            note = editingNote,
-            onSave = { note, onSaved -> viewModel.saveNote(note, onSaved) },
-            onDelete = { note ->
-                viewModel.deleteNote(note)
-                showNoteEditor = false
-                viewModel.closeOverview()
-            },
-            onDismiss = { showNoteEditor = false }
-        )
-    }
 
-    if (showAddMapTargetDialog) {
-        AddMapTargetDialog(
-            onSave = { label, lat, lon, address ->
-                viewModel.addMapTarget(label, lat, lon, address)
-                showAddMapTargetDialog = false
-            },
-            onDismiss = { showAddMapTargetDialog = false }
-        )
-    }
 
-    if (showAddWebsiteDialog) {
-        AddWebsiteDialog(
-            onSave = { label, url ->
-                viewModel.addWebsite(label, url)
-                showAddWebsiteDialog = false
-            },
-            onDismiss = { showAddWebsiteDialog = false }
-        )
-    }
 
 
     HomePickers(viewModel)
@@ -904,17 +865,6 @@ fun HomeScreen(
         }
     }
 
-    if (showFolderCreator) {
-        FolderCreatorSheet(
-            apps = viewModel.labeledApps.collectAsState().value,
-            loadIcon = viewModel::loadIcon,
-            onCreate = { name, apps ->
-                viewModel.createStandaloneFolder(name, apps)
-                showFolderCreator = false
-            },
-            onDismiss = { showFolderCreator = false }
-        )
-    }
 
 
 
@@ -1556,10 +1506,10 @@ private fun HomePageContent(
     onOpenPageLink: (Long, com.bisc.flauncher.data.model.LauncherPageKind) -> Unit,
     openPageById: (Long) -> Unit,
     openSettingsFromGesture: () -> Unit,
-    iconShape: com.bisc.flauncher.data.settings.IconShape,
     iconSizeScale: Float
 ) {
     val context = LocalContext.current
+    val iconShape by viewModel.iconShape.collectAsState()
     val rowsByPage by viewModel.rowsByPage.collectAsState()
     val rowEntriesByRow by viewModel.rowEntriesByRow.collectAsState()
     val folders by viewModel.folders.collectAsState()
@@ -1702,4 +1652,13 @@ private fun HomePickers(viewModel: HomeViewModel) {
             onDismiss = viewModel::dismissShortcutPicker
         )
     }
+}
+
+/** The glow while charging, with its own settings. Kept out of [HomeScreen] so that one stays small
+ *  enough for Android to load. */
+@Composable
+private fun HomeChargingGlow(viewModel: HomeViewModel) {
+    val enabled by viewModel.chargingAnimationEnabled.collectAsState()
+    val color by viewModel.chargingAnimationColor.collectAsState()
+    ChargingGlow(enabled = enabled, color = Color(color))
 }
