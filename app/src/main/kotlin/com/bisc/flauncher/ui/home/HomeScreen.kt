@@ -133,48 +133,25 @@ fun HomeScreen(
     // list), which is why those two always fell back to the generic "unknown page" glyph otherwise.
     val allPages by viewModel.allPages.collectAsState()
     val rowsByPage by viewModel.rowsByPage.collectAsState()
-    val browsableApps by viewModel.browsableApps.collectAsState()
-    val appOverviewHandedness by viewModel.appOverviewHandedness.collectAsState()
     val isPanelOpen by viewModel.isPanelOpen.collectAsState()
     val searchOpen by viewModel.searchOpen.collectAsState()
     val appListOpen by viewModel.appListOpen.collectAsState()
     val appOverviewPageId by viewModel.appOverviewPageId.collectAsState()
     val appOverviewBackground by remember(appOverviewPageId) { viewModel.pageBackgroundConfig(appOverviewPageId ?: -1L) }
         .collectAsState(initial = BackgroundConfig())
-    val folders by viewModel.folders.collectAsState()
-    val folderItemsByFolder by viewModel.folderItemsByFolder.collectAsState()
     val openFolderPath by viewModel.openFolderPath.collectAsState()
     val folderOpen = openFolderPath.isNotEmpty()
     val folderHideStatusBar by viewModel.folderHideStatusBar.collectAsState()
-    val contactPickerOpen by viewModel.contactPickerOpen.collectAsState()
-    val contactPickerList by viewModel.contactPickerList.collectAsState()
-    val shortcutAppPickerOpen by viewModel.shortcutAppPickerOpen.collectAsState()
-    val shortcutPickerForApp by viewModel.shortcutPickerForApp.collectAsState()
-    val availableShortcuts by viewModel.availableShortcuts.collectAsState()
     val iconShape by viewModel.iconShape.collectAsState()
     val iconSizeScale by viewModel.iconSizeScale.collectAsState()
-    val railAppearance by viewModel.appListRailAppearance.collectAsState()
     val chargingAnimationEnabled by viewModel.chargingAnimationEnabled.collectAsState()
     val chargingAnimationColor by viewModel.chargingAnimationColor.collectAsState()
     val searchAppearance by viewModel.searchAppearance.collectAsState()
     val searchBackground by viewModel.searchBackground.collectAsState()
-    val appListSearchFieldAppearance by viewModel.appListSearchFieldAppearance.collectAsState()
-    val searchKeyboardCapEnabled by viewModel.searchKeyboardCapEnabled.collectAsState()
-    val searchKeyboardCapColor by viewModel.searchKeyboardCapColor.collectAsState()
-    val searchKeyboardCapCornerRadiusPercent by viewModel.searchKeyboardCapCornerRadiusPercent.collectAsState()
-    val searchKeyboardCapArrow by viewModel.searchKeyboardCapArrow.collectAsState()
-    val appListSearchButtonAppearance by viewModel.appListSearchButtonAppearance.collectAsState()
-    val appListShowSearchButton by viewModel.appListShowSearchButton.collectAsState()
     val appListAccentColor by viewModel.appListAccentColor.collectAsState()
     val folderHideDock by viewModel.folderHideDock.collectAsState()
     val cornerRadiusPercent by viewModel.cornerRadiusPercent.collectAsState()
-    val searchButtonCorner by viewModel.appListSearchButtonCornerPercent.collectAsState()
-    val appListFieldCorner by viewModel.appListFieldCornerPercent.collectAsState()
-    val textSearchFieldCorner by viewModel.searchFieldCornerRadiusPercent.collectAsState()
-    val railCorner by viewModel.alphabetRailCornerPercent.collectAsState()
-    val appListShowAzIndex by viewModel.appListShowAzIndex.collectAsState()
     val searchHideStatusBar by viewModel.searchHideStatusBar.collectAsState()
-    val appListHeaderLetterAppearance by viewModel.appListHeaderLetterAppearance.collectAsState()
     val appGridOpen by viewModel.appGridOpen.collectAsState()
     val categoriesOpen by viewModel.categoriesOpen.collectAsState()
     val categoriesPageLook by viewModel.categoriesPageLook.collectAsState()
@@ -183,11 +160,6 @@ fun HomeScreen(
         .collectAsState(initial = BackgroundConfig())
     val appGridHideStatusBar by remember(appGridPageId) { viewModel.pageHideStatusBar(appGridPageId ?: -1L) }
         .collectAsState(initial = false)
-    val appGridFolderIds by viewModel.appGridFolderIds.collectAsState()
-    val appGridHideFolderApps by viewModel.appGridHideFolderApps.collectAsState()
-    val appListOwnSearch by viewModel.appListOwnSearch.collectAsState()
-    val appQuery by viewModel.appQuery.collectAsState()
-    val appQueryResults by viewModel.appQueryResults.collectAsState()
     // The app list's own app search (search button with "own search" on).
     var appListSearching by remember { mutableStateOf(false) }
     LaunchedEffect(appListOpen) { if (!appListOpen) appListSearching = false }
@@ -685,6 +657,26 @@ fun HomeScreen(
         enter = com.bisc.flauncher.ui.zoomIn(overlayMotion, appListOrigin),
         exit = com.bisc.flauncher.ui.zoomOut(overlayMotion, appListOrigin)
     ) {
+        // Read here, where the list is drawn, not in HomeScreen: keeps HomeScreen small enough for Android to load.
+        val browsableApps by viewModel.browsableApps.collectAsState()
+        val appOverviewHandedness by viewModel.appOverviewHandedness.collectAsState()
+        val railAppearance by viewModel.appListRailAppearance.collectAsState()
+        val appListSearchFieldAppearance by viewModel.appListSearchFieldAppearance.collectAsState()
+        val searchKeyboardCapEnabled by viewModel.searchKeyboardCapEnabled.collectAsState()
+        val searchKeyboardCapColor by viewModel.searchKeyboardCapColor.collectAsState()
+        val searchKeyboardCapCornerRadiusPercent by viewModel.searchKeyboardCapCornerRadiusPercent.collectAsState()
+        val searchKeyboardCapArrow by viewModel.searchKeyboardCapArrow.collectAsState()
+        val appListSearchButtonAppearance by viewModel.appListSearchButtonAppearance.collectAsState()
+        val searchButtonCorner by viewModel.appListSearchButtonCornerPercent.collectAsState()
+        val appListFieldCorner by viewModel.appListFieldCornerPercent.collectAsState()
+        val textSearchFieldCorner by viewModel.searchFieldCornerRadiusPercent.collectAsState()
+        val railCorner by viewModel.alphabetRailCornerPercent.collectAsState()
+        val appListShowAzIndex by viewModel.appListShowAzIndex.collectAsState()
+        val appListHeaderLetterAppearance by viewModel.appListHeaderLetterAppearance.collectAsState()
+        val appListOwnSearch by viewModel.appListOwnSearch.collectAsState()
+        val appQueryResults by viewModel.appQueryResults.collectAsState()
+        val appQuery by viewModel.appQuery.collectAsState()
+        val appListShowSearchButton by viewModel.appListShowSearchButton.collectAsState()
         // Pulling out of the app overview goes through returnHome(), so it always lands on home.
         // rememberUpdatedState (not a plain closure over returnHome) because this connection object is
         // remembered once via `viewModel` and must keep calling the *current* returnHome - which closes
@@ -799,6 +791,10 @@ fun HomeScreen(
         enter = com.bisc.flauncher.ui.zoomIn(overlayMotion, appGridOrigin),
         exit = com.bisc.flauncher.ui.zoomOut(overlayMotion, appGridOrigin)
     ) {
+        val folders by viewModel.folders.collectAsState()
+        val folderItemsByFolder by viewModel.folderItemsByFolder.collectAsState()
+        val appGridFolderIds by viewModel.appGridFolderIds.collectAsState()
+        val appGridHideFolderApps by viewModel.appGridHideFolderApps.collectAsState()
         val gridSurfaceDark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), appGridBackground)
         val gridFolders = remember(folders, appGridFolderIds) { appGridFolderIds.mapNotNull { id -> folders.find { it.id == id } } }
         val gridAppsAll by viewModel.gridApps.collectAsState()
@@ -899,14 +895,8 @@ fun HomeScreen(
         )
     }
 
-    if (contactPickerOpen) {
-        ContactPickerSheet(
-            contacts = contactPickerList,
-            loadPhoto = viewModel::loadContactPhoto,
-            onSelected = viewModel::pinContact,
-            onDismiss = viewModel::dismissContactPicker
-        )
-    }
+
+    HomePickers(viewModel)
 
     if (welcomePending) {
         com.bisc.flauncher.ui.theme.SettingsThemed {
@@ -926,24 +916,7 @@ fun HomeScreen(
         )
     }
 
-    if (shortcutAppPickerOpen) {
-        ShortcutSourceAppSheet(
-            apps = com.bisc.flauncher.util.ProfileComponents.ownOnly(viewModel.labeledApps.collectAsState().value),
-            loadIcon = viewModel::loadIcon,
-            onAppSelected = viewModel::selectShortcutSourceApp,
-            onDismiss = viewModel::dismissShortcutAppPicker
-        )
-    }
 
-    shortcutPickerForApp?.let { app ->
-        AppShortcutPickerDialog(
-            appLabel = app.label,
-            shortcuts = availableShortcuts,
-            loadIcon = viewModel::loadShortcutIcon,
-            onShortcutSelected = { info -> viewModel.pinShortcut(info) },
-            onDismiss = viewModel::dismissShortcutPicker
-        )
-    }
 
     HomeFolderOverlay(viewModel, openFolderPath, folderMotion, openPageById, openSettingsFromGesture, onNavigateToSettings)
 
@@ -1691,4 +1664,42 @@ private fun HomePageContent(
             unitsPerColumn = ((rowUnitCounts[page.id] ?: 0) + 1) / 2,
             modifier = contentModifier.graphicsLayer { alpha = pageContentAlpha() }
         ) }
+}
+
+/** The sheets for pinning a contact or an app's shortcut, opened from the home screen's menus.
+ *  Kept out of [HomeScreen] so that one stays small enough for Android to load. */
+@Composable
+private fun HomePickers(viewModel: HomeViewModel) {
+    val contactPickerOpen by viewModel.contactPickerOpen.collectAsState()
+    val contactPickerList by viewModel.contactPickerList.collectAsState()
+    val shortcutAppPickerOpen by viewModel.shortcutAppPickerOpen.collectAsState()
+    val shortcutPickerForApp by viewModel.shortcutPickerForApp.collectAsState()
+    val availableShortcuts by viewModel.availableShortcuts.collectAsState()
+    if (contactPickerOpen) {
+        ContactPickerSheet(
+            contacts = contactPickerList,
+            loadPhoto = viewModel::loadContactPhoto,
+            onSelected = viewModel::pinContact,
+            onDismiss = viewModel::dismissContactPicker
+        )
+    }
+
+    if (shortcutAppPickerOpen) {
+        ShortcutSourceAppSheet(
+            apps = com.bisc.flauncher.util.ProfileComponents.ownOnly(viewModel.labeledApps.collectAsState().value),
+            loadIcon = viewModel::loadIcon,
+            onAppSelected = viewModel::selectShortcutSourceApp,
+            onDismiss = viewModel::dismissShortcutAppPicker
+        )
+    }
+
+    shortcutPickerForApp?.let { app ->
+        AppShortcutPickerDialog(
+            appLabel = app.label,
+            shortcuts = availableShortcuts,
+            loadIcon = viewModel::loadShortcutIcon,
+            onShortcutSelected = { info -> viewModel.pinShortcut(info) },
+            onDismiss = viewModel::dismissShortcutPicker
+        )
+    }
 }
