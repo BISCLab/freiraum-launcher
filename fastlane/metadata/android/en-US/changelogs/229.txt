@@ -1,0 +1,4 @@
+- Every carousel page as a card stack; rows, Panel and Dock edited right in tabs
+- Pages without the Dock: 5 bigger rows or 6 rows
+- Zoom (1x, 2x, 3x) in the replica, background buttons below it, numbers no longer overlap
+- Home screen code tidied up for more stability

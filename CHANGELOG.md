@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.34.0
+
+- Home screen: code tidied up so it has more room left before Android's size limit; four leftover dialogs that could never open are gone
+
 - Card stacks: a zoom below the replica (1x, 2x, 3x) enlarges it around the chosen part; a finger moves the view, numbers and taps work as before
 
 - Card stacks: the background buttons sit below the replica, so "Normal" and "Panel open" keep their room on top; numbers that would lie on each other move aside

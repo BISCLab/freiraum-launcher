@@ -1,0 +1,4 @@
+- Jede Seite im Karussell als Kartenstapel; Zeilen, Panel und Dock direkt in Reitern bearbeiten
+- Seiten ohne Dock: 5 größere Zeilen oder 6 Zeilen
+- Zoom (1×, 2×, 3×) im Nachbau, Hintergrund-Knöpfe darunter, Nummern überlappen nicht mehr
+- Startbildschirm aufgeräumt für mehr Stabilität
