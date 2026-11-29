@@ -66,7 +66,10 @@ internal fun rememberWidgetLimits(pageId: Long, row: PageRow, viewModel: HomeVie
     val homePageId = allPages.find { it.isHome }?.id
     val homeDock = rowsByPage[homePageId].orEmpty().find { it.type == PageRowType.SEARCH_BAR }
     val withoutDockPanel by viewModel.pagesWithoutDockPanel.collectAsState()
-    val dockHere = homeDock?.enabled == true && pageId !in withoutDockPanel.first
+    val standIns by viewModel.pageDockStandIns.collectAsState()
+    // The Dock's room is kept by the Dock or by something in its place.
+    val keepsRoom = (homeDock?.enabled == true && pageId !in withoutDockPanel.first) ||
+        (standIns[pageId] ?: com.bisc.flauncher.data.model.DockStandIn.NONE) != com.bisc.flauncher.data.model.DockStandIn.NONE
     val rowUnitCounts by viewModel.rowUnitCounts.collectAsState()
     val unitCount = rowUnitCounts[pageId] ?: 0
     val hidesStatusBar by remember(pageId) { viewModel.pageHideStatusBar(pageId) }.collectAsState(initial = true)
@@ -76,14 +79,13 @@ internal fun rememberWidgetLimits(pageId: Long, row: PageRow, viewModel: HomeVie
     val statusBarInset = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
     val cutoutInset = WindowInsets.displayCutout.asPaddingValues().calculateTopPadding()
     val navigationBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    // The same grid as the page itself: one row more where the Dock is not.
+    // The same grid as the page itself: grown rows where the Dock's room is free.
     val gridUnit = PageGrid.of(
         windowHeight = windowHeight,
         topInset = if (hidesStatusBar) cutoutInset else maxOf(statusBarInset, cutoutInset),
         navigationBar = navigationBarInset,
         dock = homeDock,
-        shown = dockHere,
-        sixRows = pageId in viewModel.pagesSixRows.collectAsState().value
+        keepsRoom = keepsRoom
     ).unit
     val maxSpan = if (isBuiltIn) WidgetKind.maxSpan(row.payload) else unitCount.takeIf { it > 0 } ?: 6
     // A free-height widget can be anything from one plain row up to the whole page; taller can't fit,

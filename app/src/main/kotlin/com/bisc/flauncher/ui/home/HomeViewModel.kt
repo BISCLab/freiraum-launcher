@@ -155,18 +155,15 @@ class HomeViewModel @Inject constructor(
     fun setPageShowsDock(pageId: Long, shows: Boolean) {
         viewModelScope.launch {
             settingsRepository.setPageShowsDock(pageId, shows)
-            // With the Dock back, a page that took one row more may be too full now.
-            pageContentRepository.rebalanceAllPages()
         }
     }
-    val pagesSixRows: StateFlow<Set<Long>> = settingsRepository.pagesSixRows.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
-    fun setPageSixRows(pageId: Long, six: Boolean) {
-        viewModelScope.launch {
-            settingsRepository.setPageSixRows(pageId, six)
-            // Back to five rows, the sixth may not fit any more.
-            pageContentRepository.rebalanceAllPages()
-        }
+    /** What each page shows in place of the Dock; missing = nothing. */
+    val pageDockStandIns: StateFlow<Map<Long, com.bisc.flauncher.data.model.DockStandIn>> =
+        settingsRepository.pageDockStandIns.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    fun setPageDockStandIn(pageId: Long, standIn: com.bisc.flauncher.data.model.DockStandIn) {
+        viewModelScope.launch { settingsRepository.setPageDockStandIn(pageId, standIn) }
     }
 
     fun setPageShowsPanel(pageId: Long, shows: Boolean) { viewModelScope.launch { settingsRepository.setPageShowsPanel(pageId, shows) } }
@@ -351,7 +348,7 @@ class HomeViewModel @Inject constructor(
         combine(pageContentRepository.rows, pages) { _, pages -> pages }
             .flatMapLatest { pages ->
                 if (pages.isEmpty()) kotlinx.coroutines.flow.flowOf(Unit)
-                else combine(pages.map { settingsRepository.pageHideStatusBar(it.id) } + settingsRepository.pagesWithoutDock + settingsRepository.pagesSixRows) { }
+                else combine(pages.map { settingsRepository.pageHideStatusBar(it.id) } + settingsRepository.pagesWithoutDock + settingsRepository.pageDockStandIns) { }
             }
             .map { pageContentRepository.rowUnitCounts() }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())

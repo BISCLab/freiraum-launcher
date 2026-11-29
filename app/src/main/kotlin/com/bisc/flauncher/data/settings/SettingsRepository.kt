@@ -956,12 +956,18 @@ class SettingsRepository @Inject constructor(
         p[PAGES_WITHOUT_DOCK_KEY] = if (shows) now - pageId.toString() else now + pageId.toString()
     }
 
-    /** Pages that, without the Dock, take one row more instead of growing their rows. */
-    val pagesSixRows: Flow<Set<Long>> = dataStore.data.map { p -> p[PAGES_SIX_ROWS_KEY].orEmpty().mapNotNull { it.toLongOrNull() }.toSet() }
+    /** What each page shows in place of the Dock when the Dock is not on it; missing = nothing. */
+    val pageDockStandIns: Flow<Map<Long, com.bisc.flauncher.data.model.DockStandIn>> = dataStore.data.map { p ->
+        p[PAGE_DOCK_STAND_INS_KEY].orEmpty().mapNotNull { entry ->
+            val (id, name) = entry.split(':').takeIf { it.size == 2 } ?: return@mapNotNull null
+            val standIn = com.bisc.flauncher.data.model.DockStandIn.entries.find { it.name == name } ?: return@mapNotNull null
+            id.toLongOrNull()?.let { it to standIn }
+        }.toMap()
+    }
 
-    suspend fun setPageSixRows(pageId: Long, six: Boolean) = dataStore.edit { p ->
-        val now = p[PAGES_SIX_ROWS_KEY].orEmpty()
-        p[PAGES_SIX_ROWS_KEY] = if (six) now + pageId.toString() else now - pageId.toString()
+    suspend fun setPageDockStandIn(pageId: Long, standIn: com.bisc.flauncher.data.model.DockStandIn) = dataStore.edit { p ->
+        val others = p[PAGE_DOCK_STAND_INS_KEY].orEmpty().filterNot { it.startsWith("$pageId:") }.toSet()
+        p[PAGE_DOCK_STAND_INS_KEY] = if (standIn == com.bisc.flauncher.data.model.DockStandIn.NONE) others else others + "$pageId:${standIn.name}"
     }
 
     suspend fun setPageShowsPanel(pageId: Long, shows: Boolean) = dataStore.edit { p ->
@@ -1459,7 +1465,7 @@ class SettingsRepository @Inject constructor(
         private val APP_LIST_FIELD_CORNER_KEY = intPreferencesKey("app_list_field_corner_percent")
         private val MENU_CORNER_KEY = intPreferencesKey("menu_corner_percent")
         private val PAGES_WITHOUT_DOCK_KEY = stringSetPreferencesKey("pages_without_dock")
-        private val PAGES_SIX_ROWS_KEY = stringSetPreferencesKey("pages_six_rows")
+        private val PAGE_DOCK_STAND_INS_KEY = stringSetPreferencesKey("page_dock_stand_ins")
         private val PANEL_WIDGET_FOLDER_KEY = androidx.datastore.preferences.core.longPreferencesKey("panel_widget_folder_id")
         private val PAGES_WITHOUT_PANEL_KEY = stringSetPreferencesKey("pages_without_panel")
         private val APP_GRID_FIELD_CORNER_KEY = intPreferencesKey("app_grid_field_corner_percent")

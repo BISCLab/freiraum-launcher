@@ -1207,10 +1207,13 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_page_summary">Ausrichtung, Hintergrund, Statusleiste, Name</string>
     <string name="stack_page_summary_plain">Hintergrund, Statusleiste, Name</string>
     <string name="replica_zoom">%1$d-fach vergrößert</string>
-    <string name="rows_without_dock">Ohne Dock</string>
-    <string name="rows_five_bigger">5 größere</string>
-    <string name="rows_six">6 Zeilen</string>
-    <string name="rows_without_dock_info">Ohne Dock ist unten mehr Platz: entweder werden die 5 Zeilen und ihre Abstände etwas größer, oder es passt eine 6. Zeile.</string>
+    <string name="dock_stand_in_title">Statt des Docks</string>
+    <string name="dock_stand_in_none">Nichts, Zeilen wachsen</string>
+    <string name="dock_stand_in_search">Suchfeld</string>
+    <string name="dock_stand_in_blank">Leerzeile</string>
+    <string name="dock_stand_in_info">Ohne Ersatz werden die Zeilen und ihre Abstände größer und füllen die Seite. Ein Suchfeld oder eine Leerzeile lässt die Zeilen so, wie sie mit Dock sind. Das Suchfeld öffnet die Textsuche.</string>
+    <string name="dock_stand_in_search_summary">Suchfeld stattdessen</string>
+    <string name="dock_stand_in_blank_summary">Leerzeile stattdessen</string>
     <string name="row_tab_form">Form</string>
     <string name="icons_tab_look">Aussehen</string>
     <string name="row_tab_row">Zeile</string>

@@ -1518,7 +1518,7 @@ private fun HomePageContent(
     val pinnedWebsites by viewModel.pinnedWebsites.collectAsState()
     val allPages by viewModel.allPages.collectAsState()
     val rowUnitCounts by viewModel.rowUnitCounts.collectAsState()
-    val sixRowPages by viewModel.pagesSixRows.collectAsState()
+    val standIns by viewModel.pageDockStandIns.collectAsState()
     val resolveLabel = viewModel::resolveLabel
     val pageRows = rowsByPage[page.id].orEmpty()
     // Neither the dock nor the Panel render inline - both float outside the pager
@@ -1528,9 +1528,12 @@ private fun HomePageContent(
     // reserves its exact height (1 or 2 rows, captions) plus the nav bar inset, and
     // keeps the same gap above it as between its own rows.
     val shownDock = homeDockRow?.takeIf { it.enabled && !pageWithoutDock }
-    val reservedForDock = shownDock?.let { DockDimens.height(it) + PageRowDimens.rowSpacing }?.plus(
-        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    )
+    // Without the Dock, a search field or an empty row can keep its room; the rows then stay as with the Dock.
+    val standIn = if (shownDock == null && homeDockRow != null) standIns[page.id] ?: com.bisc.flauncher.data.model.DockStandIn.NONE
+        else com.bisc.flauncher.data.model.DockStandIn.NONE
+    val keptDock = shownDock ?: homeDockRow?.takeIf { standIn != com.bisc.flauncher.data.model.DockStandIn.NONE }
+    val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val reservedForDock = keptDock?.let { DockDimens.height(it) + PageRowDimens.rowSpacing }?.plus(navigationBar)
     // Starts from the last known config, so a page re-entering composition while swiping
     // doesn't flash its widgets' loading state first.
     val pageBackgroundConfigOrNull by remember(page.id) { viewModel.pageBackgroundConfig(page.id) }
@@ -1576,9 +1579,9 @@ private fun HomePageContent(
     val rowLayout = with(LocalDensity.current) {
         val viewport = pagerHeightPx.toDp() - topInset - 16.dp - bottomReserve
         if (twoColumns) RowLayout(PageRowDimens.twoColumnUnit(viewport, rowUnitCounts[page.id] ?: 0), PageRowDimens.rowSpacing)
-        // Without the Dock the rows grow with their gaps to fill its room, unless set to six rows;
+        // Without the Dock (and nothing in its place) the rows grow with their gaps to fill its room;
         // the same rule as PageGrid, which counts the page's rows.
-        else if (shownDock != null || homeDockRow == null || page.id in sixRowPages) RowLayout(PageRowDimens.stretchedUnit(viewport, rowUnitCounts[page.id] ?: 0), PageRowDimens.rowSpacing)
+        else if (keptDock != null || homeDockRow == null) RowLayout(PageRowDimens.stretchedUnit(viewport, rowUnitCounts[page.id] ?: 0), PageRowDimens.rowSpacing)
         else PageRowDimens.grownLayout(viewport, rowUnitCounts[page.id] ?: 0)
     }
     CompositionLocalProvider(
@@ -1613,7 +1616,24 @@ private fun HomePageContent(
             columns = if (twoColumns) 2 else 1,
             unitsPerColumn = ((rowUnitCounts[page.id] ?: 0) + 1) / 2,
             modifier = contentModifier.graphicsLayer { alpha = pageContentAlpha() }
-        ) }
+        )
+        if (keptDock != null && standIn != com.bisc.flauncher.data.model.DockStandIn.NONE) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(bottom = dockStandInBottom(keptDock, navigationBar)),
+                contentAlignment = Alignment.BottomCenter
+            ) {
+                DockStandInBar(
+                    standIn = standIn,
+                    viewModel = viewModel,
+                    onSearch = viewModel::openSearch,
+                    modifier = Modifier
+                        .widthIn(max = com.bisc.flauncher.ui.MaxContentWidth)
+                        .padding(horizontal = DockDimens.horizontalMargin)
+                        .graphicsLayer { alpha = pageContentAlpha() }
+                )
+            }
+        }
+    }
 }
 
 /** The sheets for pinning a contact or an app's shortcut, opened from the home screen's menus.

@@ -19,20 +19,14 @@ data class PageGrid(val unitCount: Int, val unit: Dp) {
             windowHeight - topInset - 16.dp - navigationBar -
                 if (dock != null) DockDimens.height(dock) + PageRowDimens.rowSpacing else 16.dp
 
-        /** [dock] is the start page's Dock; [shown] whether it is on this page. A page without it keeps
-         *  the rows it has with the Dock, grown with their gaps to fill its room, or with [sixRows]
-         *  takes one row more at the usual size. */
-        fun of(windowHeight: Dp, topInset: Dp, navigationBar: Dp, dock: PageRow?, shown: Boolean = dock != null, sixRows: Boolean = false): PageGrid {
+        /** [dock] is the start page's Dock; [keepsRoom] whether this page keeps the Dock's room, with the
+         *  Dock or something in its place. Every page has the same rows; one that does not keep the
+         *  room grows its rows with their gaps to fill it. */
+        fun of(windowHeight: Dp, topInset: Dp, navigationBar: Dp, dock: PageRow?, keepsRoom: Boolean = dock != null): PageGrid {
             val withDock = viewport(windowHeight, topInset, navigationBar, dock)
             val count = PageRowDimens.unitCount(withDock)
-            if (dock == null || shown) return PageGrid(count, PageRowDimens.stretchedUnit(withDock, count))
-            val full = viewport(windowHeight, topInset, navigationBar, null)
-            return layoutWithoutDock(full, count, sixRows).let { (n, layout) -> PageGrid(n, layout.unit) }
+            if (dock == null || keepsRoom) return PageGrid(count, PageRowDimens.stretchedUnit(withDock, count))
+            return PageGrid(count, PageRowDimens.grownLayout(viewport(windowHeight, topInset, navigationBar, null), count).unit)
         }
-
-        /** A page without the Dock: [countWithDock] rows grown to fill [viewport], or one more at the usual size. */
-        fun layoutWithoutDock(viewport: Dp, countWithDock: Int, sixRows: Boolean): Pair<Int, RowLayout> =
-            if (sixRows) (countWithDock + 1).let { it to RowLayout(PageRowDimens.stretchedUnit(viewport, it), PageRowDimens.rowSpacing) }
-            else countWithDock to PageRowDimens.grownLayout(viewport, countWithDock)
     }
 }

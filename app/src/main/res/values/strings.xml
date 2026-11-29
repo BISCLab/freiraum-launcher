@@ -1207,10 +1207,13 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="stack_page_summary">Alignment, background, status bar, name</string>
     <string name="stack_page_summary_plain">Background, status bar, name</string>
     <string name="replica_zoom">Zoomed %1$dx</string>
-    <string name="rows_without_dock">Without the Dock</string>
-    <string name="rows_five_bigger">5 bigger</string>
-    <string name="rows_six">6 rows</string>
-    <string name="rows_without_dock_info">Without the Dock there is more room at the bottom: either the 5 rows and their gaps grow a little, or a 6th row fits.</string>
+    <string name="dock_stand_in_title">Instead of the Dock</string>
+    <string name="dock_stand_in_none">Nothing, rows grow</string>
+    <string name="dock_stand_in_search">Search field</string>
+    <string name="dock_stand_in_blank">Empty row</string>
+    <string name="dock_stand_in_info">With nothing in its place, the rows and their gaps grow to fill the page. A search field or an empty row keeps the rows as they are with the Dock. The search field opens the Text search.</string>
+    <string name="dock_stand_in_search_summary">Search field instead</string>
+    <string name="dock_stand_in_blank_summary">Empty row instead</string>
     <string name="row_tab_form">Form</string>
     <string name="icons_tab_look">Look</string>
     <string name="row_tab_row">Row</string>
