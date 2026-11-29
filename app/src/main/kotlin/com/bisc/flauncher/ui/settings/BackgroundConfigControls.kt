@@ -302,35 +302,6 @@ fun BackgroundOverrideSection(
     }
 }
 
-/** One selectable wallpaper option: a 96x170 preview, bordered and checkmarked when [selected]. */
-@Composable
-private fun WallpaperCard(selected: Boolean, label: String, onClick: () -> Unit, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
-    Column(
-        modifier = Modifier.width(96.dp).clip(shape).clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier
-                .size(width = 96.dp, height = 170.dp)
-                .clip(shape)
-                .border(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, shape)
-        ) {
-            content()
-            if (selected) {
-                Icon(
-                    Icons.Filled.CheckCircle,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp)
-                        .background(MaterialTheme.colorScheme.surface, CircleShape)
-                )
-            }
-        }
-        Text(label, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
-    }
-}
-
 /** Opens the pictures of the installed wallpapers, the extra ones for further pages included. */
 @Composable
 private fun PackPictureRow(onClick: () -> Unit) {

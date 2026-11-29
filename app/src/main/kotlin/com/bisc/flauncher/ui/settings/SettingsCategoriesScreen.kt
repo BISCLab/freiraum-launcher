@@ -438,32 +438,6 @@ private fun CategoryLiveCard(
     }
 }
 
-/** One category in the overview: its tile, its name, how much is in it. */
-@Composable
-private fun CategoryTile(category: Category, count: Int, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(22.dp)
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .clickable(onClick = onClick)
-            .padding(vertical = 16.dp, horizontal = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        com.bisc.flauncher.ui.home.CategoryMark(category, modifier = Modifier.size(52.dp), shape = RoundedCornerShape(16.dp), ink = MaterialTheme.colorScheme.onSurface)
-        Spacer(Modifier.height(10.dp))
-        Text(category.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Clip, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.marqueeWhenCut())
-        Text(
-            if (category.smartRule != null) stringResource(R.string.settings_categories_tile_smart, count)
-            else androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, count, count),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-        )
-    }
-}
-
 internal fun ruleSummaryRes(rule: CategoryRule): Int = when (rule) {
     CategoryRule.NEW -> R.string.settings_category_rule_new_summary
     CategoryRule.UNUSED -> R.string.settings_category_rule_unused_summary
@@ -854,42 +828,6 @@ internal fun categoryMemberLabel(
     else -> ""
 }
 
-@Composable
-private fun CategoryMemberRow(
-    member: CategoryMember,
-    apps: List<AppInfo>,
-    websites: List<PinnedWebsite>,
-    places: List<SavedMapTarget>,
-    contacts: List<PinnedContact>,
-    loadIcon: (ComponentName) -> ImageBitmap?,
-    onRemove: (() -> Unit)?,
-    // Inside a reorderable list, which brings its own background and margins.
-    inList: Boolean = false
-) {
-    Row(
-        modifier = if (inList) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().heightIn(min = 64.dp).background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-            when (member.type) {
-                GridItemType.APP -> {
-                    val component = remember(member.payload) { ComponentName.unflattenFromString(member.payload) }
-                    val bitmap = com.bisc.flauncher.ui.home.rememberAppIcon(component, loadIcon)
-                    if (bitmap != null) Image(bitmap, contentDescription = null, modifier = Modifier.size(36.dp))
-                }
-                else -> Icon(memberTypeIcon(member.type), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        Text(categoryMemberLabel(member, apps, websites, places, contacts), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.weight(1f).marqueeWhenCut())
-        if (onRemove != null) {
-            IconButton(onClick = onRemove) {
-                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.a11y_remove), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-}
-
 internal fun memberTypeIcon(type: GridItemType) = when (type) {
     GridItemType.WEBSITE -> Icons.Filled.Language
     GridItemType.MAP_TARGET -> Icons.Filled.Place
@@ -1230,39 +1168,6 @@ internal fun AppCategoryChips(app: AppInfo, viewModel: SettingsViewModel) {
             onDismiss = { creating = false }
         )
     }
-}
-
-/** "Show how many" for one place that shows categories by name. */
-@Composable
-internal fun CategoryCountsSwitch(place: String, viewModel: SettingsViewModel) {
-    val on by when (place) {
-        "page" -> viewModel.categoryCountsPage
-        "search" -> viewModel.categoryCountsSearch
-        else -> viewModel.categoryCountsAppList
-    }.collectAsState()
-    SettingsPreference(
-        icon = null,
-        title = stringResource(R.string.settings_categories_counts),
-        onClick = { viewModel.setCategoryCounts(place, !on) },
-        trailing = { androidx.compose.material3.Switch(checked = on, onCheckedChange = { viewModel.setCategoryCounts(place, it) }) }
-    )
-}
-
-/** "Show symbols" for one place that shows categories by name. */
-@Composable
-internal fun CategorySymbolsSwitch(place: String, summary: String, viewModel: SettingsViewModel) {
-    val on by when (place) {
-        "page" -> viewModel.categorySymbolsPage
-        "search" -> viewModel.categorySymbolsSearch
-        else -> viewModel.categorySymbolsAppList
-    }.collectAsState()
-    SettingsPreference(
-        icon = null,
-        title = stringResource(R.string.settings_categories_symbols),
-        summary = summary,
-        onClick = { viewModel.setCategorySymbols(place, !on) },
-        trailing = { androidx.compose.material3.Switch(checked = on, onCheckedChange = { viewModel.setCategorySymbols(place, it) }) }
-    )
 }
 
 /** This category with its look in the fields made for it: older ones kept it in the symbol and the

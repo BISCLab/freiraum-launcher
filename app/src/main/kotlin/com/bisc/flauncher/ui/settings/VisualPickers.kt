@@ -120,9 +120,6 @@ private fun CustomSwatch(current: Color?, onClick: () -> Unit) {
     }
 }
 
-/** The corner-roundness presets offered as tiles. */
-private val CORNER_PRESETS = listOf(0, 25, 50, 75, 100)
-
 /** Left/right alignment as two miniature app lists - a few app rows plus the A–Z rail on the
  *  chosen side - instead of a Left | Right switch. Rendered as one card row of a group. */
 @Composable

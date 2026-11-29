@@ -62,17 +62,6 @@ import com.bisc.flauncher.data.model.AppOverride
 import com.bisc.flauncher.data.model.RevealMode
 import com.bisc.flauncher.data.settings.IconShape
 
-private fun groupItemShape(index: Int, count: Int): Shape {
-    val full = SettingsCardShape.topStart
-    val flat = CornerSize(0.dp)
-    return when {
-        count <= 1 -> RoundedCornerShape(full, full, full, full)
-        index == 0 -> RoundedCornerShape(full, full, flat, flat)
-        index == count - 1 -> RoundedCornerShape(flat, flat, full, full)
-        else -> RoundedCornerShape(flat, flat, flat, flat)
-    }
-}
-
 /** What the stack changes on one app; stored together as its override. */
 private data class AppDraft(
     val label: String,

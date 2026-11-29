@@ -245,29 +245,6 @@ fun SettingsFolderScreen(
     }
 }
 
-/** The first tile of an overview of tiles: a plus, to make a new one. */
-@Composable
-internal fun NewItemTile(label: String, modifier: Modifier, lines: Int = 1, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(22.dp)
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), shape)
-            .clickable(onClick = onClick)
-            .padding(vertical = 16.dp, horizontal = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
-            contentAlignment = Alignment.Center
-        ) { Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
-        Spacer(Modifier.height(10.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Clip, textAlign = TextAlign.Center, modifier = Modifier.marqueeWhenCut())
-        // As tall as the tiles beside it.
-        repeat(lines) { Text(" ", style = MaterialTheme.typography.labelSmall) }
-    }
-}
-
 /** One folder, the way in from outside: the stack, opened on it and on the tab asked for. */
 @Composable
 fun SettingsFolderEditScreen(folderId: Long, navController: NavController, onBack: () -> Unit, startElement: String? = null) {

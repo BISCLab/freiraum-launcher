@@ -56,9 +56,6 @@ data class CategoryMember(
     val orderIndex: Int = 0
 )
 
-/** What can be in a category. */
-val CategoryMemberTypes = setOf(GridItemType.APP, GridItemType.SHORTCUT, GridItemType.MAP_TARGET, GridItemType.WEBSITE, GridItemType.CONTACT)
-
 /** A category with the elements it holds right now, smart ones worked out. */
 data class ResolvedCategory(val category: Category, val members: List<CategoryMember>)
 

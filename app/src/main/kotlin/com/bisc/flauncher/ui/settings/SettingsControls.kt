@@ -642,31 +642,6 @@ fun SettingsFixedDialog(
     }
 }
 
-/** One [IconShape] radio row, with a tiny live preview swatch of the shape itself. [selected] may be
- *  null (e.g. a per-app override that currently inherits the global default - nothing matches it). */
-@Composable
-fun IconShapePreference(
-    label: String,
-    value: IconShape,
-    selected: IconShape?,
-    onSelect: (IconShape) -> Unit
-) {
-    val shape = value.cellShape(6.dp)
-    SettingsPreference(
-        icon = null,
-        title = label,
-        onClick = { onSelect(value) },
-        leading = {
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .background(MaterialTheme.colorScheme.primary, shape)
-            )
-        },
-        trailing = { SelectedMark(value == selected) }
-    )
-}
-
 
 /** A row that picks one of two or three short options right in place. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)

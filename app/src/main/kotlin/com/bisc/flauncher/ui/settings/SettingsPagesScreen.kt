@@ -231,28 +231,6 @@ internal fun UtilityPageIdentityGroup(kind: LauncherPageKind, navController: Nav
     }
 }
 
-/** "Remove page" at the bottom of a removable page's settings - asks first, since everything on
- *  the page goes with it. */
-@Composable
-internal fun RemovePageGroup(label: String, onRemove: () -> Unit) {
-    var confirming by remember { mutableStateOf(false) }
-    SettingsPreferenceGroup {
-        SettingsPreference(
-            icon = Icons.Filled.DeleteOutline,
-            title = stringResource(R.string.settings_pages_remove),
-            onClick = { confirming = true },
-            trailing = null
-        )
-    }
-    if (confirming) {
-        com.bisc.flauncher.ui.home.ConfirmRemoveDialog(
-            label = label,
-            onConfirm = { confirming = false; onRemove() },
-            onDismiss = { confirming = false }
-        )
-    }
-}
-
 /** Width:height of a real phone screen, not an icon swatch - this is what makes a carousel tile
  *  read as "a screen" instead of just another app-icon-sized button. */
 private const val SCREEN_ASPECT_RATIO = 0.47f

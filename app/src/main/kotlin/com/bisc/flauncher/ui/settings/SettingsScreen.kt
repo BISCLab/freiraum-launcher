@@ -512,28 +512,6 @@ private fun ChevronIndicator() {
     )
 }
 
-/** Shared scaffold for every sub-screen. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun SettingsFixedScreen(title: String, navController: NavController, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                windowInsets = settingsTopBarInsets(),
-                title = { Text(title) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.settings_back))
-                    }
-                }
-            )
-        },
-        bottomBar = { SettingsBreadcrumbBar(navController) }
-    ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).padding(horizontal = 16.dp, vertical = 8.dp), content = content)
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsSubScreen(

@@ -223,28 +223,6 @@ internal fun WidgetSizeSheet(
     }
 }
 
-/** Asks when something does not fit on its page any more: a new page for it, or not. */
-@Composable
-internal fun PageFullDialog(viewModel: com.bisc.flauncher.ui.home.HomeViewModel) {
-    val pending by viewModel.pendingOverflowAdd.collectAsState()
-    if (pending == null) return
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = viewModel::cancelPendingOverflowAdd,
-        title = { Text(stringResource(R.string.settings_page_full_title)) },
-        text = { Text(stringResource(R.string.settings_page_full_message)) },
-        confirmButton = { TextButton(onClick = viewModel::confirmPendingOverflowAdd) { Text(stringResource(R.string.settings_page_full_confirm)) } },
-        dismissButton = { TextButton(onClick = viewModel::cancelPendingOverflowAdd) { Text(stringResource(R.string.widget_notes_cancel)) } }
-    )
-}
-
-internal fun rowIcon(row: PageRow): ImageVector = when (row.type) {
-    PageRowType.WIDGET -> widgetKindIcon(row.payload)
-    PageRowType.SYSTEM_WIDGET -> Icons.Filled.Widgets
-    PageRowType.ELEMENT_BOX -> Icons.Filled.Apps
-    PageRowType.SEARCH_BAR -> Icons.Filled.Search
-    PageRowType.PANEL -> Icons.Filled.Dashboard
-}
-
 @Composable
 internal fun rowLabel(row: PageRow): String = when (row.type) {
     PageRowType.WIDGET -> widgetKindLabel(row.payload)
@@ -301,19 +279,3 @@ internal fun widgetKindLabel(kind: String): String = when (kind) {
     else -> kind
 }
 
-/** "Tap a row" as a card with a finger, above the small page. */
-@Composable
-private fun RowsTapHint() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(SettingsCardShape)
-            .background(MaterialTheme.colorScheme.secondaryContainer)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Icon(Icons.Filled.TouchApp, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
-        Text(stringResource(R.string.settings_rows_pick_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
-    }
-}

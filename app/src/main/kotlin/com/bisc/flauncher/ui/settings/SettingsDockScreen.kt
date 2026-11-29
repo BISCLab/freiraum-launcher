@@ -328,26 +328,6 @@ internal fun AddElementChooserSheet(
     }
 }
 
-/** Asks for the name of a new folder. */
-@Composable
-internal fun NewFolderNameDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
-    var name by remember { mutableStateOf("") }
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_row_entry_new_folder)) },
-        text = {
-            androidx.compose.material3.OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text(stringResource(R.string.settings_folder_name_label)) },
-                singleLine = true
-            )
-        },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = { onCreate(name.trim()) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.settings_save)) } },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.widget_notes_cancel)) } }
-    )
-}
-
 
 /** Where an element placed in a row is set up, or null for kinds with nothing of their own to set. */
 internal fun entrySettingsRoute(entry: com.bisc.flauncher.data.model.RowEntry): String? = when (entry.type) {
@@ -360,19 +340,3 @@ internal fun entrySettingsRoute(entry: com.bisc.flauncher.data.model.RowEntry): 
     else -> null
 }
 
-/** A tapped element of the Dock or Panel: its own settings, or out of here. */
-@Composable
-internal fun EntryActionsDialog(label: String, onOpenSettings: (() -> Unit)?, onRemove: () -> Unit, onDismiss: () -> Unit) {
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(label) },
-        text = { Text(stringResource(R.string.settings_entry_actions_text)) },
-        confirmButton = {
-            Row {
-                androidx.compose.material3.TextButton(onClick = onRemove) { Text(stringResource(R.string.folder_item_remove)) }
-                if (onOpenSettings != null) androidx.compose.material3.TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.settings_entry_open_settings)) }
-            }
-        },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.widget_notes_cancel)) } }
-    )
-}

@@ -114,7 +114,6 @@
     <string name="settings_icon_shape_circle">Kreis</string>
     <string name="settings_icon_size_label">Icongröße</string>
     <string name="settings_icon_size_value">%1$d%%</string>
-    <string name="settings_element_icon_label">Symbol</string>
 
     <string name="settings_app_overview_alignment_label">Ausrichtung</string>
     <string name="settings_app_overview_align_left">Links</string>
@@ -144,7 +143,6 @@
 
     <string name="settings_section_elements">Apps &amp; Elemente</string>
     <string name="settings_elements_addresses_title">Orte</string>
-    <string name="settings_elements_addresses_empty">Noch keine Orte.</string>
     <string name="settings_elements_add_address">Ort hinzufügen</string>
     <string name="settings_elements_address_hint">Adresse</string>
     <string name="settings_elements_navigation_app_label">Navigations-App</string>
@@ -152,12 +150,10 @@
     <string name="settings_elements_use_default">Standard verwenden</string>
     <string name="settings_elements_delete_address">Ort löschen</string>
     <string name="settings_elements_links_title">Links</string>
-    <string name="settings_elements_links_empty">Noch keine Links.</string>
     <string name="settings_elements_add_link">Link hinzufügen</string>
     <string name="settings_elements_browser_app_label">Browser</string>
     <string name="settings_elements_delete_link">Link löschen</string>
     <string name="settings_elements_actionbuttons_title">Aktionsbuttons</string>
-    <string name="settings_elements_actionbuttons_empty">Noch keine Aktionsbuttons.</string>
     <string name="settings_elements_actionbuttons_picker_empty">Du hast noch keine Aktionsbuttons. Leg einen unter Einstellungen → Elemente → Aktionsbuttons an.</string>
     <string name="settings_elements_add_actionbutton">Aktionsbutton hinzufügen</string>
     <string name="settings_elements_actionbutton_name_hint">Name</string>
@@ -169,17 +165,14 @@
     <string name="settings_elements_actionbutton_action_launcher_settings">Freiraum-Einstellungen öffnen</string>
     <string name="settings_elements_actionbutton_pick_page">Seite auswählen</string>
     <string name="settings_elements_actionbutton_pick_setting">Einstellungsseite auswählen</string>
-    <string name="settings_elements_colors_label">Farben</string>
     <string name="settings_elements_delete_actionbutton">Aktionsbutton löschen</string>
 
-    <string name="settings_dock_background_label">Hintergrund</string>
     <string name="settings_dock_visibility_label">Sichtbarkeit</string>
     <string name="settings_dock_visibility_always">Immer sichtbar</string>
     <string name="settings_dock_visibility_manual">Mit Wischen nach oben öffnen</string>
     <string name="settings_dock_visibility_auto">Automatisch beim Ankommen</string>
     <string name="settings_layer_surface_screen">Bildschirm</string>
     <string name="settings_layer_surface_widget">Widget</string>
-    <string name="settings_layer_surface_section_letter">Abschnittsbuchstabe</string>
 
     <string name="settings_section_icon_pack">Icon-Pack</string>
     <string name="settings_icon_pack_default">Standard</string>
@@ -210,9 +203,6 @@
     <string name="settings_manage_apps_hidden_from_search_summary">In Suche ausgeblendet</string>
     <string name="settings_manage_apps_renamed_summary">Umbenannt in „%1$s“</string>
     <string name="settings_manage_apps_customized_label">Angepasst</string>
-    <string name="settings_manage_apps_all_label">Alle Apps · %1$d</string>
-    <string name="settings_manage_apps_results_label">Ergebnisse · %1$d</string>
-    <string name="settings_manage_apps_empty">Keine Apps gefunden</string>
     <string name="settings_manage_apps_edit_title">App bearbeiten</string>
     <string name="settings_manage_apps_name_label">Anzeigename</string>
     <string name="settings_manage_apps_visibility_app_list_label">App-Liste</string>
@@ -248,7 +238,6 @@
     <string name="settings_background_shade_value">%1$d%%</string>
 
     <string name="settings_section_gestures">Gesten</string>
-    <string name="settings_card_gestures_subtitle">Tippen und Wischen, mit einem oder zwei Fingern</string>
     <string name="settings_gesture_long_press">Langes Drücken</string>
     <string name="settings_gesture_double_tap">Doppeltippen</string>
     <string name="settings_gesture_swipe_up">Nach oben wischen</string>
@@ -266,10 +255,7 @@
     <string name="settings_section_pages">Seiten</string>
     <string name="settings_section_app_overview">App-Liste</string>
     <string name="settings_pages_home">Startbildschirm</string>
-    <string name="settings_home_appearance_title">Aussehen</string>
-    <string name="settings_home_appearance_subtitle">Name, Hintergrund und Statusleiste</string>
     <string name="settings_home_layout_title">Aufbau</string>
-    <string name="settings_home_layout_subtitle">Panel, Widgets, Dock</string>
     <string name="settings_home_panel_label">Panel</string>
     <string name="settings_home_dock_label">Dock</string>
     <string name="settings_dock_elements_title">Elemente</string>
@@ -291,7 +277,6 @@
     <string name="settings_pages_carousel_endless">Endlos-Karussell</string>
     <string name="settings_pages_carousel_endless_info">Nach der letzten Seite kommt wieder die erste, wie im Kreis.</string>
     <string name="settings_pages_other_label">Funktionsseiten</string>
-    <string name="settings_pages_behavior_label">Verhalten</string>
     <string name="settings_pages_add_template_label">Ausgangspunkt</string>
     <string name="settings_pages_add_template_blank">Leere Seite</string>
     <string name="settings_pages_remove">Seite löschen</string>
@@ -307,8 +292,6 @@
     <string name="settings_page_icon_glyph_widget_page">Widget-Seite</string>
 
     <string name="settings_rows_title">Zeilen</string>
-    <string name="settings_rows_empty">Auf dieser Seite ist noch nichts. Tipp auf „Zeile hinzufügen“ für ein Widget oder eine Element-Box.</string>
-    <string name="settings_page_app_overview_description">Alle deine Apps in einer Liste über den ganzen Bildschirm. Du öffnest sie mit einer Geste, zum Beispiel nach oben wischen.</string>
     <plurals name="settings_widget_size_rows">
         <item quantity="one">%1$d Zeile</item>
         <item quantity="other">%1$d Zeilen</item>
@@ -385,7 +368,6 @@
     <string name="settings_unsaved_keep_editing">Weiter bearbeiten</string>
     <string name="shortcut_settings">Einstellungen</string>
     <string name="shortcut_settings_long">Freiraum-Einstellungen</string>
-    <string name="settings_row_entry_new_folder">Neuer Ordner</string>
     <string name="settings_row_entry_no_folders">Keine weiteren Ordner. Oben einen anlegen.</string>
     <string name="settings_backup_label">Sicherung</string>
     <string name="settings_backup_info">Mit einer Sicherung ziehst du Freiraum auf ein neues Handy um, ohne alles neu einzurichten. Drin ist dein Aussehen mit Farben, Designs, Wallpapern und Hintergründen. Und deine eigenen Sachen: Seiten, Apps, Ordner, Notizen, Adressen, Kontakte und Links. Beim Einspielen wird alles ersetzt und Freiraum startet neu.</string>
@@ -548,16 +530,13 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="search_section_launcher_settings">Freiraum-Einstellungen</string>
     <string name="contact_action_email">E-Mail schreiben</string>
     <string name="settings_pages_app_grid">App-Raster</string>
-    <string name="settings_page_app_grid_description">Alle Apps als Raster mit eigenem Suchfeld. Du öffnest es mit einer Geste, einem Aktionsbutton oder über das Dock.</string>
     <string name="app_search_hint">Apps suchen…</string>
     <string name="settings_app_grid_grid_label">Raster</string>
     <string name="settings_app_grid_columns">Spalten</string>
     <string name="settings_app_grid_icon_size">Icongröße</string>
-    <string name="settings_app_grid_labels">Beschriftung</string>
     <string name="settings_app_grid_search_field">Suchfeld</string>
     <string name="settings_app_grid_bar_bottom">Unten</string>
     <string name="settings_app_grid_bar_top">Oben</string>
-    <string name="settings_app_grid_bar_none">Aus</string>
     <string name="settings_app_grid_bar_text_search">Stattdessen Textsuche öffnen</string>
     <string name="settings_app_grid_bar_text_search_info">Tippst du ins Feld, öffnet sich die ganze Textsuche.</string>
     <string name="settings_app_grid_keyboard">Tastatur sofort öffnen</string>
@@ -724,7 +703,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="search_favorite_remove">Aus Favoriten entfernen</string>
     <string name="settings_search_rail_label">Kategorienleiste</string>
     <string name="settings_search_rail_info">Die Kategorien stehen in einer Leiste neben den Ergebnissen, immer über der Tastatur. Tipp auf eine, und du springst zu ihren Ergebnissen. Fährst du mit dem Finger über die Leiste, gehst du sie alle durch.</string>
-    <string name="settings_search_rail_show">Kategorienleiste zeigen</string>
     <string name="settings_search_rail_left">Links</string>
     <string name="settings_search_rail_right">Rechts</string>
     <string name="settings_search_favorites_info">Favoriten sind die Apps, die du sofort zur Hand haben willst. Du wählst sie selbst, Freiraum ergänzt deine meistgenutzten Apps, oder beides. Sie sind gleich da, wenn du die Suche öffnest. Ist Favoriten unten bei den Kategorien aus, findest du sie über den Stern in der Leiste. Halt eine App in der Suche gedrückt, um sie hinzuzufügen oder zu entfernen. Was du wie oft öffnest, bleibt auf deinem Handy.</string>
@@ -743,10 +721,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_app_grid_rows_auto">So viele, wie passen</string>
     <string name="settings_app_grid_page_dots">Seitenpunkte zeigen</string>
     <string name="settings_search_field_position_info">Oben, oder direkt über der Tastatur, wo dein Daumen gut hinkommt.</string>
-    <string name="settings_search_rail_hidden">Ausgeblendet</string>
-    <string name="settings_folder_look_own">Eigenes Aussehen</string>
     <string name="settings_folder_look_like_all">Wie alle Ordner</string>
-    <string name="settings_folder_look_reset">Aussehen wie alle Ordner</string>
     <string name="settings_parts_label">Alles auf einmal</string>
     <string name="settings_colors_all">Farben aller Teile</string>
     <string name="settings_colors_intro">Wähl Farben für alles, oder tipp ein Teil in der Tabelle an und gib ihm eigene Farben. Die kleinen Bildschirme zeigen dir das Ergebnis.</string>
@@ -755,14 +730,12 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_colors_glass">Glas</string>
     <string name="settings_colors_accent">Akzent</string>
     <string name="settings_folder_widget_height">Höhe</string>
-    <string name="settings_page_search_description">Ein Feld für alles: Apps, Kontakte, Orte, Links, Einstellungen und mehr. Was nicht auf dem Handy ist, geht weiter an Suchmaschine, Karten oder KI-App.</string>
     <string name="settings_folder_live_hint">So sieht der Ordner offen aus. Tipp auf etwas, um es zu ändern oder zu verschieben. Die gestrichelten Felder zum Hinzufügen siehst du nur hier, im Ordner selbst nicht. Mit dem Auge oben rechts siehst du ihn ohne sie.</string>
     <string name="settings_folder_add_content">App oder Element</string>
     <string name="settings_folder_add_widget">Widget</string>
     <string name="settings_folder_position">Position</string>
     <string name="settings_folder_rows_label">Zeilen</string>
     <string name="settings_folder_rows_info">So viele Apps stehen in einer Zeile. Was nicht mehr passt, rutscht in die nächste Zeile, mit derselben Zahl wie die letzte. Widgets sind immer so breit wie der Ordner.</string>
-    <string name="settings_folder_intro">In einem Ordner sammelst du Apps, Orte, Links und Widgets hinter einer Kachel. Tipp auf einen Ordner zum Einrichten oder leg einen neuen an.</string>
     <string name="settings_folder_creator_empty">Wähl unten Apps aus. Widgets und mehr kannst du gleich danach dazutun.</string>
     <string name="settings_category_symbol">Symbol</string>
     <string name="settings_category_color">Farbe</string>
@@ -793,9 +766,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_search_mode_results">In den Ergebnissen, nicht in der Leiste</string>
     <string name="settings_search_mode_demand">Auf Abruf: Ergebnisse nach Tipp in der Leiste</string>
     <string name="settings_search_mode_off">Aus</string>
-    <string name="settings_search_categories_rail_on">Die Kategorien als Leiste neben den Ergebnissen</string>
-    <string name="settings_search_categories_rail_off">Aus: nur die Spalte Suche zählt</string>
-    <string name="settings_apps_icons_link_summary">Icon-Pack: %1$s · Form und Größe für alle Apps</string>
     <string name="settings_reset_auto_short">Automatisch</string>
     <string name="settings_reset_global_short">Global</string>
     <string name="settings_look_custom">Eigenes Aussehen</string>
@@ -814,7 +784,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="app_menu_info">App-Info</string>
     <string name="app_menu_uninstall">Deinstallieren</string>
     <string name="settings_back">Zurück</string>
-    <string name="settings_search_layout_label">Aufbau</string>
     <string name="settings_search_rail_side">Seite der Leiste</string>
     <string name="incoming_unknown">Das ist weder ein Freiraum-Design noch ein Freiraum-Wallpaper</string>
     <string name="extensions_intro">Erweiterungen bringen Neues in den Launcher: ein fertiges Aussehen, Bilder für jede Seite oder Daten für ein Widget. Du suchst sie im Browser aus. Ein Tipp dort öffnet sie hier. Freiraum selbst geht nicht ins Internet.</string>
@@ -854,15 +823,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_shape_part_keyboard_strip">Tastaturblende</string>
     <string name="settings_icon_size_dock_note">Im Dock kann ein Icon kleiner werden, aber nicht größer als sein Platz.</string>
     <string name="settings_manage_apps_visibility_app_grid_label">App-Raster</string>
-    <string name="settings_page_dock_panel_label">Dock und Panel</string>
-    <string name="settings_page_shows_dock">Dock auf dieser Seite</string>
-    <string name="settings_page_shows_panel">Panel auf dieser Seite</string>
     <string name="settings_panel_widgets_label">Widgets</string>
     <string name="settings_panel_add_widget">Widget hinzufügen</string>
     <string name="settings_panel_widgets_info">Mit den Pfeilen setzt du Widgets zwischen die Zeilen. Ist das Panel voll, kannst du scrollen. Nur nicht, solange dein Finger auf einem Widget liegt.</string>
-    <string name="settings_hub_bar_look_contents">Fläche, Schrift, Deckkraft, Rahmen, Ecken</string>
     <string name="settings_panel_content_title">Inhalt</string>
-    <string name="settings_hub_panel_content_what">Widgets oben, darunter Apps, Ordner, Links und mehr</string>
     <string name="welcome_elements_title">Elemente</string>
     <string name="welcome_elements_text">Alles, was du antippen kannst, ist ein Element. Du richtest es einmal ein und legst es dann überall hin.</string>
     <string name="welcome_element_apps">Apps</string>
@@ -896,10 +860,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_elements_places_short">Adressen für Karten-Apps</string>
     <string name="settings_elements_links_short">Webseiten zum Antippen</string>
     <string name="settings_elements_actions_short">Knöpfe für Seiten, Panel, Dock</string>
-    <string name="settings_row_open">Öffnen</string>
-    <string name="settings_rows_pick_hint">Tippe auf eine Zeile im Bild. Dann kannst du sie bearbeiten oder verschieben.</string>
-    <string name="settings_entry_actions_text">Seine Einstellungen öffnen oder es hier entfernen.</string>
-    <string name="settings_entry_open_settings">Einstellungen</string>
     <string name="settings_weather_source_label">Datenquelle</string>
     <string name="settings_background_for_all_summary">Für jede Seite ohne eigenen Hintergrund</string>
     <string name="settings_search_first_title">So funktioniert die Tabelle</string>
@@ -1010,7 +970,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_screenshot_picker_hint">Tipp auf die Tastatur. Der Kreis zeigt dir die Farbe.</string>
     <string name="settings_screenshot_picker_failed">Das Bild ließ sich nicht öffnen.</string>
     <string name="settings_screenshot_picker_take">Übernehmen</string>
-    <string name="settings_search_keyboard_group">Tastatur</string>
     <string name="category_android_game">Spiele</string>
     <string name="category_android_audio">Musik &amp; Audio</string>
     <string name="category_android_video">Video</string>
@@ -1026,8 +985,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="category_rule_uncategorized">Ohne Kategorie</string>
     <string name="settings_pages_categories">Kategorien</string>
     <string name="settings_categories_intro">Kategorien sind wie Etiketten. Eine App kann in mehreren stecken. So findest du schnell, was zusammengehört.</string>
-    <string name="settings_categories_yours">Deine Kategorien</string>
-    <string name="settings_categories_yours_info">Tipp auf eine Kategorie, um sie zu bearbeiten. Mit dem Plus legst du eine neue an.</string>
     <string name="settings_categories_empty">Noch keine Kategorien.</string>
     <string name="settings_categories_count">%1$d Apps</string>
     <string name="settings_categories_new">Neue Kategorie</string>
@@ -1044,9 +1001,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_category_rule_uncategorized_summary">Alle Apps, die noch in keiner Kategorie sind</string>
     <string name="settings_category_name">Name</string>
     <string name="settings_category_smart_label">Automatisch</string>
-    <string name="settings_category_members">Einträge (%1$d)</string>
-    <string name="settings_category_smart_empty">Gerade passt nichts hinein.</string>
-    <string name="settings_category_members_empty">Noch leer. Wähl unten Apps oder andere Elemente.</string>
     <string name="settings_category_pick_apps">Apps</string>
     <string name="settings_category_pick_elements">Elemente</string>
     <string name="settings_category_pick_elements_summary">Links, Orte, Kontakte und Verknüpfungen</string>
@@ -1093,7 +1047,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_search_include_labels">Kategorien</string>
     <string name="settings_gesture_action_category">Kategorie öffnen</string>
     <string name="settings_app_categories_info">Tipp eine Kategorie an, um die App hineinzulegen oder herauszunehmen. Das gilt sofort.</string>
-    <string name="settings_app_list_category_chips">Kategorien als Filter</string>
     <string name="settings_app_list_category_chips_info">Oben in der App-Liste stehen deine Kategorien. Tipp eine an, dann siehst du nur ihre Apps.</string>
     <string name="category_rule_name">Name enthält</string>
     <string name="category_rule_android_kind">Art laut Android</string>
@@ -1118,14 +1071,11 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_elements_categories">Kategorien sortieren deine Apps und Elemente. Sie haben eine eigene Seite, ein Widget und kluge Kategorien, die sich selbst füllen.</string>
     <string name="settings_categories_pick_title">Kategorie wählen</string>
     <string name="settings_gesture_one_finger">Mit einem Finger</string>
-    <string name="settings_page_categories_description">Alle Kategorien auf einer Seite. Oben tippst du ihre Etiketten an, darunter siehst du ihren Inhalt. Du öffnest die Seite mit einer Geste, einem Aktionsbutton oder über das Dock.</string>
     <string name="settings_categories_behavior_search">Kategorien-Seite: Anordnung</string>
     <string name="settings_categories_symbols">Symbole zeigen</string>
-    <string name="settings_category_tile_label">Kachel</string>
     <string name="settings_category_tile_info">So sieht die Kategorie im Dock, im Panel, in Element-Boxen und in Ordnern aus. Überall sonst steht ihr Etikett.</string>
     <string name="settings_category_symbols_page_summary">In Etiketten und Karten, bei Kategorien mit Symbol</string>
     <string name="settings_category_symbols_search_summary">Vor dem Namen gefundener Kategorien, wenn sie ein Symbol haben</string>
-    <string name="settings_category_symbols_applist_summary">In den Etiketten über der Liste</string>
     <string name="settings_category_symbols_widget_summary">In Etiketten und Überschriften, bei Kategorien mit Symbol</string>
     <plurals name="settings_page_room_too_small">
         <item quantity="one">Das passt hier nicht mehr hin. Auf dieser Seite ist nur noch %1$d Zeile frei. Beim Speichern kannst du dafür eine neue Seite anlegen.</item>
@@ -1142,8 +1092,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="tile_nothing_found">Nichts gefunden.</string>
     <string name="tile_pack_own">Das Bild aus dem Icon-Pack bringt seinen eigenen Hintergrund mit.</string>
     <string name="tile_symbol_color">Symbolfarbe</string>
-    <string name="tile_preview_light">Hell</string>
-    <string name="tile_preview_dark">Dunkel</string>
     <string name="tile_content_category">Zeigt die ersten vier Apps der Kategorie, wie ein Ordner.</string>
     <string name="tile_content_folder">Zeigt die ersten vier Apps des Ordners.</string>
     <string name="settings_folder_tile_info">So sieht der Ordner im Dock, im Panel, in Element-Boxen und auf Seiten aus.</string>
@@ -1155,25 +1103,14 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="tile_symbol_choose">Symbol wählen</string>
     <string name="tile_symbol_from_catalog">Aus dem Katalog</string>
     <string name="tile_symbol_from_pack">Aus %1$s</string>
-    <string name="section_as_name">Etikett</string>
     <string name="section_content">Inhalt</string>
     <string name="section_content_own">Was in der Kategorie ist und in welcher Reihenfolge. Änderungen gelten sofort, ohne Speichern.</string>
     <string name="section_content_smart">Füllt sich automatisch nach ihrer Regel. Änderungen gelten sofort, ohne Speichern.</string>
     <string name="section_folder_content_where">Was der Ordner enthält. Änderungen hier gelten sofort, ohne Speichern.</string>
     <string name="category_color_info">Kachel und Etikett nutzen diese Farbe, solange sie keine eigene haben.</string>
-    <string name="preview_caption_tile">Kachel</string>
-    <string name="preview_caption_name">Etikett</string>
-    <string name="section_folder_open">Geöffneter Ordner</string>
-    <string name="section_folder_open_where">So sieht der Ordner aus, wenn du ihn antippst.</string>
     <string name="element_tile_info">So sieht es im Dock, im Panel, in Element-Boxen und in Ordnern aus.</string>
     <string name="settings_categories_counts">Anzahl zeigen</string>
-    <string name="preview_caption_open">Geöffnet</string>
-    <string name="hub_tile_category">Im Dock, im Panel, in Element-Boxen und Ordnern</string>
-    <string name="hub_label_category">Auf der Kategorien-Seite, in der Suche und in der App-Liste</string>
-    <string name="hub_tile_folder">Im Dock, im Panel, in Element-Boxen und auf Seiten</string>
     <string name="hub_content_smart">Automatisch · %1$s</string>
-    <string name="hub_open_folder_like_all">Fläche, Rahmen, Beschriftung. Wie alle Ordner</string>
-    <string name="hub_open_folder_own">Fläche, Rahmen, Beschriftung. Eigenes Aussehen</string>
     <string name="tile_corners_like_apps">Wie die App-Icons</string>
     <string name="tile_corners_like_apps_summary">Passt sich der Form der App-Icons daneben an.</string>
     <plurals name="hub_content_count">
@@ -1181,17 +1118,12 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
         <item quantity="other">%d Einträge</item>
     </plurals>
     <string name="settings_categories_card_rows_all">Alle</string>
-    <string name="settings_categories_shown_label">Was zu sehen ist</string>
-    <string name="settings_categories_page_part_summary">Name, Hintergrund und Statusleiste</string>
     <string name="settings_quick_info_strip">%1$s %2$s · Quellcode, Lizenz, Datenschutz</string>
     <string name="settings_categories_order">Reihenfolge</string>
-    <string name="settings_categories_order_summary">So stehen die Kategorien auf der Seite, in der Suche und in der App-Liste</string>
     <string name="settings_categories_tile_smart">Automatisch · %1$d</string>
     <string name="settings_category_pick_elements_title">Elemente hinzufügen</string>
     <string name="settings_folder_global_intro">So sieht jeder Ordner aus, der kein eigenes Aussehen hat.</string>
     <string name="settings_folder_while_open">Während ein Ordner offen ist</string>
-    <string name="folder_corners_like_all_summary">So rund wie bei „Alle Ordner“: %1$d %%</string>
-    <string name="settings_search_found_label">Ergebnisse</string>
     <string name="settings_search_found_title">Was gefunden wird</string>
     <string name="settings_search_found_summary">Welche Arten von Ergebnissen es gibt, ihre Reihenfolge und ob sie in der Leiste stehen</string>
     <string name="stack_card_screen">Bildschirm</string>
@@ -1284,11 +1216,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_usage_none">Noch nirgends platziert</string>
     <string name="stack_usage_row">Zeile</string>
     <string name="stack_usage_in_folder">Im Ordner</string>
-    <string name="stack_all_folders_link">Für alle Ordner einstellen</string>
     <string name="stack_all_folders_summary">Das Aussehen, dem jeder Ordner ohne eigenes folgt</string>
     <string name="stack_el_all_folders">Alle Ordner</string>
-    <string name="stack_all_folders_page_summary">Während ein Ordner offen ist</string>
-    <string name="stack_all_folders_no_sample">Leg einen Ordner an, dann siehst du ihn hier.</string>
     <string name="stack_el_category">Kategorie</string>
     <string name="stack_el_category_icon">Kategoriesymbol</string>
     <string name="stack_el_category_label">Etikett</string>
@@ -1308,10 +1237,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_state_panel">Panel offen</string>
     <string name="stack_summary_only_panel">Nur bei offenem Panel</string>
     <string name="stack_rows_label">Zeilen</string>
-    <string name="stack_rows_manage">Zeilen hinzufügen und ordnen</string>
     <string name="stack_row_position_value">%1$d von %2$d</string>
-    <string name="stack_row_edit">Zeile bearbeiten</string>
-    <string name="stack_row_edit_summary">Inhalt, Größe und Aussehen</string>
     <string name="stack_page_summary_search">Hintergrund, Textfarbe, Statusleiste, Name</string>
     <string name="stack_bubble_note">Die Sprechblase erscheint, wenn du mit dem Finger über die Kategorie-Leiste fährst.</string>
     <string name="stack_summary_only_keyboard">Nur mit offener Tastatur</string>

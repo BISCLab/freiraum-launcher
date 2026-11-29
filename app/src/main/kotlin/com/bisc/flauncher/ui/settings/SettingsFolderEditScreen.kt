@@ -770,26 +770,3 @@ fun SettingsFolderWidgetEditScreen(
 }
 
 
-/** The opened folder in small: its card with two rows of apps, in its fill, border and corners. */
-@Composable
-internal fun FolderOpenMini(look: com.bisc.flauncher.data.model.ElementAppearance, cornerPercent: Int, around: androidx.compose.ui.graphics.Color, small: Boolean = false) {
-    val colors = com.bisc.flauncher.ui.home.dock.resolveElementColors(look, around.luminance() > 0.5f)
-    val shape = com.bisc.flauncher.ui.theme.PartCornerShape(cornerPercent, full = if (small) 10.dp else 16.dp)
-    val dot = if (small) 5.dp else 9.dp
-    androidx.compose.foundation.layout.Box(
-        modifier = Modifier
-            .size(if (small) 56.dp else 96.dp, if (small) 34.dp else 58.dp)
-            .clip(shape)
-            .background(colors.background, alpha = colors.backgroundAlpha)
-            .then(if (look.borderEnabled) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(dot * 0.6f)) {
-            repeat(2) {
-                Row(horizontalArrangement = Arrangement.spacedBy(dot * 0.6f)) {
-                    repeat(4) { androidx.compose.foundation.layout.Box(Modifier.size(dot).clip(androidx.compose.foundation.shape.RoundedCornerShape(dot / 3)).background(colors.contentColor.copy(alpha = 0.4f))) }
-                }
-            }
-        }
-    }
-}

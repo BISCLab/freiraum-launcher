@@ -10,6 +10,3 @@ val MaxContentWidth = 600.dp
 /** The phone width the App grid's column setting is meant for; wider screens get more columns. */
 val PhoneReferenceWidth = 412.dp
 
-/** Tablets and other big screens: the shorter side is at least 600dp. */
-@Composable
-fun isLargeScreen(): Boolean = LocalConfiguration.current.smallestScreenWidthDp >= 600
