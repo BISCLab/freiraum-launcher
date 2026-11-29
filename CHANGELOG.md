@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Card stacks: "Add" sits in the list below the parts there are, on pages "Add row" right below the last row; it is no longer in the options
+
 ## 0.35.0
 
 - Code tidied up: over 900 lines of old settings screens and helpers nothing used any more, and 74 unused texts, are gone

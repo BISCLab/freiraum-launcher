@@ -55,7 +55,6 @@ fun SettingsAddressesScreen(navController: NavController, onBack: () -> Unit, st
             summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, targets.size, targets.size)
         ) {
             PartIntro(stringResource(R.string.stack_places_intro))
-            StackAddRow(stringResource(R.string.settings_elements_add_address)) { adding = true }
         })
         sorted.forEachIndexed { i, t ->
             val s = shown(t)
@@ -79,7 +78,7 @@ fun SettingsAddressesScreen(navController: NavController, onBack: () -> Unit, st
         home = home,
         elements = elements,
         items = sorted.map { t -> val s = shown(t); CollectionItem(placeKey(t.id), s.label) { size, ink -> ElementTile(s.face(), s.label, size, ink, Icons.Filled.Place) } },
-        listHeader = { StackAddRow(stringResource(R.string.settings_elements_add_address)) { adding = true } }
+        listAdd = StackListAdd(stringResource(R.string.settings_elements_add_address)) { adding = true }
     )
 
     if (adding) {

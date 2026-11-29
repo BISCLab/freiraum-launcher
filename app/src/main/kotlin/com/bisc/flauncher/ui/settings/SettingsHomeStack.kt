@@ -230,11 +230,7 @@ fun SettingsHomeStackScreen(
             summary = stringResource(R.string.stack_page_summary_home),
             draftKeys = page.keys
         ) {
-            PageStackOptions(page, null, navController, home) {
-                SettingsPreferenceGroup(title = stringResource(R.string.stack_rows_label)) {
-                    SettingsPreference(icon = Icons.Filled.Add, title = stringResource(R.string.settings_rows_add), onClick = { addingRow = true }, trailing = null)
-                }
-            }
+            PageStackOptions(page, null, navController, home)
             SettingsGroupLabel(stringResource(R.string.stack_name_label))
             pages.find { it.id == pageId }?.let { p ->
                 SettingsPreferenceGroup {
@@ -356,6 +352,8 @@ fun SettingsHomeStackScreen(
             draft = draft,
             elements = elements,
             states = if (panel != null) listOf("normal" to stringResource(R.string.stack_state_normal), PANEL to stringResource(R.string.stack_state_panel)) else emptyList(),
+            // Below the last row, where a new row lands; the Dock stays last.
+            listAdd = StackListAdd(stringResource(R.string.settings_rows_add), after = elements.lastOrNull { it.id != "dock" }?.id) { addingRow = true },
             startElement = startElement
         ) { state, _ ->
             HomeReplica(

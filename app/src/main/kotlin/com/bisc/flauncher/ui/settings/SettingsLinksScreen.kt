@@ -54,7 +54,6 @@ fun SettingsLinksScreen(navController: NavController, onBack: () -> Unit, startE
             summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, websites.size, websites.size)
         ) {
             PartIntro(stringResource(R.string.stack_links_intro))
-            StackAddRow(stringResource(R.string.settings_elements_add_link)) { adding = true }
         })
         sorted.forEachIndexed { i, w ->
             val s = shown(w)
@@ -78,7 +77,7 @@ fun SettingsLinksScreen(navController: NavController, onBack: () -> Unit, startE
         home = home,
         elements = elements,
         items = sorted.map { w -> val s = shown(w); CollectionItem(linkKey(w.id), s.label) { size, ink -> ElementTile(s.face(), s.label, size, ink, Icons.Filled.Language) } },
-        listHeader = { StackAddRow(stringResource(R.string.settings_elements_add_link)) { adding = true } }
+        listAdd = StackListAdd(stringResource(R.string.settings_elements_add_link)) { adding = true }
     )
 
     if (adding) {

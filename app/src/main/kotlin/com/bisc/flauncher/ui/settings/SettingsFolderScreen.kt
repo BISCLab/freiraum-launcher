@@ -170,7 +170,7 @@ fun SettingsFolderScreen(
             states = listOf("closed" to stringResource(R.string.stack_state_closed), OPEN to stringResource(R.string.stack_state_open)),
             startElement = startElement,
             firstCard = StackCard.ELEMENTS,
-            listHeader = { StackAddRow(stringResource(R.string.settings_folder_create)) { creating = true } }
+            listAdd = StackListAdd(stringResource(R.string.settings_folder_create)) { creating = true }
         ) { state, _ ->
             val ink = if (dark) Color.White else Color.Black
             val statusTop = replicaStatusHeight()

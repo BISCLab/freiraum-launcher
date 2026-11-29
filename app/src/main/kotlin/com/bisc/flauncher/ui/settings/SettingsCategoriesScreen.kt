@@ -155,7 +155,6 @@ fun SettingsCategoriesScreen(
                     trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
                 )
             }
-            StackAddRow(stringResource(R.string.stack_new_category_title)) { choosingNew = true }
             if (categories.size > 1) {
                 SettingsGroupLabel(stringResource(R.string.settings_categories_order), subtitle = stringResource(R.string.stack_categories_drag_info))
                 ReorderableList(items = categories, key = { it.id }, onReorder = viewModel::reorderCategories, itemHeight = 64.dp, dividers = true) { category ->
@@ -194,7 +193,7 @@ fun SettingsCategoriesScreen(
             elements = elements,
             startElement = startElement,
             firstCard = StackCard.ELEMENTS,
-            listHeader = { StackAddRow(stringResource(R.string.stack_new_category_title)) { choosingNew = true } }
+            listAdd = StackListAdd(stringResource(R.string.stack_new_category_title)) { choosingNew = true }
         ) { _, _ ->
             val ink = if (dark) Color.White else Color.Black
             val statusTop = replicaStatusHeight()

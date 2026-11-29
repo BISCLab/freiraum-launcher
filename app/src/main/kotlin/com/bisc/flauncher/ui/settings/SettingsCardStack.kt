@@ -270,8 +270,10 @@ fun SettingsCardStackScreen(
     startElement: String? = null,
     /** The card shown first when no part is asked for; a long list starts on Elements. */
     firstCard: StackCard = StackCard.SCREEN,
-    /** On top of the list: a search, a way to make a new one. */
+    /** On top of the list: a search. */
     listHeader: (@Composable () -> Unit)? = null,
+    /** A row in the list that makes a new part, below the parts there are. */
+    listAdd: StackListAdd? = null,
     /** The list card's name when its parts are not elements, e.g. "Gestures". */
     listName: String? = null,
     /** Whether the replica shows the parts, numbered and zoomable; off where it only shows the chosen one. */
@@ -329,7 +331,7 @@ fun SettingsCardStackScreen(
                     replica = { androidx.compose.runtime.CompositionLocalProvider(LocalStackSelected provides selected.id) { replica(stateId, markers) } }
                 )
             }
-            val list = @Composable { ElementsCard(elements, selected, draft, listHeader, onChoose = choose) }
+            val list = @Composable { ElementsCard(elements, selected, draft, listHeader, listAdd, onChoose = choose) }
             val adjust = @Composable {
                 androidx.compose.runtime.CompositionLocalProvider(LocalStackSubPageHost provides host) {
                     AdjustCard(selected, changed = draft.changed(selected.draftKeys), host = host)
@@ -786,8 +788,10 @@ private fun Rect.inflate(by: Float) = Rect(left - by, top - by, right + by, bott
 // ---- Card 2: the list of parts ----
 
 @Composable
-private fun ElementsCard(elements: List<StackElement>, selected: StackElement, draft: StackDraft, header: (@Composable () -> Unit)?, onChoose: (StackElement) -> Unit) {
+private fun ElementsCard(elements: List<StackElement>, selected: StackElement, draft: StackDraft, header: (@Composable () -> Unit)?, add: StackListAdd?, onChoose: (StackElement) -> Unit) {
     val shown = elements.filter { it.inList }
+    // Right after the part it follows, or at the end.
+    val addAfter = add?.let { a -> shown.find { it.id == a.after }?.id ?: shown.lastOrNull()?.id }
     androidx.compose.foundation.lazy.LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -851,9 +855,14 @@ private fun ElementsCard(elements: List<StackElement>, selected: StackElement, d
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            if (add != null && e.id == addAfter) item(key = "add") { StackAddRow(add.label, add.onClick) }
         }
+        if (add != null && addAfter == null) item(key = "add") { StackAddRow(add.label, add.onClick) }
     }
 }
+
+/** The row in a stack's list that makes a new part; [after] is the part it follows, null = last. */
+class StackListAdd(val label: String, val after: String? = null, val onClick: () -> Unit)
 
 /** The part shown in the replica right now, for replicas that draw only the chosen one. */
 val LocalStackSelected = staticCompositionLocalOf { "" }
@@ -888,7 +897,7 @@ internal fun StackSearchField(query: String, onQuery: (String) -> Unit, hint: St
     )
 }
 
-/** A row that makes a new one, on top of a list. */
+/** A row that makes a new one, in a list. */
 @Composable
 internal fun StackAddRow(label: String, onClick: () -> Unit) {
     Row(

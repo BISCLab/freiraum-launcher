@@ -68,7 +68,6 @@ fun SettingsActionButtonsScreen(navController: NavController, onBack: () -> Unit
             summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, buttons.size, buttons.size)
         ) {
             PartIntro(stringResource(R.string.stack_buttons_intro))
-            StackAddRow(stringResource(R.string.settings_elements_add_actionbutton)) { adding = true }
         })
         sorted.forEachIndexed { i, b ->
             val s = shown(b)
@@ -91,7 +90,7 @@ fun SettingsActionButtonsScreen(navController: NavController, onBack: () -> Unit
         home = home,
         elements = elements,
         items = sorted.map { b -> val s = shown(b); CollectionItem(buttonKey(b.id), s.label) { size, ink -> ElementTile(s.face(), s.label, size, ink, actionButtonActionIcon(s.actionType)) } },
-        listHeader = { StackAddRow(stringResource(R.string.settings_elements_add_actionbutton)) { adding = true } }
+        listAdd = StackListAdd(stringResource(R.string.settings_elements_add_actionbutton)) { adding = true }
     )
 
     if (adding) {

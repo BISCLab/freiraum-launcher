@@ -54,7 +54,7 @@ internal fun ElementCollectionScreen(
     home: HomeViewModel,
     elements: List<StackElement>,
     items: List<CollectionItem>,
-    listHeader: (@Composable () -> Unit)? = null
+    listAdd: StackListAdd? = null
 ) {
     val pages by home.pages.collectAsState()
     val homeId = pages.find { it.isHome }?.id ?: -1L
@@ -71,7 +71,7 @@ internal fun ElementCollectionScreen(
             elements = elements,
             startElement = startElement,
             firstCard = StackCard.ELEMENTS,
-            listHeader = listHeader
+            listAdd = listAdd
         ) { _, _ ->
             val ink = if (dark) Color.White else Color.Black
             val statusTop = replicaStatusHeight()
