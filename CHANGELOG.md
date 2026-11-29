@@ -2,12 +2,11 @@
 
 ## Unreleased
 
+## 0.35.1
+
 - Card stack of a page: on a page that hides the status bar, the replica keeps the camera's room at the top like the home screen, so rows start and end where they really do
-
 - Search field or empty row instead of the Dock: drawn over the page like the Dock, so a page's app widget can no longer hide it
-
 - Start page: switching the Dock off there only takes it off the start page, like on every other page
-
 - Card stacks: "Add" sits in the list below the parts there are, on pages "Add row" right below the last row; it is no longer in the options
 
 ## 0.35.0

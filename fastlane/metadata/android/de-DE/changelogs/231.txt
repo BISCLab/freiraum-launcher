@@ -1,0 +1,2 @@
+- Kleinere Fehlerbehebungen: Suchfeld statt Dock bleibt sichtbar, Dock pro Seite auch auf der Startseite, Vorschau mit richtigem Abstand oben
+- "Hinzufügen" sitzt in der Liste unter den vorhandenen Teilen

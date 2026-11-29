@@ -1,0 +1,2 @@
+- Minor bug fixes: the search field instead of the Dock stays visible, the Dock is per page on the start page too, the preview keeps the right room at the top
+- "Add" sits in the list below the parts there are
