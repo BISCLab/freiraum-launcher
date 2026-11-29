@@ -556,19 +556,13 @@ private fun ScreenCard(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (states.size > 1) {
+        if (states.size > 1) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 states.forEachIndexed { i, (id, label) ->
                     val value = if (i == 0) null else id
                     FilterChip(selected = stateId == value, onClick = { onState(value) }, label = { Text(label, maxLines = 1) })
                 }
             }
-            Spacer(Modifier.weight(1f))
-            BackdropSwitch(draft.backdrop) { draft.backdrop = it }
         }
         Replica(
             elements = elements.filter { it.state == null || it.state == stateId },
@@ -579,6 +573,8 @@ private fun ScreenCard(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             content = replica
         )
+        // What the replica stands on, below it, so the states above keep their room.
+        BackdropSwitch(draft.backdrop) { draft.backdrop = it }
     }
 }
 
@@ -670,11 +666,20 @@ private fun Replica(
             // The numbers, the page's on the corner of the frame.
             val badge = 24.dp
             val half = with(density) { (badge / 2).toPx() }
+            val step = with(density) { (badge + 4.dp).toPx() }
+            val placed = mutableListOf<Offset>()
             elements.forEach { e ->
                 val at = if (e === page) Offset(with(density) { w.toPx() } - half, half)
                 else markers.bounds[e.id]?.let { r -> Offset(r.left + r.width * e.anchor.x, r.top + r.height * e.anchor.y) } ?: return@forEach
-                val x = (at.x - half).coerceIn(-half, with(density) { w.toPx() } - half)
-                val y = (at.y - half).coerceIn(-half, with(density) { h.toPx() } - half)
+                var x = (at.x - half).coerceIn(-half, with(density) { w.toPx() } - half)
+                var y = (at.y - half).coerceIn(-half, with(density) { h.toPx() } - half)
+                // Where a number would cover one already there, it moves left, and down when there is no room.
+                var tries = 0
+                while (tries < 6 && placed.any { kotlin.math.abs(it.x - x) < step && kotlin.math.abs(it.y - y) < step }) {
+                    if (x - step >= -half) x -= step else y += step
+                    tries++
+                }
+                placed += Offset(x, y)
                 val name = e.title
                 Box(
                     modifier = Modifier

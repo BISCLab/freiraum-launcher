@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Card stacks: the background buttons sit below the replica, so "Normal" and "Panel open" keep their room on top; numbers that would lie on each other move aside
+
 - Pages without the Dock (switched off, or left out on that page) keep their 5 rows, the rows and the gaps between them grown together to fill the page; pages with the Dock stay as they are
 - New for pages without the Dock: "5 bigger" or "6 rows", under Rows in the page's options
 - When the Dock comes back, a page that is too full now moves its last rows to a new page instead of hiding them under the Dock
