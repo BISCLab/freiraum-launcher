@@ -65,33 +65,20 @@ import com.bisc.flauncher.ui.home.HomeViewModel
 import com.bisc.flauncher.ui.home.SystemWidgetPickerSheet
 import com.bisc.flauncher.ui.home.WidgetSizeEditor
 
-/** One page's rows - widget rows and element boxes mixed freely in one drag-reorder list (see [PageRow]'s doc comment). */
+/**
+ * Adding a row to a page: the kinds to choose from, the size of a widget, Android's own widgets
+ * with their permission and set-up, and the question when the page is full. [open] shows the
+ * first choice; everything after it runs on its own, and the new row is there right away.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsPageRowsScreen(
-    pageId: Long,
-    navController: NavController,
-    onBack: () -> Unit,
-    onOpenRow: (Long) -> Unit,
-    viewModel: HomeViewModel = hiltViewModel()
-) {
-    val rowsByPage by viewModel.rowsByPage.collectAsState()
-    val pages by viewModel.pages.collectAsState()
-    val allPages by viewModel.allPages.collectAsState()
+internal fun PageRowAdding(pageId: Long, viewModel: HomeViewModel, open: Boolean, onDone: () -> Unit) {
     val systemWidgetPickerOpenForPage by viewModel.systemWidgetPickerOpenForPage.collectAsState()
     val pendingBindIntent by viewModel.pendingBindIntent.collectAsState()
     val pendingConfigureIntent by viewModel.pendingConfigureIntent.collectAsState()
     val pendingOverflowAdd by viewModel.pendingOverflowAdd.collectAsState()
-
-    // The Dock and the Panel are Home's (shown on every page), never edited from another page.
-    val rows = rowsByPage[pageId].orEmpty().filter { it.type != PageRowType.SEARCH_BAR && it.type != PageRowType.PANEL }
-    val page = pages.find { it.id == pageId }
-    val pageTitle = page?.let { pageLabel(it, pages) } ?: stringResource(R.string.settings_rows_title)
-
-    var showAddSheet by remember { mutableStateOf(false) }
     var sizingKind by remember { mutableStateOf<String?>(null) }
     var sizingSpan by remember { androidx.compose.runtime.mutableIntStateOf(1) }
-
     val bindWidgetLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result -> viewModel.onSystemWidgetBindResult(result.resultCode == Activity.RESULT_OK) }
@@ -101,121 +88,22 @@ fun SettingsPageRowsScreen(
     LaunchedEffect(pendingBindIntent) { pendingBindIntent?.let { bindWidgetLauncher.launch(it) } }
     LaunchedEffect(pendingConfigureIntent) { pendingConfigureIntent?.let { configureWidgetLauncher.launch(it) } }
 
-
-    SettingsSubScreen(title = pageTitle, navController = navController, onBack = onBack) {
-        // Tap a part of the miniature to edit it; the list below stays as the second way in.
-        var selectedRowId by remember { mutableStateOf<Long?>(null) }
-        // Said before the picture, so it is read before looking for what to do.
-        if (selectedRowId == null && rows.isNotEmpty()) RowsTapHint()
-        PagePreview(
-            pageId = pageId,
-            isHome = false,
-            navController = navController,
-            viewModel = viewModel,
-            selectedRowId = selectedRowId,
-            onRowTap = { selectedRowId = if (selectedRowId == it.id) null else it.id }
-        )
-        // The picked row: move it up or down right here, or open it.
-        val picked = rows.find { it.id == selectedRowId }
-        if (picked != null) {
-            val at = rows.indexOf(picked)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(SettingsCardShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Icon(rowIcon(picked), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text(rowLabel(picked), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.weight(1f).padding(start = 8.dp))
-                androidx.compose.material3.IconButton(onClick = { viewModel.reorderRows(rows.toMutableList().apply { add(at - 1, removeAt(at)) }) }, enabled = at > 0) {
-                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.settings_move_up), tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                }
-                androidx.compose.material3.IconButton(onClick = { viewModel.reorderRows(rows.toMutableList().apply { add(at + 1, removeAt(at)) }) }, enabled = at < rows.lastIndex) {
-                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.settings_move_down), tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                }
-                androidx.compose.material3.FilledTonalButton(onClick = {
-                    selectedRowId = null
-                    when (picked.type) {
-                        PageRowType.WIDGET, PageRowType.SYSTEM_WIDGET -> onOpenRow(picked.id)
-                        else -> navController.navigate("settings/pages/$pageId/rows/${picked.id}/elementbox")
-                    }
-                }) { Text(stringResource(R.string.settings_row_open)) }
-            }
-        }
-        // Icon, name, background and status bar all live in the page's own Appearance screen, same
-        // split as Home's own hub.
-        SettingsPreferenceGroup {
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.settings_home_appearance_title),
-                onClick = { navController.navigate("settings/pages/$pageId/appearance") }
-            )
-        }
-
-        // Home's Dock and Panel come along to every page; each can be left out here.
-        val withoutDockPanel by viewModel.pagesWithoutDockPanel.collectAsState()
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_page_dock_panel_label)) {
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.settings_page_shows_dock),
-                onClick = { viewModel.setPageShowsDock(pageId, pageId in withoutDockPanel.first) },
-                trailing = { androidx.compose.material3.Switch(checked = pageId !in withoutDockPanel.first, onCheckedChange = { viewModel.setPageShowsDock(pageId, it) }) }
-            )
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.settings_page_shows_panel),
-                onClick = { viewModel.setPageShowsPanel(pageId, pageId in withoutDockPanel.second) },
-                trailing = { androidx.compose.material3.Switch(checked = pageId !in withoutDockPanel.second, onCheckedChange = { viewModel.setPageShowsPanel(pageId, it) }) }
-            )
-        }
-        run {
-            SettingsPreferenceGroup {
-                if (rows.isEmpty()) {
-                    Text(
-                        stringResource(R.string.settings_rows_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-            }
-            SettingsPreferenceGroup {
-                SettingsPreference(
-                    icon = Icons.Filled.Add,
-                    title = stringResource(R.string.settings_rows_add),
-                    onClick = { showAddSheet = true },
-                    trailing = null
-                )
-            }
-        }
-        if (page != null && !page.isHome) {
-            val context = androidx.compose.ui.platform.LocalContext.current
-            RemovePageGroup(label = pageTitle) {
-                viewModel.removePage(context, page)
-                onBack()
-            }
-        }
-    }
-
-    if (showAddSheet) {
+    if (open) {
         AddRowSheet(
             onWidgetKindSelected = { kind ->
-                showAddSheet = false
+                onDone()
                 sizingSpan = WidgetKind.defaultSpan(kind)
                 sizingKind = kind
             },
             onMoreWidgetsSelected = {
-                showAddSheet = false
+                onDone()
                 viewModel.openSystemWidgetPicker(pageId)
             },
             onElementBoxSelected = {
-                showAddSheet = false
+                onDone()
                 viewModel.addElementBox(pageId)
             },
-            onDismiss = { showAddSheet = false }
+            onDismiss = onDone
         )
     }
 
@@ -258,7 +146,6 @@ fun SettingsPageRowsScreen(
             onDismiss = viewModel::dismissSystemWidgetPicker
         )
     }
-
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

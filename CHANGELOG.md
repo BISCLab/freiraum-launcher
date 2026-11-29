@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Every page of the carousel is a card stack like the start page: the page built from its rows, the start page's Panel and Dock with "On this page", name and symbol, and removing the page in ⓪
+- "Add row" sits right in the stack, on every page; the separate pages to arrange Home's rows and a page's look are gone
+
 ## 0.33.0
 
 - Settings: a name too long for its line runs through now and then, so it can be read in full (e.g. "System settings" in what the search finds); text that fits stays still, and nothing moves with animations off

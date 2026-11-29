@@ -1206,6 +1206,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_show">Zeigen</string>
     <string name="stack_page_summary">Ausrichtung, Hintergrund, Statusleiste, Name</string>
     <string name="stack_page_summary_plain">Hintergrund, Statusleiste, Name</string>
+    <string name="stack_on_this_page">Auf dieser Seite</string>
+    <string name="stack_from_start_page">Gehört zur Startseite und kommt auf jede Seite mit.</string>
+    <string name="stack_set_up_panel">Panel einstellen</string>
+    <string name="stack_set_up_dock">Dock einstellen</string>
     <string name="backdrop_page">Hintergrund der Seite</string>
     <string name="backdrop_light">Hell</string>
     <string name="backdrop_dark">Dunkel</string>

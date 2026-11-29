@@ -30,11 +30,8 @@ import com.bisc.flauncher.ui.settings.SettingsFolderEditScreen
 import com.bisc.flauncher.ui.settings.SettingsFolderScreen
 import com.bisc.flauncher.ui.settings.SettingsGesturesScreen
 import com.bisc.flauncher.ui.settings.SettingsListScreen
-import com.bisc.flauncher.ui.settings.SettingsPageRowsScreen
 import com.bisc.flauncher.ui.settings.SettingsPageIconScreen
 import com.bisc.flauncher.ui.settings.SettingsPagesScreen
-import com.bisc.flauncher.ui.settings.SettingsPageAppearanceScreen
-import com.bisc.flauncher.ui.settings.SettingsHomeLayoutScreen
 import com.bisc.flauncher.ui.settings.SettingsDockElementsScreen
 import com.bisc.flauncher.ui.settings.SettingsPanelElementsScreen
 import com.bisc.flauncher.ui.settings.SettingsSearchFullScreen
@@ -404,12 +401,7 @@ class MainActivity : ComponentActivity() {
                             arguments = listOf(navArgument("pageId") { type = NavType.LongType })
                         ) { backStackEntry ->
                             val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
-                            SettingsPageRowsScreen(
-                                pageId = pageId,
-                                navController = navController,
-                                onBack = { navController.popBackStack() },
-                                onOpenRow = { rowId -> navController.navigate("settings/pages/$pageId/rows/$rowId") }
-                            )
+                            com.bisc.flauncher.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable(
                             "settings/pages/{pageId}/home",
@@ -423,7 +415,7 @@ class MainActivity : ComponentActivity() {
                             arguments = listOf(navArgument("pageId") { type = NavType.LongType })
                         ) { backStackEntry ->
                             val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
-                            SettingsPageAppearanceScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() })
+                            com.bisc.flauncher.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "page")
                         }
                         settingsComposable(
                             "settings/pages/{pageId}/home/appearance",
@@ -437,14 +429,7 @@ class MainActivity : ComponentActivity() {
                             arguments = listOf(navArgument("pageId") { type = NavType.LongType })
                         ) { backStackEntry ->
                             val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
-                            SettingsHomeLayoutScreen(
-                                pageId = pageId,
-                                navController = navController,
-                                onBack = { navController.popBackStack() },
-                                onOpenRow = { rowId -> navController.navigate("settings/pages/$pageId/rows/$rowId") },
-                                onOpenPanel = { navController.navigate("settings/pages/$pageId/home/panel") },
-                                onOpenDock = { navController.navigate("settings/pages/$pageId/home/layout/dock") }
-                            )
+                            com.bisc.flauncher.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable(
                             "settings/pages/{pageId}/home/panel",

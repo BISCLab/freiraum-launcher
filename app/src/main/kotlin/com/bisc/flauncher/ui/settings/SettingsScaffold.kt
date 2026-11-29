@@ -116,7 +116,7 @@ private fun settingsCrumbLabel(entry: NavBackStackEntry): String {
         "settings/search/ai" -> stringResource(R.string.settings_search_web_ai)
         "settings/search/favorites" -> stringResource(R.string.search_section_favorites)
         "settings/pages" -> stringResource(R.string.settings_section_pages)
-        "settings/pages/{pageId}" -> {
+        "settings/pages/{pageId}", "settings/pages/{pageId}/appearance" -> {
             val viewModel: HomeViewModel = hiltViewModel(entry)
             val pages by viewModel.pages.collectAsState()
             val pageId = entry.arguments?.getLong("pageId")
@@ -124,9 +124,8 @@ private fun settingsCrumbLabel(entry: NavBackStackEntry): String {
             page?.let { pageLabel(it, pages) } ?: stringResource(R.string.settings_rows_title)
         }
         "settings/pages/{pageId}/home" -> stringResource(R.string.settings_pages_home)
-        "settings/pages/{pageId}/appearance" -> stringResource(R.string.settings_home_appearance_title)
         "settings/pages/{pageId}/home/appearance" -> stringResource(R.string.settings_pages_home)
-        "settings/pages/{pageId}/home/layout" -> stringResource(R.string.settings_home_layout_title)
+        "settings/pages/{pageId}/home/layout" -> stringResource(R.string.settings_pages_home)
         "settings/pages/{pageId}/home/panel" -> stringResource(R.string.settings_pages_home)
         "settings/pages/{pageId}/home/panel/elements" -> stringResource(R.string.settings_panel_content_title)
         "settings/pages/{pageId}/home/panel/look" -> stringResource(R.string.settings_pages_home)

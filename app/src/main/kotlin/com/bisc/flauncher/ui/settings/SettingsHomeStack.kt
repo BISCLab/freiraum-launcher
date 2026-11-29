@@ -1,5 +1,10 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -60,9 +65,11 @@ import com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark
 import com.bisc.flauncher.ui.stackElement
 
 /**
- * The Home page's settings as a card stack: the page built from its real rows, Panel and Dock
- * with a number on each, the list of parts, and the options of the chosen one. Order, Panel and
- * Dock are a draft until Save; contents, adding rows and the name have pages of their own.
+ * A page of the carousel as a card stack: the page built from its real rows, with the Panel and
+ * the Dock, a number on each, the list of parts, and the options of the chosen one. On the start
+ * page the Panel and the Dock are its own; on any other page they are the start page's, shown or
+ * left out here. Order, Panel and Dock are a draft until Save; what a row holds, and new rows,
+ * change right away.
  */
 @Composable
 fun SettingsHomeStackScreen(
@@ -75,10 +82,22 @@ fun SettingsHomeStackScreen(
     val draft: StackDraft = viewModel()
     val page = rememberPageDraft(draft, home, pageId)
     val rowsByPage by home.rowsByPage.collectAsState()
+    val pages by home.pages.collectAsState()
+    val thisPage = pages.find { it.id == pageId }
+    val isHome = thisPage?.isHome != false
+    val homeId = pages.find { it.isHome }?.id ?: pageId
     val rows = rowsByPage[pageId].orEmpty()
-    val savedDock = rows.find { it.type == PageRowType.SEARCH_BAR }
-    val savedPanel = rows.find { it.type == PageRowType.PANEL }
+    // The Panel and the Dock are the start page's, also on every other page.
+    val homeRows = rowsByPage[homeId].orEmpty()
+    val savedDock = homeRows.find { it.type == PageRowType.SEARCH_BAR }
+    val savedPanel = homeRows.find { it.type == PageRowType.PANEL }
     val savedOthers = rows.filter { it.type != PageRowType.SEARCH_BAR && it.type != PageRowType.PANEL }
+    // Another page can leave them out.
+    val withoutDockPanel by home.pagesWithoutDockPanel.collectAsState()
+    val showsDock = draft.field("shows_dock", pageId !in withoutDockPanel.first) { home.setPageShowsDock(pageId, it) }
+    val showsPanel = draft.field("shows_panel", pageId !in withoutDockPanel.second) { home.setPageShowsPanel(pageId, it) }
+    var addingRow by remember { mutableStateOf(false) }
+    var confirmingRemove by remember { mutableStateOf(false) }
 
     // Only what the stack itself changes is kept, and put onto the row as it is stored at Save, so
     // a change made meanwhile on a page of its own (the Panel's rows, the Dock's elements) stays.
@@ -89,14 +108,13 @@ fun SettingsHomeStackScreen(
     val order = draft.field("order", savedOthers.map { it.id }) { ids ->
         // Panel and Dock go along with their changes, so this write keeps them.
         val ordered = ids.mapNotNull { id -> savedOthers.find { it.id == id } } + savedOthers.filter { it.id !in ids }
-        home.reorderRows(ordered + listOfNotNull(dock, panel))
+        home.reorderRows(if (isHome) ordered + listOfNotNull(dock, panel) else ordered)
     }
     // Rows added elsewhere meanwhile come last.
     val others = order.value.mapNotNull { id -> savedOthers.find { it.id == id } } + savedOthers.filter { it.id !in order.value }
 
     val dark = rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), draft.shownBackground(page.shown))
     val off = stringResource(R.string.stack_summary_off)
-    val pages by home.pages.collectAsState()
 
     fun move(row: PageRow, delta: Int) {
         val ids = others.map { it.id }.toMutableList()
@@ -135,7 +153,7 @@ fun SettingsHomeStackScreen(
         ) {
             PageStackOptions(page, null, navController, home) {
                 SettingsPreferenceGroup(title = stringResource(R.string.stack_rows_label)) {
-                    LinkRow(stringResource(R.string.stack_rows_manage), null, "settings/pages/$pageId/home/layout")
+                    SettingsPreference(icon = Icons.Filled.Add, title = stringResource(R.string.settings_rows_add), onClick = { addingRow = true }, trailing = null)
                 }
             }
             SettingsGroupLabel(stringResource(R.string.stack_name_label))
@@ -149,9 +167,29 @@ fun SettingsHomeStackScreen(
                     )
                 }
             }
+            if (!isHome && thisPage != null) {
+                SettingsPreferenceGroup {
+                    SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_pages_remove), onClick = { confirmingRemove = true }, trailing = null)
+                }
+            }
         })
         panel?.let { row ->
-            add(StackElement(
+            val here = isHome || showsPanel.value
+            if (!isHome) add(StackElement(
+                id = "panel", number = 1,
+                title = stringResource(R.string.settings_home_panel_label),
+                summary = if (row.enabled && here) stringResource(R.string.stack_summary_only_panel) else off,
+                shown = row.enabled && here,
+                state = PANEL,
+                draftKeys = listOf("shows_panel"),
+                anchor = Offset(0.92f, 1f),
+                sample = { LookSample(LookSampleKind.PANEL, row.appearance(), row.cornerRadiusPercent) }
+            ) {
+                StackShowSwitch(stringResource(R.string.stack_on_this_page), showsPanel.value, { showsPanel.value = it }, summary = stringResource(R.string.stack_from_start_page))
+                SettingsPreferenceGroup {
+                    LinkRow(stringResource(R.string.stack_set_up_panel), null, "settings/pages/$homeId/home/panel")
+                }
+            }) else add(StackElement(
                 id = "panel", number = 1,
                 title = stringResource(R.string.settings_home_panel_label),
                 summary = if (row.enabled) stringResource(R.string.stack_summary_only_panel) else off,
@@ -207,7 +245,21 @@ fun SettingsHomeStackScreen(
             })
         }
         dock?.let { row ->
-            add(StackElement(
+            val here = isHome || showsDock.value
+            if (!isHome) add(StackElement(
+                id = "dock", number = others.size + 2,
+                title = stringResource(R.string.settings_home_dock_label),
+                summary = if (row.enabled && here) dockVisibilityModeLabel(row.dockVisibilityMode) else off,
+                shown = row.enabled && here,
+                draftKeys = listOf("shows_dock"),
+                anchor = Offset(0.92f, 0f),
+                sample = { LookSample(LookSampleKind.DOCK, row.appearance(), row.cornerRadiusPercent) }
+            ) {
+                StackShowSwitch(stringResource(R.string.stack_on_this_page), showsDock.value, { showsDock.value = it }, summary = stringResource(R.string.stack_from_start_page))
+                SettingsPreferenceGroup {
+                    LinkRow(stringResource(R.string.stack_set_up_dock), null, "settings/pages/$homeId/home/layout/dock")
+                }
+            }) else add(StackElement(
                 id = "dock", number = others.size + 2,
                 title = stringResource(R.string.settings_home_dock_label),
                 summary = if (row.enabled) dockVisibilityModeLabel(row.dockVisibilityMode) else off,
@@ -234,7 +286,7 @@ fun SettingsHomeStackScreen(
 
     CompositionLocalProvider(LocalSurfaceIsDark provides dark) {
         SettingsCardStackScreen(
-            title = stringResource(R.string.settings_pages_home),
+            title = thisPage?.let { com.bisc.flauncher.ui.pageLabel(it, pages) } ?: stringResource(R.string.settings_pages_home),
             navController = navController,
             onBack = onBack,
             draft = draft,
@@ -253,6 +305,16 @@ fun SettingsHomeStackScreen(
                 dock = dock
             )
         }
+    }
+
+    PageRowAdding(pageId, home, addingRow, onDone = { addingRow = false })
+    if (confirmingRemove && thisPage != null) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        com.bisc.flauncher.ui.home.ConfirmRemoveDialog(
+            label = com.bisc.flauncher.ui.pageLabel(thisPage, pages),
+            onConfirm = { confirmingRemove = false; home.removePage(context, thisPage); onBack() },
+            onDismiss = { confirmingRemove = false }
+        )
     }
 }
 
