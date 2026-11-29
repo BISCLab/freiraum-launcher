@@ -353,7 +353,8 @@ fun SettingsHomeStackScreen(
                 dark = dark,
                 rows = others.map { drafted(it) },
                 panel = panel?.takeIf { state == PANEL },
-                dock = dock
+                dock = dock,
+                dockHere = dock?.enabled == true && (isHome || showsDock.value)
             )
         }
     }
@@ -389,7 +390,9 @@ private fun HomeReplica(
     dark: Boolean,
     rows: List<PageRow>,
     panel: PageRow?,
-    dock: PageRow?
+    dock: PageRow?,
+    /** Whether the Dock is on this page; without it the rows take its room, one row more. */
+    dockHere: Boolean
 ) {
     val entriesByRow by home.rowEntriesByRow.collectAsState()
     val folders by home.folders.collectAsState()
@@ -443,7 +446,7 @@ private fun HomeReplica(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             BackgroundFill(background, Modifier.fillMaxSize())
             val top = (if (page.hideStatus.value) 0.dp else statusTop) + 16.dp
-            val reserve = dock?.let { DockDimens.height(it) + PageRowDimens.rowSpacing + navBottom } ?: (navBottom + 16.dp)
+            val reserve = dock?.takeIf { dockHere }?.let { DockDimens.height(it) + PageRowDimens.rowSpacing + navBottom } ?: (navBottom + 16.dp)
             val unit = PageRowDimens.stretchedUnit(maxHeight - top - reserve, unitCounts[pageId] ?: 0)
             CompositionLocalProvider(LocalRowUnitHeight provides unit) {
                 com.bisc.flauncher.ui.home.PageRowsColumn(

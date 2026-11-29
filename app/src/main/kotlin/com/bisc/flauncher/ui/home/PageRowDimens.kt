@@ -26,7 +26,8 @@ object PageRowDimens {
      *  so a mismatch can never blow rows up. [count] 0 (not known yet) keeps the plain unit. */
     fun stretchedUnit(viewport: Dp, count: Int): Dp =
         if (count <= 0 || viewport <= 0.dp) rowUnitHeight
-        else ((viewport + rowSpacing) / count - rowSpacing).coerceIn(rowUnitHeight, rowUnitHeight * 1.3f)
+        // A little smaller only where a page without the Dock takes one row more.
+        else ((viewport + rowSpacing) / count - rowSpacing).coerceIn(rowUnitHeight * 0.8f, rowUnitHeight * 1.3f)
 
     /** A wide screen held sideways shows a page in two columns: the unit then fits half the page's
      *  units (rounded up) into the height, a little smaller than usual where it has to. */

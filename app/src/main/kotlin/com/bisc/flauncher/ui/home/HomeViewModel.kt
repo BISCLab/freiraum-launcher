@@ -152,7 +152,13 @@ class HomeViewModel @Inject constructor(
     val pagesWithoutDockPanel: StateFlow<Pair<Set<Long>, Set<Long>>> =
         combine(settingsRepository.pagesWithoutDock, settingsRepository.pagesWithoutPanel) { dock, panel -> dock to panel }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet<Long>() to emptySet())
-    fun setPageShowsDock(pageId: Long, shows: Boolean) { viewModelScope.launch { settingsRepository.setPageShowsDock(pageId, shows) } }
+    fun setPageShowsDock(pageId: Long, shows: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setPageShowsDock(pageId, shows)
+            // With the Dock back, a page that took one row more may be too full now.
+            pageContentRepository.rebalanceAllPages()
+        }
+    }
     fun setPageShowsPanel(pageId: Long, shows: Boolean) { viewModelScope.launch { settingsRepository.setPageShowsPanel(pageId, shows) } }
 
     fun setPageHideStatusBar(pageId: Long, hide: Boolean) {
@@ -335,7 +341,7 @@ class HomeViewModel @Inject constructor(
         combine(pageContentRepository.rows, pages) { _, pages -> pages }
             .flatMapLatest { pages ->
                 if (pages.isEmpty()) kotlinx.coroutines.flow.flowOf(Unit)
-                else combine(pages.map { settingsRepository.pageHideStatusBar(it.id) }) { }
+                else combine(pages.map { settingsRepository.pageHideStatusBar(it.id) } + settingsRepository.pagesWithoutDock) { }
             }
             .map { pageContentRepository.rowUnitCounts() }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())

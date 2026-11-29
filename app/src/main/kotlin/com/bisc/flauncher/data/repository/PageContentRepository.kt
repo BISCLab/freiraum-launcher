@@ -389,9 +389,8 @@ class PageContentRepository @Inject constructor(
     }
 
     /** Home's Dock when it's switched on - it shows on every page, so every page reserves room for it. */
-    private suspend fun shownDockRow(): PageRow? =
+    private suspend fun homeDockRow(): PageRow? =
         pageDao.getHomePage()?.let { home -> rowDao.getForPage(home.id).find { it.type == PageRowType.SEARCH_BAR } }
-            ?.takeIf { it.enabled }
 
     /**
      * [pageId]'s row grid, computed exactly like HomeScreen lays the page out: how many row units fit,
@@ -402,11 +401,13 @@ class PageContentRepository @Inject constructor(
         val insets = systemInsetsPx()
         val hidesStatusBar = settingsRepository.pageHideStatusBar(pageId).first()
         val topInsetPx = if (hidesStatusBar) insets.cutoutTop else maxOf(insets.statusBarTop, insets.cutoutTop)
+        val dock = homeDockRow()
         return com.bisc.flauncher.ui.home.PageGrid.of(
             windowHeight = (windowHeightPx() / density).dp,
             topInset = (topInsetPx / density).dp,
             navigationBar = (insets.navigationBottom / density).dp,
-            dock = shownDockRow()
+            dock = dock,
+            shown = dock != null && dock.enabled && pageId !in settingsRepository.pagesWithoutDock.first()
         )
     }
 
@@ -540,7 +541,13 @@ class PageContentRepository @Inject constructor(
      *  page since size, height or column changes can push it over its budget. */
     suspend fun saveRow(row: PageRow) {
         rowDao.update(row.copy(columns = row.columns.coerceIn(GridConstants.MIN_ELEMENT_BOX_COLUMNS, GridConstants.MAX_ELEMENT_BOX_COLUMNS)))
-        rebalancePageOverflow(row.pageId)
+        // The Dock's size and whether it is on decide every page's room.
+        if (row.type == PageRowType.SEARCH_BAR) rebalanceAllPages() else rebalancePageOverflow(row.pageId)
+    }
+
+    /** Re-fits every page, after something that changes how much room they all have (the Dock). */
+    suspend fun rebalanceAllPages() {
+        pageDao.getAllOnce().filter { it.kind == LauncherPageKind.ROWS }.forEach { rebalancePageOverflow(it.id) }
     }
 
     suspend fun setRowSpanY(row: PageRow, spanY: Int) {
@@ -718,6 +725,7 @@ class PageContentRepository @Inject constructor(
 
     suspend fun setRowEnabled(row: PageRow, enabled: Boolean) {
         rowDao.update(row.copy(enabled = enabled))
+        if (row.type == PageRowType.SEARCH_BAR) rebalanceAllPages()
     }
 
     suspend fun setRowShowLabels(row: PageRow, showLabels: Boolean) {

@@ -64,7 +64,9 @@ internal fun rememberWidgetLimits(pageId: Long, row: PageRow, viewModel: HomeVie
     val isBuiltIn = row.type == PageRowType.WIDGET
     val minSpan = if (isBuiltIn) WidgetKind.minSpan(row.payload) else 1
     val homePageId = allPages.find { it.isHome }?.id
-    val shownDock = rowsByPage[homePageId].orEmpty().find { it.type == PageRowType.SEARCH_BAR }?.takeIf { it.enabled }
+    val homeDock = rowsByPage[homePageId].orEmpty().find { it.type == PageRowType.SEARCH_BAR }
+    val withoutDockPanel by viewModel.pagesWithoutDockPanel.collectAsState()
+    val dockHere = homeDock?.enabled == true && pageId !in withoutDockPanel.first
     val rowUnitCounts by viewModel.rowUnitCounts.collectAsState()
     val unitCount = rowUnitCounts[pageId] ?: 0
     val hidesStatusBar by remember(pageId) { viewModel.pageHideStatusBar(pageId) }.collectAsState(initial = true)
@@ -74,15 +76,14 @@ internal fun rememberWidgetLimits(pageId: Long, row: PageRow, viewModel: HomeVie
     val statusBarInset = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
     val cutoutInset = WindowInsets.displayCutout.asPaddingValues().calculateTopPadding()
     val navigationBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val gridUnit = PageRowDimens.stretchedUnit(
-        PageGrid.viewport(
-            windowHeight = windowHeight,
-            topInset = if (hidesStatusBar) cutoutInset else maxOf(statusBarInset, cutoutInset),
-            navigationBar = navigationBarInset,
-            dock = shownDock
-        ),
-        unitCount
-    )
+    // The same grid as the page itself: one row more where the Dock is not.
+    val gridUnit = PageGrid.of(
+        windowHeight = windowHeight,
+        topInset = if (hidesStatusBar) cutoutInset else maxOf(statusBarInset, cutoutInset),
+        navigationBar = navigationBarInset,
+        dock = homeDock,
+        shown = dockHere
+    ).unit
     val maxSpan = if (isBuiltIn) WidgetKind.maxSpan(row.payload) else unitCount.takeIf { it > 0 } ?: 6
     // A free-height widget can be anything from one plain row up to the whole page; taller can't fit,
     // since a page doesn't scroll.

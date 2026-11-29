@@ -19,10 +19,16 @@ data class PageGrid(val unitCount: Int, val unit: Dp) {
             windowHeight - topInset - 16.dp - navigationBar -
                 if (dock != null) DockDimens.height(dock) + PageRowDimens.rowSpacing else 16.dp
 
-        fun of(windowHeight: Dp, topInset: Dp, navigationBar: Dp, dock: PageRow?): PageGrid {
-            val viewport = viewport(windowHeight, topInset, navigationBar, dock)
-            val count = PageRowDimens.unitCount(viewport)
-            return PageGrid(count, PageRowDimens.stretchedUnit(viewport, count))
+        /** [dock] is the start page's Dock; [shown] whether it is on this page. A page without it gets
+         *  exactly one row more than with it, the rows a little smaller to fit. */
+        fun of(windowHeight: Dp, topInset: Dp, navigationBar: Dp, dock: PageRow?, shown: Boolean = dock != null): PageGrid {
+            val withDock = viewport(windowHeight, topInset, navigationBar, dock)
+            if (dock == null || shown) {
+                val count = PageRowDimens.unitCount(withDock)
+                return PageGrid(count, PageRowDimens.stretchedUnit(withDock, count))
+            }
+            val count = PageRowDimens.unitCount(withDock) + 1
+            return PageGrid(count, PageRowDimens.stretchedUnit(viewport(windowHeight, topInset, navigationBar, null), count))
         }
     }
 }
