@@ -133,9 +133,7 @@ fun HomeScreen(
     // list), which is why those two always fell back to the generic "unknown page" glyph otherwise.
     val allPages by viewModel.allPages.collectAsState()
     val rowsByPage by viewModel.rowsByPage.collectAsState()
-    val rowEntriesByRow by viewModel.rowEntriesByRow.collectAsState()
     val browsableApps by viewModel.browsableApps.collectAsState()
-    val resolveLabel = viewModel::resolveLabel
     val appOverviewHandedness by viewModel.appOverviewHandedness.collectAsState()
     val isPanelOpen by viewModel.isPanelOpen.collectAsState()
     val searchOpen by viewModel.searchOpen.collectAsState()
@@ -148,12 +146,8 @@ fun HomeScreen(
     val openFolderPath by viewModel.openFolderPath.collectAsState()
     val folderOpen = openFolderPath.isNotEmpty()
     val folderHideStatusBar by viewModel.folderHideStatusBar.collectAsState()
-    val savedMapTargets by viewModel.savedMapTargets.collectAsState()
-    val pinnedWebsites by viewModel.pinnedWebsites.collectAsState()
-    val pinnedContacts by viewModel.pinnedContacts.collectAsState()
     val contactPickerOpen by viewModel.contactPickerOpen.collectAsState()
     val contactPickerList by viewModel.contactPickerList.collectAsState()
-    val actionButtons by viewModel.actionButtons.collectAsState()
     val shortcutAppPickerOpen by viewModel.shortcutAppPickerOpen.collectAsState()
     val shortcutPickerForApp by viewModel.shortcutPickerForApp.collectAsState()
     val availableShortcuts by viewModel.availableShortcuts.collectAsState()
@@ -173,8 +167,6 @@ fun HomeScreen(
     val appListShowSearchButton by viewModel.appListShowSearchButton.collectAsState()
     val appListAccentColor by viewModel.appListAccentColor.collectAsState()
     val folderHideDock by viewModel.folderHideDock.collectAsState()
-    val folderCardAppearance by viewModel.folderCardAppearance.collectAsState()
-    val folderShowLabels by viewModel.folderShowLabels.collectAsState()
     val cornerRadiusPercent by viewModel.cornerRadiusPercent.collectAsState()
     val searchButtonCorner by viewModel.appListSearchButtonCornerPercent.collectAsState()
     val appListFieldCorner by viewModel.appListFieldCornerPercent.collectAsState()
@@ -355,7 +347,6 @@ fun HomeScreen(
     // Hoisted above the pager (rather than declared down where the dock itself renders) so the
     // gesture-detector Box below (home-screen background taps) and the dock's own rendering block
     // further down share one dockExpanded state.
-    val rowUnitCounts by viewModel.rowUnitCounts.collectAsState()
     val homeGestureExclusion = remember { HomeGestureExclusion() }
     var pagerHeightPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val homeDockRow = pages.find { it.isHome }
