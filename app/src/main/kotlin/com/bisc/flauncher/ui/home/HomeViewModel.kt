@@ -169,17 +169,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** How [pageId]'s rows are drawn in [viewport] with [count] units: as usual, or, without the
-     *  Dock and not set to six rows, grown together with their gaps to fill the page. */
-    fun rowLayout(pageId: Long, viewport: androidx.compose.ui.unit.Dp, count: Int): RowLayout {
-        val pages = pages.value
-        val homeId = pages.find { it.isHome }?.id
-        val dock = rowsByPage.value[homeId].orEmpty().find { it.type == com.bisc.flauncher.data.model.PageRowType.SEARCH_BAR }
-        val dockHere = dock == null || (dock.enabled && pageId !in pagesWithoutDockPanel.value.first)
-        return if (dockHere || pageId in pagesSixRows.value) RowLayout(PageRowDimens.stretchedUnit(viewport, count), PageRowDimens.rowSpacing)
-        else PageRowDimens.grownLayout(viewport, count)
-    }
-
     fun setPageShowsPanel(pageId: Long, shows: Boolean) { viewModelScope.launch { settingsRepository.setPageShowsPanel(pageId, shows) } }
 
     fun setPageHideStatusBar(pageId: Long, hide: Boolean) {

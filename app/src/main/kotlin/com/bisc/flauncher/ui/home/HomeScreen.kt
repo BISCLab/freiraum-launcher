@@ -1595,6 +1595,7 @@ private fun HomePageContent(
     val pinnedWebsites by viewModel.pinnedWebsites.collectAsState()
     val allPages by viewModel.allPages.collectAsState()
     val rowUnitCounts by viewModel.rowUnitCounts.collectAsState()
+    val sixRowPages by viewModel.pagesSixRows.collectAsState()
     val resolveLabel = viewModel::resolveLabel
     val pageRows = rowsByPage[page.id].orEmpty()
     // Neither the dock nor the Panel render inline - both float outside the pager
@@ -1652,7 +1653,10 @@ private fun HomePageContent(
     val rowLayout = with(LocalDensity.current) {
         val viewport = pagerHeightPx.toDp() - topInset - 16.dp - bottomReserve
         if (twoColumns) RowLayout(PageRowDimens.twoColumnUnit(viewport, rowUnitCounts[page.id] ?: 0), PageRowDimens.rowSpacing)
-        else viewModel.rowLayout(page.id, viewport, rowUnitCounts[page.id] ?: 0)
+        // Without the Dock the rows grow with their gaps to fill its room, unless set to six rows;
+        // the same rule as PageGrid, which counts the page's rows.
+        else if (shownDock != null || homeDockRow == null || page.id in sixRowPages) RowLayout(PageRowDimens.stretchedUnit(viewport, rowUnitCounts[page.id] ?: 0), PageRowDimens.rowSpacing)
+        else PageRowDimens.grownLayout(viewport, rowUnitCounts[page.id] ?: 0)
     }
     CompositionLocalProvider(
         LocalSurfaceIsDark provides pageSurfaceIsDark,
