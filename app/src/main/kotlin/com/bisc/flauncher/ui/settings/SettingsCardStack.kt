@@ -278,8 +278,11 @@ fun SettingsCardStackScreen(
     listName: String? = null,
     /** Whether the replica shows the parts, numbered and zoomable; off where it only shows the chosen one. */
     zoomable: Boolean = true,
+    /** What the replica can stand on; the first is used when the chosen one is not among them. */
+    backdrops: List<ReplicaBackdrop> = ReplicaBackdrop.entries,
     replica: @Composable (state: String?, markers: StackMarkers) -> Unit
 ) {
+    androidx.compose.runtime.LaunchedEffect(backdrops) { if (draft.backdrop !in backdrops) draft.backdrop = backdrops.first() }
     var card by rememberSaveable { mutableStateOf(if (startElement != null) StackCard.ADJUST else firstCard) }
     var selectedId by rememberSaveable { mutableStateOf(startElement ?: elements.first().id) }
     var stateId by rememberSaveable { mutableStateOf(elements.find { it.id == startElement }?.state) }
@@ -328,6 +331,7 @@ fun SettingsCardStackScreen(
                     markers = markers,
                     onChoose = choose,
                     zoomable = zoomable,
+                    backdrops = backdrops,
                     replica = { androidx.compose.runtime.CompositionLocalProvider(LocalStackSelected provides selected.id) { replica(stateId, markers) } }
                 )
             }
@@ -516,7 +520,7 @@ private fun ZoomSwitch(current: Int, onChange: (Int) -> Unit) {
 
 /** Four small buttons for what the replica stands on: the page, light, dark, the phone's mode. */
 @Composable
-private fun BackdropSwitch(current: ReplicaBackdrop, onChange: (ReplicaBackdrop) -> Unit) {
+private fun BackdropSwitch(current: ReplicaBackdrop, offered: List<ReplicaBackdrop>, onChange: (ReplicaBackdrop) -> Unit) {
     Row(
         modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(2.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -526,7 +530,7 @@ private fun BackdropSwitch(current: ReplicaBackdrop, onChange: (ReplicaBackdrop)
             ReplicaBackdrop.LIGHT to (Icons.Filled.LightMode to R.string.backdrop_light),
             ReplicaBackdrop.DARK to (Icons.Filled.DarkMode to R.string.backdrop_dark),
             ReplicaBackdrop.SYSTEM to (Icons.Filled.BrightnessMedium to R.string.backdrop_system)
-        ).forEach { (value, iconAndLabel) ->
+        ).filter { it.first in offered }.forEach { (value, iconAndLabel) ->
             val chosen = value == current
             val label = stringResource(iconAndLabel.second)
             Box(
@@ -595,6 +599,7 @@ private fun ScreenCard(
     markers: StackMarkers,
     onChoose: (StackElement) -> Unit,
     zoomable: Boolean,
+    backdrops: List<ReplicaBackdrop>,
     replica: @Composable () -> Unit
 ) {
     Column(
@@ -623,7 +628,7 @@ private fun ScreenCard(
         )
         // What the replica stands on and how near, below it, so the states above keep their room.
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            BackdropSwitch(draft.backdrop) { draft.backdrop = it }
+            BackdropSwitch(draft.backdrop, backdrops) { draft.backdrop = it }
             if (zoomable) ZoomSwitch(draft.zoom) { draft.zoom = it }
         }
     }

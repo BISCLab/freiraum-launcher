@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Gestures: the preview shows only on light or dark, and two-finger gestures and pinching show a hand on each finger
+
 ## 0.35.1
 
 - Card stack of a page: on a page that hides the status bar, the replica keeps the camera's room at the top like the home screen, so rows start and end where they really do

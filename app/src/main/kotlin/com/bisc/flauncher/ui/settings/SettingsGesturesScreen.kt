@@ -164,6 +164,8 @@ fun SettingsGesturesScreen(navController: NavController, onBack: () -> Unit, sta
             firstCard = StackCard.ELEMENTS,
             listName = stringResource(R.string.settings_section_gestures),
             zoomable = false,
+            // Plain light or dark: the hand is easiest to see there.
+            backdrops = listOf(ReplicaBackdrop.LIGHT, ReplicaBackdrop.DARK),
             listHeader = {
                 Text(
                     stringResource(R.string.gestures_intro),
@@ -656,21 +658,26 @@ private fun GestureDemo(gesture: HomeGesture, ink: Color, modifier: Modifier) {
                 else -> {}
             }
         }
-        // The hand, its fingertip on the last finger's mark; it lifts a little between touches.
+        // A hand on each finger, its fingertip on the mark; with two fingers the left one is a left
+        // hand, mirrored. The hands lift a little between touches.
         val hand = 96.dp
         val handPx = with(androidx.compose.ui.platform.LocalDensity.current) { hand.toPx() }
         val lift = if (down) 0f else handPx * 0.08f
-        Icon(
-            Icons.Filled.TouchApp,
-            contentDescription = null,
-            tint = ink,
-            modifier = Modifier
-                .size(hand)
-                .graphicsLayer {
-                    translationX = points.last().x - handPx * 0.48f
-                    translationY = points.last().y - handPx * 0.31f + lift
-                    alpha = handAlpha
-                }
-        )
+        points.forEachIndexed { i, at ->
+            val left = points.size > 1 && i == 0
+            Icon(
+                Icons.Filled.TouchApp,
+                contentDescription = null,
+                tint = ink,
+                modifier = Modifier
+                    .size(hand)
+                    .graphicsLayer {
+                        translationX = at.x - handPx * (if (left) 0.52f else 0.48f)
+                        translationY = at.y - handPx * 0.31f + lift
+                        scaleX = if (left) -1f else 1f
+                        alpha = handAlpha
+                    }
+            )
+        }
     }
 }
