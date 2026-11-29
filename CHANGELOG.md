@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Start page: switching the Dock off there only takes it off the start page, like on every other page
+
 - Card stacks: "Add" sits in the list below the parts there are, on pages "Add row" right below the last row; it is no longer in the options
 
 ## 0.35.0

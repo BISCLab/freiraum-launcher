@@ -295,7 +295,8 @@ fun SettingsHomeStackScreen(
             ) { RowTabs(row, index) })
         }
         dock?.let { row ->
-            val here = isHome || showsDock.value
+            // Every page, Home too, decides for itself whether the Dock is on it.
+            val here = showsDock.value
             val inPlace = standIn.value.takeIf { !(row.enabled && here) } ?: DockStandIn.NONE
             val offSummary = when (inPlace) {
                 DockStandIn.SEARCH -> stringResource(R.string.dock_stand_in_search_summary)
@@ -319,14 +320,18 @@ fun SettingsHomeStackScreen(
             }) else add(StackElement(
                 id = "dock", number = others.size + 2,
                 title = stringResource(R.string.settings_home_dock_label),
-                summary = if (row.enabled) dockVisibilityModeLabel(row.dockVisibilityMode) else offSummary,
-                shown = row.enabled || inPlace != DockStandIn.NONE,
-                draftKeys = listOf("dock", "dock_stand_in"),
+                summary = if (row.enabled && here) dockVisibilityModeLabel(row.dockVisibilityMode) else offSummary,
+                shown = (row.enabled && here) || inPlace != DockStandIn.NONE,
+                draftKeys = listOf("dock", "shows_dock", "dock_stand_in"),
                 anchor = Offset(0.92f, 0f),
                 sample = { LookSample(LookSampleKind.DOCK, row.appearance(), row.cornerRadiusPercent) }
             ) {
-                StackShowSwitch(stringResource(R.string.stack_show), row.enabled, { dockEdit.value = row.copy(enabled = it).edit() })
-                if (!row.enabled) DockStandInChoice(standIn.value) { standIn.value = it }
+                // Only this page; a Dock switched off everywhere before comes back with it.
+                StackShowSwitch(stringResource(R.string.stack_on_this_page), row.enabled && here, { on ->
+                    showsDock.value = on
+                    if (on && !row.enabled) dockEdit.value = row.copy(enabled = true).edit()
+                })
+                if (!(row.enabled && here)) DockStandInChoice(standIn.value) { standIn.value = it }
                 StackDimmed(!row.enabled) {
                     StackTabs(listOf(
                         stringResource(R.string.section_content) to { DockContent(homeId, navController, home, row.appearance(), row.cornerRadiusPercent) },
@@ -365,7 +370,7 @@ fun SettingsHomeStackScreen(
                 rows = others.map { drafted(it) },
                 panel = panel?.takeIf { state == PANEL },
                 dock = dock,
-                dockHere = dock?.enabled == true && (isHome || showsDock.value),
+                dockHere = dock?.enabled == true && showsDock.value,
                 standIn = standIn.value
             )
         }
