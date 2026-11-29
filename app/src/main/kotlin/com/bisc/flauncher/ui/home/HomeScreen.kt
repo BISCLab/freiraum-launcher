@@ -694,126 +694,8 @@ fun HomeScreen(
             }
         }
 
-        // The dock is a bottom-anchored, full-width panel flush with the screen's own bottom edge - 
-        // the home page's own pinned SEARCH_BAR row, laid out full-width inside a DockPanelSurface
-        // instead of floating as its own pill (that look is now exclusive to an ordinary *inline*
-        // pillMode row, see PillRow). Mirrors the Panel's own shape/border treatment below, just
-        // upside down: rounded only at the top (flush/square at the bottom), a border only on the
-        // top edge (the row's own borderEnabled column means exactly that for this row). No
-        // permanent on-screen affordance - in MANUAL mode a swipe-up from the home content
-        // (see detectHomeGestures above) is the only way to open it, never a visible notch. Placed
-        // before the search/app-list overlays below so those naturally cover it when open;
-        // folderHideDock keeps the existing "hide the dock while a folder is open" behavior.
         if (homeDockRow != null && homeDockRow.enabled && currentPageId !in withoutDockPanel.first && !(folderOpen && folderHideDock)) {
-            // Tapping the open background collapses the dock, same as tapping outside any modal - 
-            // only live while there's actually something to collapse back to.
-            if (dockExpanded && dockCanCollapse) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { dockExpanded = false }
-                )
-            }
-            val dockAppearance = homeDockRow.appearance()
-            // Only the top corners round (the dock sits flush with the screen's bottom edge) - the
-            // percent scales how far towards the 28dp max each one goes, 0 staying perfectly flat.
-            val dockCornerRadius = 28.dp * (homeDockRow.cornerRadiusPercent.coerceIn(0, 100) / 100f)
-            val dockShape = RoundedCornerShape(topStart = dockCornerRadius, topEnd = dockCornerRadius)
-            val dockBorderColor = resolveElementColors(dockAppearance).borderColor
-            // Mirrors the Panel's own BoxWithConstraints+fixed-height treatment just above (see its
-            // comment) - the Dock can now be 1 or 2 rows tall (dockRowShape), so its size needs to be
-            // predictable up front rather than estimated from content, same reasoning as the Panel.
-            // Computed exactly from the same padding/rowGap/row-height constants the content itself
-            // uses below, rather than a flat generous guess - any slack here is slack the Column's
-            // Arrangement.Top has to center into, pushing the top row down from the top edge.
-            val dockRowShape = homeDockRow.dockRows()
-            val dockHeight = DockDimens.shownHeight(homeDockRow)
-            androidx.compose.animation.AnimatedVisibility(
-                visible = dockExpanded,
-                enter = fadeIn(tween(160)),
-                exit = fadeOut(tween(140)),
-                modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).fillMaxWidth().height(dockHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())
-            ) {
-                val dockReveal by transition.animateFloat(
-                    transitionSpec = { tween(if (targetState == androidx.compose.animation.EnterExitState.Visible) 200 else 180) },
-                    label = "dockReveal"
-                ) { if (it == androidx.compose.animation.EnterExitState.Visible) 1f else 0f }
-                DockPanelSurface(
-                    appearance = dockAppearance.copy(borderEnabled = false),
-                    shape = dockShape,
-                    effectTarget = "dock",
-                    reveal = { dockReveal },
-                    revealFromBottom = true,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .wrapContentHeight(Alignment.Bottom)
-                        .then(
-                            if (dockAppearance.borderEnabled || com.bisc.flauncher.ui.AccessibilityMode.on) {
-                                Modifier.freeEdgeBorder(1.dp, dockBorderColor, dockCornerRadius, FreeEdge.TOP)
-                            } else {
-                                Modifier
-                            }
-                        )
-                ) {
-                    Column(
-                        // Top-anchored, not centered - dockHeight is now computed to match the content
-                        // exactly, so Center would just be an identity no-op when the estimate is right
-                        // and silently reintroduce a gap above the top row if it's ever slightly off.
-                        verticalArrangement = Arrangement.Top,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            // Top gap matches the full icon-to-phone-edge gap (DockDimens.topPadding,
-                            // i.e. the pill's own outer horizontalMargin plus innerHorizontalPadding)
-                            // rather than innerHorizontalPadding alone, which undershoots it - see
-                            // DockDimens.rowGap for the (separate) gap this creates *between* the
-                            // Dock's own sub-rows.
-                            .padding(
-                                start = DockDimens.innerHorizontalPadding,
-                                end = DockDimens.innerHorizontalPadding,
-                                top = DockDimens.topPadding,
-                                bottom = DockDimens.innerVerticalPadding
-                            )
-                            .navigationBarsPadding()
-                    ) {
-                        GridEntries(
-                            entries = rowEntriesByRow[homeDockRow.id].orEmpty(),
-                            columns = 1,
-                            rowColumns = dockRowShape,
-                            fixedSlots = true,
-                            referenceColumnCount = DockDimens.REFERENCE_SLOT_COUNT,
-                            rowGap = DockDimens.rowGap,
-                            folders = folders,
-                            folderItemsByFolder = folderItemsByFolder,
-                            savedMapTargets = savedMapTargets,
-                            pinnedWebsites = pinnedWebsites,
-                            pages = allPages,
-                            loadIcon = viewModel::loadIcon,
-                            loadPackIcon = viewModel::loadPackIcon,
-                            resolveLabel = resolveLabel,
-                            onFolderClick = viewModel::openFolder,
-                            onShortcutClick = viewModel::launchFolderShortcut,
-                            onOpenPageLink = onOpenPageLink,
-                            pinnedContacts = pinnedContacts,
-                            loadContactPhoto = viewModel::loadContactPhoto,
-                            onContactClick = { contactId ->
-                                pinnedContacts.find { it.contactId == contactId }?.let { contact ->
-                                    com.bisc.flauncher.util.openContact(
-                                        context,
-                                        com.bisc.flauncher.data.model.ContactInfo(contact.contactId, contact.lookupKey, contact.displayName, contact.photoUri)
-                                    )
-                                }
-                            },
-                            actionButtons = actionButtons,
-                            onActionButtonClick = onActionButtonClick,
-                            showLabels = homeDockRow.showLabels,
-                            labelColor = homeDockRow.appearance().contentColor?.let { Color(it) } ?: Color.White,
-                            iconSizeScale = iconSizeScale
-                            // Live dock is display-only now - adding/removing entries only happens in
-                            // Settings > Home screen > Layout > Dock > Elements.
-                        )
-                    }
-                }
-            }
+            HomeDockLayer(viewModel, homeDockRow, dockExpanded, dockCanCollapse, { dockExpanded = false }, onOpenPageLink, onActionButtonClick, iconSizeScale)
         }
 
         if (overlayHidesPage) {
@@ -842,144 +724,17 @@ fun HomeScreen(
         // Charging animation above the pages, below overlays and dock.
         ChargingGlow(enabled = chargingAnimationEnabled, color = Color(chargingAnimationColor))
 
-        // Dims the actual home screen behind the Panel instead of replacing it outright - a scrim keeps
-        // the real home screen (and its wallpaper) visible but dimmed underneath, like a standard modal
-        // backdrop, instead of painting over the entire screen with a flat color.
-        AnimatedVisibility(
+        HomePanelLayer(
+            viewModel = viewModel,
+            homePanelRow = homePanelRow,
             visible = isPanelOpen && !folderOpen && homePanelRow?.enabled != false && currentPageId !in withoutDockPanel.second,
-            enter = fadeIn(tween(120)),
-            exit = fadeOut(tween(160)),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            // Tapping the dimmed area outside the panel closes it, same as tapping outside any modal.
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.45f))
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() },
-                        onClick = viewModel::closeOverview
-                    )
-            )
-        }
-
-        // The Panel is a box that slides down from the very top edge of the screen - full width.
-        // Bottom corners rounded, top corners square since the panel is visually attached to the
-        // screen's own top edge. Its content is the same GridEntries grid an ordinary element box
-        // uses, just laid out full-width inside DockPanelSurface instead of a WidgetCard, mirroring
-        // exactly how the Dock now uses the same GridEntries grid for its own floating bar - 
-        // the Dock is a mirrored Panel (only-top-rounded corners, capped at 2 rows instead of 6).
-        //
-        // BoxWithConstraints sits *outside* the AnimatedVisibility, and the AnimatedVisibility below
-        // gets a fixed width/height instead of sizing to its content - expandVertically would otherwise
-        // force a full remeasure (a subcompose pass, since BoxWithConstraints is backed by
-        // SubcomposeLayout) on every animation frame, which makes opening the panel choppy.
-        BoxWithConstraints(modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
-            // Top square - flush and seamless against the screen's own top edge, no gap at the device's
-            // rounded corners. Bottom stays rounded (the panel's "resting" edge, not attached to
-            // anything) - the percent scales how far towards the 28dp max it goes, same as the Dock.
-            val panelCornerRadius = 28.dp * ((homePanelRow?.cornerRadiusPercent ?: com.bisc.flauncher.ui.theme.DEFAULT_CORNER_RADIUS_PERCENT).coerceIn(0, 100) / 100f)
-            val panelShape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = panelCornerRadius, bottomEnd = panelCornerRadius)
-            val panelRowShape = homePanelRow?.panelRows() ?: listOf(4, 4, 4)
-            // A fixed shape the user picked up front (one column count per row), not an estimate
-            // from content - predictable size that doesn't jump around as entries are added/removed,
-            // same idea as the dock's own fixed pillMaxEntries width.
-            val panelWidgets by viewModel.panelWidgets.collectAsState()
-            val panelWidgetsHeight = panelWidgets.fold(0.dp) { sum, item -> sum + PageRowDimens.spanHeight(PageRowDimens.rowUnitHeight, item.spanY) + 8.dp }
-            val panelHeight = (96.dp * panelRowShape.size + 64.dp + panelWidgetsHeight).coerceIn(140.dp, maxHeight)
-            val panelAppearance = homePanelRow?.appearance() ?: com.bisc.flauncher.data.model.ElementAppearance(borderEnabled = true)
-            val panelBorderColor = resolveElementColors(panelAppearance).borderColor
-
-            AnimatedVisibility(
-                visible = isPanelOpen && !folderOpen && homePanelRow?.enabled != false && currentPageId !in withoutDockPanel.second,
-                enter = fadeIn(tween(100)),
-                exit = fadeOut(tween(150)),
-                modifier = Modifier.align(Alignment.TopCenter).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).fillMaxWidth().height(panelHeight)
-            ) {
-                // The card itself grows instead of being uncovered, so its shadow comes along.
-                val panelReveal by transition.animateFloat(
-                    transitionSpec = { tween(if (targetState == androidx.compose.animation.EnterExitState.Visible) 160 else 200) },
-                    label = "panelReveal"
-                ) { if (it == androidx.compose.animation.EnterExitState.Visible) 1f else 0f }
-                DockPanelSurface(
-                    appearance = panelAppearance.copy(borderEnabled = false),
-                    shape = panelShape,
-                    effectTarget = "panel",
-                    reveal = { panelReveal },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .wrapContentHeight(Alignment.Top)
-                        .then(
-                            if (panelAppearance.borderEnabled || com.bisc.flauncher.ui.AccessibilityMode.on) {
-                                Modifier.freeEdgeBorder(1.dp, panelBorderColor, panelCornerRadius, FreeEdge.BOTTOM)
-                            } else {
-                                Modifier
-                            }
-                        )
-                ) {
-                    // A finger on a widget belongs to the widget: the Panel holds still meanwhile.
-                    var panelHeld by remember { mutableStateOf(false) }
-                    androidx.compose.foundation.lazy.LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = maxOf(cachedStatusBarInset, cachedCutoutInset))
-                            .padding(16.dp),
-                        userScrollEnabled = !panelHeld
-                    ) {
-                        item {
-                            homePanelRow?.let { row ->
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                // Row by row, each with the widgets that sit above it.
-                                val panelEntries = rowEntriesByRow[row.id].orEmpty()
-                                val widgetsByRow = widgetsAbove(panelWidgets, panelRowShape.size)
-                                var from = 0
-                                panelRowShape.forEachIndexed { rowIndex, cols ->
-                                PanelWidgets(widgetsByRow[rowIndex], onExecuteAction = { action -> viewModel.executeAction(action, context, openPageById, openSettingsFromGesture) }, onTouch = { panelHeld = it })
-                                    GridEntries(
-                                        entries = panelEntries.filter { it.orderIndex in from until from + cols }.map { it.copy(orderIndex = it.orderIndex - from) },
-                                        columns = 1,
-                                        rowColumns = listOf(cols),
-                                        fixedSlots = true,
-                                        folders = folders,
-                                        folderItemsByFolder = folderItemsByFolder,
-                                        savedMapTargets = savedMapTargets,
-                                        pinnedWebsites = pinnedWebsites,
-                                        pages = allPages,
-                                        loadIcon = viewModel::loadIcon,
-                                        loadPackIcon = viewModel::loadPackIcon,
-                                        resolveLabel = resolveLabel,
-                                        onFolderClick = { folderId -> viewModel.openFolder(folderId) },
-                                        onShortcutClick = viewModel::launchFolderShortcut,
-                                        onOpenPageLink = onOpenPageLink,
-                                        pinnedContacts = pinnedContacts,
-                                        loadContactPhoto = viewModel::loadContactPhoto,
-                                        onContactClick = { contactId ->
-                                            pinnedContacts.find { it.contactId == contactId }?.let { contact ->
-                                                com.bisc.flauncher.util.openContact(
-                                                    context,
-                                                    com.bisc.flauncher.data.model.ContactInfo(contact.contactId, contact.lookupKey, contact.displayName, contact.photoUri)
-                                                )
-                                            }
-                                        },
-                                        actionButtons = actionButtons,
-                                        onActionButtonClick = onActionButtonClick,
-                                        showLabels = row.showLabels,
-                                        labelColor = row.appearance().contentColor?.let { Color(it) } ?: Color.White,
-                                        iconSizeScale = iconSizeScale
-                                        // Live panel is display-only now - adding/removing entries only
-                                        // happens in Settings > Home screen > Layout > Panel > Elements.
-                                    )
-                                from += cols
-                                }
-                                PanelWidgets(widgetsByRow[panelRowShape.size], onExecuteAction = { action -> viewModel.executeAction(action, context, openPageById, openSettingsFromGesture) }, onTouch = { panelHeld = it })
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+            topInset = maxOf(cachedStatusBarInset, cachedCutoutInset),
+            onOpenPageLink = onOpenPageLink,
+            onActionButtonClick = onActionButtonClick,
+            openPageById = openPageById,
+            openSettingsFromGesture = openSettingsFromGesture,
+            iconSizeScale = iconSizeScale
+        )
 
     }
 
@@ -1582,4 +1337,311 @@ private fun HomeAppGrid(
             )
             .padding(top = 16.dp)
     )
+}
+
+    // The dock is a bottom-anchored, full-width panel flush with the screen's own bottom edge - 
+    // the home page's own pinned SEARCH_BAR row, laid out full-width inside a DockPanelSurface
+    // instead of floating as its own pill (that look is now exclusive to an ordinary *inline*
+    // pillMode row, see PillRow). Mirrors the Panel's own shape/border treatment below, just
+    // upside down: rounded only at the top (flush/square at the bottom), a border only on the
+    // top edge (the row's own borderEnabled column means exactly that for this row). No
+    // permanent on-screen affordance - in MANUAL mode a swipe-up from the home content
+    // (see detectHomeGestures above) is the only way to open it, never a visible notch. Placed
+    // before the search/app-list overlays below so those naturally cover it when open;
+    // folderHideDock keeps the existing "hide the dock while a folder is open" behavior.
+/** Kept out of [HomeScreen] so that one stays small enough for Android to load. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.HomeDockLayer(
+    viewModel: HomeViewModel,
+    dock: com.bisc.flauncher.data.model.PageRow,
+    expanded: Boolean,
+    canCollapse: Boolean,
+    onCollapse: () -> Unit,
+    onOpenPageLink: (Long, com.bisc.flauncher.data.model.LauncherPageKind) -> Unit,
+    onActionButtonClick: (com.bisc.flauncher.data.model.ActionButton) -> Unit,
+    iconSizeScale: Float
+) {
+    val context = LocalContext.current
+    val rowEntriesByRow by viewModel.rowEntriesByRow.collectAsState()
+    val folders by viewModel.folders.collectAsState()
+    val folderItemsByFolder by viewModel.folderItemsByFolder.collectAsState()
+    val savedMapTargets by viewModel.savedMapTargets.collectAsState()
+    val pinnedWebsites by viewModel.pinnedWebsites.collectAsState()
+    val allPages by viewModel.allPages.collectAsState()
+    val pinnedContacts by viewModel.pinnedContacts.collectAsState()
+    val actionButtons by viewModel.actionButtons.collectAsState()
+    val resolveLabel = viewModel::resolveLabel
+    // Tapping the open background collapses the dock, same as tapping outside any modal - 
+    // only live while there's actually something to collapse back to.
+    if (expanded && canCollapse) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { onCollapse() }
+        )
+    }
+    val dockAppearance = dock.appearance()
+    // Only the top corners round (the dock sits flush with the screen's bottom edge) - the
+    // percent scales how far towards the 28dp max each one goes, 0 staying perfectly flat.
+    val dockCornerRadius = 28.dp * (dock.cornerRadiusPercent.coerceIn(0, 100) / 100f)
+    val dockShape = RoundedCornerShape(topStart = dockCornerRadius, topEnd = dockCornerRadius)
+    val dockBorderColor = resolveElementColors(dockAppearance).borderColor
+    // Mirrors the Panel's own BoxWithConstraints+fixed-height treatment just above (see its
+    // comment) - the Dock can now be 1 or 2 rows tall (dockRowShape), so its size needs to be
+    // predictable up front rather than estimated from content, same reasoning as the Panel.
+    // Computed exactly from the same padding/rowGap/row-height constants the content itself
+    // uses below, rather than a flat generous guess - any slack here is slack the Column's
+    // Arrangement.Top has to center into, pushing the top row down from the top edge.
+    val dockRowShape = dock.dockRows()
+    val dockHeight = DockDimens.shownHeight(dock)
+    androidx.compose.animation.AnimatedVisibility(
+        visible = expanded,
+        enter = fadeIn(tween(160)),
+        exit = fadeOut(tween(140)),
+        modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).fillMaxWidth().height(dockHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())
+    ) {
+        val dockReveal by transition.animateFloat(
+            transitionSpec = { tween(if (targetState == androidx.compose.animation.EnterExitState.Visible) 200 else 180) },
+            label = "dockReveal"
+        ) { if (it == androidx.compose.animation.EnterExitState.Visible) 1f else 0f }
+        DockPanelSurface(
+            appearance = dockAppearance.copy(borderEnabled = false),
+            shape = dockShape,
+            effectTarget = "dock",
+            reveal = { dockReveal },
+            revealFromBottom = true,
+            modifier = Modifier
+                .fillMaxSize()
+                .wrapContentHeight(Alignment.Bottom)
+                .then(
+                    if (dockAppearance.borderEnabled || com.bisc.flauncher.ui.AccessibilityMode.on) {
+                        Modifier.freeEdgeBorder(1.dp, dockBorderColor, dockCornerRadius, FreeEdge.TOP)
+                    } else {
+                        Modifier
+                    }
+                )
+        ) {
+            Column(
+                // Top-anchored, not centered - dockHeight is now computed to match the content
+                // exactly, so Center would just be an identity no-op when the estimate is right
+                // and silently reintroduce a gap above the top row if it's ever slightly off.
+                verticalArrangement = Arrangement.Top,
+                modifier = Modifier
+                    .fillMaxSize()
+                    // Top gap matches the full icon-to-phone-edge gap (DockDimens.topPadding,
+                    // i.e. the pill's own outer horizontalMargin plus innerHorizontalPadding)
+                    // rather than innerHorizontalPadding alone, which undershoots it - see
+                    // DockDimens.rowGap for the (separate) gap this creates *between* the
+                    // Dock's own sub-rows.
+                    .padding(
+                        start = DockDimens.innerHorizontalPadding,
+                        end = DockDimens.innerHorizontalPadding,
+                        top = DockDimens.topPadding,
+                        bottom = DockDimens.innerVerticalPadding
+                    )
+                    .navigationBarsPadding()
+            ) {
+                GridEntries(
+                    entries = rowEntriesByRow[dock.id].orEmpty(),
+                    columns = 1,
+                    rowColumns = dockRowShape,
+                    fixedSlots = true,
+                    referenceColumnCount = DockDimens.REFERENCE_SLOT_COUNT,
+                    rowGap = DockDimens.rowGap,
+                    folders = folders,
+                    folderItemsByFolder = folderItemsByFolder,
+                    savedMapTargets = savedMapTargets,
+                    pinnedWebsites = pinnedWebsites,
+                    pages = allPages,
+                    loadIcon = viewModel::loadIcon,
+                    loadPackIcon = viewModel::loadPackIcon,
+                    resolveLabel = resolveLabel,
+                    onFolderClick = viewModel::openFolder,
+                    onShortcutClick = viewModel::launchFolderShortcut,
+                    onOpenPageLink = onOpenPageLink,
+                    pinnedContacts = pinnedContacts,
+                    loadContactPhoto = viewModel::loadContactPhoto,
+                    onContactClick = { contactId ->
+                        pinnedContacts.find { it.contactId == contactId }?.let { contact ->
+                            com.bisc.flauncher.util.openContact(
+                                context,
+                                com.bisc.flauncher.data.model.ContactInfo(contact.contactId, contact.lookupKey, contact.displayName, contact.photoUri)
+                            )
+                        }
+                    },
+                    actionButtons = actionButtons,
+                    onActionButtonClick = onActionButtonClick,
+                    showLabels = dock.showLabels,
+                    labelColor = dock.appearance().contentColor?.let { Color(it) } ?: Color.White,
+                    iconSizeScale = iconSizeScale
+                    // Live dock is display-only now - adding/removing entries only happens in
+                    // Settings > Home screen > Layout > Dock > Elements.
+                )
+            }
+        }
+    }
+}
+
+/** The Panel from the top with the dim behind it; kept out of [HomeScreen] so that one stays small
+ *  enough for Android to load. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.HomePanelLayer(
+    viewModel: HomeViewModel,
+    homePanelRow: com.bisc.flauncher.data.model.PageRow?,
+    visible: Boolean,
+    topInset: androidx.compose.ui.unit.Dp,
+    onOpenPageLink: (Long, com.bisc.flauncher.data.model.LauncherPageKind) -> Unit,
+    onActionButtonClick: (com.bisc.flauncher.data.model.ActionButton) -> Unit,
+    openPageById: (Long) -> Unit,
+    openSettingsFromGesture: () -> Unit,
+    iconSizeScale: Float
+) {
+    val context = LocalContext.current
+    val rowEntriesByRow by viewModel.rowEntriesByRow.collectAsState()
+    val folders by viewModel.folders.collectAsState()
+    val folderItemsByFolder by viewModel.folderItemsByFolder.collectAsState()
+    val savedMapTargets by viewModel.savedMapTargets.collectAsState()
+    val pinnedWebsites by viewModel.pinnedWebsites.collectAsState()
+    val allPages by viewModel.allPages.collectAsState()
+    val pinnedContacts by viewModel.pinnedContacts.collectAsState()
+    val actionButtons by viewModel.actionButtons.collectAsState()
+    val resolveLabel = viewModel::resolveLabel
+    // Dims the actual home screen behind the Panel instead of replacing it outright - a scrim keeps
+    // the real home screen (and its wallpaper) visible but dimmed underneath, like a standard modal
+    // backdrop, instead of painting over the entire screen with a flat color.
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(120)),
+        exit = fadeOut(tween(160)),
+        modifier = Modifier.fillMaxSize()
+    ) {
+        // Tapping the dimmed area outside the panel closes it, same as tapping outside any modal.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.45f))
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() },
+                    onClick = viewModel::closeOverview
+                )
+        )
+    }
+
+    // The Panel is a box that slides down from the very top edge of the screen - full width.
+    // Bottom corners rounded, top corners square since the panel is visually attached to the
+    // screen's own top edge. Its content is the same GridEntries grid an ordinary element box
+    // uses, just laid out full-width inside DockPanelSurface instead of a WidgetCard, mirroring
+    // exactly how the Dock now uses the same GridEntries grid for its own floating bar - 
+    // the Dock is a mirrored Panel (only-top-rounded corners, capped at 2 rows instead of 6).
+    //
+    // BoxWithConstraints sits *outside* the AnimatedVisibility, and the AnimatedVisibility below
+    // gets a fixed width/height instead of sizing to its content - expandVertically would otherwise
+    // force a full remeasure (a subcompose pass, since BoxWithConstraints is backed by
+    // SubcomposeLayout) on every animation frame, which makes opening the panel choppy.
+    BoxWithConstraints(modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
+        // Top square - flush and seamless against the screen's own top edge, no gap at the device's
+        // rounded corners. Bottom stays rounded (the panel's "resting" edge, not attached to
+        // anything) - the percent scales how far towards the 28dp max it goes, same as the Dock.
+        val panelCornerRadius = 28.dp * ((homePanelRow?.cornerRadiusPercent ?: com.bisc.flauncher.ui.theme.DEFAULT_CORNER_RADIUS_PERCENT).coerceIn(0, 100) / 100f)
+        val panelShape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = panelCornerRadius, bottomEnd = panelCornerRadius)
+        val panelRowShape = homePanelRow?.panelRows() ?: listOf(4, 4, 4)
+        // A fixed shape the user picked up front (one column count per row), not an estimate
+        // from content - predictable size that doesn't jump around as entries are added/removed,
+        // same idea as the dock's own fixed pillMaxEntries width.
+        val panelWidgets by viewModel.panelWidgets.collectAsState()
+        val panelWidgetsHeight = panelWidgets.fold(0.dp) { sum, item -> sum + PageRowDimens.spanHeight(PageRowDimens.rowUnitHeight, item.spanY) + 8.dp }
+        val panelHeight = (96.dp * panelRowShape.size + 64.dp + panelWidgetsHeight).coerceIn(140.dp, maxHeight)
+        val panelAppearance = homePanelRow?.appearance() ?: com.bisc.flauncher.data.model.ElementAppearance(borderEnabled = true)
+        val panelBorderColor = resolveElementColors(panelAppearance).borderColor
+
+        AnimatedVisibility(
+            visible = visible,
+            enter = fadeIn(tween(100)),
+            exit = fadeOut(tween(150)),
+            modifier = Modifier.align(Alignment.TopCenter).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).fillMaxWidth().height(panelHeight)
+        ) {
+            // The card itself grows instead of being uncovered, so its shadow comes along.
+            val panelReveal by transition.animateFloat(
+                transitionSpec = { tween(if (targetState == androidx.compose.animation.EnterExitState.Visible) 160 else 200) },
+                label = "panelReveal"
+            ) { if (it == androidx.compose.animation.EnterExitState.Visible) 1f else 0f }
+            DockPanelSurface(
+                appearance = panelAppearance.copy(borderEnabled = false),
+                shape = panelShape,
+                effectTarget = "panel",
+                reveal = { panelReveal },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .wrapContentHeight(Alignment.Top)
+                    .then(
+                        if (panelAppearance.borderEnabled || com.bisc.flauncher.ui.AccessibilityMode.on) {
+                            Modifier.freeEdgeBorder(1.dp, panelBorderColor, panelCornerRadius, FreeEdge.BOTTOM)
+                        } else {
+                            Modifier
+                        }
+                    )
+            ) {
+                // A finger on a widget belongs to the widget: the Panel holds still meanwhile.
+                var panelHeld by remember { mutableStateOf(false) }
+                androidx.compose.foundation.lazy.LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = topInset)
+                        .padding(16.dp),
+                    userScrollEnabled = !panelHeld
+                ) {
+                    item {
+                        homePanelRow?.let { row ->
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            // Row by row, each with the widgets that sit above it.
+                            val panelEntries = rowEntriesByRow[row.id].orEmpty()
+                            val widgetsByRow = widgetsAbove(panelWidgets, panelRowShape.size)
+                            var from = 0
+                            panelRowShape.forEachIndexed { rowIndex, cols ->
+                            PanelWidgets(widgetsByRow[rowIndex], onExecuteAction = { action -> viewModel.executeAction(action, context, openPageById, openSettingsFromGesture) }, onTouch = { panelHeld = it })
+                                GridEntries(
+                                    entries = panelEntries.filter { it.orderIndex in from until from + cols }.map { it.copy(orderIndex = it.orderIndex - from) },
+                                    columns = 1,
+                                    rowColumns = listOf(cols),
+                                    fixedSlots = true,
+                                    folders = folders,
+                                    folderItemsByFolder = folderItemsByFolder,
+                                    savedMapTargets = savedMapTargets,
+                                    pinnedWebsites = pinnedWebsites,
+                                    pages = allPages,
+                                    loadIcon = viewModel::loadIcon,
+                                    loadPackIcon = viewModel::loadPackIcon,
+                                    resolveLabel = resolveLabel,
+                                    onFolderClick = { folderId -> viewModel.openFolder(folderId) },
+                                    onShortcutClick = viewModel::launchFolderShortcut,
+                                    onOpenPageLink = onOpenPageLink,
+                                    pinnedContacts = pinnedContacts,
+                                    loadContactPhoto = viewModel::loadContactPhoto,
+                                    onContactClick = { contactId ->
+                                        pinnedContacts.find { it.contactId == contactId }?.let { contact ->
+                                            com.bisc.flauncher.util.openContact(
+                                                context,
+                                                com.bisc.flauncher.data.model.ContactInfo(contact.contactId, contact.lookupKey, contact.displayName, contact.photoUri)
+                                            )
+                                        }
+                                    },
+                                    actionButtons = actionButtons,
+                                    onActionButtonClick = onActionButtonClick,
+                                    showLabels = row.showLabels,
+                                    labelColor = row.appearance().contentColor?.let { Color(it) } ?: Color.White,
+                                    iconSizeScale = iconSizeScale
+                                    // Live panel is display-only now - adding/removing entries only
+                                    // happens in Settings > Home screen > Layout > Panel > Elements.
+                                )
+                            from += cols
+                            }
+                            PanelWidgets(widgetsByRow[panelRowShape.size], onExecuteAction = { action -> viewModel.executeAction(action, context, openPageById, openSettingsFromGesture) }, onTouch = { panelHeld = it })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
