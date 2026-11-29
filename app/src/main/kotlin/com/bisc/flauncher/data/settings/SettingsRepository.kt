@@ -956,6 +956,14 @@ class SettingsRepository @Inject constructor(
         p[PAGES_WITHOUT_DOCK_KEY] = if (shows) now - pageId.toString() else now + pageId.toString()
     }
 
+    /** Pages that, without the Dock, take one row more instead of growing their rows. */
+    val pagesSixRows: Flow<Set<Long>> = dataStore.data.map { p -> p[PAGES_SIX_ROWS_KEY].orEmpty().mapNotNull { it.toLongOrNull() }.toSet() }
+
+    suspend fun setPageSixRows(pageId: Long, six: Boolean) = dataStore.edit { p ->
+        val now = p[PAGES_SIX_ROWS_KEY].orEmpty()
+        p[PAGES_SIX_ROWS_KEY] = if (six) now + pageId.toString() else now - pageId.toString()
+    }
+
     suspend fun setPageShowsPanel(pageId: Long, shows: Boolean) = dataStore.edit { p ->
         val now = p[PAGES_WITHOUT_PANEL_KEY].orEmpty()
         p[PAGES_WITHOUT_PANEL_KEY] = if (shows) now - pageId.toString() else now + pageId.toString()
@@ -1451,6 +1459,7 @@ class SettingsRepository @Inject constructor(
         private val APP_LIST_FIELD_CORNER_KEY = intPreferencesKey("app_list_field_corner_percent")
         private val MENU_CORNER_KEY = intPreferencesKey("menu_corner_percent")
         private val PAGES_WITHOUT_DOCK_KEY = stringSetPreferencesKey("pages_without_dock")
+        private val PAGES_SIX_ROWS_KEY = stringSetPreferencesKey("pages_six_rows")
         private val PANEL_WIDGET_FOLDER_KEY = androidx.datastore.preferences.core.longPreferencesKey("panel_widget_folder_id")
         private val PAGES_WITHOUT_PANEL_KEY = stringSetPreferencesKey("pages_without_panel")
         private val APP_GRID_FIELD_CORNER_KEY = intPreferencesKey("app_grid_field_corner_percent")

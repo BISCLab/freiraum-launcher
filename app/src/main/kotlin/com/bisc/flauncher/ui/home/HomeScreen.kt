@@ -650,15 +650,16 @@ fun HomeScreen(
                         // one row gap above the Dock, the same gap as between rows.
                         val bottomReserve = reservedForDock
                             ?: (WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp)
-                        val rowUnitHeight = with(LocalDensity.current) {
+                        val rowLayout = with(LocalDensity.current) {
                             val viewport = pagerHeightPx.toDp() - animatedTopInset - 16.dp - bottomReserve
-                            if (twoColumns) PageRowDimens.twoColumnUnit(viewport, rowUnitCounts[page.id] ?: 0)
-                            else PageRowDimens.stretchedUnit(viewport, rowUnitCounts[page.id] ?: 0)
+                            if (twoColumns) RowLayout(PageRowDimens.twoColumnUnit(viewport, rowUnitCounts[page.id] ?: 0), PageRowDimens.rowSpacing)
+                            else viewModel.rowLayout(page.id, viewport, rowUnitCounts[page.id] ?: 0)
                         }
                         CompositionLocalProvider(
                             LocalSurfaceIsDark provides pageSurfaceIsDark,
                             LocalSurfaceIsDarkLoading provides (loadedPageBackgroundConfig == null),
-                            LocalRowUnitHeight provides rowUnitHeight,
+                            LocalRowUnitHeight provides rowLayout.unit,
+                            LocalRowSpacing provides rowLayout.spacing,
                             LocalHomeGestureExclusion provides homeGestureExclusion,
                             com.bisc.flauncher.ui.home.widgets.LocalReuseWidgetViews provides true,
                             // An app widget has one view: of a page composed twice (three-page endless

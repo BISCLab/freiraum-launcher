@@ -87,7 +87,7 @@ fun PageRowsColumn(
     }
     Column(
         modifier = modifier.fillMaxWidth().fillMaxHeight(),
-        verticalArrangement = Arrangement.spacedBy(PageRowDimens.rowSpacing)
+        verticalArrangement = Arrangement.spacedBy(LocalRowSpacing.current)
     ) {
         rows.forEach { row ->
             key(row.id) {

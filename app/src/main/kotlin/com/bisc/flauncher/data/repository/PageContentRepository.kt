@@ -407,7 +407,8 @@ class PageContentRepository @Inject constructor(
             topInset = (topInsetPx / density).dp,
             navigationBar = (insets.navigationBottom / density).dp,
             dock = dock,
-            shown = dock != null && dock.enabled && pageId !in settingsRepository.pagesWithoutDock.first()
+            shown = dock != null && dock.enabled && pageId !in settingsRepository.pagesWithoutDock.first(),
+            sixRows = pageId in settingsRepository.pagesSixRows.first()
         )
     }
 

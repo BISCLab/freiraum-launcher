@@ -159,6 +159,27 @@ class HomeViewModel @Inject constructor(
             pageContentRepository.rebalanceAllPages()
         }
     }
+    val pagesSixRows: StateFlow<Set<Long>> = settingsRepository.pagesSixRows.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    fun setPageSixRows(pageId: Long, six: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setPageSixRows(pageId, six)
+            // Back to five rows, the sixth may not fit any more.
+            pageContentRepository.rebalanceAllPages()
+        }
+    }
+
+    /** How [pageId]'s rows are drawn in [viewport] with [count] units: as usual, or, without the
+     *  Dock and not set to six rows, grown together with their gaps to fill the page. */
+    fun rowLayout(pageId: Long, viewport: androidx.compose.ui.unit.Dp, count: Int): RowLayout {
+        val pages = pages.value
+        val homeId = pages.find { it.isHome }?.id
+        val dock = rowsByPage.value[homeId].orEmpty().find { it.type == com.bisc.flauncher.data.model.PageRowType.SEARCH_BAR }
+        val dockHere = dock == null || (dock.enabled && pageId !in pagesWithoutDockPanel.value.first)
+        return if (dockHere || pageId in pagesSixRows.value) RowLayout(PageRowDimens.stretchedUnit(viewport, count), PageRowDimens.rowSpacing)
+        else PageRowDimens.grownLayout(viewport, count)
+    }
+
     fun setPageShowsPanel(pageId: Long, shows: Boolean) { viewModelScope.launch { settingsRepository.setPageShowsPanel(pageId, shows) } }
 
     fun setPageHideStatusBar(pageId: Long, hide: Boolean) {
@@ -341,7 +362,7 @@ class HomeViewModel @Inject constructor(
         combine(pageContentRepository.rows, pages) { _, pages -> pages }
             .flatMapLatest { pages ->
                 if (pages.isEmpty()) kotlinx.coroutines.flow.flowOf(Unit)
-                else combine(pages.map { settingsRepository.pageHideStatusBar(it.id) } + settingsRepository.pagesWithoutDock) { }
+                else combine(pages.map { settingsRepository.pageHideStatusBar(it.id) } + settingsRepository.pagesWithoutDock + settingsRepository.pagesSixRows) { }
             }
             .map { pageContentRepository.rowUnitCounts() }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())

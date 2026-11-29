@@ -99,6 +99,8 @@ fun SettingsHomeStackScreen(
     val withoutDockPanel by home.pagesWithoutDockPanel.collectAsState()
     val showsDock = draft.field("shows_dock", pageId !in withoutDockPanel.first) { home.setPageShowsDock(pageId, it) }
     val showsPanel = draft.field("shows_panel", pageId !in withoutDockPanel.second) { home.setPageShowsPanel(pageId, it) }
+    val sixRowPages by home.pagesSixRows.collectAsState()
+    val sixRows = draft.field("six_rows", pageId in sixRowPages) { home.setPageSixRows(pageId, it) }
     var addingRow by remember { mutableStateOf(false) }
     var confirmingRemove by remember { mutableStateOf(false) }
 
@@ -228,6 +230,16 @@ fun SettingsHomeStackScreen(
             PageStackOptions(page, null, navController, home) {
                 SettingsPreferenceGroup(title = stringResource(R.string.stack_rows_label)) {
                     SettingsPreference(icon = Icons.Filled.Add, title = stringResource(R.string.settings_rows_add), onClick = { addingRow = true }, trailing = null)
+                    // Only where the Dock is not: its room for bigger rows, or for one more.
+                    if (dock?.enabled != true || (!isHome && !showsDock.value)) {
+                        SettingsChoiceRow(
+                            title = stringResource(R.string.rows_without_dock),
+                            options = listOf(false to stringResource(R.string.rows_five_bigger), true to stringResource(R.string.rows_six)),
+                            selected = sixRows.value,
+                            onSelect = { sixRows.value = it },
+                            info = stringResource(R.string.rows_without_dock_info)
+                        )
+                    }
                 }
             }
             SettingsGroupLabel(stringResource(R.string.stack_name_label))
@@ -354,7 +366,8 @@ fun SettingsHomeStackScreen(
                 rows = others.map { drafted(it) },
                 panel = panel?.takeIf { state == PANEL },
                 dock = dock,
-                dockHere = dock?.enabled == true && (isHome || showsDock.value)
+                dockHere = dock?.enabled == true && (isHome || showsDock.value),
+                sixRows = sixRows.value
             )
         }
     }
@@ -392,7 +405,8 @@ private fun HomeReplica(
     panel: PageRow?,
     dock: PageRow?,
     /** Whether the Dock is on this page; without it the rows take its room, one row more. */
-    dockHere: Boolean
+    dockHere: Boolean,
+    sixRows: Boolean
 ) {
     val entriesByRow by home.rowEntriesByRow.collectAsState()
     val folders by home.folders.collectAsState()
@@ -447,8 +461,12 @@ private fun HomeReplica(
             BackgroundFill(background, Modifier.fillMaxSize())
             val top = (if (page.hideStatus.value) 0.dp else statusTop) + 16.dp
             val reserve = dock?.takeIf { dockHere }?.let { DockDimens.height(it) + PageRowDimens.rowSpacing + navBottom } ?: (navBottom + 16.dp)
-            val unit = PageRowDimens.stretchedUnit(maxHeight - top - reserve, unitCounts[pageId] ?: 0)
-            CompositionLocalProvider(LocalRowUnitHeight provides unit) {
+            // The same layout as the page: without the Dock, rows grown or one more (see PageGrid).
+            val viewport = maxHeight - top - reserve
+            val count = unitCounts[pageId] ?: 0
+            val layout = if (dockHere || sixRows || dock == null) com.bisc.flauncher.ui.home.RowLayout(PageRowDimens.stretchedUnit(viewport, count), PageRowDimens.rowSpacing)
+                else PageRowDimens.grownLayout(viewport, count)
+            CompositionLocalProvider(LocalRowUnitHeight provides layout.unit, com.bisc.flauncher.ui.home.LocalRowSpacing provides layout.spacing) {
                 com.bisc.flauncher.ui.home.PageRowsColumn(
                     rows = rows,
                     entriesByRow = entriesByRow,

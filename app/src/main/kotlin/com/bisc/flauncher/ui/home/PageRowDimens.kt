@@ -20,7 +20,15 @@ object PageRowDimens {
 
     /** The height of a row [span] units tall: its units plus the gaps they span, so a 2-unit widget
      *  lines up exactly with two 1-unit widgets stacked. */
-    fun spanHeight(unit: Dp, span: Int): Dp = unit * span + rowSpacing * (span - 1).coerceAtLeast(0)
+    fun spanHeight(unit: Dp, span: Int, spacing: Dp = rowSpacing): Dp = unit * span + spacing * (span - 1).coerceAtLeast(0)
+
+    /** Rows and the gaps between them grown together, so [count] rows fill [viewport] without any
+     *  of them looking stretched: a page without the Dock keeping its rows. */
+    fun grownLayout(viewport: Dp, count: Int): RowLayout {
+        if (count <= 0 || viewport <= 0.dp) return RowLayout(rowUnitHeight, rowSpacing)
+        val grow = (viewport / (rowUnitHeight * count + rowSpacing * (count - 1))).coerceIn(1f, 1.35f)
+        return RowLayout(rowUnitHeight * grow, rowSpacing * grow)
+    }
 
     /** The row unit stretched so that [count] units (with their gaps) exactly fill [viewport] - capped,
      *  so a mismatch can never blow rows up. [count] 0 (not known yet) keeps the plain unit. */
@@ -55,6 +63,12 @@ object PageRowDimens {
 /** The current page's row unit height - [PageRowDimens.rowUnitHeight] stretched so that the page's
  *  unit count exactly fills its height. */
 val LocalRowUnitHeight = staticCompositionLocalOf { PageRowDimens.rowUnitHeight }
+
+/** The gap between a page's rows; larger where the rows grow to fill a page without the Dock. */
+val LocalRowSpacing = staticCompositionLocalOf { PageRowDimens.rowSpacing }
+
+/** How tall a page's row units are drawn, and the gap between them. */
+data class RowLayout(val unit: Dp, val spacing: Dp)
 
 /** Rounds a row's height up to whole row units of [unit] (content keeps its natural layout inside),
  *  so rows whose height comes from their content still line up with the page's row grid. */

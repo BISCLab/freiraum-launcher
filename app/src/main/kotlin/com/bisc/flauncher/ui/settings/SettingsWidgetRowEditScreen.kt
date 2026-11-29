@@ -82,7 +82,8 @@ internal fun rememberWidgetLimits(pageId: Long, row: PageRow, viewModel: HomeVie
         topInset = if (hidesStatusBar) cutoutInset else maxOf(statusBarInset, cutoutInset),
         navigationBar = navigationBarInset,
         dock = homeDock,
-        shown = dockHere
+        shown = dockHere,
+        sixRows = pageId in viewModel.pagesSixRows.collectAsState().value
     ).unit
     val maxSpan = if (isBuiltIn) WidgetKind.maxSpan(row.payload) else unitCount.takeIf { it > 0 } ?: 6
     // A free-height widget can be anything from one plain row up to the whole page; taller can't fit,

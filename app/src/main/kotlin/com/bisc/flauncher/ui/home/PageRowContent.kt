@@ -113,7 +113,7 @@ fun PageRowContent(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(PageRowDimens.spanHeight(LocalRowUnitHeight.current, row.spanY))
+                    .height(PageRowDimens.spanHeight(LocalRowUnitHeight.current, row.spanY, LocalRowSpacing.current))
             ) {
                 when (row.payload) {
                     WidgetKind.CLOCK -> ClockWidget(
@@ -142,7 +142,7 @@ fun PageRowContent(
                 val rowHeight = if (exactHeightPx != null && exactHeightPx > 0) {
                     with(androidx.compose.ui.platform.LocalDensity.current) { exactHeightPx.toDp() }
                 } else {
-                    PageRowDimens.spanHeight(LocalRowUnitHeight.current, row.spanY)
+                    PageRowDimens.spanHeight(LocalRowUnitHeight.current, row.spanY, LocalRowSpacing.current)
                 }
                 SystemWidgetView(
                     appWidgetId = appWidgetId,

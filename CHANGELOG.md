@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Pages: a page without the Dock (switched off, or left out on that page) gets one row more for widgets, all rows a little smaller to fit; before, the rows only grew taller, and leaving the Dock out on one page changed nothing
+- Pages without the Dock (switched off, or left out on that page) keep their 5 rows, the rows and the gaps between them grown together to fill the page; pages with the Dock stay as they are
+- New for pages without the Dock: "5 bigger" or "6 rows", under Rows in the page's options
 - When the Dock comes back, a page that is too full now moves its last rows to a new page instead of hiding them under the Dock
 
 - Pages: a row is edited right in the stack, in tabs. An element box has Contents, Form, Look and Row; a widget has Size, Look, Widget (clock, weather, music, categories, paging) and Row. No page of its own opens any more
