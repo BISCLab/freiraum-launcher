@@ -1,0 +1,4 @@
+- Statt des Docks: Suchfeld oder Leerzeile; die 6-Zeilen-Wahl ist wieder weg
+- Gesten: zuerst die Liste, eine Hand zeigt die gewählte Geste; Panel- und Dock-Gesten sind benannt
+- Kartenstapel: offenes Panel blendet die Seite aus wie auf dem Startbildschirm
+- Alter Code und ungenutzte Texte entfernt

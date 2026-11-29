@@ -1,0 +1,4 @@
+- Instead of the Dock: a search field or an empty row; the 6 rows choice is gone again
+- Gestures: the list comes first, a hand shows the chosen gesture; Panel and Dock gestures are named
+- Card stacks: the open Panel hides the page as on the home screen
+- Old code and unused texts removed

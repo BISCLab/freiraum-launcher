@@ -2,12 +2,11 @@
 
 ## Unreleased
 
+## 0.35.0
+
 - Code tidied up: over 900 lines of old settings screens and helpers nothing used any more, and 74 unused texts, are gone
-
 - Pages without the Dock: the "6 rows" choice is gone again, every page has the same rows. Instead of the Dock a page can show a search field that opens the Text search, or an empty row; both sit one row gap below the widgets and keep the rows as they are with the Dock. With nothing in its place the rows grow to fill the page
-
 - Gestures: the settings open on the list of gestures, and the screen card shows a hand doing the chosen gesture. Swipe down and swipe up say when they open the Panel or the Dock, with a link to it, instead of "No action"
-
 - Card stack of a page: with the Panel open, the replica hides the page's rows and dims the rest, as on the home screen
 
 ## 0.34.0
