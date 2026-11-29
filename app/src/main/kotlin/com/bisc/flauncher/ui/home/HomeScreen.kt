@@ -597,97 +597,25 @@ fun HomeScreen(
                         )
                     ) {
                     if (page != null) {
-                        val pageRows = rowsByPage[page.id].orEmpty()
-                        // Neither the dock nor the Panel render inline - both float outside the pager
-                        // as their own overlays (see the floating dock Box and Panel overlay below).
-                        val withoutPinnedSearchBar = pageRows.filter { it.type != PageRowType.SEARCH_BAR && it.type != PageRowType.PANEL }
-                        // Home's Dock floats over every page, flush to the screen's bottom edge: content
-                        // reserves its exact height (1 or 2 rows, captions) plus the nav bar inset, and
-                        // keeps the same gap above it as between its own rows.
-                        val shownDock = homeDockRow?.takeIf { it.enabled && page.id !in withoutDockPanel.first }
-                        val reservedForDock = shownDock?.let { DockDimens.height(it) + PageRowDimens.rowSpacing }?.plus(
-                            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-                        )
-                        // Starts from the last known config, so a page re-entering composition while swiping
-                        // doesn't flash its widgets' loading state first.
-                        val pageBackgroundConfigOrNull by remember(page.id) { viewModel.pageBackgroundConfig(page.id) }
-                            .collectAsState(initial = pageBackgroundCache[page.id])
-                        LaunchedEffect(page.id, pageBackgroundConfigOrNull) {
-                            pageBackgroundConfigOrNull?.let { config ->
-                                // Decode a page's own image before the shared layer ever crossfades to
-                                // it - a still-loading upper layer is what read as flicker.
-                                config.imagePath?.takeIf { config.source == com.bisc.flauncher.data.model.BackgroundSource.IMAGE }?.let { path ->
-                                    withContext(Dispatchers.Default) { com.bisc.flauncher.util.BackgroundImageStore.load(context, path) }
-                                }
-                                pageBackgroundCache[page.id] = config
-                            }
-                        }
-                        val loadedPageBackgroundConfig = pageBackgroundConfigOrNull
-                        // Null (not yet loaded from disk) until proven otherwise, so a hosted system widget
-                        // never mounts guessing at dark/light and then gets stuck once the real value arrives.
-                        val pageSurfaceIsDark: Boolean? = if (loadedPageBackgroundConfig != null) {
-                            com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(
-                                com.bisc.flauncher.data.model.ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE),
-                                loadedPageBackgroundConfig
-                            )
-                        } else {
-                            null
-                        }
-                        // A wide screen held sideways: the page in two columns side by side.
-                        val twoColumns = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp >= 840 && it.screenWidthDp > it.screenHeightDp }
-                        val contentModifier = Modifier
-                            // On tablets the rows keep to the same centered column as the Dock and the Panel.
-                            .fillMaxWidth()
-                            .wrapContentWidth(Alignment.CenterHorizontally)
-                            .widthIn(max = if (twoColumns) com.bisc.flauncher.ui.MaxContentWidth * 2 else com.bisc.flauncher.ui.MaxContentWidth)
-                            .padding(top = animatedTopInset)
-                            .padding(top = 16.dp)
-                            .then(
-                                if (reservedForDock != null) Modifier.padding(bottom = reservedForDock)
-                                else Modifier.navigationBarsPadding().padding(bottom = 16.dp)
-                            )
-                        // Row units stretch so that a full page (its unit count, see PageGrid) ends exactly
-                        // one row gap above the Dock, the same gap as between rows.
-                        val bottomReserve = reservedForDock
-                            ?: (WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp)
-                        val rowLayout = with(LocalDensity.current) {
-                            val viewport = pagerHeightPx.toDp() - animatedTopInset - 16.dp - bottomReserve
-                            if (twoColumns) RowLayout(PageRowDimens.twoColumnUnit(viewport, rowUnitCounts[page.id] ?: 0), PageRowDimens.rowSpacing)
-                            else viewModel.rowLayout(page.id, viewport, rowUnitCounts[page.id] ?: 0)
-                        }
-                        CompositionLocalProvider(
-                            LocalSurfaceIsDark provides pageSurfaceIsDark,
-                            LocalSurfaceIsDarkLoading provides (loadedPageBackgroundConfig == null),
-                            LocalRowUnitHeight provides rowLayout.unit,
-                            LocalRowSpacing provides rowLayout.spacing,
-                            LocalHomeGestureExclusion provides homeGestureExclusion,
-                            com.bisc.flauncher.ui.home.widgets.LocalReuseWidgetViews provides true,
+                        HomePageContent(
+                            viewModel = viewModel,
+                            page = page,
+                            homeDockRow = homeDockRow,
+                            pageWithoutDock = page.id in withoutDockPanel.first,
+                            pageBackgroundCache = pageBackgroundCache,
+                            topInset = animatedTopInset,
+                            pagerHeightPx = pagerHeightPx,
                             // An app widget has one view: of a page composed twice (three-page endless
-                            // carousel), only the copy in view or right next to it hosts it - the
-                            // other one, off-screen, shows an empty card.
-                            com.bisc.flauncher.ui.home.widgets.LocalHostAppWidgets provides
-                                (!(endless && pages.size == 3) || (pageIndex - pagerState.currentPage) in -1..1)
-                        ) { PageRowsColumn(
-                                rows = withoutPinnedSearchBar,
-                                entriesByRow = rowEntriesByRow,
-                                folders = folders,
-                                folderItemsByFolder = folderItemsByFolder,
-                                savedMapTargets = savedMapTargets,
-                                pinnedWebsites = pinnedWebsites,
-                                pages = allPages,
-                                loadIcon = viewModel::loadIcon,
-                                loadPackIcon = viewModel::loadPackIcon,
-                                resolveLabel = resolveLabel,
-                                onFolderClick = viewModel::openFolder,
-                                onShortcutClick = viewModel::launchFolderShortcut,
-                                onOpenPageLink = onOpenPageLink,
-                                onExecuteAction = { action -> viewModel.executeAction(action, context, openPageById, openSettingsFromGesture) },
-                                iconShape = iconShape,
-                                iconSizeScale = iconSizeScale,
-                                columns = if (twoColumns) 2 else 1,
-                                unitsPerColumn = ((rowUnitCounts[page.id] ?: 0) + 1) / 2,
-                                modifier = contentModifier.graphicsLayer { alpha = pageContentAlpha }
-                            ) }
+                            // carousel), only the copy in view or right next to it hosts it.
+                            hostsAppWidgets = !(endless && pages.size == 3) || (pageIndex - pagerState.currentPage) in -1..1,
+                            homeGestureExclusion = homeGestureExclusion,
+                            pageContentAlpha = { pageContentAlpha },
+                            onOpenPageLink = onOpenPageLink,
+                            openPageById = openPageById,
+                            openSettingsFromGesture = openSettingsFromGesture,
+                            iconShape = iconShape,
+                            iconSizeScale = iconSizeScale
+                        )
                     }
                     }
                 }
@@ -1644,4 +1572,128 @@ private fun androidx.compose.foundation.layout.BoxScope.HomePanelLayer(
             }
         }
     }
+}
+
+/** One page of the carousel: its background loaded and kept for the crossfade, its rows laid out to
+ *  fill the page. Kept out of [HomeScreen] so that one stays small enough for Android to load. */
+@Composable
+private fun HomePageContent(
+    viewModel: HomeViewModel,
+    page: com.bisc.flauncher.data.model.LauncherPage,
+    homeDockRow: com.bisc.flauncher.data.model.PageRow?,
+    pageWithoutDock: Boolean,
+    pageBackgroundCache: androidx.compose.runtime.snapshots.SnapshotStateMap<Long, BackgroundConfig>,
+    topInset: androidx.compose.ui.unit.Dp,
+    pagerHeightPx: Int,
+    hostsAppWidgets: Boolean,
+    homeGestureExclusion: HomeGestureExclusion,
+    /** Read where it is drawn, so its fade does not recompose the page. */
+    pageContentAlpha: () -> Float,
+    onOpenPageLink: (Long, com.bisc.flauncher.data.model.LauncherPageKind) -> Unit,
+    openPageById: (Long) -> Unit,
+    openSettingsFromGesture: () -> Unit,
+    iconShape: com.bisc.flauncher.data.settings.IconShape,
+    iconSizeScale: Float
+) {
+    val context = LocalContext.current
+    val rowsByPage by viewModel.rowsByPage.collectAsState()
+    val rowEntriesByRow by viewModel.rowEntriesByRow.collectAsState()
+    val folders by viewModel.folders.collectAsState()
+    val folderItemsByFolder by viewModel.folderItemsByFolder.collectAsState()
+    val savedMapTargets by viewModel.savedMapTargets.collectAsState()
+    val pinnedWebsites by viewModel.pinnedWebsites.collectAsState()
+    val allPages by viewModel.allPages.collectAsState()
+    val rowUnitCounts by viewModel.rowUnitCounts.collectAsState()
+    val resolveLabel = viewModel::resolveLabel
+    val pageRows = rowsByPage[page.id].orEmpty()
+    // Neither the dock nor the Panel render inline - both float outside the pager
+    // as their own overlays (see the floating dock Box and Panel overlay below).
+    val withoutPinnedSearchBar = pageRows.filter { it.type != PageRowType.SEARCH_BAR && it.type != PageRowType.PANEL }
+    // Home's Dock floats over every page, flush to the screen's bottom edge: content
+    // reserves its exact height (1 or 2 rows, captions) plus the nav bar inset, and
+    // keeps the same gap above it as between its own rows.
+    val shownDock = homeDockRow?.takeIf { it.enabled && !pageWithoutDock }
+    val reservedForDock = shownDock?.let { DockDimens.height(it) + PageRowDimens.rowSpacing }?.plus(
+        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    )
+    // Starts from the last known config, so a page re-entering composition while swiping
+    // doesn't flash its widgets' loading state first.
+    val pageBackgroundConfigOrNull by remember(page.id) { viewModel.pageBackgroundConfig(page.id) }
+        .collectAsState(initial = pageBackgroundCache[page.id])
+    LaunchedEffect(page.id, pageBackgroundConfigOrNull) {
+        pageBackgroundConfigOrNull?.let { config ->
+            // Decode a page's own image before the shared layer ever crossfades to
+            // it - a still-loading upper layer is what read as flicker.
+            config.imagePath?.takeIf { config.source == com.bisc.flauncher.data.model.BackgroundSource.IMAGE }?.let { path ->
+                withContext(Dispatchers.Default) { com.bisc.flauncher.util.BackgroundImageStore.load(context, path) }
+            }
+            pageBackgroundCache[page.id] = config
+        }
+    }
+    val loadedPageBackgroundConfig = pageBackgroundConfigOrNull
+    // Null (not yet loaded from disk) until proven otherwise, so a hosted system widget
+    // never mounts guessing at dark/light and then gets stuck once the real value arrives.
+    val pageSurfaceIsDark: Boolean? = if (loadedPageBackgroundConfig != null) {
+        com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(
+            com.bisc.flauncher.data.model.ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE),
+            loadedPageBackgroundConfig
+        )
+    } else {
+        null
+    }
+    // A wide screen held sideways: the page in two columns side by side.
+    val twoColumns = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp >= 840 && it.screenWidthDp > it.screenHeightDp }
+    val contentModifier = Modifier
+        // On tablets the rows keep to the same centered column as the Dock and the Panel.
+        .fillMaxWidth()
+        .wrapContentWidth(Alignment.CenterHorizontally)
+        .widthIn(max = if (twoColumns) com.bisc.flauncher.ui.MaxContentWidth * 2 else com.bisc.flauncher.ui.MaxContentWidth)
+        .padding(top = topInset)
+        .padding(top = 16.dp)
+        .then(
+            if (reservedForDock != null) Modifier.padding(bottom = reservedForDock)
+            else Modifier.navigationBarsPadding().padding(bottom = 16.dp)
+        )
+    // Row units stretch so that a full page (its unit count, see PageGrid) ends exactly
+    // one row gap above the Dock, the same gap as between rows.
+    val bottomReserve = reservedForDock
+        ?: (WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp)
+    val rowLayout = with(LocalDensity.current) {
+        val viewport = pagerHeightPx.toDp() - topInset - 16.dp - bottomReserve
+        if (twoColumns) RowLayout(PageRowDimens.twoColumnUnit(viewport, rowUnitCounts[page.id] ?: 0), PageRowDimens.rowSpacing)
+        else viewModel.rowLayout(page.id, viewport, rowUnitCounts[page.id] ?: 0)
+    }
+    CompositionLocalProvider(
+        LocalSurfaceIsDark provides pageSurfaceIsDark,
+        LocalSurfaceIsDarkLoading provides (loadedPageBackgroundConfig == null),
+        LocalRowUnitHeight provides rowLayout.unit,
+        LocalRowSpacing provides rowLayout.spacing,
+        LocalHomeGestureExclusion provides homeGestureExclusion,
+        com.bisc.flauncher.ui.home.widgets.LocalReuseWidgetViews provides true,
+        // An app widget has one view: of a page composed twice (three-page endless
+        // carousel), only the copy in view or right next to it hosts it - the
+        // other one, off-screen, shows an empty card.
+        com.bisc.flauncher.ui.home.widgets.LocalHostAppWidgets provides
+            hostsAppWidgets
+    ) { PageRowsColumn(
+            rows = withoutPinnedSearchBar,
+            entriesByRow = rowEntriesByRow,
+            folders = folders,
+            folderItemsByFolder = folderItemsByFolder,
+            savedMapTargets = savedMapTargets,
+            pinnedWebsites = pinnedWebsites,
+            pages = allPages,
+            loadIcon = viewModel::loadIcon,
+            loadPackIcon = viewModel::loadPackIcon,
+            resolveLabel = resolveLabel,
+            onFolderClick = viewModel::openFolder,
+            onShortcutClick = viewModel::launchFolderShortcut,
+            onOpenPageLink = onOpenPageLink,
+            onExecuteAction = { action -> viewModel.executeAction(action, context, openPageById, openSettingsFromGesture) },
+            iconShape = iconShape,
+            iconSizeScale = iconSizeScale,
+            columns = if (twoColumns) 2 else 1,
+            unitsPerColumn = ((rowUnitCounts[page.id] ?: 0) + 1) / 2,
+            modifier = contentModifier.graphicsLayer { alpha = pageContentAlpha() }
+        ) }
 }
