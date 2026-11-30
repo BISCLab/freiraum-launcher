@@ -1284,4 +1284,5 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="app_list_scroll_bubble">Blase beim Scrollen</string>
     <string name="app_list_scroll_bubble_accent">In der Akzentfarbe</string>
     <string name="app_list_scroll_bubble_intro">Die Blase mit dem Buchstaben, die neben der A-Z-Leiste erscheint, wenn du mit dem Finger darüberfährst. Ohne eigene Farbe hat sie die Akzentfarbe.</string>
+    <string name="designs_take_accent">Auch seine Akzentfarbe übernehmen</string>
 </resources>

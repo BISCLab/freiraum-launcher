@@ -32,7 +32,8 @@ class ThemeRepository @Inject constructor(
         // A design with a light and a dark version (like Modern) switches to the other version
         // instead of falling back to plain defaults; the chosen mode (System too) stays.
         designRepository.counterpartFor(isDark)?.let { design ->
-            designRepository.apply(design, keepTheme = true)
+            // The accent stays: it may be the user's own, kept when the design was applied.
+            designRepository.apply(design, keepTheme = true, keepAccent = true)
             return
         }
         val boxAppearance = defaultBoxAppearanceFor(isDark)

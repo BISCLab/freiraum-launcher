@@ -115,13 +115,14 @@ class DesignRepository @Inject constructor(
         refresh()
     }
 
-    /** Applies [design] on top of the launcher; the user's own look is saved first, once. */
-    suspend fun apply(design: Design, keepTheme: Boolean = false) = withContext(Dispatchers.IO) {
+    /** Applies [design] on top of the launcher; the user's own look is saved first, once.
+     *  [keepAccent]: the accent color stays as it is instead of becoming the design's. */
+    suspend fun apply(design: Design, keepTheme: Boolean = false, keepAccent: Boolean = false) = withContext(Dispatchers.IO) {
         if (settingsRepository.activeDesignId.first() == null) {
             mineDir.deleteRecursively()
             writeDesign(captureCurrent(id = MINE, name = MINE, withRows = true), mineDir)
         }
-        write(if (keepTheme) design.copy(theme = null) else design)
+        write(design.let { if (keepTheme) it.copy(theme = null) else it }.let { if (keepAccent) it.copy(accent = null) else it })
         settingsRepository.setActiveDesignId(design.id)
     }
 

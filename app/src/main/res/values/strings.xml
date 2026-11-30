@@ -1284,4 +1284,5 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="app_list_scroll_bubble">Bubble while scrolling</string>
     <string name="app_list_scroll_bubble_accent">In the accent color</string>
     <string name="app_list_scroll_bubble_intro">The bubble with the letter that shows beside the A-Z rail while your finger moves over it. Without a color of its own it has the accent color.</string>
+    <string name="designs_take_accent">Take its accent color too</string>
 </resources>

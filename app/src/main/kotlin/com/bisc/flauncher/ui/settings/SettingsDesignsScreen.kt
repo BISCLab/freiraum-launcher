@@ -5,6 +5,7 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -89,7 +90,8 @@ class DesignsViewModel @Inject constructor(
     init { viewModelScope.launch { repository.refresh() } }
 
     fun import(uri: Uri, onDone: (String?) -> Unit) = viewModelScope.launch { onDone(repository.import(uri)) }
-    fun apply(design: Design) = viewModelScope.launch { repository.apply(design) }
+    fun apply(design: Design, keepAccent: Boolean = false) = viewModelScope.launch { repository.apply(design, keepAccent = keepAccent) }
+    val accent: StateFlow<Int> = settingsRepository.accentColor.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.ui.theme.DEFAULT_ACCENT_COLOR)
     fun restoreMine() = viewModelScope.launch { repository.restoreMine() }
     fun delete(design: Design) = viewModelScope.launch { repository.delete(design) }
     fun export(uri: Uri, name: String, onDone: () -> Unit) = viewModelScope.launch { repository.exportCurrent(uri, name); onDone() }
@@ -254,12 +256,32 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
     }
 
     previewing?.let { design ->
+        val ownAccent by viewModel.accent.collectAsState()
+        // A design with an accent of its own asks first; the user's accent stays unless chosen.
+        val asks = design.accent != null && design.accent != ownAccent
+        var takeAccent by remember(design.id) { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { previewing = null },
             title = { Text(design.displayName(german)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     DesignPreview(design, Modifier.fillMaxWidth(0.6f))
+                    if (asks) Row(
+                        modifier = Modifier.fillMaxWidth().clickable { takeAccent = !takeAccent },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.designs_take_accent), style = MaterialTheme.typography.bodyMedium)
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                                // Yours, then the design's.
+                                listOf(ownAccent, design.accent ?: ownAccent).forEach { c ->
+                                    androidx.compose.foundation.layout.Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Color(c)))
+                                }
+                            }
+                        }
+                        androidx.compose.material3.Switch(checked = takeAccent, onCheckedChange = { takeAccent = it })
+                    }
                     if (previewFromOutside) Text(
                         stringResource(R.string.extensions_from_outside_note),
                         style = MaterialTheme.typography.bodySmall,
@@ -268,7 +290,7 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
                 }
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.apply(design); previewing = null }) {
+                TextButton(onClick = { viewModel.apply(design, keepAccent = asks && !takeAccent); previewing = null }) {
                     Text(stringResource(R.string.designs_apply))
                 }
             },
