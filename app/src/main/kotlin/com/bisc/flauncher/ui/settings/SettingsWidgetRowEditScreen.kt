@@ -1,5 +1,13 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -391,11 +399,39 @@ internal fun WidgetEditor(
             if (coverRounded != savedCoverRounded) viewModel.setMusicCoverRounded(coverRounded)
             if (categoryConfig != savedCategoryConfig) viewModel.setCategoryWidgetConfig(categoryKey, categoryConfig)
         },
-        dirty = row != savedRow || coverRounded != savedCoverRounded || categoryConfig != savedCategoryConfig
-    ) {
-        WidgetPart.entries.forEach { part ->
-            WidgetParts(part, row, { row = it }, coverRounded, { coverRounded = it }, categoryConfig, { categoryConfig = it }, minSpan, maxSpan, heightPxRange, gridUnit, showEdgeToEdge, navController, viewModel)
+        dirty = row != savedRow || coverRounded != savedCoverRounded || categoryConfig != savedCategoryConfig,
+        // The widget as it will look, kept in view while the tabs below are changed.
+        header = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(vertical = 12.dp)
+            ) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.bisc.flauncher.ui.home.LocalRowUnitHeight provides gridUnit,
+                    com.bisc.flauncher.ui.home.LocalAppIconLoader provides viewModel.iconLoader,
+                    com.bisc.flauncher.ui.home.widgets.LocalHostAppWidgets provides false
+                ) {
+                    Box(Modifier.fillMaxWidth().heightIn(max = 260.dp)) {
+                        com.bisc.flauncher.ui.home.PageRowContent(
+                            row = row, entries = emptyList(), folders = emptyList(), folderItemsByFolder = emptyMap(),
+                            loadIcon = viewModel::loadIcon, onFolderClick = {}
+                        )
+                    }
+                }
+            }
         }
+    ) {
+        fun part(p: WidgetPart): @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
+            WidgetParts(p, row, { row = it }, coverRounded, { coverRounded = it }, categoryConfig, { categoryConfig = it }, minSpan, maxSpan, heightPxRange, gridUnit, showEdgeToEdge, navController, viewModel)
+        }
+        StackTabs(listOfNotNull(
+            stringResource(R.string.row_tab_size) to part(WidgetPart.SIZE),
+            if (row.widgetHasLook()) stringResource(R.string.icons_tab_look) to part(WidgetPart.LOOK) else null,
+            if (row.widgetHasOwn()) stringResource(R.string.row_tab_widget) to part(WidgetPart.OWN) else null
+        ))
         SettingsPreferenceGroup {
             SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_rows_remove), onClick = { confirmingRemove = true }, trailing = null)
         }
