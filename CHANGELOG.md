@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Background for all pages: no big preview on top any more; Picture and Color sit side by side in the middle, and Picture offers your wallpapers or your gallery instead of opening the gallery at once
+
 ## 0.37.0
 
 - Settings names: the middle card of a stack is called after what it holds (Parts on pages, Links, Folders, Categories, Apps and so on), the Apps & elements tile names the categories too, and the Pages tile says Carousel, function pages, gestures

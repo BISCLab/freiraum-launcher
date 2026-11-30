@@ -1294,4 +1294,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="gesture_partly_dock">Auf Seiten mit Dock klappt diese Geste das Dock auf. Auf den anderen Seiten macht sie, was du hier wählst.</string>
     <string name="gesture_partly_panel">Auf Seiten mit Panel öffnet diese Geste das Panel. Auf den anderen Seiten macht sie, was du hier wählst.</string>
     <string name="looks_tab_symbol">Symbol</string>
+    <string name="settings_background_image">Bild</string>
+    <string name="settings_background_color">Farbe</string>
+    <string name="settings_background_from_gallery">Aus deiner Galerie</string>
+    <string name="settings_background_from_gallery_summary">Ein eigenes Foto oder Bild vom Handy</string>
 </resources>

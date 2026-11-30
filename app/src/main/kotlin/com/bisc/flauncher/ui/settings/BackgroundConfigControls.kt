@@ -70,6 +70,9 @@ private fun BackgroundChoiceRow(title: String?, choices: List<BackgroundChoice>)
     Column {
         if (title != null) SettingsGroupLabel(title)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Fewer than three sit in the middle, each as wide as one of three.
+            val free = (3 - choices.size).coerceAtLeast(0)
+            if (free > 0) androidx.compose.foundation.layout.Spacer(Modifier.weight(free / 2f))
             choices.forEach { choice ->
                 val shape = RoundedCornerShape(16.dp)
                 Column(
@@ -103,7 +106,7 @@ private fun BackgroundChoiceRow(title: String?, choices: List<BackgroundChoice>)
                     )
                 }
             }
-            repeat(3 - choices.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
+            if (free > 0) androidx.compose.foundation.layout.Spacer(Modifier.weight(free / 2f))
         }
     }
 }
@@ -148,24 +151,35 @@ fun BackgroundConfigSection(
     }, onDismiss = { packPickerOpen = false })
     val imagePath = config.imagePath
     val usesImage = config.source == BackgroundSource.IMAGE && imagePath != null
+    // "Image" chosen before there is one: the two places to take it from show, nothing is opened yet.
+    var choosingImage by remember { mutableStateOf(false) }
+    val imageShown = usesImage || choosingImage
 
     BackgroundChoiceRow(
         title = null,
         choices = listOf(
-            BackgroundChoice(stringResource(R.string.settings_background_source_custom_image), usesImage, {
-                if (imagePath != null) onConfigChange(config.withImage(imagePath)) else launchImagePicker()
+            BackgroundChoice(stringResource(R.string.settings_background_image), imageShown, {
+                if (imagePath != null) onConfigChange(config.withImage(imagePath)) else choosingImage = true
             }) { ImagePreview(imagePath) },
-            BackgroundChoice(stringResource(R.string.settings_background_own_color), !usesImage, {
+            BackgroundChoice(stringResource(R.string.settings_background_color), !imageShown, {
+                choosingImage = false
                 if (config.source != BackgroundSource.COLOR) onConfigChange(config.copy(source = BackgroundSource.COLOR))
             }) { Box(Modifier.fillMaxSize().background(config.fill.asBrush())) }
         )
     )
 
-    SettingsPreferenceGroup {
-        PackPictureRow { packPickerOpen = true }
-        if (usesImage) {
-            SettingsPreference(icon = null, title = stringResource(R.string.settings_background_change_image), onClick = launchImagePicker)
-        } else {
+    if (imageShown) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_background_image)) {
+            PackPictureRow { packPickerOpen = true }
+            SettingsPreference(
+                icon = null,
+                title = stringResource(R.string.settings_background_from_gallery),
+                summary = stringResource(R.string.settings_background_from_gallery_summary),
+                onClick = launchImagePicker
+            )
+        }
+    } else {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_background_color)) {
             ColorFillPickerContent(
                 fill = config.fill,
                 onFillChange = { fill -> onConfigChange(config.copy(fill = fill)) },
