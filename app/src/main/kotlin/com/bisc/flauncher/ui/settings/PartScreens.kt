@@ -63,9 +63,11 @@ enum class ShapePreset(val elements: Int, val widgets: Int) {
     SQUARE(12, 12)
 }
 
-/** Every part that can get its own corners and colors. */
-enum class ShapePart(val isWidget: Boolean = false) {
-    DOCK, PANEL, WIDGETS(isWidget = true), WIDGET_ARROWS, ELEMENT_BOXES, FOLDERS, SEARCH_BAR, SEARCH_BUTTON, ALPHABET_RAIL, SEARCH_RESULTS, CATEGORY_RAIL, KEYBOARD_STRIP, MENUS;
+/** Every part that can get its own corners and colors; where they are stored is in [PartLookStore].
+ *  [hasCorner] and [hasLook] say which of the two a part has. */
+enum class ShapePart(val isWidget: Boolean = false, val hasCorner: Boolean = true, val hasLook: Boolean = true) {
+    DOCK, PANEL, WIDGETS(isWidget = true), WIDGET_ARROWS, ELEMENT_BOXES, FOLDERS, SEARCH_BAR, SEARCH_BUTTON, ALPHABET_RAIL,
+    HEADER_LETTERS(hasCorner = false), SEARCH_RESULTS, CATEGORY_RAIL, RAIL_BUBBLES(hasCorner = false), KEYBOARD_STRIP(hasLook = false), MENUS;
 
     fun percentOf(preset: ShapePreset) = if (isWidget) preset.widgets else preset.elements
 
@@ -76,83 +78,23 @@ enum class ShapePart(val isWidget: Boolean = false) {
 /** The corners of every part: what each has now, one preset for all, or one part at a time. Used
  *  by the welcome tour (applies at once) and by Appearance → Corners of all parts (saves on demand). */
 @HiltViewModel
-class PartCornersViewModel @Inject constructor(
-    private val settingsRepository: SettingsRepository,
-    private val pageRowDao: PageRowDao,
-    private val folderItemDao: FolderItemDao
-) : ViewModel() {
+class PartCornersViewModel @Inject constructor(private val store: PartLookStore) : ViewModel() {
 
     private val _corners = MutableStateFlow<Map<ShapePart, Int>>(emptyMap())
     /** What each part has now, so the previews start from the chosen design. */
     val corners: StateFlow<Map<ShapePart, Int>> = _corners.asStateFlow()
 
-    fun loadCorners() = viewModelScope.launch {
-        val general = settingsRepository.defaultCornerRadiusPercent.first()
-        val rows = pageRowDao.observeAll().first()
-        val items = folderItemDao.observeAll().first()
-        fun row(vararg types: PageRowType) = rows.firstOrNull { it.type in types }?.cornerRadiusPercent
-        _corners.value = mapOf(
-            ShapePart.DOCK to (row(PageRowType.SEARCH_BAR) ?: general),
-            ShapePart.PANEL to (row(PageRowType.PANEL) ?: general),
-            ShapePart.WIDGETS to (row(PageRowType.WIDGET, PageRowType.SYSTEM_WIDGET) ?: DEFAULT_WIDGET_CORNER_RADIUS_PERCENT),
-            ShapePart.ELEMENT_BOXES to (row(PageRowType.ELEMENT_BOX) ?: general),
-            ShapePart.FOLDERS to settingsRepository.folderCornerPercent.first(),
-            ShapePart.SEARCH_BUTTON to (settingsRepository.appListSearchButtonCornerPercent.first() ?: general),
-            ShapePart.ALPHABET_RAIL to (settingsRepository.alphabetRailCornerPercent.first() ?: general),
-            ShapePart.SEARCH_BAR to (settingsRepository.searchFieldCornerRadiusPercent.first() ?: settingsRepository.searchBarCornerRadiusPercent.first() ?: 100),
-            ShapePart.SEARCH_RESULTS to (settingsRepository.searchResultsCornerRadiusPercent.first() ?: general),
-            ShapePart.CATEGORY_RAIL to (settingsRepository.searchRailCornerRadiusPercent.first()
-                ?: settingsRepository.alphabetRailCornerPercent.first() ?: general),
-            ShapePart.WIDGET_ARROWS to settingsRepository.widgetPaging.first().cornerRadiusPercent,
-            ShapePart.KEYBOARD_STRIP to settingsRepository.searchKeyboardCapCornerRadiusPercent.first(),
-            ShapePart.MENUS to (settingsRepository.menuCornerPercent.first() ?: com.bisc.flauncher.ui.home.DEFAULT_MENU_CORNER)
-        )
-    }
+    fun loadCorners() = viewModelScope.launch { _corners.value = store.readCorners() }
 
     /** One preset for every part. */
-    fun applyAll(preset: ShapePreset) = apply(ShapePart.entries.associateWith { it.percentOf(preset) })
+    fun applyAll(preset: ShapePreset) = apply(ShapePart.entries.filter { it.hasCorner }.associateWith { it.percentOf(preset) })
 
     fun applyPart(part: ShapePart, preset: ShapePreset) = apply(mapOf(part to part.percentOf(preset)))
 
-    /** Saves what was edited in the settings; only parts that changed are written. */
-    fun saveCorners(edited: Map<ShapePart, Int>) = apply(edited.filter { (part, percent) -> _corners.value[part] != percent })
-
     private fun apply(shape: Map<ShapePart, Int>) {
         _corners.value = _corners.value + shape
-        viewModelScope.launch {
-            shape[ShapePart.SEARCH_BUTTON]?.let { settingsRepository.setAppListSearchButtonCornerPercent(it) }
-            shape[ShapePart.ALPHABET_RAIL]?.let { settingsRepository.setAlphabetRailCornerPercent(it) }
-            shape[ShapePart.SEARCH_BAR]?.let {
-                // Every search field: Text search, App list and App grid.
-                settingsRepository.setAppListFieldCornerPercent(it)
-                settingsRepository.setAppGridFieldCornerPercent(it)
-                settingsRepository.setSearchBarCornerRadiusPercent(it)
-                settingsRepository.setSearchFieldCornerRadiusPercent(it)
-            }
-            shape[ShapePart.SEARCH_RESULTS]?.let { settingsRepository.setSearchResultsCornerRadiusPercent(it) }
-            shape[ShapePart.CATEGORY_RAIL]?.let { settingsRepository.setSearchRailCornerRadiusPercent(it) }
-            shape[ShapePart.WIDGET_ARROWS]?.let { corner ->
-                settingsRepository.setWidgetPaging(settingsRepository.widgetPaging.first().copy(cornerRadiusPercent = corner))
-            }
-            shape[ShapePart.KEYBOARD_STRIP]?.let { settingsRepository.setSearchKeyboardCapCornerRadiusPercent(it) }
-            shape[ShapePart.MENUS]?.let { settingsRepository.setMenuCornerPercent(it) }
-            pageRowDao.updateAll(pageRowDao.observeAll().first().map { row ->
-                val corner = when (row.type) {
-                    PageRowType.SEARCH_BAR -> shape[ShapePart.DOCK]
-                    PageRowType.PANEL -> shape[ShapePart.PANEL]
-                    PageRowType.WIDGET, PageRowType.SYSTEM_WIDGET -> shape[ShapePart.WIDGETS]
-                    else -> shape[ShapePart.ELEMENT_BOXES]
-                }
-                if (corner != null) row.copy(cornerRadiusPercent = corner) else row
-            })
-            shape[ShapePart.FOLDERS]?.let { settingsRepository.setFolderCornerPercent(it) }
-            shape[ShapePart.WIDGETS]?.let { corner ->
-                folderItemDao.updateAll(folderItemDao.observeAll().first().filter { it.isWidget() }.map { it.copy(cornerRadiusPercent = corner) })
-            }
-        }
+        store.save(emptyMap(), shape)
     }
-
-    private fun com.bisc.flauncher.data.model.FolderItem.isWidget() = type == GridItemType.WIDGET || type == GridItemType.SYSTEM_WIDGET
 }
 
 private val SHAPE_SCREEN_GAP = 10.dp
@@ -186,7 +128,8 @@ internal enum class ShapeScreen(val label: Int) {
     PANEL(R.string.welcome_screen_panel),
     APP_LIST(R.string.welcome_screen_app_list),
     SEARCH(R.string.welcome_screen_search),
-    FOLDER(R.string.welcome_screen_folder)
+    FOLDER(R.string.welcome_screen_folder),
+    MENU(R.string.settings_menus_title)
 }
 
 /** The shape previews, the choice for all and the table; [onAll] and [onPart] decide whether a
@@ -196,8 +139,9 @@ internal fun ShapeEditor(corners: Map<ShapePart, Int>, onAll: (ShapePreset) -> U
     var focus by remember { mutableStateOf<ShapePart?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
         if (showScreens) PartScreensRow(corners, focus)
+        val parts = ShapePart.entries.filter { it.hasCorner }
         val all = ShapePreset.entries.firstOrNull { preset ->
-            corners.isNotEmpty() && ShapePart.entries.all { corners[it] == it.percentOf(preset) }
+            corners.isNotEmpty() && parts.all { corners[it] == it.percentOf(preset) }
         }
         Segmented(
             options = ShapePreset.entries,
@@ -218,7 +162,7 @@ internal fun ShapeEditor(corners: Map<ShapePart, Int>, onAll: (ShapePreset) -> U
                 .clip(RoundedCornerShape(20.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainer)
         ) {
-            ShapePart.entries.forEachIndexed { i, part ->
+            parts.forEachIndexed { i, part ->
                 val focused = focus == part
                 Row(
                     modifier = Modifier
@@ -241,7 +185,7 @@ internal fun ShapeEditor(corners: Map<ShapePart, Int>, onAll: (ShapePreset) -> U
                         onSelect = { focus = part; onPart(part, it) }
                     )
                 }
-                if (i < ShapePart.entries.lastIndex) {
+                if (i < parts.lastIndex) {
                     Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)))
                 }
             }
@@ -306,6 +250,18 @@ internal fun ShapePart.label() = when (this) {
     ShapePart.WIDGET_ARROWS -> R.string.welcome_shape_part_widget_arrows
     ShapePart.KEYBOARD_STRIP -> R.string.welcome_shape_part_keyboard_strip
     ShapePart.MENUS -> R.string.settings_menus_title
+    ShapePart.HEADER_LETTERS -> R.string.looks_part_header_letters
+    ShapePart.RAIL_BUBBLES -> R.string.looks_part_rail_bubbles
+}
+
+/** The small screen a part is shown on. */
+internal fun ShapePart.screen(): ShapeScreen = when (this) {
+    ShapePart.DOCK, ShapePart.WIDGETS, ShapePart.WIDGET_ARROWS, ShapePart.ELEMENT_BOXES -> ShapeScreen.HOME
+    ShapePart.PANEL -> ShapeScreen.PANEL
+    ShapePart.FOLDERS -> ShapeScreen.FOLDER
+    ShapePart.SEARCH_BUTTON, ShapePart.ALPHABET_RAIL, ShapePart.HEADER_LETTERS -> ShapeScreen.APP_LIST
+    ShapePart.SEARCH_BAR, ShapePart.SEARCH_RESULTS, ShapePart.CATEGORY_RAIL, ShapePart.RAIL_BUBBLES, ShapePart.KEYBOARD_STRIP -> ShapeScreen.SEARCH
+    ShapePart.MENUS -> ShapeScreen.MENU
 }
 
 /** One screen in small with its parts drawn at their corners; the part picked in the table glows
@@ -317,7 +273,9 @@ internal fun MockScreen(
     focus: ShapePart?,
     width: androidx.compose.ui.unit.Dp,
     /** The parts' real looks; null = plain shapes, as in the corners editor. */
-    looks: Map<ShapePart, com.bisc.flauncher.data.model.ElementAppearance>? = null
+    looks: Map<ShapePart, com.bisc.flauncher.data.model.ElementAppearance>? = null,
+    /** False inside a stack's replica, which draws the phone and the page itself. */
+    framed: Boolean = true
 ) {
     val frame = RoundedCornerShape(18.dp)
     val neutral = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
@@ -352,15 +310,24 @@ internal fun MockScreen(
         modifier = Modifier
             .width(width)
             .aspectRatio(0.5f)
-            .clip(frame)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(2.dp, MaterialTheme.colorScheme.outline, frame)
+            .then(
+                if (framed) Modifier.clip(frame).background(MaterialTheme.colorScheme.surfaceContainerHigh).border(2.dp, MaterialTheme.colorScheme.outline, frame)
+                else Modifier
+            )
             .padding(8.dp)
     ) {
         when (screen) {
             ShapeScreen.HOME -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Spacer(Modifier.height(10.dp))
-                Part(ShapePart.WIDGETS, Modifier.fillMaxWidth().height(52.dp), stringResource(R.string.welcome_shape_part_widgets))
+                Part(ShapePart.WIDGETS, Modifier.fillMaxWidth().height(52.dp)) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.welcome_shape_part_widgets), fontSize = 8.sp, maxLines = 1, color = looks?.get(ShapePart.WIDGETS)?.let { com.bisc.flauncher.ui.home.dock.resolveElementColors(it).contentColor } ?: MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f))
+                        Row(horizontalArrangement = Arrangement.spacedBy(30.dp)) {
+                            Part(ShapePart.WIDGET_ARROWS, Modifier.size(width = 16.dp, height = 10.dp), "‹")
+                            Part(ShapePart.WIDGET_ARROWS, Modifier.size(width = 16.dp, height = 10.dp), "›")
+                        }
+                    }
+                }
                 Part(ShapePart.ELEMENT_BOXES, Modifier.fillMaxWidth().height(34.dp)) { Dots(4) }
                 Spacer(Modifier.weight(1f))
                 Part(ShapePart.DOCK, Modifier.fillMaxWidth().height(28.dp), stringResource(R.string.welcome_shape_part_dock))
@@ -379,7 +346,8 @@ internal fun MockScreen(
             ShapeScreen.APP_LIST -> {
                 Column(Modifier.fillMaxSize().padding(end = 16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Part(ShapePart.SEARCH_BAR, Modifier.fillMaxWidth().height(22.dp), stringResource(R.string.welcome_mock_search))
-                    repeat(7) {
+                    repeat(7) { i ->
+                        if (i == 0 || i == 4) Part(ShapePart.HEADER_LETTERS, Modifier.size(14.dp), if (i == 0) "A" else "B")
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             Box(Modifier.size(12.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)))
                             Box(Modifier.width(44.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f)))
@@ -405,12 +373,26 @@ internal fun MockScreen(
                 }
                 Part(ShapePart.CATEGORY_RAIL, Modifier.width(12.dp).height(110.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        repeat(4) { Box(Modifier.size(5.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))) }
+                        repeat(4) { Part(ShapePart.RAIL_BUBBLES, Modifier.size(7.dp)) }
                     }
                 }
                 }
                 Spacer(Modifier.weight(1f))
                 Part(ShapePart.SEARCH_BAR, Modifier.fillMaxWidth().height(26.dp), stringResource(R.string.welcome_mock_search))
+                // The keyboard, with the strip above it.
+                Column(Modifier.fillMaxWidth()) {
+                    Part(ShapePart.KEYBOARD_STRIP, Modifier.fillMaxWidth().height(10.dp))
+                    Box(Modifier.fillMaxWidth().height(54.dp).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)))
+                }
+            }
+            ShapeScreen.MENU -> Column(Modifier.fillMaxSize().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.size(22.dp).clip(RoundedCornerShape(7.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)))
+                Part(ShapePart.MENUS, Modifier.fillMaxWidth(0.85f).height(78.dp)) {
+                    val ink = looks?.get(ShapePart.MENUS)?.let { com.bisc.flauncher.ui.home.dock.resolveElementColors(it).contentColor } ?: MaterialTheme.colorScheme.onSurface
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        listOf(44.dp, 56.dp, 36.dp).forEach { w -> Box(Modifier.width(w).height(5.dp).clip(RoundedCornerShape(3.dp)).background(ink.copy(alpha = 0.45f))) }
+                    }
+                }
             }
             ShapeScreen.FOLDER -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 // The folder card itself is the part; apps inside are plain icons.

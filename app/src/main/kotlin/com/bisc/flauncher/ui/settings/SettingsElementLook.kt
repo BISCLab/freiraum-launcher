@@ -236,23 +236,3 @@ private fun AppRowsHint(dark: Boolean?) {
     }
 }
 
-/** The launcher's popup menus: the long press on an app, on an entry in a folder, on a note. */
-@Composable
-fun SettingsMenuLookScreen(navController: NavController, onBack: () -> Unit, viewModel: SettingsViewModel = androidx.hilt.navigation.compose.hiltViewModel()) {
-    val own by viewModel.menuAppearance.collectAsState()
-    val corner by viewModel.menuCornerPercent.collectAsState()
-    val automaticFill = MaterialTheme.colorScheme.surfaceContainerHigh.toArgb()
-    val saved = remember(own) { own ?: ElementAppearance(fill = com.bisc.flauncher.data.model.ColorFill(color = automaticFill)) }
-    ElementLookScreen(
-        title = stringResource(R.string.settings_menus_title),
-        navController = navController,
-        onBack = onBack,
-        saved = saved,
-        savedCorner = corner ?: com.bisc.flauncher.ui.home.DEFAULT_MENU_CORNER,
-        onSave = { look, newCorner -> viewModel.setMenuAppearance(look); newCorner?.let(viewModel::setMenuCornerPercent) },
-        kind = LookSampleKind.CARDS,
-        allowNone = false,
-        custom = own != null,
-        onResetLook = viewModel::resetMenuAppearance
-    )
-}

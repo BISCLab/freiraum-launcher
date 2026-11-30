@@ -1,0 +1,187 @@
+package com.bisc.flauncher.ui.settings
+
+import com.bisc.flauncher.data.db.FolderDao
+import com.bisc.flauncher.data.db.FolderItemDao
+import com.bisc.flauncher.data.db.PageRowDao
+import com.bisc.flauncher.data.model.ElementAppearance
+import com.bisc.flauncher.data.model.FolderItem
+import com.bisc.flauncher.data.model.GridItemType
+import com.bisc.flauncher.data.model.PageRow
+import com.bisc.flauncher.data.model.PageRowType
+import com.bisc.flauncher.data.model.appearance
+import com.bisc.flauncher.data.model.withAppearance
+import com.bisc.flauncher.data.settings.SettingsRepository
+import com.bisc.flauncher.ui.theme.DEFAULT_WIDGET_CORNER_RADIUS_PERCENT
+import com.bisc.flauncher.ui.theme.defaultBoxAppearanceFor
+import com.bisc.flauncher.ui.theme.isDark
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Where every part keeps its colors and its corners, in one place: the Colors & corners stack, the
+ * welcome tour and the designs all read and write through here, so a part can't be listed somewhere
+ * and then be left out when saving.
+ */
+@Singleton
+class PartLookStore @Inject constructor(
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
+    private val settings: SettingsRepository,
+    private val rowDao: PageRowDao,
+    private val folderDao: FolderDao,
+    private val folderItemDao: FolderItemDao
+) {
+    /** The parts stored under a name; the search fields are the Text search's, written to all three. */
+    private val named = mapOf(
+        ShapePart.FOLDERS to "folder_card",
+        ShapePart.SEARCH_BAR to "search_field",
+        ShapePart.SEARCH_BUTTON to "app_list_search_button",
+        ShapePart.ALPHABET_RAIL to "search_alphabet_rail",
+        ShapePart.HEADER_LETTERS to "search_header_letter",
+        ShapePart.SEARCH_RESULTS to "search_results",
+        ShapePart.CATEGORY_RAIL to "search_category_rail",
+        ShapePart.RAIL_BUBBLES to "search_rail_bubble",
+        ShapePart.WIDGET_ARROWS to "widget_arrow",
+        ShapePart.MENUS to "app_menu"
+    )
+    private val searchFields = listOf("search_field", "app_list_search_field", "app_grid_search_bar")
+
+    private fun PageRow.part(): ShapePart = when (type) {
+        PageRowType.SEARCH_BAR -> ShapePart.DOCK
+        PageRowType.PANEL -> ShapePart.PANEL
+        PageRowType.WIDGET, PageRowType.SYSTEM_WIDGET -> ShapePart.WIDGETS
+        PageRowType.ELEMENT_BOX -> ShapePart.ELEMENT_BOXES
+    }
+
+    private fun FolderItem.isWidget() = type == GridItemType.WIDGET || type == GridItemType.SYSTEM_WIDGET
+
+    /** What each part with colors looks like now; one still on automatic shows the plain box of
+     *  the launcher's color mode, or its own automatic look where it has one. */
+    suspend fun readLooks(): Map<ShapePart, ElementAppearance> {
+        val rows = rowDao.observeAll().first()
+        val dark = settings.theme.first().isDark(context)
+        val box = defaultBoxAppearanceFor(dark)
+        val automatic = mapOf(
+            ShapePart.FOLDERS to ElementAppearance(borderEnabled = true),
+            ShapePart.HEADER_LETTERS to ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE, borderEnabled = true)
+        )
+        return ShapePart.entries.filter { it.hasLook }.associateWith { part ->
+            val key = named[part]
+            // The category bubbles are like the result cards until they have a look of their own.
+            if (key != null) settings.elementAppearanceOrNull(key) ?: automatic[part]
+                ?: (if (part == ShapePart.RAIL_BUBBLES) settings.elementAppearanceOrNull("search_results") else null) ?: box
+            else rows.firstOrNull { it.part() == part }?.appearance()
+                // No such row yet: what a new one would get.
+                ?: if (part == ShapePart.WIDGETS || part == ShapePart.ELEMENT_BOXES) settings.newPartLook(part == ShapePart.WIDGETS, dark) else box
+        }
+    }
+
+    suspend fun readCorners(): Map<ShapePart, Int> {
+        val general = settings.defaultCornerRadiusPercent.first()
+        val rows = rowDao.observeAll().first()
+        fun row(part: ShapePart) = rows.firstOrNull { it.part() == part }?.cornerRadiusPercent
+        return mapOf(
+            ShapePart.DOCK to (row(ShapePart.DOCK) ?: general),
+            ShapePart.PANEL to (row(ShapePart.PANEL) ?: general),
+            ShapePart.WIDGETS to (row(ShapePart.WIDGETS) ?: settings.newPartCorner(widget = true) ?: DEFAULT_WIDGET_CORNER_RADIUS_PERCENT),
+            ShapePart.ELEMENT_BOXES to (row(ShapePart.ELEMENT_BOXES) ?: settings.newPartCorner(widget = false) ?: general),
+            ShapePart.FOLDERS to settings.folderCornerPercent.first(),
+            ShapePart.SEARCH_BUTTON to (settings.appListSearchButtonCornerPercent.first() ?: general),
+            ShapePart.ALPHABET_RAIL to (settings.alphabetRailCornerPercent.first() ?: general),
+            ShapePart.SEARCH_BAR to (settings.searchFieldCornerRadiusPercent.first() ?: settings.searchBarCornerRadiusPercent.first() ?: 100),
+            ShapePart.SEARCH_RESULTS to (settings.searchResultsCornerRadiusPercent.first() ?: general),
+            ShapePart.CATEGORY_RAIL to (settings.searchRailCornerRadiusPercent.first() ?: settings.alphabetRailCornerPercent.first() ?: general),
+            ShapePart.WIDGET_ARROWS to settings.widgetPaging.first().cornerRadiusPercent,
+            ShapePart.KEYBOARD_STRIP to settings.searchKeyboardCapCornerRadiusPercent.first(),
+            ShapePart.MENUS to (settings.menuCornerPercent.first() ?: com.bisc.flauncher.ui.home.DEFAULT_MENU_CORNER)
+        )
+    }
+
+    /** Writes [looks] to every place each part is drawn from. [ownFolders]: folders with a look of
+     *  their own give it up and follow the one for all folders. */
+    suspend fun writeLooks(looks: Map<ShapePart, ElementAppearance>, ownFolders: Boolean = false) {
+        looks.forEach { (part, look) ->
+            when (part) {
+                ShapePart.SEARCH_BAR -> searchFields.forEach { settings.setElementAppearanceByName(it, look) }
+                ShapePart.ELEMENT_BOXES -> settings.setNewPartLook(widget = false, look = look)
+                ShapePart.WIDGETS -> settings.setNewPartLook(widget = true, look = look)
+                else -> named[part]?.let { settings.setElementAppearanceByName(it, look) }
+            }
+        }
+        val rows = rowDao.observeAll().first()
+        val changedRows = rows.mapNotNull { row -> looks[row.part()]?.let { row.withAppearance(it) } }
+        if (changedRows.isNotEmpty()) rowDao.updateAll(changedRows)
+        looks[ShapePart.WIDGETS]?.let { look ->
+            folderItemDao.updateAll(folderItemDao.observeAll().first().filter { it.isWidget() }.map { it.withAppearance(look) })
+        }
+        if (ownFolders && ShapePart.FOLDERS in looks) {
+            folderDao.observeAll().first()
+                .filter { it.appearanceOverrideEnabled || it.borderOverrideEnabled }
+                .forEach { folderDao.update(it.copy(appearanceOverrideEnabled = false, borderOverrideEnabled = false)) }
+        }
+    }
+
+    /** Writes [corners] to every place each part is drawn from. [ownFolders]: folders with corners of
+     *  their own follow the ones for all folders again. */
+    suspend fun writeCorners(corners: Map<ShapePart, Int>, ownFolders: Boolean = false) {
+        corners[ShapePart.SEARCH_BUTTON]?.let { settings.setAppListSearchButtonCornerPercent(it) }
+        corners[ShapePart.ALPHABET_RAIL]?.let { settings.setAlphabetRailCornerPercent(it) }
+        corners[ShapePart.SEARCH_BAR]?.let {
+            // Every search field: Text search, App list and App grid.
+            settings.setAppListFieldCornerPercent(it)
+            settings.setAppGridFieldCornerPercent(it)
+            settings.setSearchBarCornerRadiusPercent(it)
+            settings.setSearchFieldCornerRadiusPercent(it)
+        }
+        corners[ShapePart.SEARCH_RESULTS]?.let { settings.setSearchResultsCornerRadiusPercent(it) }
+        corners[ShapePart.CATEGORY_RAIL]?.let { settings.setSearchRailCornerRadiusPercent(it) }
+        corners[ShapePart.WIDGET_ARROWS]?.let { corner -> settings.setWidgetPaging(settings.widgetPaging.first().copy(cornerRadiusPercent = corner)) }
+        corners[ShapePart.KEYBOARD_STRIP]?.let { settings.setSearchKeyboardCapCornerRadiusPercent(it) }
+        corners[ShapePart.MENUS]?.let { settings.setMenuCornerPercent(it) }
+        corners[ShapePart.FOLDERS]?.let { settings.setFolderCornerPercent(it) }
+        corners[ShapePart.ELEMENT_BOXES]?.let { settings.setNewPartCorner(widget = false, corner = it) }
+        corners[ShapePart.WIDGETS]?.let { corner ->
+            settings.setNewPartCorner(widget = true, corner = corner)
+            folderItemDao.updateAll(folderItemDao.observeAll().first().filter { it.isWidget() }.map { it.copy(cornerRadiusPercent = corner) })
+        }
+        val changedRows = rowDao.observeAll().first().mapNotNull { row -> corners[row.part()]?.let { row.copy(cornerRadiusPercent = it) } }
+        if (changedRows.isNotEmpty()) rowDao.updateAll(changedRows)
+        if (ownFolders && ShapePart.FOLDERS in corners) {
+            folderDao.observeAll().first().filter { it.cornerPercent != null }.forEach { folderDao.update(it.copy(cornerPercent = null)) }
+        }
+    }
+
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+    private val saving = kotlinx.coroutines.sync.Mutex()
+
+    /**
+     * Saves on the app's own time, not the page's: a page closing right after Save would otherwise
+     * cut the writing short, and with many parts at once the last ones never arrived. Afterwards it
+     * reads everything back and says which parts did not arrive.
+     */
+    fun save(looks: Map<ShapePart, ElementAppearance>, corners: Map<ShapePart, Int>, ownFolders: Boolean = false) {
+        scope.launch {
+            saving.withLock {
+                writeLooks(looks, ownFolders)
+                writeCorners(corners, ownFolders)
+                val missing = notStored(looks, corners)
+                if (missing.isNotEmpty()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    val names = missing.joinToString { context.getString(it.label()) }
+                    android.widget.Toast.makeText(context, context.getString(com.bisc.flauncher.R.string.looks_not_stored, names), android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    /** The parts whose stored colors or corners differ from [looks] and [corners] after a save. */
+    suspend fun notStored(looks: Map<ShapePart, ElementAppearance>, corners: Map<ShapePart, Int>): Set<ShapePart> {
+        val nowLooks = readLooks()
+        val nowCorners = readCorners()
+        // A Dock or Panel that does not exist has nowhere to keep anything; that is not a failure.
+        val rows = rowDao.observeAll().first()
+        val absent = listOf(ShapePart.DOCK, ShapePart.PANEL).filter { part -> rows.none { it.part() == part } }
+        return (looks.filter { (part, look) -> nowLooks[part] != look }.keys + corners.filter { (part, c) -> nowCorners[part] != c }.keys) - absent.toSet()
+    }
+}

@@ -473,6 +473,11 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    /** The look new element boxes (and the Categories page's cards) or new widgets get. */
+    suspend fun setNewPartLook(widget: Boolean, look: ElementAppearance) = setElementAppearanceByName(if (widget) NEW_WIDGET_LOOK else NEW_BOX_LOOK, look)
+
+    suspend fun setNewPartCorner(widget: Boolean, corner: Int) = dataStore.edit { it[if (widget) NEW_WIDGET_CORNER_KEY else NEW_BOX_CORNER_KEY] = corner }
+
     /** Corners were once a share of each part's shorter side for widgets, element boxes and the
      *  search button; now every part uses one scale. True once, to convert what is stored. */
     suspend fun consumeCornerScaleChange(): Boolean {
@@ -579,10 +584,6 @@ class SettingsRepository @Inject constructor(
 
     /** The look of the launcher's popup menus (long press on an app and the like); null = automatic. */
     val menuAppearance: Flow<ElementAppearance?> = customElementAppearanceFor("app_menu", ElementAppearance())
-
-    suspend fun setMenuAppearance(appearance: ElementAppearance) = setElementAppearanceFor("app_menu", appearance)
-
-    suspend fun resetMenuAppearance() = resetElementAppearanceFor("app_menu")
 
     /** Corners of the popup menus; null = slightly rounded (85). */
     val menuCornerPercent: Flow<Int?> = dataStore.data.map { it[MENU_CORNER_KEY] }

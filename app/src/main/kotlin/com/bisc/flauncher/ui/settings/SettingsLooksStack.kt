@@ -1,0 +1,289 @@
+package com.bisc.flauncher.ui.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavController
+import com.bisc.flauncher.R
+import com.bisc.flauncher.data.model.ColorFill
+import com.bisc.flauncher.data.model.ElementAppearance
+import com.bisc.flauncher.ui.home.dock.resolveElementColors
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class PartLooksViewModel @Inject constructor(private val store: PartLookStore) : ViewModel() {
+    private val _looks = MutableStateFlow<Map<ShapePart, ElementAppearance>>(emptyMap())
+    val looks: StateFlow<Map<ShapePart, ElementAppearance>> = _looks.asStateFlow()
+    private val _corners = MutableStateFlow<Map<ShapePart, Int>>(emptyMap())
+    val corners: StateFlow<Map<ShapePart, Int>> = _corners.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            _looks.value = store.readLooks()
+            _corners.value = store.readCorners()
+        }
+    }
+
+    /** Writes what changed; with [ownFolders] the folders are written either way, so their own looks
+     *  give way even when the look for all folders stayed the same. */
+    fun save(looks: Map<ShapePart, ElementAppearance>, corners: Map<ShapePart, Int>, ownFolders: Boolean) {
+        val changedLooks = looks.filter { (part, look) -> _looks.value[part] != look || (ownFolders && part == ShapePart.FOLDERS) }
+        val changedCorners = corners.filter { (part, c) -> _corners.value[part] != c || (ownFolders && part == ShapePart.FOLDERS) }
+        _looks.value = _looks.value + changedLooks
+        _corners.value = _corners.value + changedCorners
+        store.save(changedLooks, changedCorners, ownFolders)
+    }
+}
+
+/** One color set for every part at once. */
+private enum class ColorPreset(val label: Int) {
+    LIGHT(R.string.settings_colors_light), DARK(R.string.settings_colors_dark), GLASS(R.string.settings_colors_glass), ACCENT(R.string.settings_colors_accent)
+}
+
+private fun ColorPreset.look(accent: Int): ElementAppearance = when (this) {
+    ColorPreset.LIGHT -> ElementAppearance(fill = ColorFill(color = android.graphics.Color.WHITE), opacity = 0.85f, borderEnabled = true)
+    ColorPreset.DARK -> ElementAppearance(fill = ColorFill(color = android.graphics.Color.BLACK), opacity = 0.8f, borderEnabled = true)
+    ColorPreset.GLASS -> ElementAppearance(fill = ColorFill(color = android.graphics.Color.WHITE), opacity = 0.18f, borderEnabled = true, borderColor = 0x55FFFFFF)
+    ColorPreset.ACCENT -> ElementAppearance(fill = ColorFill(color = accent), opacity = 0.9f, borderEnabled = false, contentColor = android.graphics.Color.WHITE)
+}
+
+/** The parts in the order of the list, by where they are. */
+private val SECTIONS = listOf(
+    R.string.looks_section_home to listOf(ShapePart.DOCK, ShapePart.PANEL, ShapePart.WIDGETS, ShapePart.WIDGET_ARROWS, ShapePart.ELEMENT_BOXES),
+    R.string.looks_section_folders to listOf(ShapePart.FOLDERS),
+    R.string.looks_section_search to listOf(
+        ShapePart.SEARCH_BAR, ShapePart.SEARCH_RESULTS, ShapePart.CATEGORY_RAIL, ShapePart.RAIL_BUBBLES, ShapePart.KEYBOARD_STRIP,
+        ShapePart.SEARCH_BUTTON, ShapePart.ALPHABET_RAIL, ShapePart.HEADER_LETTERS
+    ),
+    R.string.settings_menus_title to listOf(ShapePart.MENUS)
+)
+
+private fun ShapePart.where() = when (this) {
+    ShapePart.DOCK -> R.string.looks_where_dock
+    ShapePart.PANEL -> R.string.looks_where_panel
+    ShapePart.WIDGETS -> R.string.looks_where_widgets
+    ShapePart.WIDGET_ARROWS -> R.string.looks_where_widget_arrows
+    ShapePart.ELEMENT_BOXES -> R.string.looks_where_element_boxes
+    ShapePart.FOLDERS -> R.string.looks_where_folders
+    ShapePart.SEARCH_BAR -> R.string.looks_where_search_bar
+    ShapePart.SEARCH_BUTTON -> R.string.looks_where_search_button
+    ShapePart.ALPHABET_RAIL -> R.string.looks_where_alphabet_rail
+    ShapePart.HEADER_LETTERS -> R.string.looks_where_header_letters
+    ShapePart.SEARCH_RESULTS -> R.string.looks_where_search_results
+    ShapePart.CATEGORY_RAIL -> R.string.looks_where_category_rail
+    ShapePart.RAIL_BUBBLES -> R.string.looks_where_rail_bubbles
+    ShapePart.KEYBOARD_STRIP -> R.string.looks_where_keyboard_strip
+    ShapePart.MENUS -> R.string.looks_where_menus
+}
+
+private const val ALL = "all"
+private fun ShapePart.key() = "part_$name"
+
+/**
+ * Colors and corners of every part in one card stack: ⓪ Everything gives all parts one color and one
+ * corner at once, then each part on its own, by where it is. The screen shows the small screen the
+ * chosen part lives on, the part lit up. Everything is a draft until Save, which writes it all in
+ * one go through [PartLookStore] and checks it arrived.
+ */
+@Composable
+fun SettingsLooksStackScreen(
+    navController: NavController,
+    onBack: () -> Unit,
+    startElement: String? = null,
+    /** The tab a part opens on: 0 colors, 1 corners. */
+    startTab: Int = 0,
+    viewModel: PartLooksViewModel = hiltViewModel(),
+    settingsViewModel: SettingsViewModel = hiltViewModel(),
+    home: com.bisc.flauncher.ui.home.HomeViewModel = hiltViewModel()
+) {
+    val stack: StackDraft = androidx.lifecycle.viewmodel.compose.viewModel()
+    val savedLooks by viewModel.looks.collectAsState()
+    val savedCorners by viewModel.corners.collectAsState()
+    val accent by settingsViewModel.accentColor.collectAsState()
+    if (savedLooks.isEmpty() || savedCorners.isEmpty()) return
+
+    val looks = ShapePart.entries.filter { it.hasLook }.associateWith { part -> stack.field("look:${part.name}", savedLooks.getValue(part)) {} }
+    val corners = ShapePart.entries.filter { it.hasCorner }.associateWith { part -> stack.field("corner:${part.name}", savedCorners.getValue(part)) {} }
+    val ownFolders = stack.field("own_folders", false) {}
+    stack.saveTogether("looks") {
+        viewModel.save(looks.mapValues { it.value.value }, corners.mapValues { it.value.value }, ownFolders.value)
+    }
+    val draftLooks = looks.mapValues { it.value.value }
+    val draftCorners = corners.mapValues { it.value.value }
+
+    fun setAllLooks(look: ElementAppearance) = looks.values.forEach { it.value = look }
+    fun setAllCorners(elements: Int, widgets: Int) = corners.forEach { (part, field) -> field.value = if (part.isWidget) widgets else elements }
+
+    @Composable
+    fun Sample(part: ShapePart) {
+        val look = draftLooks[part]
+        val colors = look?.let { resolveElementColors(it) }
+        val shape = com.bisc.flauncher.ui.theme.PartCornerShape(draftCorners[part] ?: 30, full = 14.dp)
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .then(if (colors != null) Modifier.background(colors.background, alpha = colors.backgroundAlpha) else Modifier)
+                .border(1.dp, colors?.takeIf { look.borderEnabled }?.borderColor ?: MaterialTheme.colorScheme.outlineVariant, shape),
+            contentAlignment = Alignment.Center
+        ) { Text("Aa", style = MaterialTheme.typography.labelSmall, color = colors?.contentColor ?: MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+
+    @Composable
+    fun ColumnScope.ColorTab(part: ShapePart) {
+        val field = looks.getValue(part)
+        ElementAppearanceSection(appearance = field.value, onAppearanceChange = { field.value = it }, styleGroupTitle = stringResource(R.string.settings_element_fill_label))
+    }
+
+    @Composable
+    fun ColumnScope.CornerTab(part: ShapePart) {
+        val field = corners.getValue(part)
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
+            ExpandablePercentSlider(percent = field.value, onSettled = { field.value = it })
+        }
+    }
+
+    val elements = buildList {
+        add(StackElement(
+            id = ALL, number = 0,
+            title = stringResource(R.string.looks_all),
+            summary = stringResource(R.string.looks_all_summary),
+            draftKeys = looks.values.map { it.key } + corners.values.map { it.key } + ownFolders.key
+        ) {
+            StackTabs(listOf(
+                stringResource(R.string.looks_tab_color) to {
+                    PartIntro(stringResource(R.string.looks_all_color_intro))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        ColorPreset.entries.forEach { preset ->
+                            val look = preset.look(accent)
+                            val colors = resolveElementColors(look)
+                            val chosen = looks.values.all { it.value == look }
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(44.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest)
+                                    .clickable { setAllLooks(look) },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Box(
+                                        Modifier.size(16.dp).clip(RoundedCornerShape(50))
+                                            .background(colors.background, alpha = colors.backgroundAlpha.coerceAtLeast(0.3f))
+                                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(50))
+                                    )
+                                    Text(stringResource(preset.label), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                    // One look of its own for all: starts from the Dock's and goes to every part.
+                    val common = looks.values.map { it.value }.distinct().singleOrNull() ?: looks.getValue(ShapePart.DOCK).value
+                    ElementAppearanceSection(appearance = common, onAppearanceChange = ::setAllLooks, styleGroupTitle = stringResource(R.string.looks_own_color))
+                },
+                stringResource(R.string.looks_tab_corners) to {
+                    PartIntro(stringResource(R.string.looks_all_corner_intro))
+                    val common = corners.filterKeys { !it.isWidget }.values.map { it.value }.distinct().singleOrNull() ?: corners.getValue(ShapePart.DOCK).value
+                    SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
+                        // Widgets stay a little less round, so their content is not cut.
+                        ExpandablePercentSlider(percent = common, onSettled = { setAllCorners(it, minOf(it, ShapePreset.ROUND.widgets)) })
+                    }
+                }
+            ), start = if (startElement == ALL) startTab else 0)
+            StackShowSwitch(
+                stringResource(R.string.looks_own_folders),
+                ownFolders.value,
+                { ownFolders.value = it },
+                summary = stringResource(R.string.looks_own_folders_summary)
+            )
+        })
+        var number = 1
+        SECTIONS.forEach { (section, parts) ->
+            val sectionName = stringResource(section)
+            parts.forEach { part ->
+                add(StackElement(
+                    id = part.key(), number = number++,
+                    title = stringResource(part.label()),
+                    summary = stringResource(part.where()),
+                    section = sectionName,
+                    leading = { Sample(part) },
+                    draftKeys = listOfNotNull(looks[part]?.key, corners[part]?.key)
+                ) {
+                    PartIntro(stringResource(part.where()))
+                    when {
+                        part.hasLook && part.hasCorner -> StackTabs(listOf(
+                            stringResource(R.string.looks_tab_color) to { ColorTab(part) },
+                            stringResource(R.string.looks_tab_corners) to { CornerTab(part) }
+                        ), start = if (startElement == part.key()) startTab else 0)
+                        part.hasLook -> ColorTab(part)
+                        else -> CornerTab(part)
+                    }
+                })
+            }
+        }
+    }
+
+    val pages by home.pages.collectAsState()
+    val homeId = pages.find { it.isHome }?.id ?: -1L
+    val global by home.globalBackground.collectAsState()
+    val background by androidx.compose.runtime.remember(homeId) { home.pageBackgroundConfig(homeId) }.collectAsState(initial = global)
+    val dark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE), stack.shownBackground(background))
+    androidx.compose.runtime.CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides dark) {
+        SettingsCardStackScreen(
+            title = stringResource(R.string.settings_colors_all),
+            navController = navController,
+            onBack = onBack,
+            draft = stack,
+            elements = elements,
+            startElement = startElement,
+            firstCard = StackCard.ELEMENTS,
+            listName = stringResource(R.string.looks_list_name),
+            zoomable = false
+        ) { _, _ ->
+            val selected = com.bisc.flauncher.ui.settings.LocalStackSelected.current
+            val part = ShapePart.entries.find { it.key() == selected }
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                com.bisc.flauncher.ui.home.dock.BackgroundFill(stack.shownBackground(background), Modifier.fillMaxSize())
+                // The small screen the part lives on, drawn large; everything else on Home.
+                val mockWidth = 130.dp
+                val scale = minOf(maxWidth / mockWidth, maxHeight / (mockWidth * 2)) * 0.9f
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) {
+                        MockScreen(part?.screen() ?: ShapeScreen.HOME, draftCorners, part, mockWidth, draftLooks, framed = false)
+                    }
+                }
+            }
+        }
+    }
+}

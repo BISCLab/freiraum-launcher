@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Colors & corners: one card stack instead of three pages (colors of all parts, corners of all parts, menus). "Everything" gives every part one color and one corner at once, optionally folders with their own look too; then each part on its own with Color and Corners tabs, sorted by where it is, and the screen shows the part lit up where it lives
+- Colors & corners: saving no longer stops halfway when the page closes, the keyboard strip's corners and the letter headings and category bubbles are included, new element boxes, new widgets and the Categories page's cards follow too, and anything that did not arrive is named
+
 - Settings: with the keyboard open, no blank block is left between the page and the keyboard any more
 
 - Settings, Widgets: the Categories widget is listed with the ones that come along

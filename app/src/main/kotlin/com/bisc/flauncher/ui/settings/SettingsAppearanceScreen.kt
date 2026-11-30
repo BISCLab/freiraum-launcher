@@ -94,11 +94,9 @@ fun SettingsAppearanceScreen(
         }
         SettingsTileGrid(
             title = stringResource(R.string.settings_parts_label),
-            columns = 3,
+            columns = 1,
             tiles = listOf(
-                SettingsTile(Icons.Filled.FormatColorFill, stringResource(R.string.settings_colors_all)) { onNavigate("appearance/colors") },
-                SettingsTile(Icons.Filled.RoundedCorner, stringResource(R.string.settings_corners_all)) { onNavigate("appearance/corners") },
-                SettingsTile(Icons.Filled.MoreVert, stringResource(R.string.settings_menus_title)) { onNavigate("appearance/menus") }
+                SettingsTile(Icons.Filled.FormatColorFill, stringResource(R.string.settings_colors_all), stringResource(R.string.looks_tile_summary)) { onNavigate("appearance/colors") }
             )
         )
         SettingsTileGrid(

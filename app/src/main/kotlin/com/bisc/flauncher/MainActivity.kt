@@ -586,13 +586,13 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         settingsComposable("settings/appearance/colors") {
-                            com.bisc.flauncher.ui.settings.SettingsColorsScreen(navController = navController, onBack = { navController.popBackStack() })
+                            com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/appearance/menus") {
-                            com.bisc.flauncher.ui.settings.SettingsMenuLookScreen(navController = navController, onBack = { navController.popBackStack() })
+                            com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "part_MENUS")
                         }
                         settingsComposable("settings/appearance/corners") {
-                            com.bisc.flauncher.ui.settings.SettingsCornersScreen(navController = navController, onBack = { navController.popBackStack() })
+                            com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "all", startTab = 1)
                         }
                         settingsComposable("settings/wallpaper_packs") {
                             com.bisc.flauncher.ui.settings.SettingsWallpaperPacksScreen(navController = navController, onBack = { navController.popBackStack() })
