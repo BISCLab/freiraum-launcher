@@ -1298,4 +1298,16 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_background_color">Farbe</string>
     <string name="settings_background_from_gallery">Aus deiner Galerie</string>
     <string name="settings_background_from_gallery_summary">Ein eigenes Foto oder Bild vom Handy</string>
+    <string name="color_follows_all">Wie bei Alles</string>
+    <string name="color_follows_background">Wie bei Alles: passt sich dem Hintergrund an</string>
+    <string name="color_back_to_all">Wie bei Alles</string>
+    <string name="looks_base_colors">Rahmen und Schrift für alle</string>
+    <string name="looks_base_colors_info">Jedes Teil ohne eigene Rand- oder Schriftfarbe nimmt diese. Passt sich an heißt: hell auf dunklem Hintergrund, dunkel auf hellem.</string>
+    <string name="looks_parts_follow_all">Alle Teile wie hier</string>
+    <string name="looks_adapts">Passt sich dem Hintergrund an</string>
+    <string name="looks_adapts_short">Passt sich an</string>
+    <plurals name="looks_parts_own_colors">
+        <item quantity="one">%d Teil hat noch eigene Farben</item>
+        <item quantity="other">%d Teile haben noch eigene Farben</item>
+    </plurals>
 </resources>

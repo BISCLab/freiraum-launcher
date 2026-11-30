@@ -65,6 +65,9 @@ data class Design(
     /** Search bar, field, results, app list parts, … by their settings name, see [DESIGN_ELEMENTS]. */
     val elements: Map<String, ElementAppearance> = emptyMap(),
     val keyboardCapColor: Int? = null,
+    /** "Everything"'s border and text color, which parts without their own follow; null = adapt. */
+    val baseBorderColor: Int? = null,
+    val baseContentColor: Int? = null,
     /** Colors for categories without one of their own, given out in their order. */
     val categoryColors: List<Int>? = null,
     val effects: DesignEffects? = null,
@@ -123,6 +126,8 @@ object DesignJson {
                 obj.keys().asSequence().filter { it in DESIGN_ELEMENTS }.associateWith { appearance(obj.getJSONObject(it)) }
             }.orEmpty(),
             keyboardCapColor = color(json.optString("keyboardCapColor")),
+            baseBorderColor = color(json.optString("baseBorderColor")),
+            baseContentColor = color(json.optString("baseContentColor")),
             categoryColors = json.optJSONArray("categoryColors")?.let { array -> (0 until array.length()).mapNotNull { color(array.optString(it)) } }?.takeIf { it.isNotEmpty() },
             effects = json.optJSONObject("effects")?.let(::effects),
             rowAppearances = json.optJSONObject("rows")?.let { obj -> obj.keys().asSequence().associate { it.toLong() to appearance(obj.getJSONObject(it)) } },
@@ -152,6 +157,8 @@ object DesignJson {
         design.panel?.let { put("panel", appearanceJson(it)) }
         put("elements", JSONObject().apply { design.elements.forEach { (k, v) -> put(k, appearanceJson(v)) } })
         design.keyboardCapColor?.let { put("keyboardCapColor", hex(it)) }
+        design.baseBorderColor?.let { put("baseBorderColor", hex(it)) }
+        design.baseContentColor?.let { put("baseContentColor", hex(it)) }
         design.categoryColors?.let { colors -> put("categoryColors", JSONArray().apply { colors.forEach { put(hex(it)) } }) }
         design.effects?.let { put("effects", effectsJson(it)) }
         design.rowAppearances?.let { rows -> put("rows", JSONObject().apply { rows.forEach { (k, v) -> put(k.toString(), appearanceJson(v)) } }) }

@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.home
 
+import com.bisc.flauncher.ui.home.dock.shownContentColor
+import com.bisc.flauncher.ui.home.dock.shownBorderColor
 import com.bisc.flauncher.data.model.TileKind
 import com.bisc.flauncher.data.model.TileFace
 import com.bisc.flauncher.data.model.face
@@ -122,7 +124,7 @@ fun PageRowContent(
                         dateFormat = row.clockDateFormat,
                         showNextAlarm = row.clockShowNextAlarm,
                         alignment = row.clockAlignment,
-                        customInk = row.appearance().contentColor?.let { Color(it) },
+                        customInk = row.appearance().shownContentColor()?.let { Color(it) },
                         onDateClick = row.clockDateAction().takeIf { it.type != GestureActionType.NONE }?.let { action -> { onExecuteAction(action) } },
                         onTimeClick = row.clockTimeAction().takeIf { it.type != GestureActionType.NONE }?.let { action -> { onExecuteAction(action) } }
                     )
@@ -772,7 +774,7 @@ fun PillRow(
                 onAddEmptySlot = onAddEmptySlot,
                 maxEntries = row.pillMaxEntries,
                 showLabels = row.showLabels,
-                labelColor = row.appearance().contentColor?.let { Color(it) } ?: Color.White,
+                labelColor = row.appearance().shownContentColor()?.let { Color(it) } ?: Color.White,
                 modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = DockDimens.innerHorizontalPadding)
             )
         }

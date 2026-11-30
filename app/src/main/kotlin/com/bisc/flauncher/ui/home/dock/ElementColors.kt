@@ -1,5 +1,8 @@
 package com.bisc.flauncher.ui.home.dock
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -30,7 +33,20 @@ private fun ElementAppearance.fillLuminance(): Float = when (fill.mode) {
     com.bisc.flauncher.data.model.FillMode.GRADIENT -> (Color(fill.color).luminance() + Color(fill.secondaryColor).luminance()) / 2f
 }
 
-/** Resolves fill, border and content colors of an element; automatic colors follow the surface behind it. */
+/** The border and text color of "Everything" in Colors & corners, which every part without its
+ *  own follows; null = adapt to the background. Set once from the settings at the top of the app. */
+object BaseColors {
+    var border by androidx.compose.runtime.mutableStateOf<Int?>(null)
+    var content by androidx.compose.runtime.mutableStateOf<Int?>(null)
+}
+
+/** The border color a part shows: its own, else the one of "Everything"; null = adapting. */
+fun ElementAppearance.shownBorderColor(): Int? = borderColor ?: BaseColors.border
+
+/** The text color a part shows: its own, else the one of "Everything"; null = adapting. */
+fun ElementAppearance.shownContentColor(): Int? = contentColor ?: BaseColors.content
+
+/** The colors of an element on the surface behind it, as provided by [com.bisc.flauncher.ui.home.LocalSurfaceIsDark]. */
 @Composable
 fun resolveElementColors(appearance: ElementAppearance): ElementColors {
     val surfaceDark = com.bisc.flauncher.ui.home.LocalSurfaceIsDark.current
@@ -66,10 +82,10 @@ fun resolveElementColors(appearance: ElementAppearance, surfaceDark: Boolean): E
         background = if (look.fillMode == ElementFillMode.COLOR) look.fill.asBrush() else SolidColor(Color.Transparent),
         backgroundAlpha = if (look.fillMode == ElementFillMode.COLOR) alpha else 1f,
         solidBackground = solidBackground,
-        borderColor = if (a11y) autoContent.copy(alpha = 0.9f) else look.borderColor?.let { Color(it) } ?: autoBorder,
+        borderColor = if (a11y) autoContent.copy(alpha = 0.9f) else look.shownBorderColor()?.let { Color(it) } ?: autoBorder,
         borderWidth = look.borderWidth.dp,
         dividerColor = if (fillLight) Color.Black else Color.White,
-        contentColor = if (a11y) (if (isLight) Color.Black else Color.White) else look.contentColor?.let { Color(it) } ?: autoContent,
+        contentColor = if (a11y) (if (isLight) Color.Black else Color.White) else look.shownContentColor()?.let { Color(it) } ?: autoContent,
         showBorder = look.borderEnabled
     )
 }

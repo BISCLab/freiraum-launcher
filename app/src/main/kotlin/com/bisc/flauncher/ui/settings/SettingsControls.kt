@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.ui.graphics.toArgb
 import com.bisc.flauncher.ui.marqueeWhenCut
 import com.bisc.flauncher.ui.home.cellShape
 import com.bisc.flauncher.ui.accessibleOutline
@@ -368,13 +369,13 @@ fun ElementAppearanceSection(
                 }
             )
         }
-        val textColorSeed = autoTextSeed(appearance)
         ColorPickerRow(
             title = stringResource(R.string.settings_element_text_color_label),
-            summary = if (appearance.contentColor == null) stringResource(R.string.settings_element_color_auto_hint) else null,
-            color = appearance.contentColor ?: textColorSeed,
+            summary = if (appearance.contentColor == null) followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.content) else null,
+            color = appearance.contentColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).contentColor.toArgb(),
             onColorChange = { onAppearanceChange(appearance.copy(contentColor = it)) },
-            onReset = if (appearance.contentColor != null) ({ onAppearanceChange(appearance.copy(contentColor = null)) }) else null
+            onReset = if (appearance.contentColor != null) ({ onAppearanceChange(appearance.copy(contentColor = null)) }) else null,
+            resetLabel = stringResource(R.string.color_back_to_all)
         )
     }
     if (colorEditorOpen) {
@@ -421,13 +422,14 @@ fun ElementAppearanceSection(
                 valueRange = 0.5f..6f,
                 valueLabel = { stringResource(R.string.settings_element_border_width_value, String.format(java.util.Locale.US, "%.1f", it)) }
             )
-            val borderColorSeed = autoBorderSeed(appearance)
+            // Without its own, the color it really is drawn in: the one of "Everything" or the adapting one.
             ColorPickerRow(
                 title = stringResource(R.string.settings_element_border_color),
-                summary = if (appearance.borderColor == null) stringResource(R.string.settings_element_color_auto_hint) else null,
-                color = appearance.borderColor ?: borderColorSeed,
+                summary = if (appearance.borderColor == null) followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.border) else null,
+                color = appearance.borderColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).borderColor.toArgb(),
                 onColorChange = { onAppearanceChange(appearance.copy(borderColor = it)) },
-                onReset = if (appearance.borderColor != null) ({ onAppearanceChange(appearance.copy(borderColor = null)) }) else null
+                onReset = if (appearance.borderColor != null) ({ onAppearanceChange(appearance.copy(borderColor = null)) }) else null,
+                resetLabel = stringResource(R.string.color_back_to_all)
             )
         }
     }
@@ -466,22 +468,16 @@ fun CaptionsRows(
             trailing = { Switch(checked = showLabels, onCheckedChange = onShowLabelsChange) }
         )
         if (showLabels) {
-            val textColorSeed = autoTextSeed(appearance)
-            val textColorValue = appearance.contentColor ?: textColorSeed
             ColorPickerRow(
                 title = stringResource(R.string.settings_element_text_color_label),
-                summary = if (appearance.contentColor == null) stringResource(R.string.settings_element_color_auto_hint) else null,
-                color = textColorValue,
+                summary = if (appearance.contentColor == null) followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.content) else null,
+                color = appearance.contentColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).contentColor.toArgb(),
                 onColorChange = { onAppearanceChange(appearance.copy(contentColor = it)) },
-                onReset = if (appearance.contentColor != null) ({ onAppearanceChange(appearance.copy(contentColor = null)) }) else null
+                onReset = if (appearance.contentColor != null) ({ onAppearanceChange(appearance.copy(contentColor = null)) }) else null,
+                resetLabel = stringResource(R.string.color_back_to_all)
             )
         }
     }
-}
-
-private fun autoTextSeed(appearance: ElementAppearance): Int {
-    val light = appearance.fillMode == ElementFillMode.COLOR && androidx.compose.ui.graphics.Color(appearance.fill.color).luminance() > 0.5f
-    return if (light) android.graphics.Color.BLACK else android.graphics.Color.WHITE
 }
 
 @Composable
@@ -495,8 +491,6 @@ fun AutomaticColorPicker(title: String, custom: Int?, automaticSeed: Int, onChan
         onReset = if (custom != null) ({ onChange(null) }) else null
     )
 }
-
-private fun autoBorderSeed(appearance: ElementAppearance): Int = autoTextSeed(appearance)
 
 /** A titled full-screen editor page (color pickers and other detail editors). With [onSave] it
  *  edits a draft: a Save bar commits it and closes, and leaving while [dirty] asks first. */
@@ -903,3 +897,9 @@ fun AreaSymbol(icon: androidx.compose.ui.graphics.vector.ImageVector, area: com.
         contentAlignment = Alignment.Center
     ) { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(size * 0.55f)) }
 }
+
+/** Where a part's border or text color comes from while it has none of its own: the color set under
+ *  "Everything", or, without one there, the one that adapts to the background. */
+@Composable
+private fun followsSummary(everything: Int?): String =
+    stringResource(if (everything != null) R.string.color_follows_all else R.string.color_follows_background)

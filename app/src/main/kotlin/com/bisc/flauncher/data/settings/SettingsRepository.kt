@@ -497,6 +497,16 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    /** The border and text color every part follows unless it has its own (Colors & corners →
+     *  Everything); null = they adapt to the background, light on dark and dark on light. */
+    val baseBorderColor: Flow<Int?> = dataStore.data.map { it[BASE_BORDER_COLOR_KEY] }
+    val baseContentColor: Flow<Int?> = dataStore.data.map { it[BASE_CONTENT_COLOR_KEY] }
+
+    suspend fun setBaseColors(border: Int?, content: Int?) = dataStore.edit { p ->
+        if (border == null) p.remove(BASE_BORDER_COLOR_KEY) else p[BASE_BORDER_COLOR_KEY] = border
+        if (content == null) p.remove(BASE_CONTENT_COLOR_KEY) else p[BASE_CONTENT_COLOR_KEY] = content
+    }
+
     /** The look new element boxes (and the Categories page's cards) or new widgets get. */
     suspend fun setNewPartLook(widget: Boolean, look: ElementAppearance) = setElementAppearanceByName(if (widget) NEW_WIDGET_LOOK else NEW_BOX_LOOK, look)
 
@@ -1492,6 +1502,8 @@ class SettingsRepository @Inject constructor(
         private val CATEGORIES_CHIP_CORNER_KEY = intPreferencesKey("categories_chip_corner")
         private val CATEGORIES_CARD_CORNER_KEY = intPreferencesKey("categories_card_corner")
         private val CATEGORIES_LABELS_KEY = booleanPreferencesKey("categories_labels")
+        private val BASE_BORDER_COLOR_KEY = intPreferencesKey("base_border_color")
+        private val BASE_CONTENT_COLOR_KEY = intPreferencesKey("base_content_color")
         private val CATEGORIES_CARD_ROWS_KEY = intPreferencesKey("categories_card_rows")
         private val LAUNCH_TRACKING_SINCE_KEY = longPreferencesKey("launch_tracking_since")
         private val LOCK_PORTRAIT_KEY = booleanPreferencesKey("lock_portrait")

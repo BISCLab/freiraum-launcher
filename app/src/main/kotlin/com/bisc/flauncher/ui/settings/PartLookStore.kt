@@ -88,6 +88,9 @@ class PartLookStore @Inject constructor(
         }
     }
 
+    /** The border and text color of "Everything"; null = adapt to the background. */
+    suspend fun readBase(): Pair<Int?, Int?> = settings.baseBorderColor.first() to settings.baseContentColor.first()
+
     suspend fun readArrows(): Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int> =
         settings.widgetPaging.first().let { it.arrowStyle to it.alphaPercent }
 
@@ -202,10 +205,13 @@ class PartLookStore @Inject constructor(
         corners: Map<ShapePart, Int>,
         ownFolders: Boolean = false,
         /** The widget arrows' symbol and opacity, when changed. */
-        arrows: Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>? = null
+        arrows: Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>? = null,
+        /** The border and text color of "Everything", when changed; null inside = adapt. */
+        base: Pair<Int?, Int?>? = null
     ) {
         scope.launch {
             saving.withLock {
+                base?.let { (border, content) -> settings.setBaseColors(border, content) }
                 writeLooks(looks, ownFolders)
                 writeCorners(corners, ownFolders)
                 arrows?.let { (style, alpha) -> settings.setWidgetPaging(settings.widgetPaging.first().copy(arrowStyle = style, alphaPercent = alpha)) }

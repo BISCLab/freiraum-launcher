@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.home
 
+import com.bisc.flauncher.ui.home.dock.shownContentColor
+import com.bisc.flauncher.ui.home.dock.shownBorderColor
 import com.bisc.flauncher.ui.stackElement
 import com.bisc.flauncher.data.model.face
 import android.content.ComponentName
@@ -371,7 +373,7 @@ internal fun FolderWidgetRow(
                         dateFormat = row.clockDateFormat,
                         showNextAlarm = row.clockShowNextAlarm,
                         alignment = row.clockAlignment,
-                        customInk = row.appearance().contentColor?.let { androidx.compose.ui.graphics.Color(it) },
+                        customInk = row.appearance().shownContentColor()?.let { androidx.compose.ui.graphics.Color(it) },
                         onDateClick = row.clockDateAction().takeIf { it.type != com.bisc.flauncher.data.model.GestureActionType.NONE }?.let { action -> { onExecuteAction(action) } },
                         onTimeClick = row.clockTimeAction().takeIf { it.type != com.bisc.flauncher.data.model.GestureActionType.NONE }?.let { action -> { onExecuteAction(action) } }
                     )

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Colors: no more hidden "Automatic". Every part without its own border or text color follows "Everything" in Colors & corners, which has its own border and text color (or adapts to the background). Color rows show the color really drawn and say "Like Everything"; the reset button takes a part back to it, and one tap lets all parts follow again. Designs and "My look" keep these colors too
+
 - Colors: on an automatic color (border, text and others) picking the color shown makes it your own; before, picking that same color changed nothing and the part stayed automatic (e.g. the letter headings stayed grey instead of white)
 
 - Settings: titles of rows stay on one line and run through now and then when too long, instead of breaking a word (e.g. "Border color" next to its buttons)

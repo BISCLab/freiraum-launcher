@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.home.search
 
+import com.bisc.flauncher.ui.home.dock.shownContentColor
+import com.bisc.flauncher.ui.home.dock.shownBorderColor
 import com.bisc.flauncher.ui.stackElement
 import com.bisc.flauncher.ui.forAppName
 import com.bisc.flauncher.ui.home.notificationDot
@@ -350,8 +352,8 @@ private fun LetterCircle(letter: Char, appearance: ElementAppearance) {
     val colors = resolveElementColors(appearance)
     val listContent = LocalContentColor.current
     val ownFill = appearance.fillMode == ElementFillMode.COLOR
-    val letterTextColor = if (ownFill) colors.contentColor else listContent
-    val letterBorderColor = if (ownFill || appearance.borderColor != null) colors.borderColor else listContent.copy(alpha = 0.3f)
+    val letterTextColor = if (ownFill || appearance.shownContentColor() != null) colors.contentColor else listContent
+    val letterBorderColor = if (ownFill || appearance.shownBorderColor() != null) colors.borderColor else listContent.copy(alpha = 0.3f)
     Box(
         modifier = Modifier
             .stackElement("letters", rank = letter.code)

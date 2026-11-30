@@ -1298,4 +1298,16 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_background_color">Color</string>
     <string name="settings_background_from_gallery">From your gallery</string>
     <string name="settings_background_from_gallery_summary">A photo or picture of your own from the phone</string>
+    <string name="color_follows_all">Like Everything</string>
+    <string name="color_follows_background">Like Everything: adapts to the background</string>
+    <string name="color_back_to_all">Like Everything</string>
+    <string name="looks_base_colors">Border and text for all</string>
+    <string name="looks_base_colors_info">Every part without a border or text color of its own takes these. Adapts means: light on a dark background, dark on a light one.</string>
+    <string name="looks_parts_follow_all">All parts like here</string>
+    <string name="looks_adapts">Adapts to the background</string>
+    <string name="looks_adapts_short">Adapts</string>
+    <plurals name="looks_parts_own_colors">
+        <item quantity="one">%d part still has its own colors</item>
+        <item quantity="other">%d parts still have their own colors</item>
+    </plurals>
 </resources>

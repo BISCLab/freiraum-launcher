@@ -178,6 +178,12 @@ class MainActivity : ComponentActivity() {
             val settingsThemeMode by settingsVm.settingsThemeMode.collectAsState()
             val categoryIcons by settingsVm.categoryIcons.collectAsState()
             val menuAppearance by settingsVm.menuAppearance.collectAsState()
+            val baseBorder by settingsVm.baseBorderColor.collectAsState()
+            val baseContent by settingsVm.baseContentColor.collectAsState()
+            androidx.compose.runtime.SideEffect {
+                com.bisc.flauncher.ui.home.dock.BaseColors.border = baseBorder
+                com.bisc.flauncher.ui.home.dock.BaseColors.content = baseContent
+            }
             val menuCorner by settingsVm.menuCornerPercent.collectAsState()
             val chosenMotion by settingsVm.motionLevel.collectAsState()
             val savedMotionPrefs by settingsVm.motionPrefs.collectAsState()

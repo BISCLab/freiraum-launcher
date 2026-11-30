@@ -1,5 +1,7 @@
 ﻿package com.bisc.flauncher.ui.home
 
+import com.bisc.flauncher.ui.home.dock.shownContentColor
+import com.bisc.flauncher.ui.home.dock.shownBorderColor
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -1284,7 +1286,7 @@ private fun androidx.compose.foundation.layout.BoxScope.HomeDockLayer(
                     actionButtons = actionButtons,
                     onActionButtonClick = onActionButtonClick,
                     showLabels = dock.showLabels,
-                    labelColor = dock.appearance().contentColor?.let { Color(it) } ?: Color.White,
+                    labelColor = dock.appearance().shownContentColor()?.let { Color(it) } ?: Color.White,
                     iconSizeScale = iconSizeScale
                     // Live dock is display-only now - adding/removing entries only happens in
                     // Settings > Home screen > Layout > Dock > Elements.
@@ -1441,7 +1443,7 @@ private fun androidx.compose.foundation.layout.BoxScope.HomePanelLayer(
                                     actionButtons = actionButtons,
                                     onActionButtonClick = onActionButtonClick,
                                     showLabels = row.showLabels,
-                                    labelColor = row.appearance().contentColor?.let { Color(it) } ?: Color.White,
+                                    labelColor = row.appearance().shownContentColor()?.let { Color(it) } ?: Color.White,
                                     iconSizeScale = iconSizeScale
                                     // Live panel is display-only now - adding/removing entries only
                                     // happens in Settings > Home screen > Layout > Panel > Elements.

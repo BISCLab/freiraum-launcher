@@ -175,6 +175,8 @@ class DesignRepository @Inject constructor(
         design.cornerRadiusPercent?.let { settingsRepository.setDefaultCornerRadiusPercent(it) }
         DESIGN_ELEMENTS.forEach { settingsRepository.setElementAppearanceByName(it, design.elements[it]) }
         design.keyboardCapColor?.let { settingsRepository.setSearchKeyboardCapColor(it) }
+        // "Everything"'s colors: the design's, or adapting again.
+        settingsRepository.setBaseColors(design.baseBorderColor, design.baseContentColor)
         // A design without its own category colors gives the categories the accent again.
         settingsRepository.setCategoryPalette(design.categoryColors)
 
@@ -283,6 +285,8 @@ class DesignRepository @Inject constructor(
             panel = homeRows.firstOrNull { it.type == PageRowType.PANEL }?.appearance(),
             elements = DESIGN_ELEMENTS.mapNotNull { key -> settingsRepository.elementAppearanceOrNull(key)?.let { key to it } }.toMap(),
             keyboardCapColor = settingsRepository.searchKeyboardCapColor.first(),
+            baseBorderColor = settingsRepository.baseBorderColor.first(),
+            baseContentColor = settingsRepository.baseContentColor.first(),
             effects = settingsRepository.designEffects.first(),
             widgetCornerRadiusPercent = rows.firstOrNull { it.type == PageRowType.WIDGET || it.type == PageRowType.SYSTEM_WIDGET }?.cornerRadiusPercent,
             categoryColors = settingsRepository.categoryPalette.first().takeIf { it.isNotEmpty() },

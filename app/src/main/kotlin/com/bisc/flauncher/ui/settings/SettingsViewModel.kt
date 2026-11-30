@@ -561,6 +561,9 @@ class SettingsViewModel @Inject constructor(
         repository.searchMapsApp.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val searchEngines: StateFlow<List<WebEngine>> =
         repository.searchEngines.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val baseBorderColor: StateFlow<Int?> = repository.baseBorderColor.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val baseContentColor: StateFlow<Int?> = repository.baseContentColor.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     val appListHeaderLetterAppearance: StateFlow<ElementAppearance> =
         repository.appListHeaderLetterAppearance.stateIn(
             viewModelScope, SharingStarted.Eagerly, ElementAppearance(fillMode = ElementFillMode.NONE, borderEnabled = true)
