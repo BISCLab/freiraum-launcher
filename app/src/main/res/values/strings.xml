@@ -848,8 +848,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_add_element_title">Add</string>
     <string name="settings_quick_label">Quick access</string>
     <string name="settings_card_design_short">Designs, colors, font, corners, icons</string>
-    <string name="settings_card_pages_short">Home, further pages, search, gestures</string>
-    <string name="settings_card_elements_short">Apps, folders, places, links, actions</string>
+    <string name="settings_card_pages_short">Carousel, function pages, gestures</string>
+    <string name="settings_card_elements_short">Apps, folders, categories, places, links, actions</string>
     <string name="settings_card_system_short">Permissions, language, backup</string>
     <string name="settings_elements_intro">You set up elements here once and then place them anywhere: in the Dock, the Panel, Element-Boxes and folders.</string>
     <string name="settings_elements_apps_short">Name, icon, where they show</string>
@@ -1123,10 +1123,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_search_found_title">What is found</string>
     <string name="settings_search_found_summary">Which kinds of results there are, their order and whether they are in the rail</string>
     <string name="stack_card_screen">Screen</string>
-    <string name="stack_card_elements">Elements</string>
+    <string name="stack_card_elements">Parts</string>
     <string name="stack_card_adjust">Adjust</string>
     <string name="stack_open_card">Open %1$s</string>
-    <string name="stack_elements_intro">Tap an element to adjust it.</string>
+    <string name="stack_elements_intro">Tap something to adjust it.</string>
     <string name="stack_state_normal">Normal</string>
     <string name="stack_state_searching">While searching</string>
     <string name="stack_summary_off">Off</string>

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Settings names: the middle card of a stack is called after what it holds (Parts on pages, Links, Folders, Categories, Apps and so on), the Apps & elements tile names the categories too, and the Pages tile says Carousel, function pages, gestures
+
 - Background for all pages: shows the background on a small phone on top and waits for Save, like every other settings page
 
 - Widgets in folders: the editor shows the widget live on top and sorts its options into Size, Look and Widget tabs, like widgets on pages

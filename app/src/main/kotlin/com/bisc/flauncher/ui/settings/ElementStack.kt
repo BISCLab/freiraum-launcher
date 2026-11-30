@@ -71,6 +71,8 @@ internal fun ElementCollectionScreen(
             elements = elements,
             startElement = startElement,
             firstCard = StackCard.ELEMENTS,
+            // The list is named after what it holds.
+            listName = title,
             listAdd = listAdd
         ) { _, _ ->
             val ink = if (dark) Color.White else Color.Black

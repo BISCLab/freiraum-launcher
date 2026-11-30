@@ -139,6 +139,8 @@ fun SettingsAppsScreen(
     CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalAppIconLoader provides viewModel.iconLoader, com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides dark) {
         SettingsCardStackScreen(
             title = stringResource(R.string.settings_section_manage_apps),
+            // The list is named after what it holds.
+            listName = stringResource(R.string.settings_section_manage_apps),
             navController = navController,
             onBack = onBack,
             draft = stack,

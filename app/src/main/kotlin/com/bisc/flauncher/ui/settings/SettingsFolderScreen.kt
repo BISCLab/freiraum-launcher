@@ -163,6 +163,8 @@ fun SettingsFolderScreen(
     CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides dark) {
         SettingsCardStackScreen(
             title = stringResource(R.string.settings_folder_title),
+            // The list is named after what it holds.
+            listName = stringResource(R.string.settings_folder_title),
             navController = navController,
             onBack = onBack,
             draft = stack,

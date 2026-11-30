@@ -187,6 +187,8 @@ fun SettingsCategoriesScreen(
     androidx.compose.runtime.CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides dark) {
         SettingsCardStackScreen(
             title = stringResource(R.string.settings_pages_categories),
+            // The list is named after what it holds.
+            listName = stringResource(R.string.settings_pages_categories),
             navController = navController,
             onBack = onBack,
             draft = stack,
