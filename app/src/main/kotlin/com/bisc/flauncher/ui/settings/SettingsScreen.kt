@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.Interests
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
@@ -98,7 +99,7 @@ fun SettingsListScreen(navController: NavController, onBack: () -> Unit, onNavig
         },
         bottomBar = { SettingsBreadcrumbBar(navController) }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(modifier = Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(modifier = Modifier.widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             AboutHeaderCard(onClick = { onNavigate("about") })
             // With the sections on the left (wide tablets) the same list here would only repeat them.
@@ -188,7 +189,7 @@ fun SettingsFindScreen(navController: NavController, onBack: () -> Unit) {
         },
         bottomBar = { SettingsBreadcrumbBar(navController) }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(modifier = Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             SettingsSearchResults(query = query, fromRoute = fromRoute, onOpen = openTarget)
         }
     }
@@ -564,14 +565,16 @@ fun SettingsSubScreen(
             }
         }
     ) { padding ->
+        // The bars below already sit under the keyboard: the content only moves up by what the
+        // keyboard covers beyond them, or a blank gap the bars' height is left above it.
         if (!scrollable) {
-            Column(modifier = Modifier.padding(padding).fillMaxSize().imePadding().padding(vertical = 8.dp), content = content)
+            Column(modifier = Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize().imePadding().padding(vertical = 8.dp), content = content)
             return@Scaffold
         }
         val scroll = rememberScrollState()
         // Scrolled away from the top: a fixed preview steps back to a smaller size.
         val compact by remember { androidx.compose.runtime.derivedStateOf { scroll.value > 40 } }
-        Box(modifier = Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(modifier = Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(modifier = Modifier.widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).fillMaxWidth()) {
                 if (header != null) {
                     androidx.compose.runtime.CompositionLocalProvider(LocalHeaderCompact provides compact) {

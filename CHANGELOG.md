@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Settings: with the keyboard open, no blank block is left between the page and the keyboard any more
+
 - Settings, Widgets: the Categories widget is listed with the ones that come along
 
 ## 0.36.0
