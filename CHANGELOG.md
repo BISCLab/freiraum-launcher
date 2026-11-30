@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Colors: on an automatic color (border, text and others) picking the color shown makes it your own; before, picking that same color changed nothing and the part stayed automatic (e.g. the letter headings stayed grey instead of white)
+
 - Settings: titles of rows stay on one line and run through now and then when too long, instead of breaking a word (e.g. "Border color" next to its buttons)
 
 - Background for all pages: no big preview on top any more; Picture and Color sit side by side in the middle, and Picture offers your wallpapers or your gallery instead of opening the gallery at once

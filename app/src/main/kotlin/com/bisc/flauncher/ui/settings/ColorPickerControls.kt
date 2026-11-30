@@ -328,10 +328,18 @@ fun ColorPickerRow(
     )
     if (open) {
         var draft by rememberDraft(color)
-        SettingsEditPage(title = title, onDismiss = { open = false }, onSave = { onColorChange(draft) }, dirty = draft != color) {
+        // A color picked counts even when it is the one shown: on automatic, the shown one is only a
+        // suggestion (white for a border that is drawn 30 % white), and picking it must make it real.
+        var picked by remember { mutableStateOf(false) }
+        SettingsEditPage(
+            title = title,
+            onDismiss = { open = false },
+            onSave = { onColorChange(draft); picked = false },
+            dirty = draft != color || picked
+        ) {
             ColorPickerControls(
                 color = Color(draft),
-                onColorChange = { draft = it.toArgb() },
+                onColorChange = { draft = it.toArgb(); picked = true },
                 modifier = Modifier.fillMaxWidth()
             )
         }
