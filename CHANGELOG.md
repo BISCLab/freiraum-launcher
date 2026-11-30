@@ -2,45 +2,28 @@
 
 ## Unreleased
 
+## 0.37.0
+
 - Settings names: the middle card of a stack is called after what it holds (Parts on pages, Links, Folders, Categories, Apps and so on), the Apps & elements tile names the categories too, and the Pages tile says Carousel, function pages, gestures
-
 - Background for all pages: shows the background on a small phone on top and waits for Save, like every other settings page
-
 - Widgets in folders: the editor shows the widget live on top and sorts its options into Size, Look and Widget tabs, like widgets on pages
-
 - Welcome tour: the gestures step shows the hand doing the gesture you tap, above a list of all seven; the corners step asks only for one shape for everything and points to Colors & corners for single parts
-
 - Widget arrows: their own page is now part of Colors & corners, with a Symbol tab for the arrow shape and opacity next to Color and Corners; the widget editor leads there
-
 - Long-press menus show the border set under Colors & corners (it was left out), and widget arrows keep their own border under a 3D design
-
 - App list and Categories page replicas: on a page that hides the status bar they keep the camera's room at the top like the real page
-
 - Gestures: one rule everywhere for what the Dock and the Panel take. On pages without them, swipe up and swipe down do what you set, and the settings let you choose it
-
 - Settings: every save runs to the end even when the page closes right after Save, so no change is lost halfway (row order, folders, categories and all others)
-
 - Designs and "My look" keep everything: the Categories page's parts, the scroll bubble and the corners of menus, widget arrows and the keyboard strip are saved and restored too
-
 - Colors & corners: the Categories page's search field, labels and cards are parts of their own there too, with their own small screen; "Everything" has a switch for borders in the accent color on every part
-
 - Designs: applying one keeps your accent color unless you switch on "Take its accent color too"; switching between a design's light and dark version keeps it as well
-
 - App list: the bubble beside the A-Z rail while scrolling is a part of its own in the stack, with fill, border and text color; without a color of its own it keeps the accent color
-
 - Borders: a part with a border of its own shows it in the color set, also under a 3D design; the design's light edge no longer covers it (search button, letter headings, search fields, cards, Dock, Panel and more)
-
 - Categories page: the search field, the category labels and the cards each get their own fill, border, text color and corners, starting from the element boxes' look and resettable; the cards can hide the names under the apps
-
 - Symbol pickers: after an icon pack is uninstalled they show the installed one instead of finding nothing, also for folders, and name the pack when only one is installed
-
 - Picture from your wallpapers: three pictures to a row, together as wide as the page
-
 - Colors & corners: one card stack instead of three pages (colors of all parts, corners of all parts, menus). "Everything" gives every part one color and one corner at once, optionally folders with their own look too; then each part on its own with Color and Corners tabs, sorted by where it is, and the screen shows the part lit up where it lives
 - Colors & corners: saving no longer stops halfway when the page closes, the keyboard strip's corners and the letter headings and category bubbles are included, new element boxes, new widgets and the Categories page's cards follow too, and anything that did not arrive is named
-
 - Settings: with the keyboard open, no blank block is left between the page and the keyboard any more
-
 - Settings, Widgets: the Categories widget is listed with the ones that come along
 
 ## 0.36.0

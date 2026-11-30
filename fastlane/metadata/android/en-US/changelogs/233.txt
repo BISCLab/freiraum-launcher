@@ -1,0 +1,6 @@
+- Colors & corners: one card stack for all parts, with the Categories page, widget arrows and borders in the accent color
+- Categories page: own look for search field, labels and cards
+- App list: own color for the scroll bubble
+- Designs take your accent color only when you ask
+- Gestures per page, a new welcome tour
+- Many fixes: saving, borders, icon packs, previews

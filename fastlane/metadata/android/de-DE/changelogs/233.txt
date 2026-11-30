@@ -1,0 +1,6 @@
+- Farben & Ecken: ein Kartenstapel für alle Teile, mit Kategorien-Seite, Pfeiltasten und Rändern in Akzentfarbe
+- Kategorien-Seite: eigenes Aussehen für Suchfeld, Etiketten und Karten
+- App-Liste: eigene Farbe für die Scroll-Blase
+- Designs übernehmen deine Akzentfarbe nur noch auf Wunsch
+- Gesten pro Seite, neue Einführung
+- Viele Fehler behoben: Speichern, Ränder, Icon-Packs, Vorschauen
