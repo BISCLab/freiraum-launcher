@@ -1285,4 +1285,12 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="app_list_scroll_bubble_accent">In der Akzentfarbe</string>
     <string name="app_list_scroll_bubble_intro">Die Blase mit dem Buchstaben, die neben der A-Z-Leiste erscheint, wenn du mit dem Finger darüberfährst. Ohne eigene Farbe hat sie die Akzentfarbe.</string>
     <string name="designs_take_accent">Auch seine Akzentfarbe übernehmen</string>
+    <string name="looks_part_category_field">Suchfeld der Kategorien</string>
+    <string name="looks_part_category_chips">Kategorie-Etiketten</string>
+    <string name="looks_part_category_cards">Karten der Kategorien</string>
+    <string name="looks_where_category_field">Das Suchfeld oben auf der Kategorien-Seite</string>
+    <string name="looks_where_category_chips">„Alle“ und die Kategorien ohne eigenes Etikett auf der Kategorien-Seite</string>
+    <string name="looks_where_category_cards">Die Karten mit den Apps auf der Kategorien-Seite</string>
+    <string name="looks_accent_borders">Ränder in Akzentfarbe</string>
+    <string name="looks_accent_borders_summary">Jedes Teil bekommt einen Rand in deiner Akzentfarbe</string>
 </resources>

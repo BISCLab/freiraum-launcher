@@ -84,6 +84,7 @@ private val SECTIONS = listOf(
         ShapePart.SEARCH_BAR, ShapePart.SEARCH_RESULTS, ShapePart.CATEGORY_RAIL, ShapePart.RAIL_BUBBLES, ShapePart.KEYBOARD_STRIP,
         ShapePart.SEARCH_BUTTON, ShapePart.ALPHABET_RAIL, ShapePart.HEADER_LETTERS
     ),
+    R.string.settings_pages_categories to listOf(ShapePart.CATEGORY_FIELD, ShapePart.CATEGORY_CHIPS, ShapePart.CATEGORY_CARDS),
     R.string.settings_menus_title to listOf(ShapePart.MENUS)
 )
 
@@ -103,6 +104,9 @@ private fun ShapePart.where() = when (this) {
     ShapePart.RAIL_BUBBLES -> R.string.looks_where_rail_bubbles
     ShapePart.KEYBOARD_STRIP -> R.string.looks_where_keyboard_strip
     ShapePart.MENUS -> R.string.looks_where_menus
+    ShapePart.CATEGORY_FIELD -> R.string.looks_where_category_field
+    ShapePart.CATEGORY_CHIPS -> R.string.looks_where_category_chips
+    ShapePart.CATEGORY_CARDS -> R.string.looks_where_category_cards
 }
 
 private const val ALL = "all"
@@ -208,6 +212,14 @@ fun SettingsLooksStackScreen(
                             }
                         }
                     }
+                    // Borders in the accent color: on every part, or off again on every part.
+                    val accentBorders = looks.values.all { it.value.borderEnabled && it.value.borderColor == accent }
+                    StackShowSwitch(
+                        stringResource(R.string.looks_accent_borders),
+                        accentBorders,
+                        { on -> looks.values.forEach { f -> f.value = f.value.copy(borderEnabled = on, borderColor = if (on) accent else null) } },
+                        summary = stringResource(R.string.looks_accent_borders_summary)
+                    )
                     // One look of its own for all: starts from the Dock's and goes to every part.
                     val common = looks.values.map { it.value }.distinct().singleOrNull() ?: looks.getValue(ShapePart.DOCK).value
                     ElementAppearanceSection(appearance = common, onAppearanceChange = ::setAllLooks, styleGroupTitle = stringResource(R.string.looks_own_color))

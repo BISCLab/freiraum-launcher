@@ -47,6 +47,7 @@ class PartLookStore @Inject constructor(
         ShapePart.MENUS to "app_menu"
     )
     private val searchFields = listOf("search_field", "app_list_search_field", "app_grid_search_bar")
+    private val CATEGORY_PARTS = setOf(ShapePart.CATEGORY_FIELD, ShapePart.CATEGORY_CHIPS, ShapePart.CATEGORY_CARDS)
 
     private fun PageRow.part(): ShapePart = when (type) {
         PageRowType.SEARCH_BAR -> ShapePart.DOCK
@@ -67,7 +68,16 @@ class PartLookStore @Inject constructor(
             ShapePart.FOLDERS to ElementAppearance(borderEnabled = true),
             ShapePart.HEADER_LETTERS to ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE, borderEnabled = true)
         )
+        // The Categories page: each part its own look, or the element boxes' while on automatic.
+        val categories = settings.categoriesPageLook.first()
+        val boxLook = settings.newPartLook(widget = false, isDark = dark)
+        val categoryLooks = mapOf(
+            ShapePart.CATEGORY_FIELD to (categories.field ?: boxLook),
+            ShapePart.CATEGORY_CHIPS to (categories.chip ?: boxLook),
+            ShapePart.CATEGORY_CARDS to (categories.card ?: boxLook)
+        )
         return ShapePart.entries.filter { it.hasLook }.associateWith { part ->
+            categoryLooks[part]?.let { return@associateWith it }
             val key = named[part]
             // The category bubbles are like the result cards until they have a look of their own.
             if (key != null) settings.elementAppearanceOrNull(key) ?: automatic[part]
@@ -96,7 +106,14 @@ class PartLookStore @Inject constructor(
             ShapePart.WIDGET_ARROWS to settings.widgetPaging.first().cornerRadiusPercent,
             ShapePart.KEYBOARD_STRIP to settings.searchKeyboardCapCornerRadiusPercent.first(),
             ShapePart.MENUS to (settings.menuCornerPercent.first() ?: com.bisc.flauncher.ui.home.DEFAULT_MENU_CORNER)
-        )
+        ) + settings.categoriesPageLook.first().let { c ->
+            val box = row(ShapePart.ELEMENT_BOXES) ?: settings.newPartCorner(widget = false) ?: general
+            mapOf(
+                ShapePart.CATEGORY_FIELD to (c.fieldCorner ?: settings.searchFieldCornerRadiusPercent.first() ?: box),
+                ShapePart.CATEGORY_CHIPS to (c.chipCorner ?: 100),
+                ShapePart.CATEGORY_CARDS to (c.cardCorner ?: box)
+            )
+        }
     }
 
     /** Writes [looks] to every place each part is drawn from. [ownFolders]: folders with a look of
@@ -115,6 +132,14 @@ class PartLookStore @Inject constructor(
         if (changedRows.isNotEmpty()) rowDao.updateAll(changedRows)
         looks[ShapePart.WIDGETS]?.let { look ->
             folderItemDao.updateAll(folderItemDao.observeAll().first().filter { it.isWidget() }.map { it.withAppearance(look) })
+        }
+        if (looks.keys.any { it in CATEGORY_PARTS }) {
+            val now = settings.categoriesPageLook.first()
+            settings.setCategoriesPageLook(now.copy(
+                field = looks[ShapePart.CATEGORY_FIELD] ?: now.field,
+                chip = looks[ShapePart.CATEGORY_CHIPS] ?: now.chip,
+                card = looks[ShapePart.CATEGORY_CARDS] ?: now.card
+            ))
         }
         if (ownFolders && ShapePart.FOLDERS in looks) {
             folderDao.observeAll().first()
@@ -148,6 +173,14 @@ class PartLookStore @Inject constructor(
         }
         val changedRows = rowDao.observeAll().first().mapNotNull { row -> corners[row.part()]?.let { row.copy(cornerRadiusPercent = it) } }
         if (changedRows.isNotEmpty()) rowDao.updateAll(changedRows)
+        if (corners.keys.any { it in CATEGORY_PARTS }) {
+            val now = settings.categoriesPageLook.first()
+            settings.setCategoriesPageLook(now.copy(
+                fieldCorner = corners[ShapePart.CATEGORY_FIELD] ?: now.fieldCorner,
+                chipCorner = corners[ShapePart.CATEGORY_CHIPS] ?: now.chipCorner,
+                cardCorner = corners[ShapePart.CATEGORY_CARDS] ?: now.cardCorner
+            ))
+        }
         if (ownFolders && ShapePart.FOLDERS in corners) {
             folderDao.observeAll().first().filter { it.cornerPercent != null }.forEach { folderDao.update(it.copy(cornerPercent = null)) }
         }

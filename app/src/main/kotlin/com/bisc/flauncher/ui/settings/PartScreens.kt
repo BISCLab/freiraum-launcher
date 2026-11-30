@@ -67,7 +67,8 @@ enum class ShapePreset(val elements: Int, val widgets: Int) {
  *  [hasCorner] and [hasLook] say which of the two a part has. */
 enum class ShapePart(val isWidget: Boolean = false, val hasCorner: Boolean = true, val hasLook: Boolean = true) {
     DOCK, PANEL, WIDGETS(isWidget = true), WIDGET_ARROWS, ELEMENT_BOXES, FOLDERS, SEARCH_BAR, SEARCH_BUTTON, ALPHABET_RAIL,
-    HEADER_LETTERS(hasCorner = false), SEARCH_RESULTS, CATEGORY_RAIL, RAIL_BUBBLES(hasCorner = false), KEYBOARD_STRIP(hasLook = false), MENUS;
+    HEADER_LETTERS(hasCorner = false), SEARCH_RESULTS, CATEGORY_RAIL, RAIL_BUBBLES(hasCorner = false), KEYBOARD_STRIP(hasLook = false), MENUS,
+    CATEGORY_FIELD, CATEGORY_CHIPS, CATEGORY_CARDS;
 
     fun percentOf(preset: ShapePreset) = if (isWidget) preset.widgets else preset.elements
 
@@ -129,7 +130,8 @@ internal enum class ShapeScreen(val label: Int) {
     APP_LIST(R.string.welcome_screen_app_list),
     SEARCH(R.string.welcome_screen_search),
     FOLDER(R.string.welcome_screen_folder),
-    MENU(R.string.settings_menus_title)
+    MENU(R.string.settings_menus_title),
+    CATEGORIES(R.string.settings_pages_categories)
 }
 
 /** The shape previews, the choice for all and the table; [onAll] and [onPart] decide whether a
@@ -252,6 +254,9 @@ internal fun ShapePart.label() = when (this) {
     ShapePart.MENUS -> R.string.settings_menus_title
     ShapePart.HEADER_LETTERS -> R.string.looks_part_header_letters
     ShapePart.RAIL_BUBBLES -> R.string.looks_part_rail_bubbles
+    ShapePart.CATEGORY_FIELD -> R.string.looks_part_category_field
+    ShapePart.CATEGORY_CHIPS -> R.string.looks_part_category_chips
+    ShapePart.CATEGORY_CARDS -> R.string.looks_part_category_cards
 }
 
 /** The small screen a part is shown on. */
@@ -262,6 +267,7 @@ internal fun ShapePart.screen(): ShapeScreen = when (this) {
     ShapePart.SEARCH_BUTTON, ShapePart.ALPHABET_RAIL, ShapePart.HEADER_LETTERS -> ShapeScreen.APP_LIST
     ShapePart.SEARCH_BAR, ShapePart.SEARCH_RESULTS, ShapePart.CATEGORY_RAIL, ShapePart.RAIL_BUBBLES, ShapePart.KEYBOARD_STRIP -> ShapeScreen.SEARCH
     ShapePart.MENUS -> ShapeScreen.MENU
+    ShapePart.CATEGORY_FIELD, ShapePart.CATEGORY_CHIPS, ShapePart.CATEGORY_CARDS -> ShapeScreen.CATEGORIES
 }
 
 /** One screen in small with its parts drawn at their corners; the part picked in the table glows
@@ -383,6 +389,17 @@ internal fun MockScreen(
                 Column(Modifier.fillMaxWidth()) {
                     Part(ShapePart.KEYBOARD_STRIP, Modifier.fillMaxWidth().height(10.dp))
                     Box(Modifier.fillMaxWidth().height(54.dp).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)))
+                }
+            }
+            ShapeScreen.CATEGORIES -> Column(Modifier.fillMaxSize().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Part(ShapePart.CATEGORY_FIELD, Modifier.fillMaxWidth().height(20.dp), stringResource(R.string.welcome_mock_search))
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    repeat(3) { Part(ShapePart.CATEGORY_CHIPS, Modifier.width(30.dp).height(12.dp)) }
+                }
+                repeat(2) {
+                    Part(ShapePart.CATEGORY_CARDS, Modifier.fillMaxWidth().height(62.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) { Dots(4); Dots(4) }
+                    }
                 }
             }
             ShapeScreen.MENU -> Column(Modifier.fillMaxSize().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {

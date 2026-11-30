@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Colors & corners: the Categories page's search field, labels and cards are parts of their own there too, with their own small screen; "Everything" has a switch for borders in the accent color on every part
+
 - Designs: applying one keeps your accent color unless you switch on "Take its accent color too"; switching between a design's light and dark version keeps it as well
 
 - App list: the bubble beside the A-Z rail while scrolling is a part of its own in the stack, with fill, border and text color; without a color of its own it keeps the accent color
