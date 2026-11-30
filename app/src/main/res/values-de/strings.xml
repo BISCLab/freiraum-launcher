@@ -96,7 +96,7 @@
     <string name="settings_theme_dark">Dunkel</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_accent_label">Akzentfarbe</string>
-    <string name="settings_accent_global_info">Diese Farbe hat die Blase beim Scrollen in der App-Liste und die Ladeanimation. Der Ladeanimation kannst du auch eine eigene Farbe geben.</string>
+    <string name="settings_accent_global_info">Die Akzentfarbe färbt, was hervorgehoben ist: die Blase beim Scrollen in der App-Liste, die Ladeanimation, die Kreise bei Gesten, Benachrichtigungspunkte, Treffer in der Suche und Kategorien ohne eigene Farbe. Die Blase und die Ladeanimation können auch eine eigene Farbe bekommen.</string>
     <string name="settings_accent_follows_global">Folgt der globalen Akzentfarbe</string>
     <string name="settings_accent_custom">Eigene Farbe</string>
     <string name="settings_design_title">Aussehen</string>
