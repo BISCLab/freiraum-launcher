@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Settings, Widgets: the Categories widget is listed with the ones that come along
+
 ## 0.36.0
 
 - Card stack of a page: "Add row" is greyed out and says the page is full once no row fits any more

@@ -6,6 +6,7 @@ import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -96,6 +97,7 @@ fun SettingsExtensionWidgetsScreen(navController: NavController, onBack: () -> U
         SettingsPreferenceGroup(title = stringResource(R.string.extensions_widgets_included)) {
             SettingsPreference(icon = Icons.Filled.Schedule, title = stringResource(R.string.picker_widget_clock), onClick = null, trailing = null)
             SettingsPreference(icon = Icons.Filled.EditNote, title = stringResource(R.string.picker_widget_notes), onClick = null, trailing = null)
+            SettingsPreference(icon = Icons.AutoMirrored.Filled.Label, title = stringResource(R.string.settings_pages_categories), onClick = null, trailing = null)
             SettingsPreference(icon = Icons.Filled.MusicNote, title = stringResource(R.string.picker_widget_music), onClick = null, trailing = null)
         }
         SettingsPreferenceGroup(
