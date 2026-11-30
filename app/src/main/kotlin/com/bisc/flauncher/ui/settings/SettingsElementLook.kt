@@ -41,84 +41,8 @@ import com.bisc.flauncher.data.model.ElementAppearance
 import com.bisc.flauncher.ui.home.dock.resolveElementColors
 import com.bisc.flauncher.ui.theme.designGlow
 
-/** Which part the preview on top of an [ElementLookScreen] draws. */
+/** Which part a [LookSample] draws. */
 enum class LookSampleKind { DOCK, PANEL, FOLDER, FIELD, RAIL, CARDS, AZ_INDEX, SEARCH_BUTTON, LETTER, BUBBLE }
-
-/**
- * One page for everything about how a part looks: a live preview on top, then fill, text color,
- * opacity and border, then its corners, and a single Save for all of it. [links] sit right under
- * the preview (other pages of the part, like its elements), [extras] at the end.
- */
-@Composable
-internal fun ElementLookScreen(
-    title: String,
-    navController: NavController,
-    onBack: () -> Unit,
-    saved: ElementAppearance,
-    /** Null = the part has no corners to set here. */
-    savedCorner: Int?,
-    onSave: (ElementAppearance, Int?) -> Unit,
-    kind: LookSampleKind,
-    cornerMax: Int = 100,
-    allowNone: Boolean = true,
-    /** Whether the page the part sits on is dark; the preview's backdrop and every "automatic"
-     *  color follow it. Null = like the settings themselves. */
-    backdropDark: Boolean? = null,
-    /** Roundness the preview shows when the part has no corners to set here. */
-    previewCorner: Int = 100,
-    /** Whether the part has a look of its own (true) or the automatic one (false); null = the
-     *  part has no automatic look to go back to. */
-    custom: Boolean? = null,
-    onResetLook: () -> Unit = {},
-    links: @Composable ColumnScope.() -> Unit = {},
-    extras: @Composable ColumnScope.() -> Unit = {}
-) {
-    var look by rememberDraft(saved)
-    var corner by rememberDraft(savedCorner)
-    androidx.compose.runtime.CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides backdropDark) {
-    SettingsSubScreen(
-        title = title,
-        navController = navController,
-        onBack = onBack,
-        onSave = { onSave(look, corner) },
-        dirty = look != saved || corner != savedCorner,
-        // The preview stays in view while the settings below are scrolled through.
-        header = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LookSample(kind, look, corner ?: previewCorner, backdropDark)
-                if (custom != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            stringResource(if (custom) R.string.settings_look_custom else R.string.settings_look_automatic),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f)
-                        )
-                        if (custom) AutoResetChip(onClick = onResetLook, label = stringResource(R.string.settings_look_reset))
-                    }
-                }
-            }
-        }
-    ) {
-        links()
-        ElementAppearanceSection(
-            appearance = look,
-            onAppearanceChange = { look = it },
-            styleGroupTitle = stringResource(R.string.settings_element_fill_label),
-            allowNone = allowNone
-        )
-        corner?.let { percent ->
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-                ExpandablePercentSlider(percent = percent, onSettled = { corner = it }, max = cornerMax)
-            }
-        }
-        extras()
-    }
-    }
-}
 
 /** The part in small on a neutral backdrop, drawn from the draft so every change shows at once. */
 @Composable

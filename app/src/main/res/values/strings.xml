@@ -569,7 +569,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_widget_arrow_arrow">Arrow</string>
     <string name="settings_widget_paging_opacity">Opacity</string>
     <string name="settings_widget_paging_opacity_info">Even at 0 you can still tap the buttons. You just can\'t see them.</string>
-    <string name="settings_widget_paging_hint">Weather: the tall buttons change the hours, the wide ones the days. Notes: the buttons are left of the plus.</string>
     <string name="welcome_skip">Skip</string>
     <string name="welcome_next">Next</string>
     <string name="welcome_done">Let\'s go</string>

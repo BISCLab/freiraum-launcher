@@ -569,7 +569,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_widget_arrow_arrow">Pfeil</string>
     <string name="settings_widget_paging_opacity">Deckkraft</string>
     <string name="settings_widget_paging_opacity_info">Auch bei 0 kannst du die Tasten noch antippen. Du siehst sie nur nicht.</string>
-    <string name="settings_widget_paging_hint">Wetter: Die hohen Tasten wechseln die Stunden, die breiten die Tage. Notizen: Die Tasten sind links neben dem Plus.</string>
     <string name="welcome_skip">Überspringen</string>
     <string name="welcome_next">Weiter</string>
     <string name="welcome_done">Los geht\'s</string>
