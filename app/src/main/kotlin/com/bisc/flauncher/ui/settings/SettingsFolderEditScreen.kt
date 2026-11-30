@@ -644,7 +644,9 @@ fun ColumnScope.IconPackPickerContent(
     val iconPacks by viewModel.iconPacks.collectAsState()
 
     var selectedPack by rememberSaveable { mutableStateOf<String?>(null) }
-    val pack = selectedPack ?: currentPack ?: iconPacks.firstOrNull()?.packageName
+    // A pack that was uninstalled meanwhile has nothing to show: then an installed one.
+    val installed = iconPacks.map { it.packageName }
+    val pack = selectedPack?.takeIf { it in installed } ?: currentPack?.takeIf { it in installed } ?: installed.firstOrNull()
     var query by rememberSaveable { mutableStateOf("") }
     var icons by remember(pack) { mutableStateOf<List<IconPackIcon>?>(null) }
     LaunchedEffect(pack) {
@@ -690,7 +692,10 @@ fun ColumnScope.IconPackPickerContent(
             }
         }
     } else {
-        Spacer(Modifier.height(8.dp))
+        // One pack: its name, so it is clear where the symbols come from.
+        iconPacks.singleOrNull()?.let { info ->
+            Text(info.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(vertical = 8.dp))
+        } ?: Spacer(Modifier.height(8.dp))
     }
 
     val resolved = icons

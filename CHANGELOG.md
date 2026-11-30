@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Symbol pickers: after an icon pack is uninstalled they show the installed one instead of finding nothing, also for folders, and name the pack when only one is installed
+
 - Picture from your wallpapers: three pictures to a row, together as wide as the page
 
 - Colors & corners: one card stack instead of three pages (colors of all parts, corners of all parts, menus). "Everything" gives every part one color and one corner at once, optionally folders with their own look too; then each part on its own with Color and Corners tabs, sorted by where it is, and the screen shows the part lit up where it lives

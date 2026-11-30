@@ -288,7 +288,10 @@ internal fun SurfaceLookSection(
 private fun SymbolPickerDialog(face: TileFace, onPick: (TileFace) -> Unit, onDismiss: () -> Unit, viewModel: SettingsViewModel) {
     val packs by viewModel.iconPacks.collectAsState()
     var fromPack by remember { mutableStateOf(face.packIcon != null) }
-    var pack by remember { mutableStateOf(face.packIcon?.first ?: packs.firstOrNull()?.packageName) }
+    var chosenPack by remember { mutableStateOf<String?>(null) }
+    // A pack that was uninstalled meanwhile has nothing to show: then an installed one.
+    val installed = packs.map { it.packageName }
+    val pack = chosenPack?.takeIf { it in installed } ?: face.packIcon?.first?.takeIf { it in installed } ?: installed.firstOrNull()
     var query by remember { mutableStateOf("") }
     var packIcons by remember(pack) { mutableStateOf<List<IconPackIcon>?>(null) }
     LaunchedEffect(pack, fromPack) { if (fromPack) packIcons = pack?.let { viewModel.availableIconPackIcons(it) } }
@@ -299,14 +302,15 @@ private fun SymbolPickerDialog(face: TileFace, onPick: (TileFace) -> Unit, onDis
         Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = !fromPack, onClick = { fromPack = false }, label = { Text(stringResource(R.string.tile_source_catalog)) })
-                FilterChip(selected = fromPack, onClick = { fromPack = true }, enabled = packs.isNotEmpty(), label = { Text(stringResource(R.string.tile_source_pack)) })
+                // With one pack installed, its own name.
+                FilterChip(selected = fromPack, onClick = { fromPack = true }, enabled = packs.isNotEmpty(), label = { Text(packs.singleOrNull()?.label ?: stringResource(R.string.tile_source_pack), maxLines = 1) })
             }
             if (packs.isEmpty()) {
                 Text(stringResource(R.string.tile_no_pack), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (fromPack && packs.size > 1) {
                 Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    packs.forEach { info -> FilterChip(selected = info.packageName == pack, onClick = { pack = info.packageName }, label = { Text(info.label) }) }
+                    packs.forEach { info -> FilterChip(selected = info.packageName == pack, onClick = { chosenPack = info.packageName }, label = { Text(info.label) }) }
                 }
             }
             OutlinedTextField(
