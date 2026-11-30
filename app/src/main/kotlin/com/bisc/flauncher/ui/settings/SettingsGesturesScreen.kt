@@ -89,11 +89,11 @@ fun SettingsGesturesScreen(navController: NavController, onBack: () -> Unit, sta
     }
     val pages by home.pages.collectAsState()
     val homeId = pages.find { it.isHome }?.id ?: -1L
-    fun locked(g: HomeGesture): TakenBy? = when {
-        g == HomeGesture.SWIPE_UP && homeDockRow?.enabled == true && homeDockRow?.dockVisibilityMode == DockVisibilityMode.MANUAL -> TakenBy.DOCK
-        g == HomeGesture.SWIPE_DOWN && homePanelRow?.enabled == true -> TakenBy.PANEL
-        else -> null
-    }
+    val without by home.pagesWithoutDockPanel.collectAsState()
+    // Taken by the Dock or Panel on every page, or only on the pages that have them.
+    fun claim(g: HomeGesture) = com.bisc.flauncher.ui.home.gestureClaim(g, homeDockRow, homePanelRow, pages.map { it.id }, without.first, without.second)
+    fun locked(g: HomeGesture): TakenBy? = claim(g)?.takeIf { it.everywhere }?.let { if (it.owner == com.bisc.flauncher.ui.home.GestureOwner.DOCK) TakenBy.DOCK else TakenBy.PANEL }
+    fun partly(g: HomeGesture): TakenBy? = claim(g)?.takeIf { !it.everywhere }?.let { if (it.owner == com.bisc.flauncher.ui.home.GestureOwner.DOCK) TakenBy.DOCK else TakenBy.PANEL }
     val takenSummary = mapOf(
         TakenBy.DOCK to stringResource(R.string.gesture_opens_dock),
         TakenBy.PANEL to stringResource(R.string.gesture_opens_panel)
@@ -129,6 +129,7 @@ fun SettingsGesturesScreen(navController: NavController, onBack: () -> Unit, sta
                     )
                 }
             } else {
+                partly(g)?.let { by -> PartIntro(stringResource(if (by == TakenBy.PANEL) R.string.gesture_partly_panel else R.string.gesture_partly_dock)) }
                 SettingsPreferenceGroup(title = stringResource(R.string.settings_gesture_action_title)) {
                     GestureActionType.entries.forEach { type ->
                         RadioPreference(gestureActionTypeLabel(type), type, field.value.type, onSelect = { pick(g, it) })
@@ -260,7 +261,7 @@ private fun GestureZone(gesture: HomeGesture, icon: androidx.compose.ui.graphics
 /** The gestures phone with every marker tappable, and the pickers that set what a gesture does.
  *  Shared by the gestures settings and the welcome tour. */
 @Composable
-internal fun EditableGesturePhone(viewModel: SettingsViewModel, widthFraction: Float = 0.92f) {
+internal fun EditableGesturePhone(viewModel: SettingsViewModel, widthFraction: Float = 0.92f, home: com.bisc.flauncher.ui.home.HomeViewModel = hiltViewModel()) {
     val gestureActions by viewModel.gestureActions.collectAsState()
     // Unfiltered - a gesture already bound to an app keeps showing its.
     val labeledApps by viewModel.labeledApps.collectAsState()
@@ -270,14 +271,14 @@ internal fun EditableGesturePhone(viewModel: SettingsViewModel, widthFraction: F
     val homePanelRow by viewModel.homePanelRow.collectAsState()
     // Mirrors the reservation HomeScreen's detectHomeGestures actually enforces - a gesture claimed
     // by the Dock/Panel can't also be rebound here, shown locked with a reason instead of hidden.
-    val lockedReason: @Composable (HomeGesture) -> String? = { gesture ->
-        when {
-            gesture == HomeGesture.SWIPE_UP && homeDockRow?.enabled == true && homeDockRow?.dockVisibilityMode == DockVisibilityMode.MANUAL ->
-                stringResource(R.string.settings_gesture_locked_by_dock)
-            gesture == HomeGesture.SWIPE_DOWN && homePanelRow?.enabled == true ->
-                stringResource(R.string.settings_gesture_locked_by_panel)
-            else -> null
-        }
+    val carousel by home.pages.collectAsState()
+    val without by home.pagesWithoutDockPanel.collectAsState()
+    val byDock = stringResource(R.string.settings_gesture_locked_by_dock)
+    val byPanel = stringResource(R.string.settings_gesture_locked_by_panel)
+    val lockedReason: (HomeGesture) -> String? = { gesture ->
+        com.bisc.flauncher.ui.home.gestureClaim(gesture, homeDockRow, homePanelRow, carousel.map { it.id }, without.first, without.second)
+            ?.takeIf { it.everywhere }
+            ?.let { if (it.owner == com.bisc.flauncher.ui.home.GestureOwner.DOCK) byDock else byPanel }
     }
     val shortcutAppPickerOpen by viewModel.shortcutAppPickerOpen.collectAsState()
     val shortcutPickerForApp by viewModel.shortcutPickerForApp.collectAsState()

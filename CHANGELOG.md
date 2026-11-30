@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Gestures: one rule everywhere for what the Dock and the Panel take. On pages without them, swipe up and swipe down do what you set, and the settings let you choose it
+
 - Settings: every save runs to the end even when the page closes right after Save, so no change is lost halfway (row order, folders, categories and all others)
 
 - Designs and "My look" keep everything: the Categories page's parts, the scroll bubble and the corners of menus, widget arrows and the keyboard strip are saved and restored too

@@ -491,14 +491,14 @@ fun HomeScreen(
                                     onDoubleTap = { ripple(RippleKind.DOUBLE_TAP); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.DOUBLE_TAP, context, openPageById, openSettingsFromGesture) },
                                     onTap = { ripple(RippleKind.TAP) },
                                     onSwipeUp = {
-                                        if (dockVisibilityMode == com.bisc.flauncher.data.model.DockVisibilityMode.MANUAL && homeDockRow?.enabled == true && currentPageId !in withoutDockPanel.first) {
+                                        if (gestureOwner(com.bisc.flauncher.data.model.HomeGesture.SWIPE_UP, homeDockRow, homePanelRow, currentPageId, withoutDockPanel.first, withoutDockPanel.second) == GestureOwner.DOCK) {
                                             dockExpanded = true
                                         } else {
                                             viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.SWIPE_UP, context, openPageById, openSettingsFromGesture)
                                         }
                                     },
                                     onSwipeDown = {
-                                        if (homePanelRow?.enabled == true && currentPageId !in withoutDockPanel.second) {
+                                        if (gestureOwner(com.bisc.flauncher.data.model.HomeGesture.SWIPE_DOWN, homeDockRow, homePanelRow, currentPageId, withoutDockPanel.first, withoutDockPanel.second) == GestureOwner.PANEL) {
                                             viewModel.openOverview()
                                         } else {
                                             viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.SWIPE_DOWN, context, openPageById, openSettingsFromGesture)

@@ -75,12 +75,15 @@ internal fun rememberTakenGestures(home: HomeViewModel): Map<HomeGesture, String
     val homeRows = rowsByPage[pages.find { it.isHome }?.id].orEmpty()
     val dock = homeRows.find { it.type == PageRowType.SEARCH_BAR }
     val panel = homeRows.find { it.type == PageRowType.PANEL }
+    val without by home.pagesWithoutDockPanel.collectAsState()
     val byDock = stringResource(R.string.settings_gesture_locked_by_dock)
     val byPanel = stringResource(R.string.settings_gesture_locked_by_panel)
-    return buildMap {
-        if (dock?.enabled == true && dock.dockVisibilityMode == DockVisibilityMode.MANUAL) put(HomeGesture.SWIPE_UP, byDock)
-        if (panel?.enabled == true) put(HomeGesture.SWIPE_DOWN, byPanel)
-    }
+    // Taken on every page: out of reach. Taken on some: still free on the others.
+    return HomeGesture.entries.mapNotNull { g ->
+        com.bisc.flauncher.ui.home.gestureClaim(g, dock, panel, pages.map { it.id }, without.first, without.second)
+            ?.takeIf { it.everywhere }
+            ?.let { g to if (it.owner == com.bisc.flauncher.ui.home.GestureOwner.DOCK) byDock else byPanel }
+    }.toMap()
 }
 
 @Composable

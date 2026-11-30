@@ -1293,4 +1293,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="looks_where_category_cards">Die Karten mit den Apps auf der Kategorien-Seite</string>
     <string name="looks_accent_borders">Ränder in Akzentfarbe</string>
     <string name="looks_accent_borders_summary">Jedes Teil bekommt einen Rand in deiner Akzentfarbe</string>
+    <string name="gesture_partly_dock">Auf Seiten mit Dock klappt diese Geste das Dock auf. Auf den anderen Seiten macht sie, was du hier wählst.</string>
+    <string name="gesture_partly_panel">Auf Seiten mit Panel öffnet diese Geste das Panel. Auf den anderen Seiten macht sie, was du hier wählst.</string>
 </resources>
