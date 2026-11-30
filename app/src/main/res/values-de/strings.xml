@@ -178,9 +178,7 @@
     <string name="settings_icon_pack_default">Standard</string>
 
     <string name="settings_section_default_launcher">Standard-Launcher</string>
-    <string name="settings_charging_label">Laden</string>
     <string name="settings_charging_animation">Ladeanimation</string>
-    <string name="settings_charging_color">Blasenfarbe</string>
     <string name="settings_charging_animation_summary">Beim Laden steigen Blasen über den Startbildschirm.</string>
     <string name="settings_section_permissions">Berechtigungen &amp; System</string>
     <string name="settings_permissions_launcher_group">Launcher</string>
@@ -381,8 +379,6 @@
     <string name="settings_backup_import_invalid">Keine Freiraum-Sicherung</string>
     <string name="settings_backup_import_too_new">Sicherung stammt aus einer neueren Freiraum-Version</string>
     <string name="settings_backup_import_failed">Datei konnte nicht gelesen werden</string>
-    <string name="settings_statusbar_hide_all">Überall ausblenden</string>
-    <string name="settings_statusbar_hide_all_summary">Die Statusleiste verschwindet überall: auf allen Seiten, in der App-Liste, der Textsuche und in Ordnern. Danach kannst du sie für einzelne Bildschirme wieder anmachen. Wischst du vom oberen Rand, siehst du sie kurz.</string>
     <string name="settings_statusbar_confirm_hide_message">Die Statusleiste verschwindet dann überall auf einmal, egal wie sie gerade eingestellt ist.</string>
     <string name="settings_corner_radius_value">%1$d%%</string>
     <string name="settings_statusbar_hide_page">Statusleiste ausblenden</string>
@@ -618,7 +614,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="designs_effect_once">Einmal beim Erscheinen</string>
     <string name="designs_effect_slow">Langsam umlaufend</string>
     <string name="designs_effect_slow_summary">Sieht toll aus, braucht aber etwas mehr Akku</string>
-    <string name="settings_motion_all">Animationen</string>
     <string name="designs_remove_title">%1$s löschen?</string>
     <string name="designs_remove_text">Das Design wird aus Freiraum gelöscht. Du kannst es jederzeit wieder hinzufügen.</string>
     <string name="designs_remove_active_text">Du nutzt dieses Design gerade. Freiraum holt erst dein eigenes Aussehen zurück und löscht dann das Design.</string>
@@ -1329,4 +1324,9 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="anim_switch">Animation</string>
     <string name="anim_needs_all">Erst „Alle Animationen“ anmachen</string>
     <string name="anim_charging_color">Farbe</string>
+    <string name="statusbar_show_all">Überall zeigen</string>
+    <string name="statusbar_hide_all">Überall ausblenden</string>
+    <string name="statusbar_shown">Sichtbar</string>
+    <string name="statusbar_hidden">Ausgeblendet</string>
+    <string name="statusbar_hint">Tipp auf einen Bildschirm, um die Statusleiste dort zu zeigen oder auszublenden. Ohne Statusleiste bleibt oben der Platz für die Kamera frei. Benachrichtigungen holst du wie immer von oben.</string>
 </resources>
