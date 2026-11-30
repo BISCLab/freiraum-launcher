@@ -1,10 +1,10 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,10 +35,20 @@ internal fun PackPicturePicker(onPick: (File) -> Unit, onDismiss: () -> Unit, vi
                 .distinct()
             if (pictures.isEmpty()) return@forEach
             SettingsGroupLabel(pack.displayName(german))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                pictures.forEach { file ->
-                    Box(modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { onPick(file); onDismiss() }) {
-                        PackThumb(file, 140.dp)
+            // Three to a row, together exactly as wide as the page.
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val gap = 10.dp
+                val columns = 3
+                val width = (maxWidth - gap * (columns - 1)) / columns
+                androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                    pictures.chunked(columns).forEach { row ->
+                        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            row.forEach { file ->
+                                Box(modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { onPick(file); onDismiss() }) {
+                                    PackThumb(file, width)
+                                }
+                            }
+                        }
                     }
                 }
             }
