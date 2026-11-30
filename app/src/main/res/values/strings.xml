@@ -1310,4 +1310,23 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
         <item quantity="one">%d part still has its own colors</item>
         <item quantity="other">%d parts still have their own colors</item>
     </plurals>
+    <string name="anim_section_open">When opening</string>
+    <string name="anim_section_swipe">When swiping</string>
+    <string name="anim_section_feedback">Feedback</string>
+    <string name="anim_section_settings">In the settings</string>
+    <string name="anim_app">Opening apps</string>
+    <string name="anim_overlay">Opening lists and search</string>
+    <string name="anim_folder">Opening folders</string>
+    <string name="anim_pages">Swiping pages</string>
+    <string name="anim_back">Back gesture</string>
+    <string name="anim_ripples">Ripples</string>
+    <string name="anim_settings">Moving through settings</string>
+    <string name="anim_logo">Logo</string>
+    <string name="anim_all">All animations</string>
+    <string name="anim_all_summary">Off means: everything changes at once, without movement. The charging animation is set on its own.</string>
+    <string name="anim_on">On</string>
+    <string name="anim_off">Off</string>
+    <string name="anim_switch">Animation</string>
+    <string name="anim_needs_all">Turn on \"All animations\" first</string>
+    <string name="anim_charging_color">Color</string>
 </resources>

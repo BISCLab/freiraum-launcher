@@ -1310,4 +1310,23 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
         <item quantity="one">%d Teil hat noch eigene Farben</item>
         <item quantity="other">%d Teile haben noch eigene Farben</item>
     </plurals>
+    <string name="anim_section_open">Beim Öffnen</string>
+    <string name="anim_section_swipe">Beim Wischen</string>
+    <string name="anim_section_feedback">Rückmeldung</string>
+    <string name="anim_section_settings">In den Einstellungen</string>
+    <string name="anim_app">Apps öffnen</string>
+    <string name="anim_overlay">Listen und Suche öffnen</string>
+    <string name="anim_folder">Ordner öffnen</string>
+    <string name="anim_pages">Seiten wischen</string>
+    <string name="anim_back">Zurück-Geste</string>
+    <string name="anim_ripples">Wellen</string>
+    <string name="anim_settings">Einstellungen blättern</string>
+    <string name="anim_logo">Logo</string>
+    <string name="anim_all">Alle Animationen</string>
+    <string name="anim_all_summary">Aus heißt: alles wechselt sofort, ohne Bewegung. Die Ladeanimation stellst du einzeln ein.</string>
+    <string name="anim_on">An</string>
+    <string name="anim_off">Aus</string>
+    <string name="anim_switch">Animation</string>
+    <string name="anim_needs_all">Erst „Alle Animationen“ anmachen</string>
+    <string name="anim_charging_color">Farbe</string>
 </resources>
