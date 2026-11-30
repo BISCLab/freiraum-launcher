@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Background for all pages: shows the background on a small phone on top and waits for Save, like every other settings page
+
 - Widgets in folders: the editor shows the widget live on top and sorts its options into Size, Look and Widget tabs, like widgets on pages
 
 - Welcome tour: the gestures step shows the hand doing the gesture you tap, above a list of all seven; the corners step asks only for one shape for everything and points to Colors & corners for single parts
