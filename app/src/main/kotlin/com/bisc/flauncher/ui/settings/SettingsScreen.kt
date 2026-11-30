@@ -2,6 +2,7 @@ package com.bisc.flauncher.ui.settings
 
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithContent
+import com.bisc.flauncher.ui.marqueeWhenCut
 import com.bisc.flauncher.ui.accessibleOutline
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.GridView
@@ -457,7 +458,15 @@ fun SettingsPreference(
         ) {
             leading?.invoke()
             Column(modifier = Modifier.padding(start = if (leading != null) 16.dp else 0.dp).weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontFamily = titleFontFamily ?: MaterialTheme.typography.titleMedium.fontFamily))
+                // One line: a title too long for it runs through now and then instead of breaking a word.
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = titleFontFamily ?: MaterialTheme.typography.titleMedium.fontFamily),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
+                    modifier = Modifier.marqueeWhenCut()
+                )
                 if (summary != null) {
                     Text(
                         summary,

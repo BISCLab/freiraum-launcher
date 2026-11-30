@@ -921,7 +921,7 @@ internal fun StackAddRow(label: String, onClick: () -> Unit, blockedBy: String? 
             Icon(Icons.Filled.Add, contentDescription = null, tint = color)
         }
         Column {
-            Text(label, style = MaterialTheme.typography.titleMedium, color = color)
+            Text(label, style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut())
             if (blockedBy != null) Text(blockedBy, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Settings: titles of rows stay on one line and run through now and then when too long, instead of breaking a word (e.g. "Border color" next to its buttons)
+
 - Background for all pages: no big preview on top any more; Picture and Color sit side by side in the middle, and Picture offers your wallpapers or your gallery instead of opening the gallery at once
 
 ## 0.37.0
