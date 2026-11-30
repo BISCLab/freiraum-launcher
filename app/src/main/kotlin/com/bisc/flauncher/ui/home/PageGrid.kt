@@ -30,3 +30,22 @@ data class PageGrid(val unitCount: Int, val unit: Dp) {
         }
     }
 }
+
+/** Whether Home's [dock] is on page [pageId]. */
+fun dockOnPage(dock: PageRow?, pageId: Long, pagesWithoutDock: Set<Long>): Boolean = dock?.enabled == true && pageId !in pagesWithoutDock
+
+/** What a page shows in the Dock's place: its [standIn] where the Dock is not on it, else nothing. */
+fun standInOnPage(dock: PageRow?, dockOn: Boolean, standIn: com.bisc.flauncher.data.model.DockStandIn?): com.bisc.flauncher.data.model.DockStandIn =
+    if (dock != null && !dockOn) standIn ?: com.bisc.flauncher.data.model.DockStandIn.NONE else com.bisc.flauncher.data.model.DockStandIn.NONE
+
+/** Whether a page keeps the Dock's room: the Dock is on it, or something stands in for it. The one
+ *  rule for counting rows (PageContentRepository), drawing them (home screen, replica) and sizing
+ *  widgets. */
+fun keepsDockRoom(dock: PageRow?, dockOn: Boolean, standIn: com.bisc.flauncher.data.model.DockStandIn?): Boolean =
+    dock != null && (dockOn || standInOnPage(dock, dockOn, standIn) != com.bisc.flauncher.data.model.DockStandIn.NONE)
+
+/** The rows of a page in [viewport]: as many as fit with the Dock, stretched to fill; where the Dock's
+ *  room is free they grow with their gaps into it instead. */
+fun pageRowLayout(viewport: Dp, count: Int, dock: PageRow?, keepsRoom: Boolean): RowLayout =
+    if (dock == null || keepsRoom) RowLayout(PageRowDimens.stretchedUnit(viewport, count), PageRowDimens.rowSpacing)
+    else PageRowDimens.grownLayout(viewport, count)

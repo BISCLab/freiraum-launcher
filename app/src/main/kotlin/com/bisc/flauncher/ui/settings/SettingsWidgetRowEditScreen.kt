@@ -68,8 +68,7 @@ internal fun rememberWidgetLimits(pageId: Long, row: PageRow, viewModel: HomeVie
     val withoutDockPanel by viewModel.pagesWithoutDockPanel.collectAsState()
     val standIns by viewModel.pageDockStandIns.collectAsState()
     // The Dock's room is kept by the Dock or by something in its place.
-    val keepsRoom = (homeDock?.enabled == true && pageId !in withoutDockPanel.first) ||
-        (standIns[pageId] ?: com.bisc.flauncher.data.model.DockStandIn.NONE) != com.bisc.flauncher.data.model.DockStandIn.NONE
+    val keepsRoom = com.bisc.flauncher.ui.home.keepsDockRoom(homeDock, com.bisc.flauncher.ui.home.dockOnPage(homeDock, pageId, withoutDockPanel.first), standIns[pageId])
     val rowUnitCounts by viewModel.rowUnitCounts.collectAsState()
     val unitCount = rowUnitCounts[pageId] ?: 0
     val hidesStatusBar by remember(pageId) { viewModel.pageHideStatusBar(pageId) }.collectAsState(initial = true)

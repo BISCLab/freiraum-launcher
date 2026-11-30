@@ -407,9 +407,10 @@ class PageContentRepository @Inject constructor(
             topInset = (topInsetPx / density).dp,
             navigationBar = (insets.navigationBottom / density).dp,
             dock = dock,
-            keepsRoom = dock != null && (
-                (dock.enabled && pageId !in settingsRepository.pagesWithoutDock.first()) ||
-                    (settingsRepository.pageDockStandIns.first()[pageId] ?: com.bisc.flauncher.data.model.DockStandIn.NONE) != com.bisc.flauncher.data.model.DockStandIn.NONE
+            keepsRoom = com.bisc.flauncher.ui.home.keepsDockRoom(
+                dock,
+                com.bisc.flauncher.ui.home.dockOnPage(dock, pageId, settingsRepository.pagesWithoutDock.first()),
+                settingsRepository.pageDockStandIns.first()[pageId]
             )
         )
     }

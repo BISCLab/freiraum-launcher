@@ -470,14 +470,13 @@ private fun HomeReplica(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             BackgroundFill(background, Modifier.fillMaxSize())
             val top = replicaTopInset(page.hideStatus.value) + 16.dp
-            val inPlace = if (dock != null && !dockHere) standIn else DockStandIn.NONE
-            val keepsRoom = dockHere || inPlace != DockStandIn.NONE
+            val inPlace = com.bisc.flauncher.ui.home.standInOnPage(dock, dockHere, standIn)
+            val keepsRoom = com.bisc.flauncher.ui.home.keepsDockRoom(dock, dockHere, standIn)
             val reserve = dock?.takeIf { keepsRoom }?.let { DockDimens.height(it) + PageRowDimens.rowSpacing + navBottom } ?: (navBottom + 16.dp)
             // The same layout as the page: where the Dock's room is free, the rows grow into it (see PageGrid).
             val viewport = maxHeight - top - reserve
             val count = unitCounts[pageId] ?: 0
-            val layout = if (keepsRoom || dock == null) com.bisc.flauncher.ui.home.RowLayout(PageRowDimens.stretchedUnit(viewport, count), PageRowDimens.rowSpacing)
-                else PageRowDimens.grownLayout(viewport, count)
+            val layout = com.bisc.flauncher.ui.home.pageRowLayout(viewport, count, dock, keepsRoom)
             // As on the home screen, the open Panel hides the page's rows.
             if (panel == null) CompositionLocalProvider(LocalRowUnitHeight provides layout.unit, com.bisc.flauncher.ui.home.LocalRowSpacing provides layout.spacing) {
                 com.bisc.flauncher.ui.home.PageRowsColumn(

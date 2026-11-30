@@ -542,10 +542,10 @@ fun HomeScreen(
         }
 
         // What stands in for the Dock is drawn over the page like the Dock, never under a page's widget.
-        if (homeDockRow != null && !(homeDockRow.enabled && currentPageId !in withoutDockPanel.first) && !(folderOpen && folderHideDock)) {
+        if (homeDockRow != null && !dockOnPage(homeDockRow, currentPageId, withoutDockPanel.first) && !(folderOpen && folderHideDock)) {
             HomeDockStandInLayer(viewModel, homeDockRow, currentPageId, { pageContentAlpha })
         }
-        if (homeDockRow != null && homeDockRow.enabled && currentPageId !in withoutDockPanel.first && !(folderOpen && folderHideDock)) {
+        if (homeDockRow != null && dockOnPage(homeDockRow, currentPageId, withoutDockPanel.first) && !(folderOpen && folderHideDock)) {
             HomeDockLayer(viewModel, homeDockRow, dockExpanded, dockCanCollapse, { dockExpanded = false }, onOpenPageLink, onActionButtonClick, iconSizeScale)
         }
 
@@ -1497,11 +1497,9 @@ private fun HomePageContent(
     // Home's Dock floats over every page, flush to the screen's bottom edge: content
     // reserves its exact height (1 or 2 rows, captions) plus the nav bar inset, and
     // keeps the same gap above it as between its own rows.
-    val shownDock = homeDockRow?.takeIf { it.enabled && !pageWithoutDock }
+    val dockOn = homeDockRow?.enabled == true && !pageWithoutDock
     // Without the Dock, a search field or an empty row can keep its room; the rows then stay as with the Dock.
-    val standIn = if (shownDock == null && homeDockRow != null) standIns[page.id] ?: com.bisc.flauncher.data.model.DockStandIn.NONE
-        else com.bisc.flauncher.data.model.DockStandIn.NONE
-    val keptDock = shownDock ?: homeDockRow?.takeIf { standIn != com.bisc.flauncher.data.model.DockStandIn.NONE }
+    val keptDock = homeDockRow?.takeIf { keepsDockRoom(it, dockOn, standIns[page.id]) }
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val reservedForDock = keptDock?.let { DockDimens.height(it) + PageRowDimens.rowSpacing }?.plus(navigationBar)
     // Starts from the last known config, so a page re-entering composition while swiping
@@ -1551,8 +1549,7 @@ private fun HomePageContent(
         if (twoColumns) RowLayout(PageRowDimens.twoColumnUnit(viewport, rowUnitCounts[page.id] ?: 0), PageRowDimens.rowSpacing)
         // Without the Dock (and nothing in its place) the rows grow with their gaps to fill its room;
         // the same rule as PageGrid, which counts the page's rows.
-        else if (keptDock != null || homeDockRow == null) RowLayout(PageRowDimens.stretchedUnit(viewport, rowUnitCounts[page.id] ?: 0), PageRowDimens.rowSpacing)
-        else PageRowDimens.grownLayout(viewport, rowUnitCounts[page.id] ?: 0)
+        else pageRowLayout(viewport, rowUnitCounts[page.id] ?: 0, homeDockRow, keptDock != null)
     }
     CompositionLocalProvider(
         LocalSurfaceIsDark provides pageSurfaceIsDark,
@@ -1705,7 +1702,7 @@ private fun androidx.compose.foundation.layout.BoxScope.HomeDockStandInLayer(
     pageContentAlpha: () -> Float
 ) {
     val standIns by viewModel.pageDockStandIns.collectAsState()
-    val standIn = standIns[pageId] ?: com.bisc.flauncher.data.model.DockStandIn.NONE
+    val standIn = standInOnPage(dock, dockOn = false, standIn = standIns[pageId])
     if (standIn == com.bisc.flauncher.data.model.DockStandIn.NONE) return
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     DockStandInBar(
