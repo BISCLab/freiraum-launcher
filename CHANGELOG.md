@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Long-press menus show the border set under Colors & corners (it was left out), and widget arrows keep their own border under a 3D design
+
 - App list and Categories page replicas: on a page that hides the status bar they keep the camera's room at the top like the real page
 
 - Gestures: one rule everywhere for what the Dock and the Panel take. On pages without them, swipe up and swipe down do what you set, and the settings let you choose it

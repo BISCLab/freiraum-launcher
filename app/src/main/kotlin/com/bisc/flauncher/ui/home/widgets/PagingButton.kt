@@ -51,7 +51,7 @@ fun PagingButton(
         modifier = modifier
             .size(width, height)
             .alpha(style.alphaPercent.coerceIn(0, 100) / 100f * if (enabled) 1f else 0.35f)
-            .then(Modifier.designGlow(shape, "buttons"))
+            .then(Modifier.designGlow(shape, "buttons", ownEdge = own?.borderEnabled == true))
             .clip(shape)
             .then(
                 if (colors != null) Modifier.background(colors.background, alpha = colors.backgroundAlpha)

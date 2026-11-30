@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home
 
+import androidx.compose.foundation.border
 import androidx.compose.ui.draw.alpha
 import android.os.Build
 import android.view.WindowManager
@@ -81,6 +82,8 @@ fun PieceMenu(expanded: Boolean, onDismissRequest: () -> Unit, content: @Composa
     )
     if (!expanded) return
     val menuShape = com.bisc.flauncher.ui.theme.PartCornerShape(LocalMenuCornerPercent.current)
+    // The menu's own border, as set under Colors & corners.
+    val menuColors = LocalMenuAppearance.current?.let { resolveElementColors(it) }
 
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -112,10 +115,11 @@ fun PieceMenu(expanded: Boolean, onDismissRequest: () -> Unit, content: @Composa
                             scaleX = scale
                             scaleY = scale
                         }
-                        .designGlow(menuShape, "menus")
+                        .designGlow(menuShape, "menus", ownEdge = menuColors?.showBorder == true)
                         .width(IntrinsicSize.Max)
                         .widthIn(min = 220.dp)
-                        .clip(menuShape),
+                        .clip(menuShape)
+                        .then(if (menuColors?.showBorder == true) Modifier.border(menuColors.borderWidth, menuColors.borderColor, menuShape) else Modifier),
                     verticalArrangement = Arrangement.spacedBy(PIECE_MENU_GAP),
                     content = content
                 )
