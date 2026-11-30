@@ -82,7 +82,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun importBackup(uri: android.net.Uri, password: CharArray?, onResult: (com.bisc.flauncher.data.backup.BackupManager.ImportResult) -> Unit) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val result = backupManager.stageImport(uri, password)
             password?.fill(' ')
             onResult(result)
@@ -120,17 +120,17 @@ class SettingsViewModel @Inject constructor(
         repository.appListRailAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setAppListRailAppearance(appearance: ElementAppearance) {
-        viewModelScope.launch { repository.setAppListRailAppearance(appearance) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListRailAppearance(appearance) }
     }
 
     fun resetAppListRailAppearance() {
-        viewModelScope.launch { repository.resetAppListRailAppearance() }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.resetAppListRailAppearance() }
     }
 
     fun pageHideStatusBar(pageId: Long): Flow<Boolean> = repository.pageHideStatusBar(pageId)
 
     fun setPageHideStatusBar(pageId: Long, hide: Boolean) {
-        viewModelScope.launch { repository.setPageHideStatusBar(pageId, hide) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setPageHideStatusBar(pageId, hide) }
     }
 
     // Includes every page (not just the filtered `pages` above, which excludes the app overview
@@ -144,7 +144,7 @@ class SettingsViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setStatusBarHiddenEverywhere(hidden: Boolean) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val pageIds = pageContentRepository.allPages.first().map { it.id }
             repository.setStatusBarHiddenEverywhere(pageIds, hidden)
         }
@@ -154,21 +154,21 @@ class SettingsViewModel @Inject constructor(
         repository.folderHideStatusBar.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setFolderHideStatusBar(hide: Boolean) {
-        viewModelScope.launch { repository.setFolderHideStatusBar(hide) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setFolderHideStatusBar(hide) }
     }
 
     val folderHideDock: StateFlow<Boolean> =
         repository.folderHideDock.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setFolderHideDock(hide: Boolean) {
-        viewModelScope.launch { repository.setFolderHideDock(hide) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setFolderHideDock(hide) }
     }
 
     val folderShowLabels: StateFlow<Boolean> =
         repository.folderShowLabels.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setFolderShowLabels(show: Boolean) {
-        viewModelScope.launch { repository.setFolderShowLabels(show) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setFolderShowLabels(show) }
     }
 
     val accentColor: StateFlow<Int> =
@@ -178,14 +178,14 @@ class SettingsViewModel @Inject constructor(
         repository.folderCornerPercent.stateIn(viewModelScope, SharingStarted.Eagerly, 100)
 
     fun setFolderCornerPercent(percent: Int) {
-        viewModelScope.launch { repository.setFolderCornerPercent(percent) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setFolderCornerPercent(percent) }
     }
 
     val folderCardAppearance: StateFlow<ElementAppearance> =
         repository.folderCardAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, ElementAppearance(borderEnabled = true))
 
     fun moveFolderItemToSlot(item: com.bisc.flauncher.data.model.FolderItem, slot: Int) {
-        viewModelScope.launch { folderRepository.moveToSlot(item, slot) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.moveToSlot(item, slot) }
     }
 
     fun reserveFolderSlot(folderId: Long, slot: Int?) = folderRepository.reserveSlot(folderId, slot)
@@ -200,12 +200,12 @@ class SettingsViewModel @Inject constructor(
         websiteRepository.websites.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     fun createFolder(name: String) {
-        viewModelScope.launch { folderRepository.createFolder(name) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.createFolder(name) }
     }
 
     /** Names a new, empty-or-not folder in one step, matching the home screen's own folder creator. */
     fun createFolderWithApps(name: String, apps: List<AppInfo>, onCreated: (Long) -> Unit = {}) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val folderId = folderRepository.createFolder(name)
             apps.forEach { folderRepository.addItemToFolder(folderId, com.bisc.flauncher.data.model.GridItemType.APP, it.componentName.flattenToString()) }
             onCreated(folderId)
@@ -215,15 +215,15 @@ class SettingsViewModel @Inject constructor(
     // ---- Folder contents: apps, sub-folders, shortcuts, places, websites ----
 
     fun addAppToFolder(folderId: Long, app: AppInfo) {
-        viewModelScope.launch { folderRepository.addItemToFolder(folderId, com.bisc.flauncher.data.model.GridItemType.APP, app.componentName.flattenToString()) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addItemToFolder(folderId, com.bisc.flauncher.data.model.GridItemType.APP, app.componentName.flattenToString()) }
     }
 
     fun addExistingFolderToFolder(folderId: Long, childFolderId: Long) {
-        viewModelScope.launch { folderRepository.addItemToFolder(folderId, com.bisc.flauncher.data.model.GridItemType.FOLDER, childFolderId.toString()) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addItemToFolder(folderId, com.bisc.flauncher.data.model.GridItemType.FOLDER, childFolderId.toString()) }
     }
 
     fun createFolderInFolder(folderId: Long, name: String) {
-        viewModelScope.launch { folderRepository.addNestedFolder(folderId, name) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addNestedFolder(folderId, name) }
     }
 
     private val _folderShortcutPickerFolderId = MutableStateFlow<Long?>(null)
@@ -235,7 +235,7 @@ class SettingsViewModel @Inject constructor(
 
     fun addShortcutToFolder(info: ShortcutInfo) {
         val folderId = _folderShortcutPickerFolderId.value ?: return
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val id = shortcutRepository.pin(info)
             folderRepository.addShortcutToFolder(folderId, info.`package`, info.id, (info.shortLabel ?: info.longLabel ?: info.id).toString())
             dismissShortcutPicker()
@@ -244,30 +244,30 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun addMapTargetToFolder(folderId: Long, targetId: Long) {
-        viewModelScope.launch { folderRepository.addMapTargetToFolder(folderId, targetId) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addMapTargetToFolder(folderId, targetId) }
     }
 
     fun addWidgetToFolder(folderId: Long, kind: String, spanY: Int) {
-        viewModelScope.launch { folderRepository.addWidgetToFolder(folderId, kind, spanY) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addWidgetToFolder(folderId, kind, spanY) }
     }
 
     fun addNewMapTargetToFolder(folderId: Long, label: String, lat: Double, lon: Double, address: String = "") {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val targetId = mapsRepository.add(label, lat, lon, address)
             folderRepository.addMapTargetToFolder(folderId, targetId)
         }
     }
 
     fun addCategoryToFolder(folderId: Long, categoryId: Long) {
-        viewModelScope.launch { folderRepository.addItemToFolder(folderId, com.bisc.flauncher.data.model.GridItemType.CATEGORY, categoryId.toString()) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addItemToFolder(folderId, com.bisc.flauncher.data.model.GridItemType.CATEGORY, categoryId.toString()) }
     }
 
     fun addWebsiteToFolder(folderId: Long, websiteId: Long) {
-        viewModelScope.launch { folderRepository.addWebsiteToFolder(folderId, websiteId) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addWebsiteToFolder(folderId, websiteId) }
     }
 
     fun addNewWebsiteToFolder(folderId: Long, label: String, url: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val websiteId = websiteRepository.add(label, url)
             folderRepository.addWebsiteToFolder(folderId, websiteId)
         }
@@ -276,54 +276,54 @@ class SettingsViewModel @Inject constructor(
     // Standalone Elements management (Settings -> Elements -> Addresses/Links) - independent of
     // any particular row/folder placement, unlike the *ToFolder methods above.
     fun addMapTarget(label: String, lat: Double, lon: Double, address: String = "") {
-        viewModelScope.launch { mapsRepository.add(label, lat, lon, address) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { mapsRepository.add(label, lat, lon, address) }
     }
 
     fun updateMapTarget(target: com.bisc.flauncher.data.model.SavedMapTarget) {
-        viewModelScope.launch { mapsRepository.update(target) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { mapsRepository.update(target) }
     }
 
     fun removeMapTarget(target: com.bisc.flauncher.data.model.SavedMapTarget) {
-        viewModelScope.launch { mapsRepository.remove(target); categoryRepository.forget(com.bisc.flauncher.data.model.GridItemType.MAP_TARGET, target.id.toString()) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { mapsRepository.remove(target); categoryRepository.forget(com.bisc.flauncher.data.model.GridItemType.MAP_TARGET, target.id.toString()) }
     }
 
     fun addWebsite(label: String, url: String) {
-        viewModelScope.launch { websiteRepository.add(label, url) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { websiteRepository.add(label, url) }
     }
 
     fun updateWebsite(website: com.bisc.flauncher.data.model.PinnedWebsite) {
-        viewModelScope.launch { websiteRepository.update(website) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { websiteRepository.update(website) }
     }
 
     fun removeWebsite(website: com.bisc.flauncher.data.model.PinnedWebsite) {
-        viewModelScope.launch { websiteRepository.remove(website); categoryRepository.forget(com.bisc.flauncher.data.model.GridItemType.WEBSITE, website.id.toString()) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { websiteRepository.remove(website); categoryRepository.forget(com.bisc.flauncher.data.model.GridItemType.WEBSITE, website.id.toString()) }
     }
 
     val actionButtons: StateFlow<List<com.bisc.flauncher.data.model.ActionButton>> =
         actionButtonRepository.actionButtons.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     fun addActionButton(label: String, onCreated: (Long) -> Unit) {
-        viewModelScope.launch { onCreated(actionButtonRepository.add(com.bisc.flauncher.data.model.ActionButton(label = label))) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { onCreated(actionButtonRepository.add(com.bisc.flauncher.data.model.ActionButton(label = label))) }
     }
 
     fun updateActionButton(button: com.bisc.flauncher.data.model.ActionButton) {
-        viewModelScope.launch { actionButtonRepository.update(button) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { actionButtonRepository.update(button) }
     }
 
     fun removeActionButton(button: com.bisc.flauncher.data.model.ActionButton) {
-        viewModelScope.launch { actionButtonRepository.remove(button) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { actionButtonRepository.remove(button) }
     }
 
     fun setFolderItemSpan(item: com.bisc.flauncher.data.model.FolderItem, spanY: Int) {
-        viewModelScope.launch { folderRepository.setFolderItemSpan(item, spanY) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.setFolderItemSpan(item, spanY) }
     }
 
     fun updateFolderItem(item: com.bisc.flauncher.data.model.FolderItem) {
-        viewModelScope.launch { folderRepository.updateFolderItem(item) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.updateFolderItem(item) }
     }
 
     fun removeFolderItem(item: com.bisc.flauncher.data.model.FolderItem) {
-        viewModelScope.launch { folderRepository.removeFolderItem(item) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.removeFolderItem(item) }
     }
 
     /** A folder's own corners when opened; null = like all folders. */
@@ -341,31 +341,31 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun deleteFolder(folder: com.bisc.flauncher.data.model.Folder) {
-        viewModelScope.launch { folderRepository.deleteFolder(folder) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.deleteFolder(folder) }
     }
 
     fun setFolderAppearanceOverrideEnabled(folderId: Long, enabled: Boolean) {
-        viewModelScope.launch { folderRepository.setFolderAppearanceOverrideEnabledById(folderId, enabled) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.setFolderAppearanceOverrideEnabledById(folderId, enabled) }
     }
 
     fun setFolderAppearance(folderId: Long, appearance: ElementAppearance) {
-        viewModelScope.launch { folderRepository.setFolderAppearanceById(folderId, appearance) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.setFolderAppearanceById(folderId, appearance) }
     }
 
     fun setFolderBorderOverrideEnabled(folderId: Long, enabled: Boolean) {
-        viewModelScope.launch { folderRepository.setFolderBorderOverrideEnabledById(folderId, enabled) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.setFolderBorderOverrideEnabledById(folderId, enabled) }
     }
 
     fun setFolderBorderAppearance(folderId: Long, appearance: ElementAppearance) {
-        viewModelScope.launch { folderRepository.setFolderBorderAppearanceById(folderId, appearance) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.setFolderBorderAppearanceById(folderId, appearance) }
     }
 
     fun setFolderRowColumns(folderId: Long, rows: List<Int>) {
-        viewModelScope.launch { folderRepository.setFolderRowColumnsById(folderId, rows) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.setFolderRowColumnsById(folderId, rows) }
     }
 
     fun setFolderItemsShowLabels(folderId: Long, show: Boolean) {
-        viewModelScope.launch { folderRepository.setFolderShowLabelsById(folderId, show) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.setFolderShowLabelsById(folderId, show) }
     }
 
     val iconLoader: com.bisc.flauncher.util.AppIconLoader get() = appIconLoader
@@ -386,21 +386,21 @@ class SettingsViewModel @Inject constructor(
         repository.searchKeyboardNoLearning.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setSearchKeyboardNoLearning(on: Boolean) {
-        viewModelScope.launch { repository.setSearchKeyboardNoLearning(on) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchKeyboardNoLearning(on) }
     }
 
     val showNotificationDots: StateFlow<Boolean> =
         repository.showNotificationDots.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     fun setShowNotificationDots(show: Boolean) {
-        viewModelScope.launch { repository.setShowNotificationDots(show) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setShowNotificationDots(show) }
     }
 
     val showSettingsTips: StateFlow<Boolean> =
         repository.showSettingsTips.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setShowSettingsTips(show: Boolean) {
-        viewModelScope.launch { repository.setShowSettingsTips(show) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setShowSettingsTips(show) }
     }
 
     val themedIcons: StateFlow<Boolean> =
@@ -410,46 +410,46 @@ class SettingsViewModel @Inject constructor(
         repository.iconStyle.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.settings.IconStyle())
 
     fun setIconStyle(style: com.bisc.flauncher.data.settings.IconStyle) {
-        viewModelScope.launch { repository.setIconStyle(style) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setIconStyle(style) }
     }
 
     fun setThemedIcons(on: Boolean) {
-        viewModelScope.launch { repository.setThemedIcons(on) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setThemedIcons(on) }
     }
 
     val settingsLocked: StateFlow<Boolean> =
         repository.settingsLocked.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setSettingsLocked(on: Boolean) {
-        viewModelScope.launch { repository.setSettingsLocked(on) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSettingsLocked(on) }
     }
 
     val accessibilityMode: StateFlow<Boolean> =
         repository.accessibilityMode.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setAccessibilityMode(on: Boolean) {
-        viewModelScope.launch { repository.setAccessibilityMode(on) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAccessibilityMode(on) }
     }
 
     val widgetPaging: StateFlow<com.bisc.flauncher.data.model.WidgetPaging> =
         repository.widgetPaging.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.WidgetPaging())
 
     fun setWidgetPaging(paging: com.bisc.flauncher.data.model.WidgetPaging) {
-        viewModelScope.launch { repository.setWidgetPaging(paging) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setWidgetPaging(paging) }
     }
 
     val motionLevel: StateFlow<com.bisc.flauncher.ui.MotionLevel> =
         repository.motionLevel.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.ui.MotionLevel.FULL)
 
     fun setMotionLevel(level: com.bisc.flauncher.ui.MotionLevel) {
-        viewModelScope.launch { repository.setMotionLevel(level) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setMotionLevel(level) }
     }
 
     val motionPrefs: StateFlow<com.bisc.flauncher.ui.MotionPrefs> =
         repository.motionPrefs.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.ui.MotionPrefs())
 
     fun setMotionPrefs(prefs: com.bisc.flauncher.ui.MotionPrefs) {
-        viewModelScope.launch { repository.setMotionPrefs(prefs) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setMotionPrefs(prefs) }
     }
 
     val designEffects: StateFlow<com.bisc.flauncher.data.design.DesignEffects?> =
@@ -459,25 +459,25 @@ class SettingsViewModel @Inject constructor(
 
     val searchCategoryRailLeft: StateFlow<Boolean> =
         repository.searchCategoryRailLeft.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    fun setSearchCategoryRailLeft(left: Boolean) { viewModelScope.launch { repository.setSearchCategoryRailLeft(left) } }
+    fun setSearchCategoryRailLeft(left: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchCategoryRailLeft(left) } }
 
     val searchFavorites: StateFlow<List<String>> = repository.searchFavorites.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    fun setSearchFavorites(components: List<String>) { viewModelScope.launch { repository.setSearchFavorites(components) } }
+    fun setSearchFavorites(components: List<String>) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchFavorites(components) } }
 
     val searchFavoritesMode: StateFlow<com.bisc.flauncher.data.model.SearchFavoritesMode> =
         repository.searchFavoritesMode.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.SearchFavoritesMode.BOTH)
-    fun setSearchFavoritesMode(mode: com.bisc.flauncher.data.model.SearchFavoritesMode) { viewModelScope.launch { repository.setSearchFavoritesMode(mode) } }
+    fun setSearchFavoritesMode(mode: com.bisc.flauncher.data.model.SearchFavoritesMode) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchFavoritesMode(mode) } }
 
 
     val settingsThemeMode: StateFlow<com.bisc.flauncher.ui.theme.SettingsThemeMode> =
         repository.settingsThemeMode.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.ui.theme.SettingsThemeMode.LAUNCHER)
 
     fun setSettingsThemeMode(mode: com.bisc.flauncher.ui.theme.SettingsThemeMode) {
-        viewModelScope.launch { repository.setSettingsThemeMode(mode) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSettingsThemeMode(mode) }
     }
 
     fun setLockPortrait(lock: Boolean) {
-        viewModelScope.launch { repository.setLockPortrait(lock) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setLockPortrait(lock) }
     }
 
     val searchBarCornerRadiusPercent: StateFlow<Int?> =
@@ -490,21 +490,21 @@ class SettingsViewModel @Inject constructor(
         repository.searchGlobalShade.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setSearchBackgroundConfig(config: BackgroundConfig) {
-        viewModelScope.launch { repository.setSearchBackgroundConfig(config) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchBackgroundConfig(config) }
     }
 
     fun clearSearchBackgroundConfig() {
-        viewModelScope.launch { repository.clearSearchBackgroundConfig() }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.clearSearchBackgroundConfig() }
     }
 
     fun setSearchGlobalShade(shade: Float) {
-        viewModelScope.launch { repository.setSearchGlobalShade(shade) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchGlobalShade(shade) }
     }
 
     val searchRailBubbleAppearance: StateFlow<ElementAppearance?> =
         repository.searchRailBubbleAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    fun setSearchRailBubbleAppearance(appearance: ElementAppearance) { viewModelScope.launch { repository.setSearchRailBubbleAppearance(appearance) } }
-    fun resetSearchRailBubbleAppearance() { viewModelScope.launch { repository.resetSearchRailBubbleAppearance() } }
+    fun setSearchRailBubbleAppearance(appearance: ElementAppearance) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchRailBubbleAppearance(appearance) } }
+    fun resetSearchRailBubbleAppearance() { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.resetSearchRailBubbleAppearance() } }
     val menuAppearance: StateFlow<ElementAppearance?> =
         repository.menuAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val menuCornerPercent: StateFlow<Int?> = repository.menuCornerPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -539,7 +539,7 @@ class SettingsViewModel @Inject constructor(
         repository.searchCategoryModes.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     fun setSearchCategoryModes(modes: Map<SearchCategory, com.bisc.flauncher.data.model.CategoryMode>) {
-        viewModelScope.launch { repository.setSearchCategoryModes(modes) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchCategoryModes(modes) }
     }
 
     val categoryColors: StateFlow<Map<SearchCategory, Int?>> =
@@ -551,7 +551,7 @@ class SettingsViewModel @Inject constructor(
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     fun setCategoryIcon(category: SearchCategory, icon: String?) {
-        viewModelScope.launch { repository.setCategoryIcon(category, icon) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setCategoryIcon(category, icon) }
     }
     val searchAiApps: StateFlow<List<String>> =
         repository.searchAiApps.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -570,82 +570,82 @@ class SettingsViewModel @Inject constructor(
         repository.appListSearchButtonAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setAppListSearchButtonAppearance(appearance: ElementAppearance) {
-        viewModelScope.launch { repository.setAppListSearchButtonAppearance(appearance) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListSearchButtonAppearance(appearance) }
     }
 
     val appListShowSearchButton: StateFlow<Boolean> =
         repository.appListShowSearchButton.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     fun setAppListShowSearchButton(show: Boolean) {
-        viewModelScope.launch { repository.setAppListShowSearchButton(show) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListShowSearchButton(show) }
     }
 
     val appListOwnSearch: StateFlow<Boolean> = repository.appListOwnSearch.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val appListCategoryChips: StateFlow<Boolean> = repository.appListCategoryChips.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    fun setAppListCategoryChips(show: Boolean) { viewModelScope.launch { repository.setAppListCategoryChips(show) } }
-    fun setAppListOwnSearch(own: Boolean) { viewModelScope.launch { repository.setAppListOwnSearch(own) } }
+    fun setAppListCategoryChips(show: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListCategoryChips(show) } }
+    fun setAppListOwnSearch(own: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListOwnSearch(own) } }
 
     // ---- App grid page ----
 
     val appGridColumns: StateFlow<Int> = repository.appGridColumns.stateIn(viewModelScope, SharingStarted.Eagerly, 4)
-    fun setAppGridColumns(columns: Int) { viewModelScope.launch { repository.setAppGridColumns(columns) } }
+    fun setAppGridColumns(columns: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridColumns(columns) } }
 
     val appGridHorizontal: StateFlow<Boolean> = repository.appGridHorizontal.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    fun setAppGridHorizontal(horizontal: Boolean) { viewModelScope.launch { repository.setAppGridHorizontal(horizontal) } }
+    fun setAppGridHorizontal(horizontal: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridHorizontal(horizontal) } }
     val appGridRows: StateFlow<Int> = repository.appGridRows.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
-    fun setAppGridRows(rows: Int) { viewModelScope.launch { repository.setAppGridRows(rows) } }
+    fun setAppGridRows(rows: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridRows(rows) } }
     val appGridPageDots: StateFlow<Boolean> = repository.appGridPageDots.stateIn(viewModelScope, SharingStarted.Eagerly, true)
-    fun setAppGridPageDots(show: Boolean) { viewModelScope.launch { repository.setAppGridPageDots(show) } }
+    fun setAppGridPageDots(show: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridPageDots(show) } }
 
     val appGridIconSizePercent: StateFlow<Int> = repository.appGridIconSizePercent.stateIn(viewModelScope, SharingStarted.Eagerly, 100)
-    fun setAppGridIconSizePercent(percent: Int) { viewModelScope.launch { repository.setAppGridIconSizePercent(percent) } }
+    fun setAppGridIconSizePercent(percent: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridIconSizePercent(percent) } }
 
     val appGridShowLabels: StateFlow<Boolean> = repository.appGridShowLabels.stateIn(viewModelScope, SharingStarted.Eagerly, true)
-    fun setAppGridShowLabels(show: Boolean) { viewModelScope.launch { repository.setAppGridShowLabels(show) } }
+    fun setAppGridShowLabels(show: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridShowLabels(show) } }
 
     val appGridBarPosition: StateFlow<AppGridBarPosition> =
         repository.appGridBarPosition.stateIn(viewModelScope, SharingStarted.Eagerly, AppGridBarPosition.BOTTOM)
-    fun setAppGridBarPosition(position: AppGridBarPosition) { viewModelScope.launch { repository.setAppGridBarPosition(position) } }
+    fun setAppGridBarPosition(position: AppGridBarPosition) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridBarPosition(position) } }
 
     val appGridBarOpensTextSearch: StateFlow<Boolean> =
         repository.appGridBarOpensTextSearch.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    fun setAppGridBarOpensTextSearch(open: Boolean) { viewModelScope.launch { repository.setAppGridBarOpensTextSearch(open) } }
+    fun setAppGridBarOpensTextSearch(open: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridBarOpensTextSearch(open) } }
 
     val appGridKeyboardAutoOpen: StateFlow<Boolean> =
         repository.appGridKeyboardAutoOpen.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    fun setAppGridKeyboardAutoOpen(open: Boolean) { viewModelScope.launch { repository.setAppGridKeyboardAutoOpen(open) } }
+    fun setAppGridKeyboardAutoOpen(open: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridKeyboardAutoOpen(open) } }
 
     val appGridBarAppearance: StateFlow<ElementAppearance?> =
         repository.appGridBarAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    fun setAppGridBarAppearance(appearance: ElementAppearance) { viewModelScope.launch { repository.setAppGridBarAppearance(appearance) } }
-    fun resetAppGridBarAppearance() { viewModelScope.launch { repository.resetAppGridBarAppearance() } }
-    fun resetAppListSearchButtonAppearance() { viewModelScope.launch { repository.resetAppListSearchButtonAppearance() } }
-    fun resetSearchResultsAppearance() { viewModelScope.launch { repository.resetSearchResultsAppearance() } }
+    fun setAppGridBarAppearance(appearance: ElementAppearance) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridBarAppearance(appearance) } }
+    fun resetAppGridBarAppearance() { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.resetAppGridBarAppearance() } }
+    fun resetAppListSearchButtonAppearance() { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.resetAppListSearchButtonAppearance() } }
+    fun resetSearchResultsAppearance() { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.resetSearchResultsAppearance() } }
 
     val appGridFolderIds: StateFlow<List<Long>> = repository.appGridFolderIds.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    fun setAppGridFolderIds(ids: List<Long>) { viewModelScope.launch { repository.setAppGridFolderIds(ids) } }
+    fun setAppGridFolderIds(ids: List<Long>) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridFolderIds(ids) } }
 
     val appGridFoldersAlphabetical: StateFlow<Boolean> =
         repository.appGridFoldersAlphabetical.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    fun setAppGridFoldersAlphabetical(alphabetical: Boolean) { viewModelScope.launch { repository.setAppGridFoldersAlphabetical(alphabetical) } }
+    fun setAppGridFoldersAlphabetical(alphabetical: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridFoldersAlphabetical(alphabetical) } }
 
     val appGridHideFolderApps: StateFlow<Boolean> =
         repository.appGridHideFolderApps.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    fun setAppGridHideFolderApps(hide: Boolean) { viewModelScope.launch { repository.setAppGridHideFolderApps(hide) } }
+    fun setAppGridHideFolderApps(hide: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridHideFolderApps(hide) } }
 
     /** Own colors of the two accented surfaces; null = follow [accentColor]. */
     val chargingAnimationColor: StateFlow<Int?> =
         repository.chargingAnimationColor.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setChargingAnimationColor(color: Int?) {
-        viewModelScope.launch { repository.setChargingAnimationColor(color) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setChargingAnimationColor(color) }
     }
 
     val chargingAnimationEnabled: StateFlow<Boolean> =
         repository.chargingAnimationEnabled.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     fun setChargingAnimationEnabled(enabled: Boolean) {
-        viewModelScope.launch { repository.setChargingAnimationEnabled(enabled) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setChargingAnimationEnabled(enabled) }
     }
 
     val pages: StateFlow<List<LauncherPage>> =
@@ -705,7 +705,7 @@ class SettingsViewModel @Inject constructor(
     val categorySymbolsAppList: StateFlow<Boolean> = repository.categorySymbolsIn("app_list").stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setCategorySymbols(place: String, show: Boolean) {
-        viewModelScope.launch { repository.setCategorySymbolsIn(place, show) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setCategorySymbolsIn(place, show) }
     }
 
     val categoryCountsPage: StateFlow<Boolean> = repository.categoryCountsIn("page").stateIn(viewModelScope, SharingStarted.Eagerly, true)
@@ -713,7 +713,7 @@ class SettingsViewModel @Inject constructor(
     val categoryCountsAppList: StateFlow<Boolean> = repository.categoryCountsIn("app_list").stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     fun setCategoryCounts(place: String, show: Boolean) {
-        viewModelScope.launch { repository.setCategoryCountsIn(place, show) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setCategoryCountsIn(place, show) }
     }
 
     val categoryPalette: StateFlow<List<Int>> = repository.categoryPalette.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -736,15 +736,15 @@ class SettingsViewModel @Inject constructor(
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     fun addCategory(name: String, rule: com.bisc.flauncher.data.model.CategoryRule? = null, iconKey: String? = null, ruleParam: String? = null, onCreated: (Long) -> Unit = {}) {
-        viewModelScope.launch { onCreated(categoryRepository.add(name, iconKey = iconKey, rule = rule, ruleParam = ruleParam)) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { onCreated(categoryRepository.add(name, iconKey = iconKey, rule = rule, ruleParam = ruleParam)) }
     }
 
     fun reorderCategoryMembers(ordered: List<com.bisc.flauncher.data.model.CategoryMember>) {
-        viewModelScope.launch { categoryRepository.reorderMembers(ordered) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { categoryRepository.reorderMembers(ordered) }
     }
 
     fun addCategoryFromSuggestion(suggestion: com.bisc.flauncher.data.repository.AndroidSuggestion) {
-        viewModelScope.launch { categoryRepository.addFromSuggestion(suggestion) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { categoryRepository.addFromSuggestion(suggestion) }
     }
 
     fun updateCategory(category: com.bisc.flauncher.data.model.Category) {
@@ -753,7 +753,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun deleteCategory(category: com.bisc.flauncher.data.model.Category) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             categoryRepository.delete(category)
             pageContentRepository.removeEntriesEverywhere(com.bisc.flauncher.data.model.GridItemType.CATEGORY, category.id.toString())
             folderRepository.unlinkCategory(category.id)
@@ -761,11 +761,11 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun reorderCategories(ordered: List<com.bisc.flauncher.data.model.Category>) {
-        viewModelScope.launch { categoryRepository.reorder(ordered) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { categoryRepository.reorder(ordered) }
     }
 
     fun setCategoryMember(categoryId: Long, type: com.bisc.flauncher.data.model.GridItemType, payload: String, inCategory: Boolean) {
-        viewModelScope.launch { categoryRepository.setMember(categoryId, type, payload, inCategory) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { categoryRepository.setMember(categoryId, type, payload, inCategory) }
     }
 
     fun replaceCategoryMembers(categoryId: Long, members: List<Pair<com.bisc.flauncher.data.model.GridItemType, String>>) {
@@ -789,7 +789,7 @@ class SettingsViewModel @Inject constructor(
         iconSizePercent: Int?,
         hiddenFromAppGrid: Boolean = false
     ) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val effectiveMode = if (!hiddenFromSearch) revealMode else RevealMode.NONE
             val existing = appOverrides.value[componentName.flattenToString()]
             appOverrideRepository.save(
@@ -811,7 +811,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setAppIcon(componentName: ComponentName, packPackage: String?, packDrawable: String?) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val key = componentName.flattenToString()
             val current = appOverrides.value[key] ?: AppOverride(key)
             appOverrideRepository.save(current.copy(iconPackPackage = packPackage, iconPackDrawable = packDrawable))
@@ -858,14 +858,14 @@ class SettingsViewModel @Inject constructor(
      *  on top of it. Switching it clears per-surface customizations back to automatic, hence the
      *  confirm dialog. */
     fun applyTheme(theme: ThemePreference) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             repository.setTheme(theme)
             themeRepository.reapplyTheme()
         }
     }
 
     fun setAppOverviewHandedness(handedness: Handedness) {
-        viewModelScope.launch { repository.setAppOverviewHandedness(handedness) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppOverviewHandedness(handedness) }
     }
 
     fun selectIconPack(packageName: String?) {
@@ -873,41 +873,41 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setFontPreference(font: FontPreference) {
-        viewModelScope.launch { repository.setFontPreference(font) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setFontPreference(font) }
     }
 
     fun setIconShape(shape: IconShape) {
-        viewModelScope.launch { repository.setIconShape(shape) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setIconShape(shape) }
     }
 
     fun setIconSizePercent(percent: Int) {
-        viewModelScope.launch { repository.setIconSizePercent(percent) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setIconSizePercent(percent) }
     }
 
     fun setFolderCardAppearance(appearance: ElementAppearance) {
-        viewModelScope.launch { repository.setFolderCardAppearance(appearance) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setFolderCardAppearance(appearance) }
     }
 
     fun setGlobalBackground(config: BackgroundConfig) {
-        viewModelScope.launch { repository.setGlobalBackground(config) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setGlobalBackground(config) }
     }
 
     fun setSearchAppearance(appearance: ElementAppearance) {
-        viewModelScope.launch { repository.setSearchAppearance(appearance) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchAppearance(appearance) }
     }
 
     fun setSearchKeyboardAutoOpen(enabled: Boolean) {
-        viewModelScope.launch { repository.setSearchKeyboardAutoOpen(enabled) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchKeyboardAutoOpen(enabled) }
     }
 
     fun setSearchBarCornerRadiusPercent(percent: Int) {
-        viewModelScope.launch { repository.setSearchBarCornerRadiusPercent(percent) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchBarCornerRadiusPercent(percent) }
     }
 
     val searchFieldAppearance: StateFlow<ElementAppearance?> =
         repository.searchFieldAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    fun setSearchFieldAppearance(appearance: ElementAppearance) { viewModelScope.launch { repository.setSearchFieldAppearance(appearance) } }
-    fun resetSearchFieldAppearance() { viewModelScope.launch { repository.resetSearchFieldAppearance() } }
+    fun setSearchFieldAppearance(appearance: ElementAppearance) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchFieldAppearance(appearance) } }
+    fun resetSearchFieldAppearance() { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.resetSearchFieldAppearance() } }
 
     val searchFieldCornerRadiusPercent: StateFlow<Int?> =
         repository.searchFieldCornerRadiusPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -916,31 +916,31 @@ class SettingsViewModel @Inject constructor(
         repository.appListSearchButtonCornerPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val alphabetRailCornerPercent: StateFlow<Int?> =
         repository.alphabetRailCornerPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    fun setAlphabetRailCornerPercent(percent: Int) { viewModelScope.launch { repository.setAlphabetRailCornerPercent(percent) } }
-    fun setAppListSearchButtonCornerPercent(percent: Int) { viewModelScope.launch { repository.setAppListSearchButtonCornerPercent(percent) } }
+    fun setAlphabetRailCornerPercent(percent: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAlphabetRailCornerPercent(percent) } }
+    fun setAppListSearchButtonCornerPercent(percent: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListSearchButtonCornerPercent(percent) } }
     val appListFieldCornerPercent: StateFlow<Int?> =
         repository.appListFieldCornerPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    fun setAppListFieldCornerPercent(percent: Int) { viewModelScope.launch { repository.setAppListFieldCornerPercent(percent) } }
+    fun setAppListFieldCornerPercent(percent: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListFieldCornerPercent(percent) } }
     val appGridFieldCornerPercent: StateFlow<Int?> =
         repository.appGridFieldCornerPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    fun setAppGridFieldCornerPercent(percent: Int) { viewModelScope.launch { repository.setAppGridFieldCornerPercent(percent) } }
+    fun setAppGridFieldCornerPercent(percent: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridFieldCornerPercent(percent) } }
 
     val searchRailAppearance: StateFlow<ElementAppearance?> =
         repository.searchRailAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    fun setSearchRailAppearance(appearance: ElementAppearance) { viewModelScope.launch { repository.setSearchRailAppearance(appearance) } }
-    fun resetSearchRailAppearance() { viewModelScope.launch { repository.resetSearchRailAppearance() } }
+    fun setSearchRailAppearance(appearance: ElementAppearance) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchRailAppearance(appearance) } }
+    fun resetSearchRailAppearance() { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.resetSearchRailAppearance() } }
     val searchRailCornerRadiusPercent: StateFlow<Int?> =
         repository.searchRailCornerRadiusPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    fun setSearchRailCornerRadiusPercent(percent: Int) { viewModelScope.launch { repository.setSearchRailCornerRadiusPercent(percent) } }
-    fun setSearchFieldCornerRadiusPercent(percent: Int) { viewModelScope.launch { repository.setSearchFieldCornerRadiusPercent(percent) } }
+    fun setSearchRailCornerRadiusPercent(percent: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchRailCornerRadiusPercent(percent) } }
+    fun setSearchFieldCornerRadiusPercent(percent: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchFieldCornerRadiusPercent(percent) } }
 
     val appListSearchFieldAppearance: StateFlow<ElementAppearance?> =
         repository.appListSearchFieldAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    fun setAppListSearchFieldAppearance(appearance: ElementAppearance) { viewModelScope.launch { repository.setAppListSearchFieldAppearance(appearance) } }
-    fun resetAppListSearchFieldAppearance() { viewModelScope.launch { repository.resetAppListSearchFieldAppearance() } }
+    fun setAppListSearchFieldAppearance(appearance: ElementAppearance) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListSearchFieldAppearance(appearance) } }
+    fun resetAppListSearchFieldAppearance() { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.resetAppListSearchFieldAppearance() } }
 
     fun setSearchResultsAppearance(appearance: ElementAppearance) {
-        viewModelScope.launch { repository.setSearchResultsAppearance(appearance) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchResultsAppearance(appearance) }
     }
 
     val searchResultsEdgeToEdge: StateFlow<Boolean> =
@@ -950,83 +950,83 @@ class SettingsViewModel @Inject constructor(
         repository.searchBarAtBottom.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setSearchBarAtBottom(show: Boolean) {
-        viewModelScope.launch { repository.setSearchBarAtBottom(show) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchBarAtBottom(show) }
     }
 
     val searchBarShowCategories: StateFlow<Boolean> =
         repository.searchBarShowCategories.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     fun setSearchBarShowCategories(show: Boolean) {
-        viewModelScope.launch { repository.setSearchBarShowCategories(show) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchBarShowCategories(show) }
     }
 
 
     fun setSearchResultsEdgeToEdge(edgeToEdge: Boolean) {
-        viewModelScope.launch { repository.setSearchResultsEdgeToEdge(edgeToEdge) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchResultsEdgeToEdge(edgeToEdge) }
     }
 
     fun setSearchResultsCornerRadiusPercent(percent: Int) {
-        viewModelScope.launch { repository.setSearchResultsCornerRadiusPercent(percent) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchResultsCornerRadiusPercent(percent) }
     }
 
     fun setSearchKeyboardCapEnabled(enabled: Boolean) {
-        viewModelScope.launch { repository.setSearchKeyboardCapEnabled(enabled) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchKeyboardCapEnabled(enabled) }
     }
 
     fun setSearchKeyboardCapColor(color: Int) {
-        viewModelScope.launch { repository.setSearchKeyboardCapColor(color) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchKeyboardCapColor(color) }
     }
 
     fun setSearchKeyboardCapCornerRadiusPercent(percent: Int) {
-        viewModelScope.launch { repository.setSearchKeyboardCapCornerRadiusPercent(percent) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchKeyboardCapCornerRadiusPercent(percent) }
     }
 
     fun setSearchKeyboardCapArrow(enabled: Boolean) {
-        viewModelScope.launch { repository.setSearchKeyboardCapArrow(enabled) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchKeyboardCapArrow(enabled) }
     }
 
     fun setAccentColor(argb: Int) {
-        viewModelScope.launch { repository.setAccentColor(argb) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAccentColor(argb) }
     }
 
     fun setAppListShowAzIndex(show: Boolean) {
-        viewModelScope.launch { repository.setAppListShowAzIndex(show) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListShowAzIndex(show) }
     }
 
     fun setSearchHideStatusBar(hide: Boolean) {
-        viewModelScope.launch { repository.setSearchHideStatusBar(hide) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchHideStatusBar(hide) }
     }
 
     fun setSearchCategoryOrder(order: List<SearchCategory>) {
-        viewModelScope.launch { repository.setSearchCategoryOrder(order) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchCategoryOrder(order) }
     }
 
     fun setCategoryColor(category: SearchCategory, color: Int) {
-        viewModelScope.launch { repository.setCategoryColor(category, color) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setCategoryColor(category, color) }
     }
 
     fun setSearchAiApps(packages: List<String>) {
-        viewModelScope.launch { repository.setSearchAiApps(packages) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchAiApps(packages) }
     }
 
     fun setSearchBrowserApp(packageName: String?) {
-        viewModelScope.launch { repository.setSearchBrowserApp(packageName) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchBrowserApp(packageName) }
     }
 
     fun setSearchMapsApp(packageName: String?) {
-        viewModelScope.launch { repository.setSearchMapsApp(packageName) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchMapsApp(packageName) }
     }
 
     fun setSearchEngines(engines: List<WebEngine>) {
-        viewModelScope.launch { repository.setSearchEngines(engines) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchEngines(engines) }
     }
 
     fun setAppListHeaderLetterAppearance(appearance: ElementAppearance) {
-        viewModelScope.launch { repository.setAppListHeaderLetterAppearance(appearance) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListHeaderLetterAppearance(appearance) }
     }
 
     fun setGestureAction(gesture: HomeGesture, action: GestureAction) {
-        viewModelScope.launch { repository.setGestureAction(gesture, action) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setGestureAction(gesture, action) }
     }
 
     fun openShortcutAppPicker() {

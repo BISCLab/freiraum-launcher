@@ -153,7 +153,7 @@ class HomeViewModel @Inject constructor(
         combine(settingsRepository.pagesWithoutDock, settingsRepository.pagesWithoutPanel) { dock, panel -> dock to panel }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet<Long>() to emptySet())
     fun setPageShowsDock(pageId: Long, shows: Boolean) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             settingsRepository.setPageShowsDock(pageId, shows)
         }
     }
@@ -163,13 +163,13 @@ class HomeViewModel @Inject constructor(
         settingsRepository.pageDockStandIns.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     fun setPageDockStandIn(pageId: Long, standIn: com.bisc.flauncher.data.model.DockStandIn) {
-        viewModelScope.launch { settingsRepository.setPageDockStandIn(pageId, standIn) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setPageDockStandIn(pageId, standIn) }
     }
 
-    fun setPageShowsPanel(pageId: Long, shows: Boolean) { viewModelScope.launch { settingsRepository.setPageShowsPanel(pageId, shows) } }
+    fun setPageShowsPanel(pageId: Long, shows: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setPageShowsPanel(pageId, shows) } }
 
     fun setPageHideStatusBar(pageId: Long, hide: Boolean) {
-        viewModelScope.launch { settingsRepository.setPageHideStatusBar(pageId, hide) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setPageHideStatusBar(pageId, hide) }
     }
 
     val folderHideStatusBar: StateFlow<Boolean> =
@@ -196,7 +196,7 @@ class HomeViewModel @Inject constructor(
         settingsRepository.appListScrollBubbleAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setAppListScrollBubbleAppearance(look: ElementAppearance?) {
-        viewModelScope.launch { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { settingsRepository.setAppListScrollBubbleAppearance(look) } }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { settingsRepository.setAppListScrollBubbleAppearance(look) } }
     }
 
     /** The app list's accent (its scroll bubble): always the global accent. */
@@ -208,14 +208,14 @@ class HomeViewModel @Inject constructor(
         settingsRepository.searchKeyboardOverlapPx.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
     fun setSearchKeyboardOverlapPx(px: Int) {
-        viewModelScope.launch { settingsRepository.setSearchKeyboardOverlapPx(px) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setSearchKeyboardOverlapPx(px) }
     }
 
     val folderCornerPercent: StateFlow<Int> =
         settingsRepository.folderCornerPercent.stateIn(viewModelScope, SharingStarted.Eagerly, 100)
 
     fun setFolderCornerPercent(percent: Int) {
-        viewModelScope.launch { settingsRepository.setFolderCornerPercent(percent) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setFolderCornerPercent(percent) }
     }
 
     val folderCardAppearance: StateFlow<ElementAppearance> =
@@ -323,7 +323,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun setGestureAction(gesture: HomeGesture, action: GestureAction) {
-        viewModelScope.launch { settingsRepository.setGestureAction(gesture, action) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setGestureAction(gesture, action) }
     }
 
     // ---- Pages, rows and installed apps ----
@@ -335,7 +335,7 @@ class HomeViewModel @Inject constructor(
         settingsRepository.carouselEndless.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setCarouselEndless(endless: Boolean) {
-        viewModelScope.launch { settingsRepository.setCarouselEndless(endless) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCarouselEndless(endless) }
     }
 
     /** Every page, including the singleton App overview/Search pages (unlike [pages], which only
@@ -520,27 +520,27 @@ class HomeViewModel @Inject constructor(
         settingsRepository.categoryWidgetConfigs.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     fun setCategoryWidgetConfig(key: String, config: com.bisc.flauncher.data.model.CategoryWidgetConfig) {
-        viewModelScope.launch { settingsRepository.setCategoryWidgetConfig(key, config) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoryWidgetConfig(key, config) }
     }
 
-    fun setCategoriesView(view: String) { viewModelScope.launch { settingsRepository.setCategoriesView(view) } }
+    fun setCategoriesView(view: String) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesView(view) } }
     val categoriesPartsLook: StateFlow<com.bisc.flauncher.data.model.CategoriesPageLook> =
         settingsRepository.categoriesPageLook.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.CategoriesPageLook())
 
     /** Written to the end even when the settings page closes right after Save. */
     fun setCategoriesPageLook(look: com.bisc.flauncher.data.model.CategoriesPageLook) {
-        viewModelScope.launch { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesPageLook(look) } }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesPageLook(look) } }
     }
 
-    fun setCategoriesShowSearch(show: Boolean) { viewModelScope.launch { settingsRepository.setCategoriesShowSearch(show) } }
-    fun setCategoriesCardRows(rows: Int) { viewModelScope.launch { settingsRepository.setCategoriesCardRows(rows) } }
+    fun setCategoriesShowSearch(show: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesShowSearch(show) } }
+    fun setCategoriesCardRows(rows: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesCardRows(rows) } }
 
     fun setCategoryMember(categoryId: Long, type: GridItemType, payload: String, inCategory: Boolean) {
-        viewModelScope.launch { categoryRepository.setMember(categoryId, type, payload, inCategory) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { categoryRepository.setMember(categoryId, type, payload, inCategory) }
     }
 
     fun addCategory(name: String, onCreated: (Long) -> Unit = {}) {
-        viewModelScope.launch { onCreated(categoryRepository.add(name)) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { onCreated(categoryRepository.add(name)) }
     }
 
     val appGridColumns: StateFlow<Int> = settingsRepository.appGridColumns.stateIn(viewModelScope, SharingStarted.Eagerly, 4)
@@ -615,11 +615,11 @@ class HomeViewModel @Inject constructor(
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     fun setCategoryIcon(category: SearchCategory, icon: String?) {
-        viewModelScope.launch { settingsRepository.setCategoryIcon(category, icon) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoryIcon(category, icon) }
     }
 
     fun setCategoryColor(category: SearchCategory, color: Int) {
-        viewModelScope.launch { settingsRepository.setCategoryColor(category, color) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoryColor(category, color) }
     }
     val searchAiApps: StateFlow<List<String>> =
         settingsRepository.searchAiApps.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -656,7 +656,7 @@ class HomeViewModel @Inject constructor(
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     fun toggleSearchFavorite(app: AppInfo) {
-        viewModelScope.launch { settingsRepository.toggleSearchFavorite(app.componentName.flattenToString()) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.toggleSearchFavorite(app.componentName.flattenToString()) }
     }
 
 
@@ -742,7 +742,7 @@ class HomeViewModel @Inject constructor(
     suspend fun panelWidgetFolderId(): Long = folderRepository.panelWidgetFolderId()
 
     fun addPanelWidget(kind: String, spanY: Int) {
-        viewModelScope.launch { folderRepository.addWidgetToFolder(folderRepository.panelWidgetFolderId(), kind, spanY) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addWidgetToFolder(folderRepository.panelWidgetFolderId(), kind, spanY) }
     }
 
     val folders: StateFlow<List<Folder>> =
@@ -829,7 +829,7 @@ class HomeViewModel @Inject constructor(
         settingsRepository.musicSources.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     fun setMusicSources(packages: Set<String>) {
-        viewModelScope.launch { settingsRepository.setMusicSources(packages) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setMusicSources(packages) }
     }
 
     init {
@@ -840,7 +840,7 @@ class HomeViewModel @Inject constructor(
         settingsRepository.musicCoverRounded.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun setMusicCoverRounded(rounded: Boolean) {
-        viewModelScope.launch { settingsRepository.setMusicCoverRounded(rounded) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setMusicCoverRounded(rounded) }
     }
 
     fun refreshWidgetData() {
@@ -859,23 +859,23 @@ class HomeViewModel @Inject constructor(
     // ---- Notes, places, websites, shortcuts ----
 
     fun saveNote(note: Note, onSaved: (Long) -> Unit = {}) {
-        viewModelScope.launch { onSaved(noteRepository.save(note)) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { onSaved(noteRepository.save(note)) }
     }
 
     fun deleteNote(note: Note) {
-        viewModelScope.launch { noteRepository.delete(note) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { noteRepository.delete(note) }
     }
 
     fun reorderNotes(ordered: List<Note>) {
-        viewModelScope.launch { noteRepository.reorder(ordered) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { noteRepository.reorder(ordered) }
     }
 
     fun addMapTarget(label: String, lat: Double, lon: Double, address: String = "") {
-        viewModelScope.launch { mapsRepository.add(label, lat, lon, address) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { mapsRepository.add(label, lat, lon, address) }
     }
 
     fun addWebsite(label: String, url: String) {
-        viewModelScope.launch { websiteRepository.add(label, url) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { websiteRepository.add(label, url) }
     }
 
     fun loadShortcutIcon(info: ShortcutInfo) = shortcutRepository.loadIcon(info)
@@ -905,7 +905,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun pinShortcut(info: ShortcutInfo) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             shortcutRepository.pin(info)
             dismissShortcutPicker()
         }
@@ -956,7 +956,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun pinContact(contact: ContactInfo) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             contactsRepository.pin(contact)
             dismissContactPicker()
         }
@@ -1092,7 +1092,7 @@ class HomeViewModel @Inject constructor(
     // ---- Page and row editing ----
 
     fun addPage() {
-        viewModelScope.launch { pageContentRepository.addPage() }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.addPage() }
     }
 
     /** Suspends until the new page's id is known, so the caller (the carousel's own "+" tiles) can
@@ -1101,7 +1101,7 @@ class HomeViewModel @Inject constructor(
         pageContentRepository.addPageInDirection(direction)
 
     fun removePage(context: Context, page: LauncherPage) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val removedRows = pageContentRepository.removePage(page)
             if (removedRows != null) {
                 removedRows.filter { it.type == PageRowType.SYSTEM_WIDGET }
@@ -1127,7 +1127,7 @@ class HomeViewModel @Inject constructor(
     fun pageGlobalShade(pageId: Long): Flow<Float?> = settingsRepository.pageGlobalShade(pageId)
 
     fun setPageGlobalShade(pageId: Long, shade: Float) {
-        viewModelScope.launch { settingsRepository.setPageGlobalShade(pageId, shade) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setPageGlobalShade(pageId, shade) }
     }
 
     /** The text search screen's resolved backdrop, same rules as [pageBackgroundConfig]. */
@@ -1141,28 +1141,28 @@ class HomeViewModel @Inject constructor(
         }.stateIn(viewModelScope, SharingStarted.Eagerly, BackgroundConfig())
 
     fun setPageBackgroundConfig(pageId: Long, config: BackgroundConfig) {
-        viewModelScope.launch { settingsRepository.setPageBackgroundConfig(pageId, config) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setPageBackgroundConfig(pageId, config) }
     }
 
     fun clearPageBackgroundConfig(pageId: Long) {
-        viewModelScope.launch { settingsRepository.clearPageBackgroundConfig(pageId) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.clearPageBackgroundConfig(pageId) }
     }
 
     fun reorderRowsPages(orderedRowsPageIds: List<Long>) {
-        viewModelScope.launch { pageContentRepository.reorderRowsPages(orderedRowsPageIds) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.reorderRowsPages(orderedRowsPageIds) }
     }
 
     fun renamePage(pageId: Long, name: String?) {
-        viewModelScope.launch { pageContentRepository.renamePage(pageId, name) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.renamePage(pageId, name) }
     }
 
     fun setPageIcon(pageId: Long, glyph: PageIconGlyph?, backgroundColor: Int?, iconColor: Int?) {
-        viewModelScope.launch { pageContentRepository.setPageIcon(pageId, glyph?.name, backgroundColor, iconColor) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setPageIcon(pageId, glyph?.name, backgroundColor, iconColor) }
     }
 
     fun addWidgetRow(pageId: Long, kind: String, spanY: Int) {
         val candidate = PageRow(pageId = pageId, orderIndex = 0, type = PageRowType.WIDGET, payload = kind, spanY = spanY)
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             if (pageContentRepository.wouldOverflow(pageId, candidate)) {
                 _pendingOverflowAdd.value = PendingOverflowAdd.WidgetRow(pageId, kind, spanY)
             } else {
@@ -1176,7 +1176,7 @@ class HomeViewModel @Inject constructor(
 
     fun addElementBox(pageId: Long) {
         val candidate = PageRow(pageId = pageId, orderIndex = 0, type = PageRowType.ELEMENT_BOX, columns = GridConstants.DEFAULT_ELEMENT_BOX_COLUMNS)
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             if (pageContentRepository.wouldOverflow(pageId, candidate)) {
                 _pendingOverflowAdd.value = PendingOverflowAdd.ElementBox(pageId)
             } else {
@@ -1199,7 +1199,7 @@ class HomeViewModel @Inject constructor(
     fun confirmPendingOverflowAdd() {
         val pending = _pendingOverflowAdd.value ?: return
         _pendingOverflowAdd.value = null
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             when (pending) {
                 is PendingOverflowAdd.ElementBox -> pageContentRepository.addElementBox(pending.pageId)
                 is PendingOverflowAdd.WidgetRow -> pageContentRepository.addWidgetRow(pending.pageId, pending.kind, pending.spanY)
@@ -1212,15 +1212,15 @@ class HomeViewModel @Inject constructor(
     }
 
     fun setRowSpanY(row: PageRow, spanY: Int) {
-        viewModelScope.launch { pageContentRepository.setRowSpanY(row, spanY) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowSpanY(row, spanY) }
     }
 
     fun setRowHeightPx(row: PageRow, heightPx: Int?) {
-        viewModelScope.launch { pageContentRepository.setRowHeightPx(row, heightPx) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowHeightPx(row, heightPx) }
     }
 
     fun setRowAppearance(row: PageRow, appearance: ElementAppearance) {
-        viewModelScope.launch { pageContentRepository.setRowAppearance(row, appearance) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowAppearance(row, appearance) }
     }
 
     /** The Dock's and Panel's slots are fixed positions: an entry added from a tapped empty slot
@@ -1234,51 +1234,51 @@ class HomeViewModel @Inject constructor(
     private fun takeRowSlot(pageRowId: Long): Int? = pendingRowSlots.remove(pageRowId)
 
     fun saveRow(row: PageRow) {
-        viewModelScope.launch { pageContentRepository.saveRow(row) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.saveRow(row) }
     }
 
     fun setRowEdgeToEdge(row: PageRow, edgeToEdge: Boolean) {
-        viewModelScope.launch { pageContentRepository.setRowEdgeToEdge(row, edgeToEdge) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowEdgeToEdge(row, edgeToEdge) }
     }
 
     fun setRowCornerRadiusPercent(row: PageRow, percent: Int) {
-        viewModelScope.launch { pageContentRepository.setRowCornerRadiusPercent(row, percent) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowCornerRadiusPercent(row, percent) }
     }
 
     fun setRowColumns(row: PageRow, columns: Int) {
-        viewModelScope.launch { pageContentRepository.setRowColumns(row, columns) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowColumns(row, columns) }
     }
 
     fun setRowClockStyle(row: PageRow, style: String) {
-        viewModelScope.launch { pageContentRepository.setRowClockStyle(row, style) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowClockStyle(row, style) }
     }
 
     fun setRowClockDateAction(row: PageRow, action: GestureAction) {
-        viewModelScope.launch { pageContentRepository.setRowClockDateAction(row, action) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowClockDateAction(row, action) }
     }
 
     fun setRowClockTimeAction(row: PageRow, action: GestureAction) {
-        viewModelScope.launch { pageContentRepository.setRowClockTimeAction(row, action) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowClockTimeAction(row, action) }
     }
 
     fun setRowClockTimeFormat(row: PageRow, format: String) {
-        viewModelScope.launch { pageContentRepository.setRowClockTimeFormat(row, format) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowClockTimeFormat(row, format) }
     }
 
     fun setRowClockDateFormat(row: PageRow, format: String) {
-        viewModelScope.launch { pageContentRepository.setRowClockDateFormat(row, format) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowClockDateFormat(row, format) }
     }
 
     fun setRowClockShowNextAlarm(row: PageRow, show: Boolean) {
-        viewModelScope.launch { pageContentRepository.setRowClockShowNextAlarm(row, show) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowClockShowNextAlarm(row, show) }
     }
 
     fun setRowClockAlignment(row: PageRow, alignment: String) {
-        viewModelScope.launch { pageContentRepository.setRowClockAlignment(row, alignment) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowClockAlignment(row, alignment) }
     }
 
     fun removeRow(row: PageRow) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             pageContentRepository.removeRow(row)
             if (row.type == PageRowType.SYSTEM_WIDGET) {
                 row.payload.toIntOrNull()?.let { widgetHostManager.deleteId(it) }
@@ -1287,33 +1287,33 @@ class HomeViewModel @Inject constructor(
     }
 
     fun reorderRows(orderedRows: List<PageRow>) {
-        viewModelScope.launch { pageContentRepository.reorderRows(orderedRows) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.reorderRows(orderedRows) }
     }
 
     fun addAppEntryToRow(pageRowId: Long, app: AppInfo) {
-        viewModelScope.launch { pageContentRepository.addAppEntry(pageRowId, app.componentName.flattenToString(), orderIndex = takeRowSlot(pageRowId)) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.addAppEntry(pageRowId, app.componentName.flattenToString(), orderIndex = takeRowSlot(pageRowId)) }
     }
 
     fun addExistingFolderToRow(pageRowId: Long, folderId: Long) {
-        viewModelScope.launch { pageContentRepository.addFolderEntry(pageRowId, folderId, orderIndex = takeRowSlot(pageRowId)) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.addFolderEntry(pageRowId, folderId, orderIndex = takeRowSlot(pageRowId)) }
     }
 
     fun createFolderInRow(pageRowId: Long, name: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val folderId = folderRepository.createFolder(name)
             pageContentRepository.addFolderEntry(pageRowId, folderId, orderIndex = takeRowSlot(pageRowId))
         }
     }
 
     fun createStandaloneFolder(name: String, apps: List<AppInfo>) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val folderId = folderRepository.createFolder(name)
             apps.forEach { folderRepository.addItemToFolder(folderId, GridItemType.APP, it.componentName.flattenToString()) }
         }
     }
 
     fun addShortcutEntryToRow(pageRowId: Long, info: ShortcutInfo) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val label = (info.shortLabel ?: info.longLabel ?: info.id).toString()
             pageContentRepository.addShortcutEntry(pageRowId, info.`package`, info.id, label, orderIndex = takeRowSlot(pageRowId))
             dismissShortcutPicker()
@@ -1321,68 +1321,68 @@ class HomeViewModel @Inject constructor(
     }
 
     fun addMapTargetEntryToRow(pageRowId: Long, targetId: Long) {
-        viewModelScope.launch { pageContentRepository.addMapTargetEntry(pageRowId, targetId, orderIndex = takeRowSlot(pageRowId)) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.addMapTargetEntry(pageRowId, targetId, orderIndex = takeRowSlot(pageRowId)) }
     }
 
     fun addWebsiteEntryToRow(pageRowId: Long, websiteId: Long) {
-        viewModelScope.launch { pageContentRepository.addWebsiteEntry(pageRowId, websiteId, orderIndex = takeRowSlot(pageRowId)) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.addWebsiteEntry(pageRowId, websiteId, orderIndex = takeRowSlot(pageRowId)) }
     }
 
     fun addPageLinkEntryToRow(pageRowId: Long, pageId: Long) {
-        viewModelScope.launch { pageContentRepository.addPageLinkEntry(pageRowId, pageId, orderIndex = takeRowSlot(pageRowId)) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.addPageLinkEntry(pageRowId, pageId, orderIndex = takeRowSlot(pageRowId)) }
     }
 
     /** Pinning a contact into a row also ensures a [PinnedContact] snapshot exists for it (name/photo
      *  cached, not a live content-resolver lookup on every render) - the same mechanism search's own
      *  contact pinning already uses, just reused here instead of invented twice. */
     fun addContactEntryToRow(pageRowId: Long, contact: ContactInfo) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             contactsRepository.pin(contact)
             pageContentRepository.addContactEntry(pageRowId, contact.id, orderIndex = takeRowSlot(pageRowId))
         }
     }
 
     fun addCategoryEntryToRow(pageRowId: Long, categoryId: Long) {
-        viewModelScope.launch { pageContentRepository.addCategoryEntry(pageRowId, categoryId, orderIndex = takeRowSlot(pageRowId)) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.addCategoryEntry(pageRowId, categoryId, orderIndex = takeRowSlot(pageRowId)) }
     }
 
     fun addActionButtonEntryToRow(pageRowId: Long, actionButtonId: Long) {
-        viewModelScope.launch { pageContentRepository.addActionButtonEntry(pageRowId, actionButtonId, orderIndex = takeRowSlot(pageRowId)) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.addActionButtonEntry(pageRowId, actionButtonId, orderIndex = takeRowSlot(pageRowId)) }
     }
 
     fun setRowPillMode(row: PageRow, pillMode: Boolean) {
-        viewModelScope.launch { pageContentRepository.setRowPillMode(row, pillMode) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowPillMode(row, pillMode) }
     }
 
     fun setPanelRowColumns(row: PageRow, rows: List<Int>) {
-        viewModelScope.launch { pageContentRepository.setPanelRowColumns(row, rows) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setPanelRowColumns(row, rows) }
     }
 
     fun setDockRowColumns(row: PageRow, rows: List<Int>) {
-        viewModelScope.launch { pageContentRepository.setDockRowColumns(row, rows) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setDockRowColumns(row, rows) }
     }
 
     fun setRowDockVisibilityMode(row: PageRow, mode: com.bisc.flauncher.data.model.DockVisibilityMode) {
-        viewModelScope.launch { pageContentRepository.setRowDockVisibilityMode(row, mode) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowDockVisibilityMode(row, mode) }
     }
 
     fun setRowEnabled(row: PageRow, enabled: Boolean) {
-        viewModelScope.launch { pageContentRepository.setRowEnabled(row, enabled) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowEnabled(row, enabled) }
     }
 
     fun setRowShowLabels(row: PageRow, showLabels: Boolean) {
-        viewModelScope.launch { pageContentRepository.setRowShowLabels(row, showLabels) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowShowLabels(row, showLabels) }
     }
 
     fun addNewMapTargetToRow(pageRowId: Long, label: String, lat: Double, lon: Double, address: String = "") {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val targetId = mapsRepository.add(label, lat, lon, address)
             pageContentRepository.addMapTargetEntry(pageRowId, targetId, orderIndex = takeRowSlot(pageRowId))
         }
     }
 
     fun addNewWebsiteToRow(pageRowId: Long, label: String, url: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val websiteId = websiteRepository.add(label, url)
             pageContentRepository.addWebsiteEntry(pageRowId, websiteId, orderIndex = takeRowSlot(pageRowId))
         }
@@ -1391,13 +1391,13 @@ class HomeViewModel @Inject constructor(
     /** Takes [entry] out of its row. A folder only leaves that place: it stays under Folders with
      *  everything in it, and can be put somewhere else again. */
     fun removeRowEntry(entry: RowEntry) {
-        viewModelScope.launch { pageContentRepository.removeEntry(entry) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.removeEntry(entry) }
     }
 
     /** Moves [entry] one step by [delta]: in a row with fixed slots (Dock, Panel) to the next slot,
      *  swapping with what is there; otherwise one place along the order. */
     fun moveRowEntry(entry: RowEntry, delta: Int, rowEntries: List<RowEntry>, fixedSlots: Boolean, slotCount: Int) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             if (fixedSlots) {
                 val to = (entry.orderIndex + delta).coerceIn(0, (slotCount - 1).coerceAtLeast(0))
                 pageContentRepository.moveEntryToSlot(entry, to, rowEntries)
@@ -1413,7 +1413,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun reorderRowEntries(orderedEntries: List<RowEntry>) {
-        viewModelScope.launch { pageContentRepository.reorderEntries(orderedEntries) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.reorderEntries(orderedEntries) }
     }
 
     // ---- System widgets ----
@@ -1533,7 +1533,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun renameFolder(folder: Folder, newName: String) {
-        viewModelScope.launch { folderRepository.renameFolder(folder, newName) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.renameFolder(folder, newName) }
     }
 
     fun loadPackIcon(iconPackPackage: String, drawableName: String): ImageBitmap? =
@@ -1545,17 +1545,17 @@ class HomeViewModel @Inject constructor(
     }
 
     fun moveFolderItemToSlot(item: FolderItem, slot: Int) {
-        viewModelScope.launch { folderRepository.moveToSlot(item, slot) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.moveToSlot(item, slot) }
     }
 
     fun reserveFolderSlot(folderId: Long, slot: Int?) = folderRepository.reserveSlot(folderId, slot)
 
     fun saveFolderItems(items: List<FolderItem>) {
-        viewModelScope.launch { folderRepository.saveItems(items) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.saveItems(items) }
     }
 
     fun createFolderInRowAndOpen(pageRowId: Long, name: String, onCreated: (Long) -> Unit) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val folderId = folderRepository.createFolder(name)
             pageContentRepository.addFolderEntry(pageRowId, folderId, orderIndex = takeRowSlot(pageRowId))
             onCreated(folderId)
@@ -1563,11 +1563,11 @@ class HomeViewModel @Inject constructor(
     }
 
     fun reorderFolderItems(orderedItems: List<FolderItem>) {
-        viewModelScope.launch { folderRepository.reorderItems(orderedItems) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.reorderItems(orderedItems) }
     }
 
     fun removeFromFolder(item: FolderItem) {
-        viewModelScope.launch {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val folderDeleted = folderRepository.removeFolderItem(item)
             if (folderDeleted) {
                 closeFolder()
