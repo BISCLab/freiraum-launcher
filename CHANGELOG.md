@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- App list and Categories page replicas: on a page that hides the status bar they keep the camera's room at the top like the real page
+
 - Gestures: one rule everywhere for what the Dock and the Panel take. On pages without them, swipe up and swipe down do what you set, and the settings let you choose it
 
 - Settings: every save runs to the end even when the page closes right after Save, so no change is lost halfway (row order, folders, categories and all others)

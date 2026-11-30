@@ -203,7 +203,7 @@ fun SettingsCategoriesPageScreen(
                             cardRows = cardRows.value,
                             symbols = symbols.value,
                             counts = counts.value,
-                            top = if (page.hideStatus.value) androidx.compose.ui.unit.Dp(0f) else statusTop,
+                            top = replicaTopInset(page.hideStatus.value),
                             look = pageLook
                         )
                     )

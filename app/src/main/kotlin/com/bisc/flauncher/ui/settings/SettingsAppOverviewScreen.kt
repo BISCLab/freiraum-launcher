@@ -305,6 +305,8 @@ private fun AppListReplica(
     loadIcon: (android.content.ComponentName) -> androidx.compose.ui.graphics.ImageBitmap?
 ) {
     val statusTop = replicaStatusHeight()
+    // What the real list keeps free on top: the camera's cutout when the status bar is hidden.
+    val top = replicaTopInset(hideStatus)
     val ink = resolveElementColors(ElementAppearance(fillMode = ElementFillMode.NONE), dark).contentColor
     val hasCategories = com.bisc.flauncher.ui.home.LauncherCategories.resolved.isNotEmpty()
     Box(Modifier.fillMaxSize()) {
@@ -318,7 +320,7 @@ private fun AppListReplica(
                         surfaceDark = dark,
                         showSymbols = chipSymbols,
                         showCounts = chipCounts,
-                        modifier = Modifier.padding(top = statusTop + 12.dp)
+                        modifier = Modifier.padding(top = top + 12.dp)
                     )
                 }
                 com.bisc.flauncher.ui.home.search.AppOverviewContent(
@@ -336,7 +338,7 @@ private fun AppListReplica(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .padding(top = if (!searching && hasCategories) 4.dp else statusTop + 16.dp)
+                        .padding(top = if (!searching && hasCategories) 4.dp else top + 16.dp)
                 )
                 if (searching) {
                     com.bisc.flauncher.ui.home.search.AppSearchField(
