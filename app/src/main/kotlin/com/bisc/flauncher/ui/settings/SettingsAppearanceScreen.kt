@@ -28,6 +28,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.bisc.flauncher.ui.marqueeWhenCut
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -53,10 +62,7 @@ fun SettingsAppearanceScreen(
     val accentColor by viewModel.accentColor.collectAsState()
     val lockPortrait by viewModel.lockPortrait.collectAsState()
     var confirmingTheme by remember { mutableStateOf<ThemePreference?>(null) }
-    var launcherThemePickerOpen by remember { mutableStateOf(false) }
-    var settingsThemePickerOpen by remember { mutableStateOf(false) }
     var accentPickerOpen by remember { mutableStateOf(false) }
-    var fontPickerOpen by remember { mutableStateOf(false) }
 
     SettingsSubScreen(title = stringResource(R.string.settings_design_title), navController = navController, onBack = onBack) {
         SettingsTileGrid(
@@ -66,20 +72,65 @@ fun SettingsAppearanceScreen(
                 SettingsTile(Icons.Filled.Wallpaper, stringResource(R.string.packs_title), stringResource(R.string.packs_entry_summary)) { onNavigate("wallpaper_packs") }
             )
         )
-        // Each choice opens a short list; the tile shows what is picked.
-        SettingsTileGrid(
-            title = stringResource(R.string.settings_color_modes_font_label),
-            info = stringResource(R.string.settings_color_modes_info),
-            columns = 3,
-            tiles = listOf(
-                SettingsTile(androidx.compose.material.icons.Icons.Filled.Contrast, stringResource(R.string.settings_launcher_theme_label),
-                    badge = themeLabel(theme)) { launcherThemePickerOpen = true },
-                SettingsTile(androidx.compose.material.icons.Icons.Filled.Settings, stringResource(R.string.settings_settings_theme_label),
-                    badge = settingsThemeLabel(settingsThemeMode)) { settingsThemePickerOpen = true },
-                SettingsTile(androidx.compose.material.icons.Icons.Filled.TextFields, stringResource(R.string.settings_font_label),
-                    badge = fontLabel(fontPreference)) { fontPickerOpen = true }
+        // Light or dark: the home screen and the settings each on their own, every choice in view.
+        SettingsPreferenceGroup(title = stringResource(R.string.theme_group), info = stringResource(R.string.theme_group_info)) {
+            SettingsChoiceRow(
+                title = stringResource(R.string.theme_home),
+                options = listOf(
+                    ThemePreference.LIGHT to stringResource(R.string.settings_theme_light),
+                    ThemePreference.DARK to stringResource(R.string.settings_theme_dark),
+                    ThemePreference.SYSTEM to stringResource(R.string.theme_like_phone)
+                ),
+                selected = theme,
+                onSelect = { if (it != theme) confirmingTheme = it },
+                below = true
             )
-        )
+            SettingsChoiceRow(
+                title = stringResource(R.string.theme_settings),
+                options = listOf(
+                    SettingsThemeMode.LAUNCHER to stringResource(R.string.theme_like_home),
+                    SettingsThemeMode.LIGHT to stringResource(R.string.settings_theme_light),
+                    SettingsThemeMode.DARK to stringResource(R.string.settings_theme_dark),
+                    SettingsThemeMode.SYSTEM to stringResource(R.string.theme_like_phone)
+                ),
+                selected = settingsThemeMode,
+                onSelect = viewModel::setSettingsThemeMode,
+                below = true
+            )
+        }
+        // The fonts side by side, each written in itself.
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_font_label)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+            ) {
+                FontPreference.entries.forEach { font ->
+                    val chosen = font == fontPreference
+                    val family = font.fontFamily ?: androidx.compose.ui.text.font.FontFamily.Default
+                    androidx.compose.foundation.layout.Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .then(if (chosen) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp)) else Modifier)
+                            .clickable { viewModel.setFontPreference(font) }
+                            .padding(vertical = 12.dp, horizontal = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("Aa", fontFamily = family, style = MaterialTheme.typography.headlineSmall)
+                        Text(
+                            fontLabel(font),
+                            fontFamily = family,
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
+                            modifier = Modifier.padding(top = 4.dp).marqueeWhenCut()
+                        )
+                    }
+                }
+            }
+        }
         SettingsPreferenceGroup(
             title = stringResource(R.string.settings_accent_label),
             info = stringResource(R.string.settings_accent_global_info)
@@ -126,36 +177,6 @@ fun SettingsAppearanceScreen(
         }
     }
 
-    if (launcherThemePickerOpen) {
-        ChoiceDialog(
-            title = stringResource(R.string.settings_launcher_theme_label),
-            options = ThemePreference.entries.map { it to themeLabel(it) },
-            selected = theme,
-            onPick = { launcherThemePickerOpen = false; if (it != theme) confirmingTheme = it },
-            onDismiss = { launcherThemePickerOpen = false }
-        )
-    }
-    if (settingsThemePickerOpen) {
-        ChoiceDialog(
-            title = stringResource(R.string.settings_settings_theme_label),
-            options = SettingsThemeMode.entries.map { it to settingsThemeLabel(it) },
-            selected = settingsThemeMode,
-            onPick = { settingsThemePickerOpen = false; viewModel.setSettingsThemeMode(it) },
-            onDismiss = { settingsThemePickerOpen = false }
-        )
-    }
-
-    if (fontPickerOpen) {
-        ChoiceDialog(
-            title = stringResource(R.string.settings_font_label),
-            options = FontPreference.entries.map { it to fontLabel(it) },
-            selected = fontPreference,
-            onPick = { fontPickerOpen = false; viewModel.setFontPreference(it) },
-            onDismiss = { fontPickerOpen = false },
-            fontOf = { it.fontFamily ?: androidx.compose.ui.text.font.FontFamily.Default }
-        )
-    }
-
     if (accentPickerOpen) {
         var draft by rememberDraft(accentColor)
         SettingsEditPage(title = stringResource(R.string.settings_accent_custom), onDismiss = { accentPickerOpen = false }, onSave = { viewModel.setAccentColor(draft) }, dirty = draft != accentColor) {
@@ -193,16 +214,6 @@ private fun themeLabel(theme: ThemePreference): String = stringResource(
         ThemePreference.LIGHT -> R.string.settings_theme_light
         ThemePreference.DARK -> R.string.settings_theme_dark
         ThemePreference.SYSTEM -> R.string.settings_theme_system
-    }
-)
-
-@Composable
-internal fun settingsThemeLabel(mode: SettingsThemeMode): String = stringResource(
-    when (mode) {
-        SettingsThemeMode.LAUNCHER -> R.string.settings_settings_theme_launcher
-        SettingsThemeMode.LIGHT -> R.string.settings_theme_light
-        SettingsThemeMode.DARK -> R.string.settings_theme_dark
-        SettingsThemeMode.SYSTEM -> R.string.settings_theme_system
     }
 )
 

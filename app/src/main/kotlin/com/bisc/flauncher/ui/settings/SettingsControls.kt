@@ -640,9 +640,9 @@ fun SettingsFixedDialog(
 /** A row that picks one of two or three short options right in place. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, info: String? = null) {
+fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, info: String? = null, below: Boolean = false) {
     // Four or more options leave no room for the title beside them: then they go below it, full width.
-    if (options.size >= 4) {
+    if (options.size >= 4 || below) {
         Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {
             SettingsPreference(icon = null, title = title, info = info, onClick = null, trailing = null)
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
@@ -652,7 +652,7 @@ fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selecte
                         onClick = { onSelect(value) },
                         shape = SegmentedButtonDefaults.itemShape(index, options.size),
                         icon = {},
-                        label = { Text(label, maxLines = 1, softWrap = false) }
+                        label = { Text(label, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Clip, modifier = Modifier.marqueeWhenCut()) }
                     )
                 }
             }
@@ -672,7 +672,7 @@ fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selecte
                         onClick = { onSelect(value) },
                         shape = SegmentedButtonDefaults.itemShape(index, options.size),
                         icon = {},
-                        label = { Text(label, maxLines = 1, softWrap = false) }
+                        label = { Text(label, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Clip, modifier = Modifier.marqueeWhenCut()) }
                     )
                 }
             }

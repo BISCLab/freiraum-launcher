@@ -619,9 +619,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="designs_remove_active_text">Du nutzt dieses Design gerade. Freiraum holt erst dein eigenes Aussehen zurück und löscht dann das Design.</string>
     <string name="settings_group_basics">Grundeinstellungen</string>
     <string name="settings_group_extensions">Erweiterungen</string>
-    <string name="settings_launcher_theme_label">Launcher</string>
-    <string name="settings_settings_theme_label">Einstellungen</string>
-    <string name="settings_settings_theme_launcher">Wie der Launcher</string>
     <string name="settings_statusbar_summary">Ausgeblendet auf %1$d von %2$d</string>
     <string name="settings_motion_summary_on">An, %1$d von %2$d</string>
     <string name="settings_motion_summary_off">Aus</string>
@@ -671,7 +668,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_shape_part_search_button">Suchbutton (App-Liste)</string>
     <string name="welcome_shape_part_folders">Ordner</string>
     <string name="settings_widget_paging_mode_row_info">Wie dieses Widget blättert. Wie die Pfeiltasten aussehen, gilt für alle Widgets.</string>
-    <string name="settings_color_modes_info">Launcher heißt: Startbildschirm, Seiten, Widgets und Ordner. Einstellungen heißt: nur die Einstellungen und die Einführung. So kann das eine hell sein und das andere dunkel.</string>
     <string name="settings_background_icons_label">Hintergrund und Icons</string>
     <string name="welcome_wallpaper_own_hint">Eigene Bilder kannst du jederzeit später wählen: Einstellungen → Aussehen → Hintergrund, oder in den Einstellungen jeder Seite.</string>
     <string name="welcome_screen_home">Startseite</string>
@@ -863,7 +859,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_search_settings_hint">Einstellungen durchsuchen</string>
     <string name="settings_search_settings_none">Nichts gefunden für „%1$s“</string>
     <string name="settings_display_motion_label">Anzeige und Bewegung</string>
-    <string name="settings_color_modes_font_label">Farbmodus und Schrift</string>
     <string name="settings_backup_export_locked_info">In der Sicherung steckt dein ganzer Launcher, auch Notizen, Orte, Kontakte und Links. Sie ist mit deinem Passwort verschlüsselt. Ohne Passwort kann sie niemand öffnen, auch wir nicht. Merk es dir gut.</string>
     <string name="settings_backup_password">Passwort</string>
     <string name="settings_backup_password_repeat">Passwort wiederholen</string>
@@ -1329,4 +1324,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="statusbar_shown">Sichtbar</string>
     <string name="statusbar_hidden">Ausgeblendet</string>
     <string name="statusbar_hint">Tipp auf einen Bildschirm, um die Statusleiste dort zu zeigen oder auszublenden. Ohne Statusleiste bleibt oben der Platz für die Kamera frei. Benachrichtigungen holst du wie immer von oben.</string>
+    <string name="theme_group">Hell oder dunkel</string>
+    <string name="theme_group_info">Startbildschirm heißt: alle Seiten, App-Liste, Suche, Widgets und Ordner. Einstellungen heißt: nur diese Einstellungen und die Einführung. So kann das eine hell sein und das andere dunkel.</string>
+    <string name="theme_home">Startbildschirm</string>
+    <string name="theme_settings">Einstellungen</string>
+    <string name="theme_like_phone">Wie das Handy</string>
+    <string name="theme_like_home">Wie Startbildschirm</string>
 </resources>

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Appearance: "Light or dark" is a section of its own with the home screen and the settings each as a row of choices in view (Like the phone, Like home screen) and a sentence on what belongs to which; the font is a section of its own with every font as a tile written in itself. Choice buttons whose text does not fit run through
+
 - Status bar: a small phone per screen, grouped into carousel, function pages and folders, with or without the bar; a tap switches it. "Show everywhere" and "Hide everywhere" replace the one switch for all
 
 - Animations: a card stack that shows each animation playing (or, switched off, as a plain cut), sorted by when it plays; the charging animation is one of them with its color, no separate section any more. Saved together with Save
