@@ -50,8 +50,35 @@ fun SettingsCategoriesPageScreen(
     val symbols = draft.field("symbols", settings.categorySymbolsPage.collectAsState().value) { settings.setCategorySymbols("page", it) }
     val counts = draft.field("counts", settings.categoryCountsPage.collectAsState().value) { settings.setCategoryCounts("page", it) }
 
+    // The parts' own looks, saved together in one go; null = automatic (the element boxes').
+    val stored by home.categoriesPartsLook.collectAsState()
+    val fieldLook = draft.field<ElementAppearance?>("field_look", stored.field) {}
+    val fieldCorner = draft.field<Int?>("field_corner", stored.fieldCorner) {}
+    val chipLook = draft.field<ElementAppearance?>("chip_look", stored.chip) {}
+    val chipCorner = draft.field<Int?>("chip_corner", stored.chipCorner) {}
+    val cardLook = draft.field<ElementAppearance?>("card_look", stored.card) {}
+    val cardCorner = draft.field<Int?>("card_corner", stored.cardCorner) {}
+    val labels = draft.field("labels", stored.labels) {}
+    val pageLook = com.bisc.flauncher.data.model.CategoriesPageLook(
+        fieldLook.value, fieldCorner.value, chipLook.value, chipCorner.value, cardLook.value, cardCorner.value, labels.value
+    )
+    draft.saveTogether("page_look") { home.setCategoriesPageLook(pageLook) }
+    val (boxLook, boxCorner) = home.categoryBoxLook.collectAsState().value
+    val textFieldCorner by home.searchFieldCornerRadiusPercent.collectAsState()
+
     val dark = rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), draft.shownBackground(page.shown))
     val off = stringResource(R.string.stack_summary_off)
+    val automatic = stringResource(R.string.settings_element_color_auto_hint)
+    val own = stringResource(R.string.settings_look_custom)
+
+    /** Fill, border and text color, then the corners: the same block for every part. */
+    @Composable
+    fun androidx.compose.foundation.layout.ColumnScope.LookAndCorners(look: ElementAppearance, onLook: (ElementAppearance) -> Unit, corner: Int, onCorner: (Int) -> Unit) {
+        ElementAppearanceSection(look, onLook, stringResource(R.string.settings_element_fill_label))
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
+            CornerPercentPicker(percent = corner, onChange = onCorner)
+        }
+    }
     val tabs = view.value == "TABS"
 
     @Composable
@@ -79,13 +106,19 @@ fun SettingsCategoriesPageScreen(
         StackElement(
             id = "chips", number = 1,
             title = stringResource(R.string.stack_el_category_labels),
-            draftKeys = listOf("symbols", "counts"),
-            anchor = Offset(0.5f, 0.5f)
+            summary = if (chipLook.value != null || chipCorner.value != null) own else automatic,
+            draftKeys = listOf("symbols", "counts", "chip_look", "chip_corner"),
+            anchor = Offset(0.5f, 0.5f),
+            ownLook = chipLook.value != null || chipCorner.value != null,
+            onResetLook = { chipLook.value = null; chipCorner.value = null },
+            sample = { LookSample(LookSampleKind.FIELD, chipLook.value ?: boxLook, chipCorner.value ?: 100, dark) }
         ) {
             SettingsPreferenceGroup {
                 DraftSwitchRow(stringResource(R.string.settings_categories_symbols), symbols.value, { symbols.value = it }, summary = stringResource(R.string.settings_category_symbols_page_summary))
                 DraftSwitchRow(stringResource(R.string.settings_categories_counts), counts.value, { counts.value = it })
             }
+            PartIntro(stringResource(R.string.categories_chips_look_intro))
+            LookAndCorners(chipLook.value ?: boxLook, { chipLook.value = it }, chipCorner.value ?: 100, { chipCorner.value = it })
             SettingsPreferenceGroup {
                 SettingsPreference(
                     icon = null,
@@ -99,19 +132,28 @@ fun SettingsCategoriesPageScreen(
         StackElement(
             id = "search_field", number = 2,
             title = stringResource(R.string.settings_categories_search_field),
-            summary = if (showSearch.value) null else off,
+            summary = if (!showSearch.value) off else if (fieldLook.value != null || fieldCorner.value != null) own else automatic,
             shown = showSearch.value,
-            draftKeys = listOf("search"),
-            anchor = Offset(0.08f, 0f)
+            draftKeys = listOf("search", "field_look", "field_corner"),
+            anchor = Offset(0.08f, 0f),
+            ownLook = fieldLook.value != null || fieldCorner.value != null,
+            onResetLook = { fieldLook.value = null; fieldCorner.value = null },
+            sample = { LookSample(LookSampleKind.FIELD, fieldLook.value ?: boxLook, fieldCorner.value ?: textFieldCorner ?: boxCorner, dark) }
         ) {
             StackShowSwitch(stringResource(R.string.stack_show), showSearch.value, { showSearch.value = it }, summary = stringResource(R.string.settings_categories_search_field_summary))
+            StackDimmed(!showSearch.value) {
+                LookAndCorners(fieldLook.value ?: boxLook, { fieldLook.value = it }, fieldCorner.value ?: textFieldCorner ?: boxCorner, { fieldCorner.value = it })
+            }
         },
         StackElement(
             id = "cards", number = 3,
             title = stringResource(R.string.stack_el_category_content),
             summary = stringResource(if (tabs) R.string.settings_categories_view_tabs else R.string.settings_categories_view_cards),
-            draftKeys = listOf("view", "card_rows"),
-            anchor = Offset(0.92f, 0.04f)
+            draftKeys = listOf("view", "card_rows", "card_look", "card_corner", "labels"),
+            anchor = Offset(0.92f, 0.04f),
+            ownLook = cardLook.value != null || cardCorner.value != null,
+            onResetLook = { cardLook.value = null; cardCorner.value = null },
+            sample = { LookSample(LookSampleKind.PANEL, cardLook.value ?: boxLook, cardCorner.value ?: boxCorner, dark) }
         ) {
             SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_view), info = stringResource(R.string.settings_categories_view_info)) {
                 RadioPreference(stringResource(R.string.settings_categories_view_cards), "CARDS", view.value, onSelect = { view.value = it }, summary = stringResource(R.string.settings_categories_view_cards_summary))
@@ -125,7 +167,10 @@ fun SettingsCategoriesPageScreen(
                         info = stringResource(R.string.settings_categories_card_rows_info)
                     )
                 }
+                DraftSwitchRow(stringResource(R.string.categories_labels), labels.value, { labels.value = it })
             }
+            PartIntro(stringResource(R.string.categories_cards_look_intro))
+            LookAndCorners(cardLook.value ?: boxLook, { cardLook.value = it }, cardCorner.value ?: boxCorner, { cardCorner.value = it })
             ManageLink()
         }
     )
@@ -158,7 +203,8 @@ fun SettingsCategoriesPageScreen(
                             cardRows = cardRows.value,
                             symbols = symbols.value,
                             counts = counts.value,
-                            top = if (page.hideStatus.value) androidx.compose.ui.unit.Dp(0f) else statusTop
+                            top = if (page.hideStatus.value) androidx.compose.ui.unit.Dp(0f) else statusTop,
+                            look = pageLook
                         )
                     )
                     if (!page.hideStatus.value) StatusBarSketch(statusTop, ink)

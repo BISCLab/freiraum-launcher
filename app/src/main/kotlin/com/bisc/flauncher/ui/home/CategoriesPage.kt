@@ -181,7 +181,9 @@ internal fun CategoryChip(
     look: ElementAppearance,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    showSymbol: Boolean = false
+    showSymbol: Boolean = false,
+    /** Corners of a chip without a label of its own; 100 = round. */
+    cornerPercent: Int = 100
 ) {
     val colors = resolveElementColors(look)
     val accent = categoryColor(category)
@@ -189,7 +191,11 @@ internal fun CategoryChip(
     // no label of its own and keeps the look of the elements around it.
     val face = category?.labelFace()
     val labelFill = face?.surfaceFill(accent)
-    val shape = if (face != null) com.bisc.flauncher.ui.theme.PartCornerShape(face.ownCornerPercent ?: 100) else androidx.compose.foundation.shape.CircleShape
+    val shape = when {
+        face != null -> com.bisc.flauncher.ui.theme.PartCornerShape(face.ownCornerPercent ?: 100)
+        cornerPercent >= 100 -> androidx.compose.foundation.shape.CircleShape
+        else -> com.bisc.flauncher.ui.theme.PartCornerShape(cornerPercent)
+    }
     val ink = when {
         face != null -> face.symbolColor?.let { Color(it) } ?: labelFill?.let { inkOn(it) } ?: colors.contentColor
         selected -> inkOn(accent)
@@ -291,7 +297,8 @@ class CategoriesPagePreview(
     val symbols: Boolean,
     val counts: Boolean,
     /** Room for the status bar on top. */
-    val top: androidx.compose.ui.unit.Dp
+    val top: androidx.compose.ui.unit.Dp,
+    val look: com.bisc.flauncher.data.model.CategoriesPageLook? = null
 )
 
 /**
@@ -321,8 +328,17 @@ fun HomeCategoriesPage(
     val symbols = preview?.symbols ?: LauncherCategories.symbolsOnPage
     val counts = preview?.counts ?: LauncherCategories.countsOnPage
     val boxLook by viewModel.categoryBoxLook.collectAsState()
-    val (look, corner) = boxLook
-    val fieldCorner by viewModel.searchFieldCornerRadiusPercent.collectAsState()
+    val (boxAppearance, boxCorner) = boxLook
+    val textFieldCorner by viewModel.searchFieldCornerRadiusPercent.collectAsState()
+    val storedPageLook by viewModel.categoriesPartsLook.collectAsState()
+    val pageLook = preview?.look ?: storedPageLook
+    // Each part its own look, or the element boxes' while on automatic.
+    val fieldLook = pageLook.field ?: boxAppearance
+    val fieldCorner = pageLook.fieldCorner ?: textFieldCorner ?: boxCorner
+    val chipLook = pageLook.chip ?: boxAppearance
+    val chipCorner = pageLook.chipCorner ?: 100
+    val look = pageLook.card ?: boxAppearance
+    val corner = pageLook.cardCorner ?: boxCorner
     val labeler = rememberMemberLabeler(viewModel)
     var query by remember { mutableStateOf("") }
     val labelColor = resolveElementColors(look).contentColor
@@ -365,8 +381,8 @@ fun HomeCategoriesPage(
                     query = query,
                     onQueryChange = { query = it },
                     onSubmit = {},
-                    appearance = look,
-                    cornerRadiusPercent = fieldCorner ?: corner,
+                    appearance = fieldLook,
+                    cornerRadiusPercent = fieldCorner,
                     autoOpen = false,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 10.dp)
                 )
@@ -395,9 +411,10 @@ fun HomeCategoriesPage(
                         label = stringResource(R.string.categories_all),
                         count = null,
                         selected = filter.isEmpty() && !tabs,
-                        look = look,
+                        look = chipLook,
                         onClick = { viewModel.toggleCategoryFilter(LauncherCategories.ALL) },
-                        showSymbol = symbols
+                        showSymbol = symbols,
+                        cornerPercent = chipCorner
                     )
                 }
                 items(resolved, key = { it.category.id }) { r ->
@@ -407,12 +424,13 @@ fun HomeCategoriesPage(
                         label = r.category.name,
                         count = r.members.size.takeIf { counts },
                         selected = if (tabs) pagerState.currentPage == index else r.category.id in filter,
-                        look = look,
+                        look = chipLook,
                         onClick = {
                             if (tabs) scope.launch { pagerState.animateScrollToPage(index) }
                             else viewModel.toggleCategoryFilter(r.category.id)
                         },
-                        showSymbol = symbols
+                        showSymbol = symbols,
+                        cornerPercent = chipCorner
                     )
                 }
             }
@@ -434,7 +452,7 @@ fun HomeCategoriesPage(
                                     if (members.isEmpty()) {
                                         Text(stringResource(R.string.categories_nothing), modifier = Modifier.padding(12.dp), color = labelColor)
                                     } else {
-                                        CategoryMemberGrid(members, columns, labelColor, iconSizeScale, viewModel = viewModel)
+                                        CategoryMemberGrid(members, columns, labelColor, iconSizeScale, showLabels = pageLook.labels, viewModel = viewModel)
                                     }
                                 }
                             }
@@ -451,7 +469,7 @@ fun HomeCategoriesPage(
                                     if (members.isEmpty()) {
                                         Text(stringResource(R.string.categories_nothing), modifier = Modifier.padding(12.dp), color = labelColor)
                                     } else {
-                                        CategoryMemberGrid(members, columns, labelColor, iconSizeScale, viewModel = viewModel)
+                                        CategoryMemberGrid(members, columns, labelColor, iconSizeScale, showLabels = pageLook.labels, viewModel = viewModel)
                                     }
                                 }
                             }
@@ -479,7 +497,7 @@ fun HomeCategoriesPage(
                                     if (members.isEmpty()) {
                                         Text(stringResource(R.string.categories_nothing), modifier = Modifier.padding(12.dp), color = labelColor)
                                     } else {
-                                        CategoryMemberGrid(if (open) members else members.take(limit), columns, labelColor, iconSizeScale, viewModel = viewModel)
+                                        CategoryMemberGrid(if (open) members else members.take(limit), columns, labelColor, iconSizeScale, showLabels = pageLook.labels, viewModel = viewModel)
                                     }
                                 }
                             }

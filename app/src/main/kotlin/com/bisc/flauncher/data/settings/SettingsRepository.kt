@@ -386,6 +386,30 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[booleanPreferencesKey("category_counts_$place")] = show }
     }
 
+    val categoriesPageLook: Flow<com.bisc.flauncher.data.model.CategoriesPageLook> = dataStore.data.map { p ->
+        fun look(prefix: String) = if (p[elementFillModeKeyEnum(prefix)] == null) null else readElementAppearance(p, prefix, ElementAppearance(), null)
+        com.bisc.flauncher.data.model.CategoriesPageLook(
+            field = look(CATEGORIES_FIELD_LOOK), fieldCorner = p[CATEGORIES_FIELD_CORNER_KEY],
+            chip = look(CATEGORIES_CHIP_LOOK), chipCorner = p[CATEGORIES_CHIP_CORNER_KEY],
+            card = look(CATEGORIES_CARD_LOOK), cardCorner = p[CATEGORIES_CARD_CORNER_KEY],
+            labels = p[CATEGORIES_LABELS_KEY] ?: true
+        )
+    }
+
+    /** Writes the whole look of the Categories page; a null part goes back to automatic. */
+    suspend fun setCategoriesPageLook(look: com.bisc.flauncher.data.model.CategoriesPageLook) {
+        setElementAppearanceByName(CATEGORIES_FIELD_LOOK, look.field)
+        setElementAppearanceByName(CATEGORIES_CHIP_LOOK, look.chip)
+        setElementAppearanceByName(CATEGORIES_CARD_LOOK, look.card)
+        dataStore.edit { p ->
+            fun put(key: androidx.datastore.preferences.core.Preferences.Key<Int>, value: Int?) { if (value == null) p.remove(key) else p[key] = value.coerceIn(0, 100) }
+            put(CATEGORIES_FIELD_CORNER_KEY, look.fieldCorner)
+            put(CATEGORIES_CHIP_CORNER_KEY, look.chipCorner)
+            put(CATEGORIES_CARD_CORNER_KEY, look.cardCorner)
+            p[CATEGORIES_LABELS_KEY] = look.labels
+        }
+    }
+
     val categoriesShowSearch: Flow<Boolean> = dataStore.data.map { it[CATEGORIES_SHOW_SEARCH_KEY] ?: true }
 
     suspend fun setCategoriesShowSearch(show: Boolean) {
@@ -1456,6 +1480,13 @@ class SettingsRepository @Inject constructor(
         private val CATEGORY_WIDGETS_KEY = stringPreferencesKey("category_widgets")
         private val CATEGORY_PALETTE_KEY = stringPreferencesKey("category_palette")
         private val CATEGORIES_SHOW_SEARCH_KEY = booleanPreferencesKey("categories_show_search")
+        private const val CATEGORIES_FIELD_LOOK = "categories_field"
+        private const val CATEGORIES_CHIP_LOOK = "categories_chip"
+        private const val CATEGORIES_CARD_LOOK = "categories_card"
+        private val CATEGORIES_FIELD_CORNER_KEY = intPreferencesKey("categories_field_corner")
+        private val CATEGORIES_CHIP_CORNER_KEY = intPreferencesKey("categories_chip_corner")
+        private val CATEGORIES_CARD_CORNER_KEY = intPreferencesKey("categories_card_corner")
+        private val CATEGORIES_LABELS_KEY = booleanPreferencesKey("categories_labels")
         private val CATEGORIES_CARD_ROWS_KEY = intPreferencesKey("categories_card_rows")
         private val LAUNCH_TRACKING_SINCE_KEY = longPreferencesKey("launch_tracking_since")
         private val LOCK_PORTRAIT_KEY = booleanPreferencesKey("lock_portrait")

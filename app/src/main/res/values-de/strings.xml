@@ -1278,4 +1278,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="looks_where_keyboard_strip">Der Streifen über der Tastatur. Seine Farbe stellst du in der Textsuche ein.</string>
     <string name="looks_where_menus">Das Menü, wenn du lange auf eine App, einen Ordner-Eintrag oder eine Notiz drückst</string>
     <string name="looks_not_stored">Nicht gespeichert: %1$s</string>
+    <string name="categories_labels">Namen unter den Apps</string>
+    <string name="categories_chips_look_intro">So sehen „Alle“ und die Kategorien ohne eigenes Etikett aus. Eine gewählte Kategorie leuchtet in ihrer Farbe.</string>
+    <string name="categories_cards_look_intro">So sehen die Karten aus, in denen die Apps liegen. Ohne eigene Farbe sehen sie aus wie die Element-Boxen.</string>
 </resources>

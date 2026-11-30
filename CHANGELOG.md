@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Categories page: the search field, the category labels and the cards each get their own fill, border, text color and corners, starting from the element boxes' look and resettable; the cards can hide the names under the apps
+
 - Symbol pickers: after an icon pack is uninstalled they show the installed one instead of finding nothing, also for folders, and name the pack when only one is installed
 
 - Picture from your wallpapers: three pictures to a row, together as wide as the page

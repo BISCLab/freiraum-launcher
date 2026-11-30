@@ -1278,4 +1278,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="looks_where_keyboard_strip">The strip above the keyboard. Its color is set in Text search.</string>
     <string name="looks_where_menus">The menu when you long-press an app, a folder entry or a note</string>
     <string name="looks_not_stored">Not saved: %1$s</string>
+    <string name="categories_labels">Names under the apps</string>
+    <string name="categories_chips_look_intro">How \"All\" and the categories without a label of their own look. A chosen category lights up in its color.</string>
+    <string name="categories_cards_look_intro">How the cards holding the apps look. Without a color of their own they look like the element boxes.</string>
 </resources>

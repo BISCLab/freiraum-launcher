@@ -516,6 +516,14 @@ class HomeViewModel @Inject constructor(
     }
 
     fun setCategoriesView(view: String) { viewModelScope.launch { settingsRepository.setCategoriesView(view) } }
+    val categoriesPartsLook: StateFlow<com.bisc.flauncher.data.model.CategoriesPageLook> =
+        settingsRepository.categoriesPageLook.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.CategoriesPageLook())
+
+    /** Written to the end even when the settings page closes right after Save. */
+    fun setCategoriesPageLook(look: com.bisc.flauncher.data.model.CategoriesPageLook) {
+        viewModelScope.launch { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesPageLook(look) } }
+    }
+
     fun setCategoriesShowSearch(show: Boolean) { viewModelScope.launch { settingsRepository.setCategoriesShowSearch(show) } }
     fun setCategoriesCardRows(rows: Int) { viewModelScope.launch { settingsRepository.setCategoriesCardRows(rows) } }
 
