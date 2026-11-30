@@ -171,8 +171,8 @@ fun WelcomeWalkthrough(
                             onQuick = { onboarding.quickSetup(dark, onDone) },
                             onOwn = { scope.launch { pagerState.animateScrollToPage(1) } }
                         )
-                        WelcomeStep.GESTURES -> WelcomePage(R.string.welcome_gestures_title, R.string.welcome_gestures_text) {
-                            GesturesPreview(settingsViewModel)
+                        WelcomeStep.GESTURES -> WelcomePage(R.string.welcome_gestures_title, R.string.welcome_gestures_text, illustrationWeight = 0f) {
+                            com.bisc.flauncher.ui.settings.EditableGestureList(settingsViewModel)
                         }
                         WelcomeStep.SETTINGS -> WelcomePage(R.string.welcome_settings_title, R.string.welcome_settings_text) {
                             PhoneFrame { HomePreview(highlightSettings = true) }
@@ -589,7 +589,7 @@ private fun ShapeChoice(viewModel: PartCornersViewModel) {
     val corners by viewModel.corners.collectAsState()
     LaunchedEffect(Unit) { viewModel.loadCorners() }
     // The phone above shows the result, so no small screens of their own here.
-    ShapeEditor(corners, onAll = viewModel::applyAll, onPart = viewModel::applyPart, showScreens = false)
+    ShapeEditor(corners, onAll = viewModel::applyAll, onPart = viewModel::applyPart, showScreens = false, showParts = false)
 }
 
 /** Tiles side by side; exactly three fit, like the page tiles, the rest are a swipe away. */
@@ -818,14 +818,6 @@ private fun BoxScope.HomePreview(highlightSettings: Boolean) {
                 .then(if (highlightSettings) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp)) else Modifier),
             contentAlignment = Alignment.Center
         ) { Icon(Icons.Filled.Tune, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp)) }
-    }
-}
-
-/** The gestures phone; tapping a gesture sets what it does, like in the settings. */
-@Composable
-private fun GesturesPreview(viewModel: SettingsViewModel) {
-    Box(modifier = Modifier.fillMaxHeight().aspectRatio(0.52f, matchHeightConstraintsFirst = true), contentAlignment = Alignment.Center) {
-        com.bisc.flauncher.ui.settings.EditableGesturePhone(viewModel, widthFraction = 1f)
     }
 }
 

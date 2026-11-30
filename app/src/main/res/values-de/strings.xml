@@ -666,7 +666,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_pick_file">Heruntergeladene Datei wählen</string>
     <string name="welcome_download">Herunterladen</string>
     <string name="welcome_shape_title">Form wählen</string>
-    <string name="welcome_shape_text">Wie rund die Ecken sind, für alles auf einmal oder jedes Teil einzeln.</string>
+    <string name="welcome_shape_text">Wie rund die Ecken sind, für alles auf einmal. Einzelne Teile kannst du später unter Aussehen → Farben &amp; Ecken ändern.</string>
     <string name="welcome_shape_round">Rund</string>
     <string name="welcome_shape_soft">Weich</string>
     <string name="welcome_shape_square">Eckig</string>
@@ -1067,7 +1067,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_widgets_categories">Deine Kategorien mit ihren Apps. Mit Reitern, untereinander oder als kleine Kacheln.</string>
     <string name="welcome_elements_categories">Kategorien sortieren deine Apps und Elemente. Sie haben eine eigene Seite, ein Widget und kluge Kategorien, die sich selbst füllen.</string>
     <string name="settings_categories_pick_title">Kategorie wählen</string>
-    <string name="settings_gesture_one_finger">Mit einem Finger</string>
     <string name="settings_categories_behavior_search">Kategorien-Seite: Anordnung</string>
     <string name="settings_categories_symbols">Symbole zeigen</string>
     <string name="settings_category_tile_info">So sieht die Kategorie im Dock, im Panel, in Element-Boxen und in Ordnern aus. Überall sonst steht ihr Etikett.</string>

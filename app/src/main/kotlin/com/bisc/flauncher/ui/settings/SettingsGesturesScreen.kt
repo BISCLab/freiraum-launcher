@@ -261,7 +261,7 @@ private fun GestureZone(gesture: HomeGesture, icon: androidx.compose.ui.graphics
 /** The gestures phone with every marker tappable, and the pickers that set what a gesture does.
  *  Shared by the gestures settings and the welcome tour. */
 @Composable
-internal fun EditableGesturePhone(viewModel: SettingsViewModel, widthFraction: Float = 0.92f, home: com.bisc.flauncher.ui.home.HomeViewModel = hiltViewModel()) {
+internal fun EditableGestureList(viewModel: SettingsViewModel, home: com.bisc.flauncher.ui.home.HomeViewModel = hiltViewModel()) {
     val gestureActions by viewModel.gestureActions.collectAsState()
     // Unfiltered - a gesture already bound to an app keeps showing its.
     val labeledApps by viewModel.labeledApps.collectAsState()
@@ -290,16 +290,30 @@ internal fun EditableGesturePhone(viewModel: SettingsViewModel, widthFraction: F
     var pickingCategoryFor by remember { mutableStateOf<HomeGesture?>(null) }
     var pendingShortcutGesture by remember { mutableStateOf<HomeGesture?>(null) }
 
-    // A phone with each gesture marked where it happens, instead of a list - tap a marker to change
-    // what it does.
-    val markers = HomeGesture.entries.associateWith { gesture ->
-        val locked = lockedReason(gesture)
-        GestureMarker(
-            summary = locked ?: gestureActionSummary(gestureActions[gesture] ?: GestureAction.NONE, allPages, labeledApps),
-            enabled = locked == null
-        )
+    // The hand shows the gesture last tapped; a tap on a free one also asks what it should do.
+    var shown by remember { mutableStateOf(HomeGesture.SWIPE_UP) }
+    val ink = MaterialTheme.colorScheme.onSurface
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(220.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        ) { GestureDemo(shown, ink, Modifier.fillMaxSize()) }
+        SettingsPreferenceGroup {
+            HomeGesture.entries.forEach { gesture ->
+                val locked = lockedReason(gesture)
+                SettingsPreference(
+                    icon = zoneIcon(gesture),
+                    title = gestureLabel(gesture),
+                    summary = locked ?: gestureActionSummary(gestureActions[gesture] ?: GestureAction.NONE, allPages, labeledApps),
+                    onClick = { shown = gesture; if (locked == null) editingGesture = gesture },
+                    trailing = null
+                )
+            }
+        }
     }
-    GesturePhone(markers = markers, onEdit = { editingGesture = it }, widthFraction = widthFraction)
 
     editingGesture?.let { gesture ->
         GestureActionTypeSheet(
@@ -422,14 +436,6 @@ internal fun gestureLabel(gesture: HomeGesture): String = when (gesture) {
     HomeGesture.PINCH_IN -> stringResource(R.string.settings_gesture_pinch_in)
 }
 
-/** The gesture's name inside the phone, where the column already says one or two fingers. */
-@Composable
-private fun gestureShortLabel(gesture: HomeGesture): String = when (gesture) {
-    HomeGesture.TWO_FINGER_SWIPE_UP -> stringResource(R.string.settings_gesture_swipe_up)
-    HomeGesture.TWO_FINGER_SWIPE_DOWN -> stringResource(R.string.settings_gesture_swipe_down)
-    else -> gestureLabel(gesture)
-}
-
 @Composable
 internal fun gestureActionTypeLabel(type: GestureActionType): String = when (type) {
     GestureActionType.NONE -> stringResource(R.string.settings_gesture_action_none)
@@ -457,121 +463,10 @@ internal fun gestureActionSummary(action: GestureAction, pages: List<LauncherPag
     else -> gestureActionTypeLabel(action.type)
 }
 
-/** What one gesture's marker on [GesturePhone] shows. */
-internal data class GestureMarker(val summary: String, val enabled: Boolean)
-
-/** A phone with every home gesture marked where it happens: one finger on the left, two fingers on
- *  the right, side by side by direction. Swiping down at the top, tapping and pinching in the
- *  middle, swiping up at the bottom. */
-@Composable
-internal fun GesturePhone(markers: Map<HomeGesture, GestureMarker>, onEdit: (HomeGesture) -> Unit, widthFraction: Float = 0.92f) {
-    Box(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(widthFraction)
-                .clip(RoundedCornerShape(40.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .border(3.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(40.dp))
-                .padding(horizontal = 12.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            // The camera hole, so it reads as a phone at a glance.
-            Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outline))
-            GesturePair(
-                left = { GestureMarkerChip(HomeGesture.SWIPE_DOWN, Icons.Filled.ArrowDownward, markers, onEdit, it) },
-                right = { GestureMarkerChip(HomeGesture.TWO_FINGER_SWIPE_DOWN, Icons.Filled.SwipeDown, markers, onEdit, it) },
-                header = true
-            )
-            Spacer(Modifier.height(36.dp))
-            GesturePair(
-                left = { modifier ->
-                    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GestureMarkerChip(HomeGesture.DOUBLE_TAP, Icons.Filled.TouchApp, markers, onEdit, Modifier.fillMaxWidth())
-                        GestureMarkerChip(HomeGesture.LONG_PRESS, Icons.Filled.Timer, markers, onEdit, Modifier.fillMaxWidth())
-                    }
-                },
-                right = { GestureMarkerChip(HomeGesture.PINCH_IN, Icons.Filled.Pinch, markers, onEdit, it) }
-            )
-            Spacer(Modifier.height(36.dp))
-            GesturePair(
-                left = { GestureMarkerChip(HomeGesture.SWIPE_UP, Icons.Filled.ArrowUpward, markers, onEdit, it) },
-                right = { GestureMarkerChip(HomeGesture.TWO_FINGER_SWIPE_UP, Icons.Filled.SwipeUp, markers, onEdit, it) }
-            )
-            // The gesture bar.
-            Box(modifier = Modifier.fillMaxWidth(0.35f).height(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outline))
-        }
-    }
-}
-
-/** One finger on the left, two fingers on the right, both as tall as the taller one. The first pair
- *  names the two sides. */
-@Composable
-private fun GesturePair(left: @Composable (Modifier) -> Unit, right: @Composable (Modifier) -> Unit, header: Boolean = false) {
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (header) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(R.string.settings_gesture_one_finger, R.string.settings_gesture_two_fingers).forEach { res ->
-                    Text(
-                        stringResource(res),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-        Row(modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            left(Modifier.weight(1f).fillMaxHeight())
-            right(Modifier.weight(1f).fillMaxHeight())
-        }
-    }
-}
-
-@Composable
-private fun GestureMarkerChip(
-    gesture: HomeGesture,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    markers: Map<HomeGesture, GestureMarker>,
-    onEdit: (HomeGesture) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val marker = markers[gesture] ?: return
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .then(if (marker.enabled) Modifier.clickable { onEdit(gesture) } else Modifier)
-            .alpha(if (marker.enabled) 1f else 0.5f)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        // Symbol above the name: half a phone wide is too narrow for both in a line.
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-        Text(
-            gestureShortLabel(gesture),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.padding(top = 2.dp)
-        )
-        Text(
-            marker.summary,
-            style = MaterialTheme.typography.titleSmall,
-            color = if (marker.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-        )
-    }
-}
-
 /** What holds a gesture so it cannot be set here. */
 private enum class TakenBy { DOCK, PANEL }
 
-private fun zoneIcon(gesture: HomeGesture) = when (gesture) {
+internal fun zoneIcon(gesture: HomeGesture) = when (gesture) {
     HomeGesture.LONG_PRESS -> Icons.Filled.Timer
     HomeGesture.DOUBLE_TAP -> Icons.Filled.TouchApp
     HomeGesture.SWIPE_UP -> Icons.Filled.ArrowUpward
@@ -584,7 +479,7 @@ private fun zoneIcon(gesture: HomeGesture) = when (gesture) {
 /** A hand doing [gesture] on the screen, over and over: the fingers' marks, their trails, and the
  *  hand on the last finger. Stands still halfway when the system asks for no animations. */
 @Composable
-private fun GestureDemo(gesture: HomeGesture, ink: Color, modifier: Modifier) {
+internal fun GestureDemo(gesture: HomeGesture, ink: Color, modifier: Modifier) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val still = remember {
         android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f

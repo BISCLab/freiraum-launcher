@@ -666,7 +666,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="welcome_pick_file">Pick downloaded file</string>
     <string name="welcome_download">Download</string>
     <string name="welcome_shape_title">Choose a shape</string>
-    <string name="welcome_shape_text">How round the corners are, for everything at once or each part on its own.</string>
+    <string name="welcome_shape_text">How round the corners are, for everything at once. You can change single parts later under Appearance → Colors &amp; corners.</string>
     <string name="welcome_shape_round">Round</string>
     <string name="welcome_shape_soft">Soft</string>
     <string name="welcome_shape_square">Square</string>
@@ -1067,7 +1067,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="welcome_widgets_categories">Your categories with their apps. With tabs, stacked or as small tiles.</string>
     <string name="welcome_elements_categories">Categories sort your apps and elements. They have their own page, a widget and smart categories that fill themselves.</string>
     <string name="settings_categories_pick_title">Choose a category</string>
-    <string name="settings_gesture_one_finger">With one finger</string>
     <string name="settings_categories_behavior_search">Categories page: layout</string>
     <string name="settings_categories_symbols">Show symbols</string>
     <string name="settings_category_tile_info">This is how the category looks in the Dock, the Panel, element boxes and folders. Everywhere else it shows its label.</string>

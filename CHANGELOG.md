@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Welcome tour: the gestures step shows the hand doing the gesture you tap, above a list of all seven; the corners step asks only for one shape for everything and points to Colors & corners for single parts
+
 - Widget arrows: their own page is now part of Colors & corners, with a Symbol tab for the arrow shape and opacity next to Color and Corners; the widget editor leads there
 
 - Long-press menus show the border set under Colors & corners (it was left out), and widget arrows keep their own border under a 3D design

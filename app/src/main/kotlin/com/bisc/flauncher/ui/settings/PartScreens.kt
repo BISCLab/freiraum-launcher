@@ -137,7 +137,7 @@ internal enum class ShapeScreen(val label: Int) {
 /** The shape previews, the choice for all and the table; [onAll] and [onPart] decide whether a
  *  change applies at once (welcome tour) or waits for Save (settings). */
 @Composable
-internal fun ShapeEditor(corners: Map<ShapePart, Int>, onAll: (ShapePreset) -> Unit, onPart: (ShapePart, ShapePreset) -> Unit, showScreens: Boolean = true) {
+internal fun ShapeEditor(corners: Map<ShapePart, Int>, onAll: (ShapePreset) -> Unit, onPart: (ShapePart, ShapePreset) -> Unit, showScreens: Boolean = true, showParts: Boolean = true) {
     var focus by remember { mutableStateOf<ShapePart?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
         if (showScreens) PartScreensRow(corners, focus)
@@ -153,6 +153,7 @@ internal fun ShapeEditor(corners: Map<ShapePart, Int>, onAll: (ShapePreset) -> U
             modifier = Modifier.fillMaxWidth(),
             large = true
         )
+        if (!showParts) return@Column
         Text(
             stringResource(R.string.welcome_shape_single),
             style = MaterialTheme.typography.titleSmall,
