@@ -91,9 +91,14 @@ private fun rememberGlowAngle(effects: DesignEffects): State<Float> {
  * folders, cards, buttons); the design decides which ones glow. Does nothing without a design.
  */
 @Composable
-fun Modifier.designGlow(shape: Shape, target: String): Modifier {
+fun Modifier.designGlow(
+    shape: Shape,
+    target: String,
+    /** The part draws a border of its own: the 3D light edge is left out, so that border shows as set. */
+    ownEdge: Boolean = false
+): Modifier {
     val effects = LocalDesignEffects.current ?: return this
-    val relief = if (effects.depth > 0f && target in effects.depthTargets) Modifier.designRelief(shape, effects.depth) else Modifier
+    val relief = if (effects.depth > 0f && target in effects.depthTargets) Modifier.designRelief(shape, effects.depth, edge = !ownEdge) else Modifier
     if (!effects.glowBorder || target !in effects.targets) return this.then(relief)
     val (colors, stops) = remember(effects) { sweepColors(effects) }
     val angle = rememberGlowAngle(effects)
@@ -130,7 +135,7 @@ fun Modifier.designGlow(shape: Shape, target: String): Modifier {
  * a see-through surface stays clean), a light edge on top that turns dark towards the bottom, and
  * a faint sheen over the upper part. Nothing moves, so it is drawn once and costs nothing after.
  */
-private fun Modifier.designRelief(shape: Shape, depth: Float): Modifier = this
+private fun Modifier.designRelief(shape: Shape, depth: Float, edge: Boolean = true): Modifier = this
     .drawBehind {
         val outline = shape.createOutline(size, layoutDirection, this)
         val path = Path().apply { addOutline(outline) }
@@ -153,7 +158,7 @@ private fun Modifier.designRelief(shape: Shape, depth: Float): Modifier = this
             drawRect(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.10f * depth)))
         }
         // The edge: lit on top, shaded below.
-        drawOutline(
+        if (edge) drawOutline(
             outline,
             Brush.verticalGradient(0f to Color.White.copy(alpha = 0.55f * depth), 0.5f to Color.White.copy(alpha = 0.06f * depth), 1f to Color.Black.copy(alpha = 0.28f * depth)),
             style = Stroke(width = 1.25.dp.toPx())

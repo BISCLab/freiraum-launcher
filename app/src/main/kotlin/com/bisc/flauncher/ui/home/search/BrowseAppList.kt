@@ -354,7 +354,7 @@ private fun LetterCircle(letter: Char, appearance: ElementAppearance) {
         modifier = Modifier
             .stackElement("letters", rank = letter.code)
             .size(HEADER_CIRCLE_SIZE)
-            .then(Modifier.designGlow(CircleShape, "buttons"))
+            .then(Modifier.designGlow(CircleShape, "buttons", ownEdge = colors.showBorder))
             .clip(CircleShape)
             .background(colors.background, alpha = colors.backgroundAlpha)
             .then(if (colors.showBorder) Modifier.border(colors.borderWidth, letterBorderColor, CircleShape) else Modifier),

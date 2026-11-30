@@ -50,7 +50,7 @@ fun AppOverviewSearchButton(
             modifier = Modifier
                 .stackElement("search_button")
                 .size(AppOverviewDimens.buttonSize)
-                .then(Modifier.designGlow(shape, "buttons"))
+                .then(Modifier.designGlow(shape, "buttons", ownEdge = colors.showBorder))
                 .clip(shape)
                 .background(colors.background, alpha = colors.backgroundAlpha)
                 .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)

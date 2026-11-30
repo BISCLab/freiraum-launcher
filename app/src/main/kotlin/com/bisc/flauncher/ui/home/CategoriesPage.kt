@@ -254,7 +254,7 @@ internal fun CategoryCard(
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .then(Modifier.designGlow(shape, "widgets"))
+                .then(Modifier.designGlow(shape, "widgets", ownEdge = colors.showBorder))
                 .clip(shape)
                 // Inside the shape: growing and shrinking clips to the card's box, which would cut
                 // the 3D shadow around the round corners into hard ones.

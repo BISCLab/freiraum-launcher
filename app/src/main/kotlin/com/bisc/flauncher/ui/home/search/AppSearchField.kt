@@ -68,7 +68,7 @@ fun AppSearchField(
             .stackElement("search_field")
             .fillMaxWidth()
             .height(FIELD_HEIGHT)
-            .then(Modifier.designGlow(shape, "search"))
+            .then(Modifier.designGlow(shape, "search", ownEdge = colors.showBorder))
             .clip(shape)
             .background(colors.background, alpha = colors.backgroundAlpha)
             .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)

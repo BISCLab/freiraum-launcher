@@ -108,7 +108,7 @@ fun SearchInputBar(
                 .stackElement("search_field")
                 .fillMaxWidth()
                 .height(FIELD_HEIGHT)
-                .designGlow(fieldShape, "search")
+                .designGlow(fieldShape, "search", ownEdge = fieldColors.showBorder)
                 .clip(fieldShape)
                 .background(fieldColors.background, alpha = fieldColors.backgroundAlpha)
                 .then(if (fieldColors.showBorder) Modifier.border(fieldColors.borderWidth, fieldColors.borderColor, fieldShape) else Modifier)

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Borders: a part with a border of its own shows it in the color set, also under a 3D design; the design's light edge no longer covers it (search button, letter headings, search fields, cards, Dock, Panel and more)
+
 - Categories page: the search field, the category labels and the cards each get their own fill, border, text color and corners, starting from the element boxes' look and resettable; the cards can hide the names under the apps
 
 - Symbol pickers: after an icon pack is uninstalled they show the installed one instead of finding nothing, also for folders, and name the pack when only one is installed

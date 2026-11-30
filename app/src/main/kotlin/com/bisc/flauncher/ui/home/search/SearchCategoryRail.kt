@@ -159,7 +159,7 @@ fun SearchCategoryRail(
                 // Anchored at the top even while it is briefly taller than the area around it.
                 .wrapContentHeight(align = Alignment.Top, unbounded = true)
                 .requiredHeight(with(density) { (followHeight ?: height.value).toDp() })
-                .designGlow(shape, "rail")
+                .designGlow(shape, "rail", ownEdge = colors.showBorder)
                 // No clipping: the magnified symbols may reach out of the rail.
                 .background(colors.background, shape, colors.backgroundAlpha)
                 .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
@@ -245,7 +245,7 @@ fun SearchCategoryRail(
                     .wrapContentWidth(unbounded = true, align = if (left) Alignment.Start else Alignment.End)
                     .height(BUBBLE_HEIGHT)
                     .shadow(8.dp, CircleShape)
-                    .designGlow(CircleShape, "buttons")
+                    .designGlow(CircleShape, "buttons", ownEdge = bubbleColors.showBorder)
                     .clip(CircleShape)
                     .background(bubbleColors.background, CircleShape, bubbleColors.backgroundAlpha)
                     .then(if (bubbleColors.showBorder) Modifier.border(bubbleColors.borderWidth, bubbleColors.borderColor, CircleShape) else Modifier)
