@@ -536,7 +536,7 @@ class MainActivity : ComponentActivity() {
                             com.bisc.flauncher.ui.settings.SettingsDesignsScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/appearance/widget_paging") {
-                            com.bisc.flauncher.ui.settings.SettingsWidgetPagingScreen(navController = navController, onBack = { navController.popBackStack() })
+                            com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "part_WIDGET_ARROWS", startTab = 2)
                         }
                         settingsComposable("settings/app_grid") {
                             com.bisc.flauncher.ui.settings.SettingsAppGridScreen(navController = navController, onBack = { navController.popBackStack() })

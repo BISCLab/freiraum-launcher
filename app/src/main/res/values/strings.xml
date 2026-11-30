@@ -1295,4 +1295,5 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="looks_accent_borders_summary">Every part gets a border in your accent color</string>
     <string name="gesture_partly_dock">On pages with the Dock this gesture opens the Dock. On the other pages it does what you choose here.</string>
     <string name="gesture_partly_panel">On pages with the Panel this gesture opens the Panel. On the other pages it does what you choose here.</string>
+    <string name="looks_tab_symbol">Symbol</string>
 </resources>

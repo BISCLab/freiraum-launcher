@@ -45,22 +45,28 @@ class PartLooksViewModel @Inject constructor(private val store: PartLookStore) :
     val looks: StateFlow<Map<ShapePart, ElementAppearance>> = _looks.asStateFlow()
     private val _corners = MutableStateFlow<Map<ShapePart, Int>>(emptyMap())
     val corners: StateFlow<Map<ShapePart, Int>> = _corners.asStateFlow()
+    private val _arrows = MutableStateFlow<Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>?>(null)
+    /** The widget arrows' symbol and opacity. */
+    val arrows: StateFlow<Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>?> = _arrows.asStateFlow()
 
     init {
         viewModelScope.launch {
             _looks.value = store.readLooks()
             _corners.value = store.readCorners()
+            _arrows.value = store.readArrows()
         }
     }
 
     /** Writes what changed; with [ownFolders] the folders are written either way, so their own looks
      *  give way even when the look for all folders stayed the same. */
-    fun save(looks: Map<ShapePart, ElementAppearance>, corners: Map<ShapePart, Int>, ownFolders: Boolean) {
+    fun save(looks: Map<ShapePart, ElementAppearance>, corners: Map<ShapePart, Int>, ownFolders: Boolean, arrows: Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>) {
         val changedLooks = looks.filter { (part, look) -> _looks.value[part] != look || (ownFolders && part == ShapePart.FOLDERS) }
         val changedCorners = corners.filter { (part, c) -> _corners.value[part] != c || (ownFolders && part == ShapePart.FOLDERS) }
         _looks.value = _looks.value + changedLooks
         _corners.value = _corners.value + changedCorners
-        store.save(changedLooks, changedCorners, ownFolders)
+        val changedArrows = arrows.takeIf { it != _arrows.value }
+        _arrows.value = arrows
+        store.save(changedLooks, changedCorners, ownFolders, changedArrows)
     }
 }
 
@@ -133,13 +139,17 @@ fun SettingsLooksStackScreen(
     val savedLooks by viewModel.looks.collectAsState()
     val savedCorners by viewModel.corners.collectAsState()
     val accent by settingsViewModel.accentColor.collectAsState()
+    val savedArrows by viewModel.arrows.collectAsState()
     if (savedLooks.isEmpty() || savedCorners.isEmpty()) return
+    val arrows = savedArrows ?: return
 
     val looks = ShapePart.entries.filter { it.hasLook }.associateWith { part -> stack.field("look:${part.name}", savedLooks.getValue(part)) {} }
     val corners = ShapePart.entries.filter { it.hasCorner }.associateWith { part -> stack.field("corner:${part.name}", savedCorners.getValue(part)) {} }
     val ownFolders = stack.field("own_folders", false) {}
+    val arrowStyle = stack.field("arrow_style", arrows.first) {}
+    val arrowAlpha = stack.field("arrow_alpha", arrows.second) {}
     stack.saveTogether("looks") {
-        viewModel.save(looks.mapValues { it.value.value }, corners.mapValues { it.value.value }, ownFolders.value)
+        viewModel.save(looks.mapValues { it.value.value }, corners.mapValues { it.value.value }, ownFolders.value, arrowStyle.value to arrowAlpha.value)
     }
     val draftLooks = looks.mapValues { it.value.value }
     val draftCorners = corners.mapValues { it.value.value }
@@ -250,10 +260,15 @@ fun SettingsLooksStackScreen(
                     summary = stringResource(part.where()),
                     section = sectionName,
                     leading = { Sample(part) },
-                    draftKeys = listOfNotNull(looks[part]?.key, corners[part]?.key)
+                    draftKeys = listOfNotNull(looks[part]?.key, corners[part]?.key) + if (part == ShapePart.WIDGET_ARROWS) listOf(arrowStyle.key, arrowAlpha.key) else emptyList()
                 ) {
                     PartIntro(stringResource(part.where()))
                     when {
+                        part == ShapePart.WIDGET_ARROWS -> StackTabs(listOf(
+                            stringResource(R.string.looks_tab_color) to { ColorTab(part) },
+                            stringResource(R.string.looks_tab_corners) to { CornerTab(part) },
+                            stringResource(R.string.looks_tab_symbol) to { ArrowsTab(arrowStyle, arrowAlpha, draftLooks[part], draftCorners[part] ?: 40) }
+                        ), start = if (startElement == part.key()) startTab else 0)
                         part.hasLook && part.hasCorner -> StackTabs(listOf(
                             stringResource(R.string.looks_tab_color) to { ColorTab(part) },
                             stringResource(R.string.looks_tab_corners) to { CornerTab(part) }
@@ -297,5 +312,54 @@ fun SettingsLooksStackScreen(
                 }
             }
         }
+    }
+}
+
+/** The widget arrows' symbol and how see-through they are, above them the real buttons as the
+ *  weather widget pairs them: upright for the hours, wide for the days. */
+@Composable
+private fun ColumnScope.ArrowsTab(
+    style: DraftField<com.bisc.flauncher.data.model.WidgetArrowStyle>,
+    alpha: DraftField<Int>,
+    look: ElementAppearance?,
+    corner: Int
+) {
+    val paging = com.bisc.flauncher.data.model.WidgetPaging(arrowStyle = style.value, alphaPercent = alpha.value, appearance = look, cornerRadiusPercent = corner)
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                com.bisc.flauncher.ui.home.widgets.PagingButton(false, 30.dp, 40.dp, paging, true, {})
+                com.bisc.flauncher.ui.home.widgets.PagingButton(true, 30.dp, 40.dp, paging, true, {})
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                com.bisc.flauncher.ui.home.widgets.PagingButton(false, 44.dp, 26.dp, paging, true, {})
+                com.bisc.flauncher.ui.home.widgets.PagingButton(true, 44.dp, 26.dp, paging, true, {})
+            }
+        }
+    }
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_widget_paging_symbol)) {
+        com.bisc.flauncher.data.model.WidgetArrowStyle.entries.forEach { s ->
+            RadioPreference(
+                stringResource(
+                    when (s) {
+                        com.bisc.flauncher.data.model.WidgetArrowStyle.CHEVRON -> R.string.settings_widget_arrow_chevron
+                        com.bisc.flauncher.data.model.WidgetArrowStyle.TRIANGLE -> R.string.settings_widget_arrow_triangle
+                        com.bisc.flauncher.data.model.WidgetArrowStyle.ARROW -> R.string.settings_widget_arrow_arrow
+                    }
+                ),
+                s, style.value, onSelect = { style.value = it }
+            )
+        }
+    }
+    SettingsPreferenceGroup(
+        title = stringResource(R.string.settings_widget_paging_opacity),
+        info = stringResource(R.string.settings_widget_paging_opacity_info)
+    ) {
+        ExpandableSlider(
+            value = alpha.value.toFloat(),
+            onSettled = { alpha.value = kotlin.math.round(it).toInt() },
+            valueRange = 0f..100f,
+            valueLabel = { stringResource(R.string.settings_corner_radius_value, kotlin.math.round(it).toInt()) }
+        )
     }
 }

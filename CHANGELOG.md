@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Widget arrows: their own page is now part of Colors & corners, with a Symbol tab for the arrow shape and opacity next to Color and Corners; the widget editor leads there
+
 - Long-press menus show the border set under Colors & corners (it was left out), and widget arrows keep their own border under a 3D design
 
 - App list and Categories page replicas: on a page that hides the status bar they keep the camera's room at the top like the real page

@@ -88,6 +88,9 @@ class PartLookStore @Inject constructor(
         }
     }
 
+    suspend fun readArrows(): Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int> =
+        settings.widgetPaging.first().let { it.arrowStyle to it.alphaPercent }
+
     suspend fun readCorners(): Map<ShapePart, Int> {
         val general = settings.defaultCornerRadiusPercent.first()
         val rows = rowDao.observeAll().first()
@@ -194,11 +197,18 @@ class PartLookStore @Inject constructor(
      * cut the writing short, and with many parts at once the last ones never arrived. Afterwards it
      * reads everything back and says which parts did not arrive.
      */
-    fun save(looks: Map<ShapePart, ElementAppearance>, corners: Map<ShapePart, Int>, ownFolders: Boolean = false) {
+    fun save(
+        looks: Map<ShapePart, ElementAppearance>,
+        corners: Map<ShapePart, Int>,
+        ownFolders: Boolean = false,
+        /** The widget arrows' symbol and opacity, when changed. */
+        arrows: Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>? = null
+    ) {
         scope.launch {
             saving.withLock {
                 writeLooks(looks, ownFolders)
                 writeCorners(corners, ownFolders)
+                arrows?.let { (style, alpha) -> settings.setWidgetPaging(settings.widgetPaging.first().copy(arrowStyle = style, alphaPercent = alpha)) }
                 val missing = notStored(looks, corners)
                 if (missing.isNotEmpty()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                     val names = missing.joinToString { context.getString(it.label()) }
