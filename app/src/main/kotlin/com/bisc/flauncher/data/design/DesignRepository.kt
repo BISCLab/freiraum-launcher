@@ -190,6 +190,16 @@ class DesignRepository @Inject constructor(
             settingsRepository.setAppGridFieldCornerPercent(it)
         }
         corners["search_results"]?.let { settingsRepository.setSearchResultsCornerRadiusPercent(it) }
+        corners["menus"]?.let { settingsRepository.setMenuCornerPercent(it) }
+        corners["widget_arrows"]?.let { settingsRepository.setWidgetPaging(settingsRepository.widgetPaging.first().copy(cornerRadiusPercent = it)) }
+        corners["keyboard_strip"]?.let { settingsRepository.setSearchKeyboardCapCornerRadiusPercent(it) }
+        // The Categories page's corners: the design's, or automatic again (its looks are in DESIGN_ELEMENTS).
+        settingsRepository.categoriesPageLook.first().let { now ->
+            settingsRepository.setCategoriesPageLook(now.copy(
+                field = design.elements["categories_field"], chip = design.elements["categories_chip"], card = design.elements["categories_card"],
+                fieldCorner = corners["category_field"], chipCorner = corners["category_chips"], cardCorner = corners["category_cards"]
+            ))
+        }
         // Widgets and element boxes added later look like the ones there now.
         settingsRepository.setNewPartLooks(
             box = design.box,
@@ -260,6 +270,14 @@ class DesignRepository @Inject constructor(
                 settingsRepository.searchRailCornerRadiusPercent.first()?.let { put("category_rail", it) }
                 settingsRepository.searchFieldCornerRadiusPercent.first()?.let { put("search_field", it) }
                 settingsRepository.searchResultsCornerRadiusPercent.first()?.let { put("search_results", it) }
+                settingsRepository.menuCornerPercent.first()?.let { put("menus", it) }
+                put("widget_arrows", settingsRepository.widgetPaging.first().cornerRadiusPercent)
+                put("keyboard_strip", settingsRepository.searchKeyboardCapCornerRadiusPercent.first())
+                settingsRepository.categoriesPageLook.first().let { c ->
+                    c.fieldCorner?.let { put("category_field", it) }
+                    c.chipCorner?.let { put("category_chips", it) }
+                    c.cardCorner?.let { put("category_cards", it) }
+                }
             },
             dock = homeRows.firstOrNull { it.type == PageRowType.SEARCH_BAR }?.appearance(),
             panel = homeRows.firstOrNull { it.type == PageRowType.PANEL }?.appearance(),

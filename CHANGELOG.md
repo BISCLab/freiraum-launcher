@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Designs and "My look" keep everything: the Categories page's parts, the scroll bubble and the corners of menus, widget arrows and the keyboard strip are saved and restored too
+
 - Colors & corners: the Categories page's search field, labels and cards are parts of their own there too, with their own small screen; "Everything" has a switch for borders in the accent color on every part
 
 - Designs: applying one keeps your accent color unless you switch on "Take its accent color too"; switching between a design's light and dark version keeps it as well
