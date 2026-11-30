@@ -25,6 +25,8 @@ fun AppOverviewContent(
     allApps: List<AppInfo>,
     showAzIndex: Boolean,
     headerLetterAppearance: ElementAppearance,
+    /** The scroll bubble's own look; null = the accent. */
+    bubbleAppearance: ElementAppearance? = null,
     pageBackground: BackgroundConfig,
     railAppearance: ElementAppearance?,
     accentColor: Int,
@@ -67,6 +69,7 @@ fun AppOverviewContent(
                 reservedZoneHeight = bottomInset,
                 handedness = handedness,
                 accentColor = accentColor,
+                bubbleAppearance = bubbleAppearance,
                 edgeInset = AppOverviewDimens.horizontalMargin,
                 cornerRadiusPercent = cornerRadiusPercent,
                 profiles = profiles,

@@ -694,6 +694,7 @@ fun HomeScreen(
                     pageBackground = appOverviewBackground,
                     railAppearance = railAppearance,
                     accentColor = appListAccentColor,
+                    bubbleAppearance = viewModel.appListScrollBubbleAppearance.collectAsState().value,
                     handedness = appOverviewHandedness,
                     cornerRadiusPercent = railCorner ?: cornerRadiusPercent,
                     loadIcon = viewModel::loadIcon,

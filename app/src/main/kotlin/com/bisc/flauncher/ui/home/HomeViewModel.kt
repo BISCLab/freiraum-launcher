@@ -191,6 +191,14 @@ class HomeViewModel @Inject constructor(
     val appListShowSearchButton: StateFlow<Boolean> =
         settingsRepository.appListShowSearchButton.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
+    /** The scroll bubble's own look; null = the accent. */
+    val appListScrollBubbleAppearance: StateFlow<ElementAppearance?> =
+        settingsRepository.appListScrollBubbleAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun setAppListScrollBubbleAppearance(look: ElementAppearance?) {
+        viewModelScope.launch { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { settingsRepository.setAppListScrollBubbleAppearance(look) } }
+    }
+
     /** The app list's accent (its scroll bubble): always the global accent. */
     val appListAccentColor: StateFlow<Int> =
         settingsRepository.accentColor

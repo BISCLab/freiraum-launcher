@@ -606,6 +606,11 @@ class SettingsRepository @Inject constructor(
 
     suspend fun resetSearchRailBubbleAppearance() = resetElementAppearanceFor("search_rail_bubble")
 
+    /** The bubble beside the A-Z rail while scrubbing the App list; null = the accent color. */
+    val appListScrollBubbleAppearance: Flow<ElementAppearance?> = customElementAppearanceFor("app_list_scroll_bubble", ElementAppearance())
+
+    suspend fun setAppListScrollBubbleAppearance(appearance: ElementAppearance?) = setElementAppearanceByName("app_list_scroll_bubble", appearance)
+
     /** The look of the launcher's popup menus (long press on an app and the like); null = automatic. */
     val menuAppearance: Flow<ElementAppearance?> = customElementAppearanceFor("app_menu", ElementAppearance())
 

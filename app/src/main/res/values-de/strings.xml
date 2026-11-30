@@ -1281,4 +1281,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="categories_labels">Namen unter den Apps</string>
     <string name="categories_chips_look_intro">So sehen „Alle“ und die Kategorien ohne eigenes Etikett aus. Eine gewählte Kategorie leuchtet in ihrer Farbe.</string>
     <string name="categories_cards_look_intro">So sehen die Karten aus, in denen die Apps liegen. Ohne eigene Farbe sehen sie aus wie die Element-Boxen.</string>
+    <string name="app_list_scroll_bubble">Blase beim Scrollen</string>
+    <string name="app_list_scroll_bubble_accent">In der Akzentfarbe</string>
+    <string name="app_list_scroll_bubble_intro">Die Blase mit dem Buchstaben, die neben der A-Z-Leiste erscheint, wenn du mit dem Finger darüberfährst. Ohne eigene Farbe hat sie die Akzentfarbe.</string>
 </resources>

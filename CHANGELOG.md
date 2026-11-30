@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- App list: the bubble beside the A-Z rail while scrolling is a part of its own in the stack, with fill, border and text color; without a color of its own it keeps the accent color
+
 - Borders: a part with a border of its own shows it in the color set, also under a 3D design; the design's light edge no longer covers it (search button, letter headings, search fields, cards, Dock, Panel and more)
 
 - Categories page: the search field, the category labels and the cards each get their own fill, border, text color and corners, starting from the element boxes' look and resettable; the cards can hide the names under the apps

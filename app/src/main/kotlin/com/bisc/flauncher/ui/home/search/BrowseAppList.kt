@@ -139,6 +139,8 @@ fun BrowseAppList(
     reservedZoneHeight: Dp,
     handedness: Handedness,
     accentColor: Int,
+    /** The scroll bubble's own look; null = the accent. */
+    bubbleAppearance: ElementAppearance? = null,
     edgeInset: Dp = AppOverviewDimens.horizontalMargin,
     iconSize: Dp = APP_ICON_SIZE,
     cornerRadiusPercent: Int = com.bisc.flauncher.ui.theme.DEFAULT_CORNER_RADIUS_PERCENT,
@@ -255,7 +257,7 @@ fun BrowseAppList(
             )
         }
 
-        ScrubOverlay(scrub = scrub, listHeight = listHeight, handedness = handedness, accentColor = accentColor, edgeInset = edgeInset)
+        ScrubOverlay(scrub = scrub, listHeight = listHeight, handedness = handedness, accentColor = accentColor, edgeInset = edgeInset, bubbleAppearance = bubbleAppearance)
     }
     }
 }
@@ -284,14 +286,14 @@ class BrowseScrubState {
 }
 
 @Composable
-private fun ScrubOverlay(scrub: BrowseScrubState, listHeight: Dp, handedness: Handedness, accentColor: Int, edgeInset: Dp) {
+private fun ScrubOverlay(scrub: BrowseScrubState, listHeight: Dp, handedness: Handedness, accentColor: Int, edgeInset: Dp, bubbleAppearance: ElementAppearance?) {
     AnimatedVisibility(
         visible = scrub.active,
         enter = fadeIn(),
         exit = fadeOut(),
         modifier = Modifier.fillMaxWidth().height(listHeight)
     ) {
-        ScrubMagnifier(label = scrub.label, verticalFraction = scrub.fraction, pull = scrub.pull, handedness = handedness, accentColor = accentColor, edgeInset = edgeInset)
+        ScrubMagnifier(label = scrub.label, verticalFraction = scrub.fraction, pull = scrub.pull, handedness = handedness, accentColor = accentColor, edgeInset = edgeInset, look = bubbleAppearance)
     }
 }
 
@@ -396,7 +398,7 @@ private val MAGNIFIER_GAP = 6.dp
 private fun contentColorFor(color: Color): Color = if (color.luminance() > 0.5f) Color.Black else Color.White
 
 @Composable
-private fun ScrubMagnifier(label: String, verticalFraction: Float, pull: Float, handedness: Handedness, accentColor: Int, edgeInset: Dp) {
+private fun ScrubMagnifier(label: String, verticalFraction: Float, pull: Float, handedness: Handedness, accentColor: Int, edgeInset: Dp, look: ElementAppearance?) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val density = LocalDensity.current
         val motion = com.bisc.flauncher.ui.LocalMotion.current
@@ -426,6 +428,7 @@ private fun ScrubMagnifier(label: String, verticalFraction: Float, pull: Float, 
         val railBarDistance = edgeInset + RAIL_BAR_WIDTH
         val restOffsetPx = with(density) { (railBarDistance + MAGNIFIER_GAP).toPx() }
         val bubbleColor = Color(accentColor)
+        val own = look?.let { resolveElementColors(it) }
 
         Box(
             modifier = Modifier
@@ -443,12 +446,16 @@ private fun ScrubMagnifier(label: String, verticalFraction: Float, pull: Float, 
                     scaleX = grow
                     scaleY = grow
                 }
-                .then(Modifier.designGlow(CircleShape, "buttons"))
+                .then(Modifier.designGlow(CircleShape, "buttons", ownEdge = own?.showBorder == true))
                 .clip(CircleShape)
-                .background(bubbleColor.copy(alpha = 0.92f)),
+                .then(
+                    if (own != null) Modifier.background(own.background, alpha = own.backgroundAlpha)
+                        .then(if (own.showBorder) Modifier.border(own.borderWidth, own.borderColor, CircleShape) else Modifier)
+                    else Modifier.background(bubbleColor.copy(alpha = 0.92f))
+                ),
             contentAlignment = Alignment.Center
         ) {
-            Text(label, style = MaterialTheme.typography.headlineMedium, color = contentColorFor(bubbleColor))
+            Text(label, style = MaterialTheme.typography.headlineMedium, color = own?.contentColor ?: contentColorFor(bubbleColor))
         }
     }
 }

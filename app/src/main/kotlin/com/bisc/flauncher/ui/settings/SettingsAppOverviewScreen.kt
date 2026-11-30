@@ -94,6 +94,9 @@ fun SettingsAppOverviewScreen(
     }
     val textFieldCorner by viewModel.searchFieldCornerRadiusPercent.collectAsState()
     val fieldCorner = draft.field("field_corner", viewModel.appListFieldCornerPercent.collectAsState().value ?: textFieldCorner ?: defaultCorner, viewModel::setAppListFieldCornerPercent)
+    val bubbleLook = draft.field("bubble_look", home.appListScrollBubbleAppearance.collectAsState().value, home::setAppListScrollBubbleAppearance)
+    val accentNow by home.appListAccentColor.collectAsState()
+    val accentBubble = ElementAppearance(fill = com.bisc.flauncher.data.model.ColorFill(color = accentNow), opacity = 0.92f)
     val page = rememberPageDraft(draft, home, id)
 
     // ---- What follows from it ----
@@ -221,6 +224,19 @@ fun SettingsAppOverviewScreen(
                     CornerPercentPicker(percent = fieldCorner.value, onChange = { fieldCorner.value = it })
                 }
             }
+        },
+        StackElement(
+            id = "scroll_bubble", number = 6,
+            title = stringResource(R.string.app_list_scroll_bubble),
+            summary = if (bubbleLook.value != null) own else stringResource(R.string.app_list_scroll_bubble_accent),
+            shown = showAz.value,
+            draftKeys = listOf("bubble_look"),
+            ownLook = bubbleLook.value != null,
+            onResetLook = { bubbleLook.value = null },
+            sample = { LookSample(LookSampleKind.LETTER, bubbleLook.value ?: accentBubble, 100, dark) }
+        ) {
+            PartIntro(stringResource(R.string.app_list_scroll_bubble_intro))
+            ElementAppearanceSection(bubbleLook.value ?: accentBubble, { bubbleLook.value = it }, stringResource(R.string.settings_element_fill_label))
         }
     )
 
