@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Restore
@@ -43,6 +44,9 @@ fun SettingsSystemScreen(
     val mapsPackage by viewModel.searchMapsApp.collectAsState()
     var browserPickerOpen by remember { mutableStateOf(false) }
     var mapsPickerOpen by remember { mutableStateOf(false) }
+    // The AI app: the first of Text search's AI apps, the one a tap there opens.
+    val aiApps by viewModel.searchAiApps.collectAsState()
+    var aiPickerOpen by remember { mutableStateOf(false) }
     val defaultAppLabel = stringResource(R.string.settings_search_open_with_default)
     fun appLabel(pkg: String?): String = pkg?.let {
         runCatching { context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(it, 0)).toString() }.getOrNull()
@@ -130,11 +134,15 @@ fun SettingsSystemScreen(
         SettingsTileGrid(
             title = stringResource(R.string.settings_standard_apps_label),
             info = stringResource(R.string.settings_search_open_with_info),
+            // Three side by side, one size for all.
+            columns = 3,
             tiles = listOf(
                 SettingsTile(androidx.compose.material.icons.Icons.Filled.Public, stringResource(R.string.settings_search_browser_title),
                     badge = appLabel(browserPackage)) { browserPickerOpen = true },
                 SettingsTile(androidx.compose.material.icons.Icons.Filled.Map, stringResource(R.string.settings_search_maps_title),
-                    badge = appLabel(mapsPackage)) { mapsPickerOpen = true }
+                    badge = appLabel(mapsPackage)) { mapsPickerOpen = true },
+                SettingsTile(androidx.compose.material.icons.Icons.Filled.AutoAwesome, stringResource(R.string.standard_ai_title),
+                    badge = aiApps.firstOrNull()?.let { appLabel(it) } ?: stringResource(R.string.standard_ai_none)) { aiPickerOpen = true }
             )
         )
         // Turns every "?" tip button across the settings on or off (see LocalShowSettingsTips).
@@ -167,6 +175,21 @@ fun SettingsSystemScreen(
             onPick = { viewModel.setSearchBrowserApp(it); browserPickerOpen = false },
             onClear = { viewModel.setSearchBrowserApp(null); browserPickerOpen = false },
             onDismiss = { browserPickerOpen = false }
+        )
+    }
+    if (aiPickerOpen) {
+        val installed by viewModel.labeledApps.collectAsState()
+        AppPickerDialog(
+            title = stringResource(R.string.standard_ai_pick),
+            clearLabel = stringResource(R.string.standard_ai_clear),
+            apps = remember(installed) {
+                installed.map { PickableApp(it.componentName.packageName, it.label) }.distinctBy { it.packageName }.sortedBy { it.label.lowercase() }
+            },
+            selectedPackage = aiApps.firstOrNull(),
+            // The pick goes first; the others stay behind it, as in Text search.
+            onPick = { pkg -> viewModel.setSearchAiApps(listOf(pkg) + (aiApps - pkg)); aiPickerOpen = false },
+            onClear = { viewModel.setSearchAiApps(aiApps.drop(1)); aiPickerOpen = false },
+            onDismiss = { aiPickerOpen = false }
         )
     }
     if (mapsPickerOpen) {

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- System, Standard apps: the AI app sits next to the browser and the maps app; it is the one a tap opens in Text search, and picking another puts it first there
+
 ## 0.38.0
 
 - Base look: "Everything" in Colors & corners is now the base look, and every part without a look of its own follows it, the whole look and not only its colors: search fields, rails, results, menus, widget arrows, the Categories page, folders and more. Parts say "Follows the base look" or "Own look", and "To the base look" takes one back; Dock, Panel, widgets and element boxes follow too. Without a base look set, everything looks as before. Designs and "My look" keep it

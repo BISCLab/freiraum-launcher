@@ -1332,4 +1332,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="theme_like_home">Wie Startbildschirm</string>
     <string name="looks_follows_short">Grundaussehen</string>
     <string name="folder_like_all">Wie alle Ordner</string>
+    <string name="standard_ai_title">KI-App</string>
+    <string name="standard_ai_none">Keine</string>
+    <string name="standard_ai_pick">KI-App wählen</string>
+    <string name="standard_ai_clear">Diese nicht mehr nehmen</string>
 </resources>
