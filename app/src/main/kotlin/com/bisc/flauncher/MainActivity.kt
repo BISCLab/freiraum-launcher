@@ -699,6 +699,12 @@ class MainActivity : ComponentActivity() {
                         settingsComposable("settings/categories/page") {
                             com.bisc.flauncher.ui.settings.SettingsCategoriesPageScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "page")
                         }
+                        // Ways in to one part, e.g. from Colors & corners.
+                        listOf("chips", "search_field", "cards").forEach { element ->
+                            settingsComposable("settings/categories/$element") {
+                                com.bisc.flauncher.ui.settings.SettingsCategoriesPageScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
+                            }
+                        }
                         settingsComposable("settings/elements/actionbuttons") {
                             com.bisc.flauncher.ui.settings.SettingsActionButtonsScreen(navController = navController, onBack = { navController.popBackStack() })
                         }

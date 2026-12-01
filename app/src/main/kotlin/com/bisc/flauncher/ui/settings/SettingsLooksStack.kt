@@ -20,6 +20,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
@@ -30,6 +33,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import com.bisc.flauncher.R
+import com.bisc.flauncher.data.model.appearance
 import com.bisc.flauncher.data.model.ColorFill
 import com.bisc.flauncher.data.model.ElementAppearance
 import com.bisc.flauncher.ui.home.dock.resolveElementColors
@@ -58,7 +62,10 @@ class PartLooksViewModel @Inject constructor(private val store: PartLookStore) :
     /** The border and text color of "Everything"; null inside = adapt to the background. */
     val base: StateFlow<Pair<Int?, Int?>?> = _base.asStateFlow()
 
-    init {
+    init { reload() }
+
+    /** Reads everything again, e.g. after a part was changed on its own page. */
+    fun reload() {
         viewModelScope.launch {
             _looks.value = store.readLooks()
             _corners.value = store.readCorners()
@@ -69,6 +76,7 @@ class PartLooksViewModel @Inject constructor(private val store: PartLookStore) :
         }
     }
 
+
     /** Writes what changed; with [ownFolders] the folders are written either way, so their own looks
      *  give way even when the look for all folders stayed the same. */
     fun save(
@@ -78,7 +86,9 @@ class PartLooksViewModel @Inject constructor(private val store: PartLookStore) :
         corners: Map<ShapePart, Int>,
         ownFolders: Boolean,
         arrows: Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>,
-        base: Pair<Int?, Int?>
+        base: Pair<Int?, Int?>,
+        /** Single widgets and element boxes going (back) to the base look. */
+        resetRowIds: Set<Long>
     ) {
         // What each part is stored as: its own look, or, following, nothing of its own (a row, which
         // always has one, gets the base look itself and is rewritten whenever the base look changes).
@@ -100,9 +110,12 @@ class PartLooksViewModel @Inject constructor(private val store: PartLookStore) :
         _arrows.value = arrows
         val changedBase = base.takeIf { it != _base.value }
         _base.value = base
-        store.save(changedLooks, changedCorners, ownFolders, changedArrows, changedBase, baseLook, baseLookChanged)
+        store.save(changedLooks, changedCorners, ownFolders, changedArrows, changedBase, baseLook, baseLookChanged, resetRowIds)
     }
 }
+
+/** Widgets and element boxes: many of them, each following the base look or with its own. */
+private val ROW_GROUPS = setOf(ShapePart.WIDGETS, ShapePart.ELEMENT_BOXES)
 
 /** Dock, Panel, widgets and element boxes: stored as rows, always with a look of their own. */
 private val ROWS = setOf(ShapePart.DOCK, ShapePart.PANEL, ShapePart.WIDGETS, ShapePart.ELEMENT_BOXES)
@@ -152,6 +165,23 @@ private fun ShapePart.where() = when (this) {
     ShapePart.CATEGORY_CARDS -> R.string.looks_where_category_cards
 }
 
+/** The page a part is shaped on, and that page's name; null = here, it has no page of its own. */
+private fun ShapePart.home(homeId: Long): Pair<String, Int>? = when (this) {
+    ShapePart.DOCK -> "settings/pages/$homeId/home/layout/dock" to R.string.looks_place_home
+    ShapePart.PANEL -> "settings/pages/$homeId/home/panel" to R.string.looks_place_home
+    ShapePart.FOLDERS -> "settings/folder/global" to R.string.looks_place_folders
+    ShapePart.SEARCH_BUTTON -> "settings/app_overview/search_button" to R.string.looks_place_app_list
+    ShapePart.ALPHABET_RAIL -> "settings/app_overview/az_index" to R.string.looks_place_app_list
+    ShapePart.HEADER_LETTERS -> "settings/app_overview/section_letters" to R.string.looks_place_app_list
+    ShapePart.SEARCH_RESULTS -> "settings/search/results" to R.string.looks_place_search
+    ShapePart.CATEGORY_RAIL -> "settings/search/rail" to R.string.looks_place_search
+    ShapePart.RAIL_BUBBLES -> "settings/search/bubble" to R.string.looks_place_search
+    ShapePart.CATEGORY_FIELD -> "settings/categories/search_field" to R.string.looks_place_categories
+    ShapePart.CATEGORY_CHIPS -> "settings/categories/chips" to R.string.looks_place_categories
+    ShapePart.CATEGORY_CARDS -> "settings/categories/cards" to R.string.looks_place_categories
+    else -> null
+}
+
 private const val ALL = "all"
 private fun ShapePart.key() = "part_$name"
 
@@ -196,8 +226,25 @@ fun SettingsLooksStackScreen(
     // The base look and the parts following it.
     val baseLook = stack.field("base_look", savedBaseLook) {}
     val following = stack.field("following", followingSaved) {}
+    // Widgets and element boxes one by one: which follow the base look, which are sent back to it.
+    val rowsByPage by home.rowsByPage.collectAsState()
+    val allPages by home.allPages.collectAsState()
+    val groupRows = rowsByPage.values.flatten().filter { it.type == com.bisc.flauncher.data.model.PageRowType.WIDGET || it.type == com.bisc.flauncher.data.model.PageRowType.SYSTEM_WIDGET || it.type == com.bisc.flauncher.data.model.PageRowType.ELEMENT_BOX }
+    fun groupOf(row: com.bisc.flauncher.data.model.PageRow) = if (row.type == com.bisc.flauncher.data.model.PageRowType.ELEMENT_BOX) ShapePart.ELEMENT_BOXES else ShapePart.WIDGETS
+    val rowResets = stack.field("row_resets", emptySet<Long>()) {}
+    val startPageId = allPages.find { it.isHome }?.id ?: -1L
+    val pageNames = allPages.associate { it.id to com.bisc.flauncher.ui.pageLabel(it, allPages) }
+    fun rowFollows(row: com.bisc.flauncher.data.model.PageRow) =
+        groupOf(row) in following.value || row.id in rowResets.value || (savedBaseLook != null && row.appearance() == savedBaseLook)
     stack.saveTogether("looks") {
-        viewModel.save(looks.mapValues { it.value.value }, following.value, baseLook.value, corners.mapValues { it.value.value }, ownFolders.value, arrowStyle.value to arrowAlpha.value, baseBorder.value to baseContent.value)
+        // Rows that followed the old base look take the new one; rows sent back take it too.
+        val followed = if (baseLook.value != savedBaseLook && savedBaseLook != null) groupRows.filter { it.appearance() == savedBaseLook }.map { it.id }.toSet() else emptySet()
+        viewModel.save(looks.mapValues { it.value.value }, following.value, baseLook.value, corners.mapValues { it.value.value }, ownFolders.value, arrowStyle.value to arrowAlpha.value, baseBorder.value to baseContent.value, rowResets.value + followed)
+    }
+    // Back from a part's own page: what was changed there shows here.
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        if (!stack.dirty) viewModel.reload()
+        onPauseOrDispose { }
     }
     /** A part as it looks now: following, the base look (or, with none, its built-in one); else its own. */
     fun shownLook(part: ShapePart): ElementAppearance =
@@ -259,7 +306,7 @@ fun SettingsLooksStackScreen(
             id = ALL, number = 0,
             title = stringResource(R.string.looks_all),
             summary = stringResource(R.string.looks_all_summary),
-            draftKeys = looks.values.map { it.key } + corners.values.map { it.key } + listOf(ownFolders.key, baseLook.key, following.key, baseBorder.key, baseContent.key)
+            draftKeys = looks.values.map { it.key } + corners.values.map { it.key } + listOf(ownFolders.key, baseLook.key, following.key, baseBorder.key, baseContent.key, rowResets.key)
         ) {
             StackTabs(listOf(
                 stringResource(R.string.looks_tab_color) to {
@@ -351,12 +398,41 @@ fun SettingsLooksStackScreen(
                     section = sectionName,
                     leading = { Sample(part) },
                     // Own look or following the base look, with the way back to it.
-                    ownLook = if (part.hasLook) part !in following.value else null,
-                    onResetLook = { ensureBaseLook(); following.value = following.value + part },
+                    ownLook = when {
+                        part in ROW_GROUPS -> groupRows.any { groupOf(it) == part && !rowFollows(it) }
+                        part.hasLook -> part !in following.value
+                        else -> null
+                    },
+                    onResetLook = {
+                        ensureBaseLook()
+                        following.value = following.value + part
+                        if (part in ROW_GROUPS) rowResets.value = rowResets.value + groupRows.filter { groupOf(it) == part }.map { it.id }
+                    },
                     draftKeys = listOfNotNull(looks[part]?.key, corners[part]?.key, following.key.takeIf { part.hasLook }) + if (part == ShapePart.WIDGET_ARROWS) listOf(arrowStyle.key, arrowAlpha.key) else emptyList()
                 ) {
                     PartIntro(stringResource(part.where()))
+                    val place = part.home(startPageId)
                     when {
+                        // Widgets and boxes are many: each one with its look on its page, listed here.
+                        part in ROW_GROUPS -> RowGroupOptions(
+                            rows = groupRows.filter { groupOf(it) == part },
+                            follows = ::rowFollows,
+                            pageName = { row -> pageNames[row.pageId].orEmpty() },
+                            onReset = { row -> ensureBaseLook(); rowResets.value = rowResets.value + row.id },
+                            onOpen = { row -> navController.navigate("settings/pages/${row.pageId}/rows/${row.id}") }
+                        )
+                        // A part with a page of its own is shaped there, where it is seen in place.
+                        place != null -> {
+                            SettingsPreferenceGroup {
+                                SettingsPreference(
+                                    icon = null,
+                                    title = stringResource(R.string.looks_change_there, stringResource(place.second)),
+                                    summary = stringResource(R.string.looks_change_there_summary),
+                                    onClick = { navController.navigate(place.first) },
+                                    trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+                                )
+                            }
+                        }
                         part == ShapePart.WIDGET_ARROWS -> StackTabs(listOf(
                             stringResource(R.string.looks_tab_color) to { ColorTab(part) },
                             stringResource(R.string.looks_tab_corners) to { CornerTab(part) },
@@ -470,4 +546,42 @@ private fun BaseColorRow(title: String, color: Int?, onChange: (Int?) -> Unit) {
         onReset = if (color != null) ({ onChange(null) }) else null,
         resetLabel = stringResource(R.string.looks_adapts_short)
     )
+}
+
+/** Every widget or every element box: which follow the base look, and for those with their own a
+ *  way back to it and a way to their page. */
+@Composable
+private fun RowGroupOptions(
+    rows: List<com.bisc.flauncher.data.model.PageRow>,
+    follows: (com.bisc.flauncher.data.model.PageRow) -> Boolean,
+    pageName: (com.bisc.flauncher.data.model.PageRow) -> String,
+    onReset: (com.bisc.flauncher.data.model.PageRow) -> Unit,
+    onOpen: (com.bisc.flauncher.data.model.PageRow) -> Unit
+) {
+    if (rows.isEmpty()) {
+        PartIntro(stringResource(R.string.looks_group_none))
+        return
+    }
+    val own = rows.filterNot(follows)
+    PartIntro(
+        if (own.isEmpty()) stringResource(R.string.looks_group_all_follow)
+        else androidx.compose.ui.res.pluralStringResource(R.plurals.looks_group_own, own.size, own.size)
+    )
+    SettingsPreferenceGroup {
+        rows.forEach { row ->
+            val followsBase = follows(row)
+            SettingsPreference(
+                icon = null,
+                title = rowLabel(row),
+                summary = pageName(row) + " · " + stringResource(if (followsBase) R.string.looks_follows_short else R.string.settings_look_custom),
+                onClick = { onOpen(row) },
+                trailing = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (!followsBase) AutoResetChip(onClick = { onReset(row) }, label = stringResource(R.string.settings_look_reset))
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    }
+                }
+            )
+        }
+    }
 }

@@ -1336,4 +1336,17 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="standard_ai_none">Keine</string>
     <string name="standard_ai_pick">KI-App wählen</string>
     <string name="standard_ai_clear">Diese nicht mehr nehmen</string>
+    <string name="looks_place_home">auf der Startseite</string>
+    <string name="looks_place_folders">bei Alle Ordner</string>
+    <string name="looks_place_app_list">in der App-Liste</string>
+    <string name="looks_place_search">in der Textsuche</string>
+    <string name="looks_place_categories">auf der Kategorien-Seite</string>
+    <string name="looks_change_there">Ändern %1$s</string>
+    <string name="looks_change_there_summary">Dort siehst du es an seinem Platz.</string>
+    <string name="looks_group_none">Noch keins auf deinen Seiten.</string>
+    <string name="looks_group_all_follow">Alle folgen dem Grundaussehen. Einzeln änderst du sie auf ihrer Seite.</string>
+    <plurals name="looks_group_own">
+        <item quantity="one">%d hat ein eigenes Aussehen. Tipp darauf, um es auf seiner Seite zu ändern.</item>
+        <item quantity="other">%d haben ein eigenes Aussehen. Tipp darauf, um sie auf ihrer Seite zu ändern.</item>
+    </plurals>
 </resources>

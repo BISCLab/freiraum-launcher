@@ -59,6 +59,12 @@ class PartLookStore @Inject constructor(
 
     private fun FolderItem.isWidget() = type == GridItemType.WIDGET || type == GridItemType.SYSTEM_WIDGET
 
+    /** Single rows (a widget, an element box) back to the base look. */
+    suspend fun resetRows(ids: Set<Long>, base: ElementAppearance) {
+        val changed = rowDao.observeAll().first().filter { it.id in ids }.map { it.withAppearance(base) }
+        if (changed.isNotEmpty()) rowDao.updateAll(changed)
+    }
+
     /** The base look; null = none set, each part its built-in one. */
     suspend fun readBaseLook(): ElementAppearance? = settings.baseLook.first()
 
@@ -70,7 +76,8 @@ class PartLookStore @Inject constructor(
         val categories = settings.categoriesPageLook.first()
         return ShapePart.entries.filter { it.hasLook }.filter { part ->
             when (part) {
-                in ROW_PARTS -> base != null && rows.firstOrNull { it.part() == part }?.appearance() == base
+                // Every row of the kind: one widget or box with a look of its own and the kind does not follow.
+                in ROW_PARTS -> base != null && rows.filter { it.part() == part }.let { mine -> mine.isNotEmpty() && mine.all { it.appearance() == base } }
                 ShapePart.CATEGORY_FIELD -> categories.field == null
                 ShapePart.CATEGORY_CHIPS -> categories.chip == null
                 ShapePart.CATEGORY_CARDS -> categories.card == null
@@ -233,11 +240,14 @@ class PartLookStore @Inject constructor(
         base: Pair<Int?, Int?>? = null,
         /** The base look, when changed: first, so parts following it read the new one. */
         baseLook: ElementAppearance? = null,
-        baseLookChanged: Boolean = false
+        baseLookChanged: Boolean = false,
+        /** Single rows going back to the base look. */
+        resetRowIds: Set<Long> = emptySet()
     ) {
         scope.launch {
             saving.withLock {
                 if (baseLookChanged) settings.setBaseLook(baseLook)
+                if (resetRowIds.isNotEmpty() && baseLook != null) resetRows(resetRowIds, baseLook)
                 base?.let { (border, content) -> settings.setBaseColors(border, content) }
                 writeLooks(looks, ownFolders)
                 writeCorners(corners, ownFolders)
