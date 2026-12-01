@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Status bar: slim tiles, two to a row, each with a tiny phone whose top strip shows whether the bar is there, instead of a big phone per screen
+
 - System, Standard apps: the AI app sits next to the browser and the maps app; it is the one a tap opens in Text search, and picking another puts it first there
 
 ## 0.38.0

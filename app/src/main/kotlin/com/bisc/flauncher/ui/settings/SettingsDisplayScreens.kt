@@ -153,82 +153,55 @@ fun SettingsStatusBarScreen(navController: NavController, onBack: () -> Unit, vi
     }
 }
 
-/** A group of screens as small phones, three to a row, under its title. */
+/** A group of screens, two to a row, under its title. */
 @Composable
 private fun StatusBarGroup(title: String, places: List<StatusPlace>) {
     if (places.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SettingsGroupLabel(title)
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val gap = 12.dp
-            val width = (maxWidth - gap * 2) / 3
-            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-                places.chunked(3).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) { row.forEach { StatusBarPhone(it, width) } }
-                }
+        places.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { StatusBarTile(it, Modifier.weight(1f)) }
+                if (row.size == 1) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             }
         }
     }
 }
 
-/** A small phone: on top the bar with the time and the battery, or a free edge without it. A tap
- *  shows or hides it; below the name and what it is now. */
+/** One screen as a slim tile: a tiny phone whose top strip is filled while the bar shows, its name
+ *  and what it is now. A tap shows or hides the bar. */
 @Composable
-private fun StatusBarPhone(place: StatusPlace, width: androidx.compose.ui.unit.Dp) {
-    val frame = RoundedCornerShape(16.dp)
-    val ink = MaterialTheme.colorScheme.onSurface
+private fun StatusBarTile(place: StatusPlace, modifier: Modifier) {
     val shown = !place.hidden
-    Column(
-        modifier = Modifier.width(width).clip(RoundedCornerShape(18.dp)).clickable { place.set(!place.hidden) },
-        horizontalAlignment = Alignment.CenterHorizontally
+    val shape = RoundedCornerShape(16.dp)
+    val ink = if (shown) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        modifier = modifier
+            .height(56.dp)
+            .clip(shape)
+            .background(if (shown) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer)
+            .clickable { place.set(!place.hidden) }
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(0.56f)
-                .clip(frame)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .border(if (shown) 2.dp else 1.dp, if (shown) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, frame)
-        ) {
-            if (shown) {
-                // The bar: the time on the left, signal and battery on the right.
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("12:30", fontSize = 9.sp, color = ink, modifier = Modifier.weight(1f))
-                    Box(Modifier.size(width = 8.dp, height = 6.dp).clip(RoundedCornerShape(1.dp)).background(ink))
-                    Box(Modifier.padding(start = 3.dp).size(width = 12.dp, height = 6.dp).clip(RoundedCornerShape(2.dp)).background(ink))
-                }
-            }
-            // The page below, as a few plain rows.
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(top = 30.dp, start = 10.dp, end = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                repeat(4) { i -> Box(Modifier.fillMaxWidth(if (i % 2 == 0) 1f else 0.7f).height(10.dp).clip(RoundedCornerShape(4.dp)).background(ink.copy(alpha = 0.12f))) }
-            }
-            if (place.home) {
-                Box(Modifier.align(Alignment.BottomEnd).padding(6.dp).size(22.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.Home, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
-                }
-            }
+        // The tiny phone: its top strip is the status bar.
+        val phone = RoundedCornerShape(5.dp)
+        Box(Modifier.size(width = 20.dp, height = 32.dp).clip(phone).border(1.5.dp, ink, phone)) {
+            if (shown) Box(Modifier.fillMaxWidth().height(7.dp).background(ink))
         }
-        Text(
-            place.label,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            softWrap = false,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
-            modifier = Modifier.padding(top = 6.dp).marqueeWhenCut()
-        )
-        Text(
-            stringResource(if (shown) R.string.statusbar_shown else R.string.statusbar_hidden),
-            style = MaterialTheme.typography.bodySmall,
-            color = if (shown) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            modifier = Modifier.padding(bottom = 4.dp)
-        )
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(
+                place.label,
+                style = MaterialTheme.typography.labelLarge,
+                color = ink,
+                maxLines = 1,
+                softWrap = false,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
+                modifier = Modifier.marqueeWhenCut()
+            )
+            Text(stringResource(if (shown) R.string.statusbar_shown else R.string.statusbar_hidden), style = MaterialTheme.typography.bodySmall, color = ink.copy(alpha = 0.8f), maxLines = 1)
+        }
+        if (place.home) Icon(Icons.Filled.Home, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
     }
 }
 
