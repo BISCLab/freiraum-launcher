@@ -1,0 +1,4 @@
+- Every part is shaped in one place; Colors & corners shows the base look and all parts with the way there
+- Widgets and element boxes one by one instead of all at once
+- Clear names: presets White, Black, Glass, Accent; Back to your look
+- Appearance in three blocks, the AI app among the standard apps, a more compact status bar page

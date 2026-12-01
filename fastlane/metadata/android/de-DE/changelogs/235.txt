@@ -1,0 +1,4 @@
+- Jedes Teil wird an einem Ort gestaltet, Farben & Ecken zeigt das Grundaussehen und alle Teile mit Weg dorthin
+- Widgets und Element-Boxen einzeln statt alle auf einmal
+- Klare Namen: Vorlagen Weiß, Schwarz, Glas, Akzent; Zurück zu deinem Aussehen
+- Aussehen in drei Blöcken, KI-App bei den Standard-Apps, kompaktere Statusleiste
