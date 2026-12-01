@@ -65,6 +65,7 @@ fun SettingsAppearanceScreen(
     var accentPickerOpen by remember { mutableStateOf(false) }
 
     SettingsSubScreen(title = stringResource(R.string.settings_design_title), navController = navController, onBack = onBack) {
+        // Presets: a whole look at once, and pictures.
         SettingsTileGrid(
             title = stringResource(R.string.settings_ready_look_label),
             tiles = listOf(
@@ -72,6 +73,28 @@ fun SettingsAppearanceScreen(
                 SettingsTile(Icons.Filled.Wallpaper, stringResource(R.string.packs_title), stringResource(R.string.packs_entry_summary)) { onNavigate("wallpaper_packs") }
             )
         )
+        // Colors and forms: the base look of every part, icons and the background, then the accent.
+        SettingsTileGrid(
+            title = stringResource(R.string.appearance_colors_forms),
+            columns = 3,
+            tiles = listOf(
+                SettingsTile(Icons.Filled.FormatColorFill, stringResource(R.string.settings_colors_all)) { onNavigate("appearance/colors") },
+                SettingsTile(Icons.Filled.Interests, stringResource(R.string.settings_icons_label)) { onNavigate("appearance/icons") },
+                SettingsTile(Icons.Filled.Image, stringResource(R.string.settings_section_global_background)) { onNavigate("appearance/background") }
+            )
+        )
+        SettingsPreferenceGroup(
+            title = stringResource(R.string.settings_accent_label),
+            info = stringResource(R.string.settings_accent_global_info)
+        ) {
+            // The settings keep their area colors; the accent is for the launcher's own parts. The
+            // frame around the swatches shows the chosen one at once.
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier.border(3.dp, androidx.compose.ui.graphics.Color(accentColor), SettingsCardShape)
+            ) {
+                AccentPalette(selected = accentColor, onSelect = viewModel::setAccentColor, onCustom = { accentPickerOpen = true })
+            }
+        }
         // Light or dark: the home screen and the settings each on their own, every choice in view.
         SettingsPreferenceGroup(title = stringResource(R.string.theme_group), info = stringResource(R.string.theme_group_info)) {
             SettingsChoiceRow(
@@ -131,32 +154,6 @@ fun SettingsAppearanceScreen(
                 }
             }
         }
-        SettingsPreferenceGroup(
-            title = stringResource(R.string.settings_accent_label),
-            info = stringResource(R.string.settings_accent_global_info)
-        ) {
-            // The settings keep their area colors; the accent is for the launcher's own parts. The
-            // frame around the swatches shows the chosen one at once.
-            androidx.compose.foundation.layout.Box(
-                modifier = Modifier.border(3.dp, androidx.compose.ui.graphics.Color(accentColor), SettingsCardShape)
-            ) {
-                AccentPalette(selected = accentColor, onSelect = viewModel::setAccentColor, onCustom = { accentPickerOpen = true })
-            }
-        }
-        SettingsTileGrid(
-            title = stringResource(R.string.settings_parts_label),
-            columns = 1,
-            tiles = listOf(
-                SettingsTile(Icons.Filled.FormatColorFill, stringResource(R.string.settings_colors_all), stringResource(R.string.looks_tile_summary)) { onNavigate("appearance/colors") }
-            )
-        )
-        SettingsTileGrid(
-            title = stringResource(R.string.settings_background_icons_label),
-            tiles = listOf(
-                SettingsTile(Icons.Filled.Image, stringResource(R.string.settings_section_global_background), stringResource(R.string.settings_card_global_background_subtitle)) { onNavigate("appearance/background") },
-                SettingsTile(Icons.Filled.Interests, stringResource(R.string.settings_icons_label), stringResource(R.string.settings_icons_summary)) { onNavigate("appearance/icons") }
-            )
-        )
         SettingsTileGrid(
             title = stringResource(R.string.settings_display_motion_label),
             tiles = listOf(

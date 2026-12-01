@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Looks made clearer: every part is shaped in one place, where it lives; Colors & corners is the base look plus an overview of all parts, with "Change on the start page" (and the like) leading there and "To the base look" bringing one back. Widgets and element boxes are listed one by one instead of being overwritten all at once. Parts without a page of their own (search fields, menus, keyboard strip, widget arrows) stay shaped there
+- Names: the base look's presets are White, Black, Glass and Accent (Light and Dark only mean the color mode now), "Back to your look" undoes a design, and the design and preset texts say what they replace
+- Appearance in three blocks: Presets (designs, wallpapers), Colors and forms (Colors & corners, icons, background, accent color) and display (light or dark, font, status bar, animations, portrait)
+
 - Status bar: slim tiles, two to a row, each with a tiny phone whose top strip shows whether the bar is there, instead of a big phone per screen
 
 - System, Standard apps: the AI app sits next to the browser and the maps app; it is the one a tap opens in Text search, and picking another puts it first there

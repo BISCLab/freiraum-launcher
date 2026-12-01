@@ -101,7 +101,6 @@
     <string name="settings_accent_custom">Eigene Farbe</string>
     <string name="settings_design_title">Aussehen</string>
     <string name="settings_icons_label">Icons</string>
-    <string name="settings_icons_summary">Form, Größe und Icon-Pack für alle Apps</string>
     <string name="settings_system_title">System</string>
     <string name="settings_element_fill_label">Fläche</string>
     <string name="settings_font_label">Schriftart</string>
@@ -229,7 +228,6 @@
     <string name="settings_background_change_image">Bild ändern</string>
     <string name="settings_background_source_color">Farbe</string>
     <string name="settings_section_global_background">Hintergrund</string>
-    <string name="settings_card_global_background_subtitle">Ein Hintergrundbild oder eine Farbe für jeden Bildschirm</string>
     <string name="settings_background_opacity_label">Deckkraft</string>
     <string name="settings_background_opacity_value">%1$d%%</string>
     <string name="settings_background_shade_label">Abdunkeln / Aufhellen</string>
@@ -590,16 +588,16 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_motion_settings_slide">Einstellungsseiten gleiten</string>
     <string name="settings_motion_ripples">Wellen bei Tippen und Gesten</string>
     <string name="designs_title">Designs</string>
-    <string name="designs_entry_summary">Fertiges Aussehen mit Farben, Rahmen, Ecken und Effekten</string>
-    <string name="designs_intro">Ein Design ändert nur, wie alles aussieht: Farben, Rahmen, Ecken und Effekte. Deine Seiten, Apps, Ordner, Notizen und Hintergründe bleiben. Freiraum geht nicht ins Internet. Darum lädst du Designs im Browser herunter und fügst sie hier hinzu.</string>
+    <string name="designs_entry_summary">Fertige Looks mit Farben, Rahmen, Ecken und Effekten</string>
+    <string name="designs_intro">Ein Design ändert nur, wie alles aussieht: Farben, Rahmen, Ecken und Effekte. Es ersetzt dein Grundaussehen und auch einzeln gestaltete Teile. Mit „Zurück zu deinem Aussehen“ holst du alles wieder. Deine Seiten, Apps, Ordner, Notizen und Hintergründe bleiben. Freiraum geht nicht ins Internet. Darum lädst du Designs im Browser herunter und fügst sie hier hinzu.</string>
     <string name="designs_find">Designs finden</string>
     <string name="designs_find_summary">Zeigt dir die Designs im Browser</string>
     <string name="designs_add">Design hinzufügen</string>
     <string name="designs_add_summary">Wähl ein heruntergeladenes Design aus</string>
     <string name="designs_installed">Installiert</string>
     <string name="designs_active">Aktiv</string>
-    <string name="designs_restore">Design entfernen</string>
-    <string name="designs_restore_summary">Holt dein Aussehen von vor dem Design zurück</string>
+    <string name="designs_restore">Zurück zu deinem Aussehen</string>
+    <string name="designs_restore_summary">So wie vor dem Design</string>
     <string name="designs_export">Aktuelles Aussehen als Design speichern</string>
     <string name="designs_export_summary">Zum Teilen oder als Grundlage für ein eigenes Design</string>
     <string name="designs_export_default_name">Mein Design</string>
@@ -668,7 +666,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_shape_part_search_button">Suchbutton (App-Liste)</string>
     <string name="welcome_shape_part_folders">Ordner</string>
     <string name="settings_widget_paging_mode_row_info">Wie dieses Widget blättert. Wie die Pfeiltasten aussehen, gilt für alle Widgets.</string>
-    <string name="settings_background_icons_label">Hintergrund und Icons</string>
     <string name="welcome_wallpaper_own_hint">Eigene Bilder kannst du jederzeit später wählen: Einstellungen → Aussehen → Hintergrund, oder in den Einstellungen jeder Seite.</string>
     <string name="welcome_screen_home">Startseite</string>
     <string name="welcome_screen_panel">Panel</string>
@@ -681,7 +678,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_shape_part_alphabet_rail">A–Z-Leiste (App-Liste)</string>
     <string name="welcome_shape_part_search_bar">Suchfelder (alle)</string>
     <string name="welcome_shape_part_search_results">Suchergebnisse (Textsuche)</string>
-    <string name="settings_ready_look_label">Fertiges Aussehen</string>
+    <string name="settings_ready_look_label">Vorlagen</string>
     <string name="settings_corners_all">Ecken (Farben &amp; Ecken)</string>
     <string name="folder_widget_edit">Bearbeiten</string>
     <string name="folder_widget_remove">Entfernen</string>
@@ -711,10 +708,9 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_app_grid_page_dots">Seitenpunkte zeigen</string>
     <string name="settings_search_field_position_info">Oben, oder direkt über der Tastatur, wo dein Daumen gut hinkommt.</string>
     <string name="settings_folder_look_like_all">Wie alle Ordner</string>
-    <string name="settings_parts_label">Alles auf einmal</string>
     <string name="settings_colors_all">Farben &amp; Ecken</string>
-    <string name="settings_colors_light">Hell</string>
-    <string name="settings_colors_dark">Dunkel</string>
+    <string name="settings_colors_light">Weiß</string>
+    <string name="settings_colors_dark">Schwarz</string>
     <string name="settings_colors_glass">Glas</string>
     <string name="settings_colors_accent">Akzent</string>
     <string name="settings_folder_widget_height">Höhe</string>
@@ -1234,13 +1230,12 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_field_needs_own_search">Das Suchfeld erscheint, wenn der Suchbutton die eigene App-Suche öffnet.</string>
     <string name="stack_name_label">Name und Symbol</string>
     <string name="stack_page_full">Diese Seite ist voll</string>
-    <string name="looks_tile_summary">Alle Teile auf einmal oder jedes einzeln</string>
     <string name="looks_list_name">Teile</string>
     <string name="looks_all">Grundaussehen</string>
     <string name="looks_all_summary">Gilt für jedes Teil ohne eigenes Aussehen</string>
     <string name="looks_tab_color">Farbe</string>
     <string name="looks_tab_corners">Ecken</string>
-    <string name="looks_all_color_intro">Eine Vorlage gilt sofort für alle Teile. Was du darunter änderst, übernehmen alle Teile, die dem Grundaussehen folgen. Einzelne Teile kannst du danach noch selbst gestalten.</string>
+    <string name="looks_all_color_intro">Eine Vorlage gilt für alle Teile, auch für einzeln gestaltete. Was du darunter änderst, übernehmen alle Teile, die dem Grundaussehen folgen.</string>
     <string name="looks_all_corner_intro">Wähl, wie rund alle Teile sind. Widgets bleiben etwas eckiger, damit nichts abgeschnitten wird.</string>
     <string name="looks_own_color">Grundaussehen anpassen</string>
     <string name="looks_own_folders">Auch Ordner mit eigenem Aussehen</string>
@@ -1349,4 +1344,5 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
         <item quantity="one">%d hat ein eigenes Aussehen. Tipp darauf, um es auf seiner Seite zu ändern.</item>
         <item quantity="other">%d haben ein eigenes Aussehen. Tipp darauf, um sie auf ihrer Seite zu ändern.</item>
     </plurals>
+    <string name="appearance_colors_forms">Farben und Formen</string>
 </resources>
