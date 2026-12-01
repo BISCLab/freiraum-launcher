@@ -430,7 +430,7 @@
     <string name="settings_search_include_shortcuts">Verknüpfungen</string>
     <string name="settings_search_open_with_default">Systemstandard</string>
     <string name="settings_search_open_with_clear">Systemstandard verwenden</string>
-    <string name="settings_search_open_with_info">Normalerweise nimmt Freiraum den Browser und die Karten-App, die du in Android eingestellt hast. Hier kannst du nur für Freiraum andere wählen. Klappt es mit der gewählten App nicht, springt die normale ein. Die KI-App ist die, die in der Textsuche mit einem Tipp aufgeht.</string>
+    <string name="settings_search_open_with_info">Browser und Karten-App gelten überall in Freiraum: für Links, gespeicherte Orte und die Suche. Normalerweise nimmt Freiraum die aus Android, hier kannst du andere nur für Freiraum wählen. Klappt es mit der gewählten App nicht, springt die normale ein. Die KI-Apps stellst du in der Textsuche ein.</string>
     <string name="settings_search_browser_title">Browser</string>
     <string name="settings_search_browser_pick">Browser auswählen</string>
     <string name="settings_search_maps_title">Karten-App</string>
@@ -1329,8 +1329,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="folder_like_all">Wie alle Ordner</string>
     <string name="standard_ai_title">KI-App</string>
     <string name="standard_ai_none">Keine</string>
-    <string name="standard_ai_pick">KI-App wählen</string>
-    <string name="standard_ai_clear">Diese nicht mehr nehmen</string>
     <string name="looks_place_home">auf der Startseite</string>
     <string name="looks_place_folders">bei Alle Ordner</string>
     <string name="looks_place_app_list">in der App-Liste</string>

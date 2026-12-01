@@ -430,7 +430,7 @@
     <string name="settings_search_include_shortcuts">Shortcuts</string>
     <string name="settings_search_open_with_default">System default</string>
     <string name="settings_search_open_with_clear">Use system default</string>
-    <string name="settings_search_open_with_info">Usually Freiraum uses the browser and maps app you set in Android. Here you can pick others just for Freiraum. If the chosen app cannot open something, the usual one steps in. The AI app is the one a tap opens in Text search.</string>
+    <string name="settings_search_open_with_info">The browser and maps app apply everywhere in Freiraum: for links, saved places and search. Usually Freiraum uses the ones set in Android; here you can pick others just for Freiraum. If the chosen app cannot open something, the usual one steps in. You set the AI apps in Text search.</string>
     <string name="settings_search_browser_title">Browser</string>
     <string name="settings_search_browser_pick">Choose browser</string>
     <string name="settings_search_maps_title">Maps app</string>
@@ -1329,8 +1329,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="folder_like_all">Like all folders</string>
     <string name="standard_ai_title">AI app</string>
     <string name="standard_ai_none">None</string>
-    <string name="standard_ai_pick">Choose the AI app</string>
-    <string name="standard_ai_clear">Stop using this one</string>
     <string name="looks_place_home">on the start page</string>
     <string name="looks_place_folders">in All folders</string>
     <string name="looks_place_app_list">in the App list</string>

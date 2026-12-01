@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Standard apps: the AI app tile now leads to the AI apps in Text search instead of its own picker
+
 ## 0.39.0
 
 - Looks made clearer: every part is shaped in one place, where it lives; Colors & corners is the base look plus an overview of all parts, with "Change on the start page" (and the like) leading there and "To the base look" bringing one back. Widgets and element boxes are listed one by one instead of being overwritten all at once. Parts without a page of their own (search fields, menus, keyboard strip, widget arrows) stay shaped there

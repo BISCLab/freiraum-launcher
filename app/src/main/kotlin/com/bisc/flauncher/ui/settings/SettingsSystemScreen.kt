@@ -44,9 +44,8 @@ fun SettingsSystemScreen(
     val mapsPackage by viewModel.searchMapsApp.collectAsState()
     var browserPickerOpen by remember { mutableStateOf(false) }
     var mapsPickerOpen by remember { mutableStateOf(false) }
-    // The AI app: the first of Text search's AI apps, the one a tap there opens.
+    // The AI app lives in Text search; the tile shows the first one and leads there.
     val aiApps by viewModel.searchAiApps.collectAsState()
-    var aiPickerOpen by remember { mutableStateOf(false) }
     val defaultAppLabel = stringResource(R.string.settings_search_open_with_default)
     fun appLabel(pkg: String?): String = pkg?.let {
         runCatching { context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(it, 0)).toString() }.getOrNull()
@@ -142,7 +141,7 @@ fun SettingsSystemScreen(
                 SettingsTile(androidx.compose.material.icons.Icons.Filled.Map, stringResource(R.string.settings_search_maps_title),
                     badge = appLabel(mapsPackage)) { mapsPickerOpen = true },
                 SettingsTile(androidx.compose.material.icons.Icons.Filled.AutoAwesome, stringResource(R.string.standard_ai_title),
-                    badge = aiApps.firstOrNull()?.let { appLabel(it) } ?: stringResource(R.string.standard_ai_none)) { aiPickerOpen = true }
+                    badge = aiApps.firstOrNull()?.let { appLabel(it) } ?: stringResource(R.string.standard_ai_none)) { navController.navigate("settings/search/ai") }
             )
         )
         // Turns every "?" tip button across the settings on or off (see LocalShowSettingsTips).
@@ -175,21 +174,6 @@ fun SettingsSystemScreen(
             onPick = { viewModel.setSearchBrowserApp(it); browserPickerOpen = false },
             onClear = { viewModel.setSearchBrowserApp(null); browserPickerOpen = false },
             onDismiss = { browserPickerOpen = false }
-        )
-    }
-    if (aiPickerOpen) {
-        val installed by viewModel.labeledApps.collectAsState()
-        AppPickerDialog(
-            title = stringResource(R.string.standard_ai_pick),
-            clearLabel = stringResource(R.string.standard_ai_clear),
-            apps = remember(installed) {
-                installed.map { PickableApp(it.componentName.packageName, it.label) }.distinctBy { it.packageName }.sortedBy { it.label.lowercase() }
-            },
-            selectedPackage = aiApps.firstOrNull(),
-            // The pick goes first; the others stay behind it, as in Text search.
-            onPick = { pkg -> viewModel.setSearchAiApps(listOf(pkg) + (aiApps - pkg)); aiPickerOpen = false },
-            onClear = { viewModel.setSearchAiApps(aiApps.drop(1)); aiPickerOpen = false },
-            onDismiss = { aiPickerOpen = false }
         )
     }
     if (mapsPickerOpen) {
