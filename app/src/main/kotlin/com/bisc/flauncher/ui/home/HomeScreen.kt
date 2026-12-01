@@ -726,7 +726,7 @@ fun HomeScreen(
                                 viewModel.closeAppList()
                             }
                         },
-                        appearance = appListSearchFieldAppearance ?: automaticRailAppearance(overviewSurfaceDark),
+                        appearance = com.bisc.flauncher.ui.home.dock.followBase(appListSearchFieldAppearance, automaticRailAppearance(overviewSurfaceDark)),
                         cornerRadiusPercent = appListFieldCorner ?: textSearchFieldCorner ?: cornerRadiusPercent,
                         autoOpen = true,
                         modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp)
@@ -741,7 +741,7 @@ fun HomeScreen(
                         onClick = { if (appListOwnSearch) appListSearching = true else viewModel.openSearch() },
                         handedness = appOverviewHandedness,
                         cornerRadiusPercent = searchButtonCorner ?: cornerRadiusPercent,
-                        appearance = appListSearchButtonAppearance ?: automaticRailAppearance(overviewSurfaceDark)
+                        appearance = com.bisc.flauncher.ui.home.dock.followBase(appListSearchButtonAppearance, automaticRailAppearance(overviewSurfaceDark))
                     )
                 }
             }
@@ -1130,7 +1130,7 @@ private fun HomeAppGrid(
         barPosition = appGridBarPosition,
         barOpensTextSearch = appGridBarOpensTextSearch,
         keyboardAutoOpen = appGridKeyboardAutoOpen,
-        barAppearance = appGridBarAppearance ?: automaticRailAppearance(gridSurfaceDark),
+        barAppearance = com.bisc.flauncher.ui.home.dock.followBase(appGridBarAppearance, automaticRailAppearance(gridSurfaceDark)),
         cornerRadiusPercent = appGridFieldCorner ?: gridTextSearchFieldCorner ?: cornerRadiusPercent,
         keyboardCapColor = if (searchKeyboardCapEnabled) searchKeyboardCapColor else null,
         keyboardCapCornerRadiusPercent = searchKeyboardCapCornerRadiusPercent,

@@ -180,7 +180,9 @@ class MainActivity : ComponentActivity() {
             val menuAppearance by settingsVm.menuAppearance.collectAsState()
             val baseBorder by settingsVm.baseBorderColor.collectAsState()
             val baseContent by settingsVm.baseContentColor.collectAsState()
+            val baseLook by settingsVm.baseLook.collectAsState()
             androidx.compose.runtime.SideEffect {
+                com.bisc.flauncher.ui.home.dock.BaseColors.look = baseLook
                 com.bisc.flauncher.ui.home.dock.BaseColors.border = baseBorder
                 com.bisc.flauncher.ui.home.dock.BaseColors.content = baseContent
             }

@@ -68,7 +68,8 @@ fun SettingsCategoriesPageScreen(
 
     val dark = rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), draft.shownBackground(page.shown))
     val off = stringResource(R.string.stack_summary_off)
-    val automatic = stringResource(R.string.settings_element_color_auto_hint)
+    // A part without a look of its own follows the base look.
+    val automatic = stringResource(R.string.looks_follows_short)
     val own = stringResource(R.string.settings_look_custom)
 
     /** Fill, border and text color, then the corners: the same block for every part. */
@@ -111,14 +112,14 @@ fun SettingsCategoriesPageScreen(
             anchor = Offset(0.5f, 0.5f),
             ownLook = chipLook.value != null || chipCorner.value != null,
             onResetLook = { chipLook.value = null; chipCorner.value = null },
-            sample = { LookSample(LookSampleKind.FIELD, chipLook.value ?: boxLook, chipCorner.value ?: 100, dark) }
+            sample = { LookSample(LookSampleKind.FIELD, com.bisc.flauncher.ui.home.dock.followBase(chipLook.value, boxLook), chipCorner.value ?: 100, dark) }
         ) {
             SettingsPreferenceGroup {
                 DraftSwitchRow(stringResource(R.string.settings_categories_symbols), symbols.value, { symbols.value = it }, summary = stringResource(R.string.settings_category_symbols_page_summary))
                 DraftSwitchRow(stringResource(R.string.settings_categories_counts), counts.value, { counts.value = it })
             }
             PartIntro(stringResource(R.string.categories_chips_look_intro))
-            LookAndCorners(chipLook.value ?: boxLook, { chipLook.value = it }, chipCorner.value ?: 100, { chipCorner.value = it })
+            LookAndCorners(com.bisc.flauncher.ui.home.dock.followBase(chipLook.value, boxLook), { chipLook.value = it }, chipCorner.value ?: 100, { chipCorner.value = it })
             SettingsPreferenceGroup {
                 SettingsPreference(
                     icon = null,
@@ -138,11 +139,11 @@ fun SettingsCategoriesPageScreen(
             anchor = Offset(0.08f, 0f),
             ownLook = fieldLook.value != null || fieldCorner.value != null,
             onResetLook = { fieldLook.value = null; fieldCorner.value = null },
-            sample = { LookSample(LookSampleKind.FIELD, fieldLook.value ?: boxLook, fieldCorner.value ?: textFieldCorner ?: boxCorner, dark) }
+            sample = { LookSample(LookSampleKind.FIELD, com.bisc.flauncher.ui.home.dock.followBase(fieldLook.value, boxLook), fieldCorner.value ?: textFieldCorner ?: boxCorner, dark) }
         ) {
             StackShowSwitch(stringResource(R.string.stack_show), showSearch.value, { showSearch.value = it }, summary = stringResource(R.string.settings_categories_search_field_summary))
             StackDimmed(!showSearch.value) {
-                LookAndCorners(fieldLook.value ?: boxLook, { fieldLook.value = it }, fieldCorner.value ?: textFieldCorner ?: boxCorner, { fieldCorner.value = it })
+                LookAndCorners(com.bisc.flauncher.ui.home.dock.followBase(fieldLook.value, boxLook), { fieldLook.value = it }, fieldCorner.value ?: textFieldCorner ?: boxCorner, { fieldCorner.value = it })
             }
         },
         StackElement(
@@ -153,7 +154,7 @@ fun SettingsCategoriesPageScreen(
             anchor = Offset(0.92f, 0.04f),
             ownLook = cardLook.value != null || cardCorner.value != null,
             onResetLook = { cardLook.value = null; cardCorner.value = null },
-            sample = { LookSample(LookSampleKind.PANEL, cardLook.value ?: boxLook, cardCorner.value ?: boxCorner, dark) }
+            sample = { LookSample(LookSampleKind.PANEL, com.bisc.flauncher.ui.home.dock.followBase(cardLook.value, boxLook), cardCorner.value ?: boxCorner, dark) }
         ) {
             SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_view), info = stringResource(R.string.settings_categories_view_info)) {
                 RadioPreference(stringResource(R.string.settings_categories_view_cards), "CARDS", view.value, onSelect = { view.value = it }, summary = stringResource(R.string.settings_categories_view_cards_summary))
@@ -170,7 +171,7 @@ fun SettingsCategoriesPageScreen(
                 DraftSwitchRow(stringResource(R.string.categories_labels), labels.value, { labels.value = it })
             }
             PartIntro(stringResource(R.string.categories_cards_look_intro))
-            LookAndCorners(cardLook.value ?: boxLook, { cardLook.value = it }, cardCorner.value ?: boxCorner, { cardCorner.value = it })
+            LookAndCorners(com.bisc.flauncher.ui.home.dock.followBase(cardLook.value, boxLook), { cardLook.value = it }, cardCorner.value ?: boxCorner, { cardCorner.value = it })
             ManageLink()
         }
     )

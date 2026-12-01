@@ -241,7 +241,7 @@ internal fun ColumnScope.FolderEditor(
                     title = stringResource(if (win.own) R.string.settings_look_custom else R.string.settings_folder_look_like_all),
                     summary = stringResource(R.string.stack_all_folders_summary),
                     onClick = null,
-                    trailing = if (win.own) ({ AutoResetChip(onClick = { window.value = win.copy(own = false, look = all.look.value, corner = null) }, label = stringResource(R.string.settings_look_reset)) }) else null
+                    trailing = if (win.own) ({ AutoResetChip(onClick = { window.value = win.copy(own = false, look = all.look.value, corner = null) }, label = stringResource(R.string.folder_like_all)) }) else null
                 )
             }
             ElementAppearanceSection(appearance = look, onAppearanceChange = { window.value = win.copy(own = true, look = it) }, styleGroupTitle = stringResource(R.string.settings_element_fill_label))

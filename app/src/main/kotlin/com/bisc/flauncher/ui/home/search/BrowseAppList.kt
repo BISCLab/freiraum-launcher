@@ -169,7 +169,7 @@ fun BrowseAppList(
     }
 
     val surfaceIsDark = LocalContentColor.current.luminance() > 0.5f
-    val railAppearance = LocalRailAppearance.current
+    val railAppearance = LocalRailAppearance.current ?: com.bisc.flauncher.ui.home.dock.BaseColors.look
     val railColors = if (railAppearance == null) automaticRailColors(surfaceIsDark) else customRailColors(railAppearance, surfaceIsDark)
     CompositionLocalProvider(LocalRailColors provides railColors) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -430,7 +430,7 @@ private fun ScrubMagnifier(label: String, verticalFraction: Float, pull: Float, 
         val railBarDistance = edgeInset + RAIL_BAR_WIDTH
         val restOffsetPx = with(density) { (railBarDistance + MAGNIFIER_GAP).toPx() }
         val bubbleColor = Color(accentColor)
-        val own = look?.let { resolveElementColors(it) }
+        val own = (look ?: com.bisc.flauncher.ui.home.dock.BaseColors.look)?.let { resolveElementColors(it) }
 
         Box(
             modifier = Modifier

@@ -44,7 +44,7 @@ fun PagingButton(
     modifier: Modifier = Modifier
 ) {
     val shape = com.bisc.flauncher.ui.theme.PartCornerShape(style.cornerRadiusPercent)
-    val own = style.appearance
+    val own = style.appearance ?: com.bisc.flauncher.ui.home.dock.BaseColors.look
     val colors = own?.let { resolveElementColors(it) }
     val tint = colors?.contentColor ?: LocalContentColor.current
     Box(

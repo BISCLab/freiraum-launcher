@@ -91,7 +91,7 @@ fun SearchInputBar(
     }
 
     // Until customized, white and round like the App grid's search field.
-    val ownAppearance = fieldAppearance ?: automaticRailAppearance(false)
+    val ownAppearance = com.bisc.flauncher.ui.home.dock.followBase(fieldAppearance, automaticRailAppearance(false))
     val fieldColors = resolveElementColors(ownAppearance)
     val content = fieldColors.contentColor
     val fieldShape = com.bisc.flauncher.ui.theme.PartCornerShape(fieldCornerRadiusPercent ?: cornerRadiusPercent)

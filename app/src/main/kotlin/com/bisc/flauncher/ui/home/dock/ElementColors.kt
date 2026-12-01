@@ -38,7 +38,12 @@ private fun ElementAppearance.fillLuminance(): Float = when (fill.mode) {
 object BaseColors {
     var border by androidx.compose.runtime.mutableStateOf<Int?>(null)
     var content by androidx.compose.runtime.mutableStateOf<Int?>(null)
+    /** The base look: what every part without a look of its own shows; null = none set, each its built-in one. */
+    var look by androidx.compose.runtime.mutableStateOf<ElementAppearance?>(null)
 }
+
+/** A part's look: its own, else the base look, else its built-in [fallback]. */
+fun followBase(own: ElementAppearance?, fallback: ElementAppearance): ElementAppearance = own ?: BaseColors.look ?: fallback
 
 /** The border color a part shows: its own, else the one of "Everything"; null = adapting. */
 fun ElementAppearance.shownBorderColor(): Int? = borderColor ?: BaseColors.border

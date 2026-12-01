@@ -49,6 +49,11 @@ class PartLooksViewModel @Inject constructor(private val store: PartLookStore) :
     private val _arrows = MutableStateFlow<Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>?>(null)
     /** The widget arrows' symbol and opacity. */
     val arrows: StateFlow<Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>?> = _arrows.asStateFlow()
+    private val _following = MutableStateFlow<Set<ShapePart>?>(null)
+    /** The parts following the base look. */
+    val following: StateFlow<Set<ShapePart>?> = _following.asStateFlow()
+    private val _baseLook = MutableStateFlow<ElementAppearance?>(null)
+    val baseLook: StateFlow<ElementAppearance?> = _baseLook.asStateFlow()
     private val _base = MutableStateFlow<Pair<Int?, Int?>?>(null)
     /** The border and text color of "Everything"; null inside = adapt to the background. */
     val base: StateFlow<Pair<Int?, Int?>?> = _base.asStateFlow()
@@ -58,24 +63,49 @@ class PartLooksViewModel @Inject constructor(private val store: PartLookStore) :
             _looks.value = store.readLooks()
             _corners.value = store.readCorners()
             _arrows.value = store.readArrows()
+            _baseLook.value = store.readBaseLook()
+            _following.value = store.readFollowing()
             _base.value = store.readBase()
         }
     }
 
     /** Writes what changed; with [ownFolders] the folders are written either way, so their own looks
      *  give way even when the look for all folders stayed the same. */
-    fun save(looks: Map<ShapePart, ElementAppearance>, corners: Map<ShapePart, Int>, ownFolders: Boolean, arrows: Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>, base: Pair<Int?, Int?>) {
-        val changedLooks = looks.filter { (part, look) -> _looks.value[part] != look || (ownFolders && part == ShapePart.FOLDERS) }
+    fun save(
+        looks: Map<ShapePart, ElementAppearance>,
+        following: Set<ShapePart>,
+        baseLook: ElementAppearance?,
+        corners: Map<ShapePart, Int>,
+        ownFolders: Boolean,
+        arrows: Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>,
+        base: Pair<Int?, Int?>
+    ) {
+        // What each part is stored as: its own look, or, following, nothing of its own (a row, which
+        // always has one, gets the base look itself and is rewritten whenever the base look changes).
+        fun stored(part: ShapePart, look: ElementAppearance?, follows: Boolean, baseNow: ElementAppearance?): ElementAppearance? = when {
+            !follows -> look
+            part in ROWS -> baseNow ?: look
+            else -> null
+        }
+        val before = _looks.value.keys.associateWith { stored(it, _looks.value[it], it in (_following.value ?: emptySet()), _baseLook.value) }
+        val after = looks.keys.associateWith { stored(it, looks[it], it in following, baseLook) }
+        val changedLooks = after.filter { (part, look) -> before[part] != look || (ownFolders && part == ShapePart.FOLDERS) }
+        val baseLookChanged = baseLook != _baseLook.value
+        _following.value = following
+        _baseLook.value = baseLook
         val changedCorners = corners.filter { (part, c) -> _corners.value[part] != c || (ownFolders && part == ShapePart.FOLDERS) }
-        _looks.value = _looks.value + changedLooks
+        _looks.value = looks
         _corners.value = _corners.value + changedCorners
         val changedArrows = arrows.takeIf { it != _arrows.value }
         _arrows.value = arrows
         val changedBase = base.takeIf { it != _base.value }
         _base.value = base
-        store.save(changedLooks, changedCorners, ownFolders, changedArrows, changedBase)
+        store.save(changedLooks, changedCorners, ownFolders, changedArrows, changedBase, baseLook, baseLookChanged)
     }
 }
+
+/** Dock, Panel, widgets and element boxes: stored as rows, always with a look of their own. */
+private val ROWS = setOf(ShapePart.DOCK, ShapePart.PANEL, ShapePart.WIDGETS, ShapePart.ELEMENT_BOXES)
 
 /** One color set for every part at once. */
 private enum class ColorPreset(val label: Int) {
@@ -148,9 +178,12 @@ fun SettingsLooksStackScreen(
     val accent by settingsViewModel.accentColor.collectAsState()
     val savedArrows by viewModel.arrows.collectAsState()
     val savedBase by viewModel.base.collectAsState()
+    val savedFollowing by viewModel.following.collectAsState()
+    val savedBaseLook by viewModel.baseLook.collectAsState()
     if (savedLooks.isEmpty() || savedCorners.isEmpty()) return
     val arrows = savedArrows ?: return
     val base = savedBase ?: return
+    val followingSaved = savedFollowing ?: return
 
     val looks = ShapePart.entries.filter { it.hasLook }.associateWith { part -> stack.field("look:${part.name}", savedLooks.getValue(part)) {} }
     val corners = ShapePart.entries.filter { it.hasCorner }.associateWith { part -> stack.field("corner:${part.name}", savedCorners.getValue(part)) {} }
@@ -160,19 +193,33 @@ fun SettingsLooksStackScreen(
     // "Everything"'s border and text color, which every part without its own follows.
     val baseBorder = stack.field("base_border", base.first) {}
     val baseContent = stack.field("base_content", base.second) {}
+    // The base look and the parts following it.
+    val baseLook = stack.field("base_look", savedBaseLook) {}
+    val following = stack.field("following", followingSaved) {}
     stack.saveTogether("looks") {
-        viewModel.save(looks.mapValues { it.value.value }, corners.mapValues { it.value.value }, ownFolders.value, arrowStyle.value to arrowAlpha.value, baseBorder.value to baseContent.value)
+        viewModel.save(looks.mapValues { it.value.value }, following.value, baseLook.value, corners.mapValues { it.value.value }, ownFolders.value, arrowStyle.value to arrowAlpha.value, baseBorder.value to baseContent.value)
     }
-    // As drawn: a part without its own colors in those of "Everything" as drafted here.
-    val draftLooks = looks.mapValues { (_, f) -> f.value.copy(borderColor = f.value.borderColor ?: baseBorder.value, contentColor = f.value.contentColor ?: baseContent.value) }
+    /** A part as it looks now: following, the base look (or, with none, its built-in one); else its own. */
+    fun shownLook(part: ShapePart): ElementAppearance =
+        if (part in following.value) baseLook.value ?: savedLooks.getValue(part) else looks.getValue(part).value
+    // As drawn: a part without its own colors in those of the base look as drafted here.
+    val draftLooks = looks.keys.associateWith { part -> shownLook(part).let { it.copy(borderColor = it.borderColor ?: baseBorder.value, contentColor = it.contentColor ?: baseContent.value) } }
     val draftCorners = corners.mapValues { it.value.value }
 
-    /** One look for every part: fill, opacity and border on each part, its border and text color
-     *  as those of "Everything", which every part then follows. */
-    fun setAllLooks(look: ElementAppearance) {
+    /** The base look: fill, opacity and border, its border and text color as the base colors. The
+     *  parts following it take it on; [allParts] makes every part follow it. */
+    fun setBaseLook(look: ElementAppearance, allParts: Boolean) {
         baseBorder.value = look.borderColor
         baseContent.value = look.contentColor
-        looks.values.forEach { it.value = look.copy(borderColor = null, contentColor = null) }
+        baseLook.value = look.copy(borderColor = null, contentColor = null)
+        if (allParts) {
+            following.value = looks.keys
+            looks.values.forEach { it.value = it.value.copy(borderColor = null, contentColor = null) }
+        }
+    }
+    /** Before parts follow it there has to be a base look: without one yet, the Dock's is taken. */
+    fun ensureBaseLook() {
+        if (baseLook.value == null) baseLook.value = draftLooks.getValue(ShapePart.DOCK).copy(borderColor = null, contentColor = null)
     }
     fun setAllCorners(elements: Int, widgets: Int) = corners.forEach { (part, field) -> field.value = if (part.isWidget) widgets else elements }
 
@@ -195,7 +242,8 @@ fun SettingsLooksStackScreen(
     @Composable
     fun ColumnScope.ColorTab(part: ShapePart) {
         val field = looks.getValue(part)
-        ElementAppearanceSection(appearance = field.value, onAppearanceChange = { field.value = it }, styleGroupTitle = stringResource(R.string.settings_element_fill_label))
+        // Changing it gives the part a look of its own, starting from what it shows now.
+        ElementAppearanceSection(appearance = shownLook(part), onAppearanceChange = { field.value = it; following.value = following.value - part }, styleGroupTitle = stringResource(R.string.settings_element_fill_label))
     }
 
     @Composable
@@ -211,7 +259,7 @@ fun SettingsLooksStackScreen(
             id = ALL, number = 0,
             title = stringResource(R.string.looks_all),
             summary = stringResource(R.string.looks_all_summary),
-            draftKeys = looks.values.map { it.key } + corners.values.map { it.key } + ownFolders.key
+            draftKeys = looks.values.map { it.key } + corners.values.map { it.key } + listOf(ownFolders.key, baseLook.key, following.key, baseBorder.key, baseContent.key)
         ) {
             StackTabs(listOf(
                 stringResource(R.string.looks_tab_color) to {
@@ -220,7 +268,7 @@ fun SettingsLooksStackScreen(
                         ColorPreset.entries.forEach { preset ->
                             val look = preset.look(accent)
                             val colors = resolveElementColors(look)
-                            val chosen = looks.values.all { it.value == look.copy(borderColor = null, contentColor = null) } &&
+                            val chosen = baseLook.value == look.copy(borderColor = null, contentColor = null) && following.value == looks.keys &&
                                 baseBorder.value == look.borderColor && baseContent.value == look.contentColor
                             Box(
                                 modifier = Modifier
@@ -228,7 +276,7 @@ fun SettingsLooksStackScreen(
                                     .height(44.dp)
                                     .clip(RoundedCornerShape(50))
                                     .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest)
-                                    .clickable { setAllLooks(look) },
+                                    .clickable { setBaseLook(look, allParts = true) },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -243,12 +291,13 @@ fun SettingsLooksStackScreen(
                         }
                     }
                     // Borders in the accent color: on every part, or off again on every part.
-                    val accentBorders = baseBorder.value == accent && looks.values.all { it.value.borderEnabled && it.value.borderColor == null }
+                    val accentBorders = baseBorder.value == accent && draftLooks.values.all { it.borderEnabled && it.borderColor == accent }
                     StackShowSwitch(
                         stringResource(R.string.looks_accent_borders),
                         accentBorders,
                         { on ->
                             baseBorder.value = if (on) accent else null
+                            baseLook.value = (baseLook.value ?: draftLooks.getValue(ShapePart.DOCK).copy(borderColor = null, contentColor = null)).copy(borderEnabled = on)
                             looks.values.forEach { f -> f.value = f.value.copy(borderEnabled = on, borderColor = null) }
                         },
                         summary = stringResource(R.string.looks_accent_borders_summary)
@@ -257,18 +306,23 @@ fun SettingsLooksStackScreen(
                     SettingsPreferenceGroup(title = stringResource(R.string.looks_base_colors), info = stringResource(R.string.looks_base_colors_info)) {
                         BaseColorRow(stringResource(R.string.settings_element_border_color), baseBorder.value) { baseBorder.value = it }
                         BaseColorRow(stringResource(R.string.settings_element_text_color_label), baseContent.value) { baseContent.value = it }
-                        val ownColors = looks.values.count { it.value.borderColor != null || it.value.contentColor != null }
-                        if (ownColors > 0) SettingsPreference(
+                        // Parts with a look or colors of their own, all back to the base look at once.
+                        val own = looks.keys.count { it !in following.value || looks.getValue(it).value.let { l -> l.borderColor != null || l.contentColor != null } }
+                        if (own > 0) SettingsPreference(
                             icon = null,
                             title = stringResource(R.string.looks_parts_follow_all),
-                            summary = androidx.compose.ui.res.pluralStringResource(R.plurals.looks_parts_own_colors, ownColors, ownColors),
-                            onClick = { looks.values.forEach { f -> f.value = f.value.copy(borderColor = null, contentColor = null) } },
+                            summary = androidx.compose.ui.res.pluralStringResource(R.plurals.looks_parts_own_colors, own, own),
+                            onClick = {
+                                ensureBaseLook()
+                                following.value = looks.keys
+                                looks.values.forEach { f -> f.value = f.value.copy(borderColor = null, contentColor = null) }
+                            },
                             trailing = null
                         )
                     }
-                    // One look of its own for all: starts from the Dock's and goes to every part.
-                    val common = draftLooks.values.distinct().singleOrNull() ?: draftLooks.getValue(ShapePart.DOCK)
-                    ElementAppearanceSection(appearance = common, onAppearanceChange = ::setAllLooks, styleGroupTitle = stringResource(R.string.looks_own_color))
+                    // The base look itself; the parts following it take every change on.
+                    val shownBase = (baseLook.value ?: draftLooks.getValue(ShapePart.DOCK)).copy(borderColor = baseBorder.value, contentColor = baseContent.value)
+                    ElementAppearanceSection(appearance = shownBase, onAppearanceChange = { setBaseLook(it, allParts = false) }, styleGroupTitle = stringResource(R.string.looks_own_color))
                 },
                 stringResource(R.string.looks_tab_corners) to {
                     PartIntro(stringResource(R.string.looks_all_corner_intro))
@@ -296,7 +350,10 @@ fun SettingsLooksStackScreen(
                     summary = stringResource(part.where()),
                     section = sectionName,
                     leading = { Sample(part) },
-                    draftKeys = listOfNotNull(looks[part]?.key, corners[part]?.key) + if (part == ShapePart.WIDGET_ARROWS) listOf(arrowStyle.key, arrowAlpha.key) else emptyList()
+                    // Own look or following the base look, with the way back to it.
+                    ownLook = if (part.hasLook) part !in following.value else null,
+                    onResetLook = { ensureBaseLook(); following.value = following.value + part },
+                    draftKeys = listOfNotNull(looks[part]?.key, corners[part]?.key, following.key.takeIf { part.hasLook }) + if (part == ShapePart.WIDGET_ARROWS) listOf(arrowStyle.key, arrowAlpha.key) else emptyList()
                 ) {
                     PartIntro(stringResource(part.where()))
                     when {

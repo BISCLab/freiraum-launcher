@@ -333,11 +333,11 @@ fun HomeCategoriesPage(
     val storedPageLook by viewModel.categoriesPartsLook.collectAsState()
     val pageLook = preview?.look ?: storedPageLook
     // Each part its own look, or the element boxes' while on automatic.
-    val fieldLook = pageLook.field ?: boxAppearance
+    val fieldLook = com.bisc.flauncher.ui.home.dock.followBase(pageLook.field, boxAppearance)
     val fieldCorner = pageLook.fieldCorner ?: textFieldCorner ?: boxCorner
-    val chipLook = pageLook.chip ?: boxAppearance
+    val chipLook = com.bisc.flauncher.ui.home.dock.followBase(pageLook.chip, boxAppearance)
     val chipCorner = pageLook.chipCorner ?: 100
-    val look = pageLook.card ?: boxAppearance
+    val look = com.bisc.flauncher.ui.home.dock.followBase(pageLook.card, boxAppearance)
     val corner = pageLook.cardCorner ?: boxCorner
     val labeler = rememberMemberLabeler(viewModel)
     var query by remember { mutableStateOf("") }

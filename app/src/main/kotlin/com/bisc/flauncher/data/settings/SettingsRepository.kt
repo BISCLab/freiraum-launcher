@@ -86,7 +86,7 @@ class SettingsRepository @Inject constructor(
     // own (search fields, rails) follow it. Set by designs and by the corners of the search bars.
     val defaultCornerRadiusPercent: Flow<Int> = dataStore.data.map { prefs -> prefs[DEFAULT_CORNER_RADIUS_PERCENT_KEY] ?: com.bisc.flauncher.ui.theme.DEFAULT_CORNER_RADIUS_PERCENT }
 
-    val folderCardAppearance: Flow<ElementAppearance> = elementAppearanceFor("folder_card", ElementAppearance(borderEnabled = true))
+    val folderCardAppearance: Flow<ElementAppearance> = lookOrBase("folder_card", ElementAppearance(borderEnabled = true))
 
     /** The text search screen's single, full-bleed appearance - covers both the backdrop and the
      *  results, which now float directly on it instead of sitting in a separate card (see the search
@@ -499,6 +499,10 @@ class SettingsRepository @Inject constructor(
 
     /** The border and text color every part follows unless it has its own (Colors & corners →
      *  Everything); null = they adapt to the background, light on dark and dark on light. */
+    val baseLook: Flow<ElementAppearance?> = customElementAppearanceFor(BASE_LOOK, ElementAppearance())
+
+    suspend fun setBaseLook(look: ElementAppearance?) = setElementAppearanceByName(BASE_LOOK, look)
+
     val baseBorderColor: Flow<Int?> = dataStore.data.map { it[BASE_BORDER_COLOR_KEY] }
     val baseContentColor: Flow<Int?> = dataStore.data.map { it[BASE_CONTENT_COLOR_KEY] }
 
@@ -814,7 +818,7 @@ class SettingsRepository @Inject constructor(
     }
 
     val appListHeaderLetterAppearance: Flow<ElementAppearance> =
-        elementAppearanceFor("search_header_letter", ElementAppearance(fillMode = ElementFillMode.NONE, borderEnabled = true))
+        lookOrBase("search_header_letter", ElementAppearance(fillMode = ElementFillMode.NONE, borderEnabled = true))
 
     // ---- App overview ----
 
@@ -1106,6 +1110,15 @@ class SettingsRepository @Inject constructor(
     suspend fun setFolderCardAppearance(appearance: ElementAppearance) = setElementAppearanceFor("folder_card", appearance)
 
     suspend fun setSearchAppearance(appearance: ElementAppearance) = setElementAppearanceFor("search_appearance", appearance)
+
+    /** A part's own look, else the base look, else its built-in [default]. */
+    private fun lookOrBase(prefix: String, default: ElementAppearance): Flow<ElementAppearance> = dataStore.data.map { prefs ->
+        when {
+            prefs[elementFillModeKeyEnum(prefix)] != null -> readElementAppearance(prefs, prefix, default, null)
+            prefs[elementFillModeKeyEnum(BASE_LOOK)] != null -> readElementAppearance(prefs, BASE_LOOK, ElementAppearance(), null)
+            else -> default
+        }
+    }
 
     private fun elementAppearanceFor(prefix: String, default: ElementAppearance, defaultFillColor: Int? = null): Flow<ElementAppearance> =
         dataStore.data.map { prefs -> readElementAppearance(prefs, prefix, default, defaultFillColor) }
@@ -1503,6 +1516,7 @@ class SettingsRepository @Inject constructor(
         private val CATEGORIES_CARD_CORNER_KEY = intPreferencesKey("categories_card_corner")
         private val CATEGORIES_LABELS_KEY = booleanPreferencesKey("categories_labels")
         private val BASE_BORDER_COLOR_KEY = intPreferencesKey("base_border_color")
+        private const val BASE_LOOK = "base_look"
         private val BASE_CONTENT_COLOR_KEY = intPreferencesKey("base_content_color")
         private val CATEGORIES_CARD_ROWS_KEY = intPreferencesKey("categories_card_rows")
         private val LAUNCH_TRACKING_SINCE_KEY = longPreferencesKey("launch_tracking_since")

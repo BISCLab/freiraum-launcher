@@ -94,7 +94,7 @@ val DESIGN_ELEMENTS = listOf(
     "search_appearance", "search_field", "search_category_rail", "search_results", "folder_card",
     "app_list_search_button", "app_list_search_field", "search_alphabet_rail", "search_header_letter",
     "app_grid_search_bar", "widget_arrow", "search_rail_bubble", "app_menu",
-    "categories_field", "categories_chip", "categories_card", "app_list_scroll_bubble"
+    "categories_field", "categories_chip", "categories_card", "app_list_scroll_bubble", "base_look"
 )
 
 /** Reads and writes `design.json`. Older files may still name backgrounds and pictures; those are

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Base look: "Everything" in Colors & corners is now the base look, and every part without a look of its own follows it, the whole look and not only its colors: search fields, rails, results, menus, widget arrows, the Categories page, folders and more. Parts say "Follows the base look" or "Own look", and "To the base look" takes one back; Dock, Panel, widgets and element boxes follow too. Without a base look set, everything looks as before. Designs and "My look" keep it
+- Settings search: the corners entry is called after Colors & corners
+
 - Appearance: "Light or dark" is a section of its own with the home screen and the settings each as a row of choices in view (Like the phone, Like home screen) and a sentence on what belongs to which; the font is a section of its own with every font as a tile written in itself. Choice buttons whose text does not fit run through
 
 - Status bar: a small phone per screen, grouped into carousel, function pages and folders, with or without the bar; a tap switches it. "Show everywhere" and "Hide everywhere" replace the one switch for all

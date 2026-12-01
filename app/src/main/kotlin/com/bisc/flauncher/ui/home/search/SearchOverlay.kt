@@ -345,7 +345,7 @@ fun SearchOverlay(
                         active = activeCategories,
                         webChoices = webChoices,
                         aiChoices = aiChoices,
-                        cardAppearance = resultsAppearance ?: defaultElement,
+                        cardAppearance = com.bisc.flauncher.ui.home.dock.followBase(resultsAppearance, defaultElement),
                         categoryColors = categoryColors,
                         loadIcon = loadIcon,
                         onAppClick = onAppClick,
@@ -386,7 +386,7 @@ fun SearchOverlay(
                             focus = focus,
                             left = railLeft,
                             // Its own look, or like the App list's A-Z rail; never tied to the field.
-                            appearance = railAppearance ?: automaticRailAppearance(colors.contentColor.luminance() > 0.5f),
+                            appearance = com.bisc.flauncher.ui.home.dock.followBase(railAppearance, automaticRailAppearance(colors.contentColor.luminance() > 0.5f)),
                             cornerRadiusPercent = railCornerRadiusPercent ?: cornerRadiusPercent,
                             onTap = onRailTap,
                             onScrub = onRailScrub,
@@ -394,7 +394,7 @@ fun SearchOverlay(
                             edgeGap = SEARCH_CARD_GAP,
                             room = room,
                             // Until set on its own, like the result cards.
-                            bubbleAppearance = railBubbleAppearance ?: resultsAppearance ?: defaultElement,
+                            bubbleAppearance = railBubbleAppearance ?: com.bisc.flauncher.ui.home.dock.followBase(resultsAppearance, defaultElement),
                             modifier = Modifier
                                 .align(if (railLeft) Alignment.CenterStart else Alignment.CenterEnd)
                                 .padding(horizontal = com.bisc.flauncher.ui.home.dock.DockDimens.horizontalMargin)

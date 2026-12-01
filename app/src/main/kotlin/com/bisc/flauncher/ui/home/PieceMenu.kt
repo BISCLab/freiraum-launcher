@@ -83,7 +83,7 @@ fun PieceMenu(expanded: Boolean, onDismissRequest: () -> Unit, content: @Composa
     if (!expanded) return
     val menuShape = com.bisc.flauncher.ui.theme.PartCornerShape(LocalMenuCornerPercent.current)
     // The menu's own border, as set under Colors & corners.
-    val menuColors = LocalMenuAppearance.current?.let { resolveElementColors(it) }
+    val menuColors = (LocalMenuAppearance.current ?: com.bisc.flauncher.ui.home.dock.BaseColors.look)?.let { resolveElementColors(it) }
 
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -142,7 +142,7 @@ fun PieceMenu(expanded: Boolean, onDismissRequest: () -> Unit, content: @Composa
 /** One entry of a [PieceMenu]. */
 @Composable
 fun PieceMenuItem(text: @Composable () -> Unit, onClick: () -> Unit, leadingIcon: (@Composable () -> Unit)? = null, enabled: Boolean = true) {
-    val own = LocalMenuAppearance.current
+    val own = LocalMenuAppearance.current ?: com.bisc.flauncher.ui.home.dock.BaseColors.look
     val colors = own?.let { resolveElementColors(it) }
     Row(
         modifier = Modifier

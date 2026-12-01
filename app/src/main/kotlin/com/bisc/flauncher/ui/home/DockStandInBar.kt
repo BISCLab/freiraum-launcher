@@ -54,7 +54,7 @@ fun DockStandInBar(standIn: DockStandIn, viewModel: HomeViewModel, onSearch: () 
             val fieldCorner by viewModel.searchFieldCornerRadiusPercent.collectAsState()
             val barCorner by viewModel.searchBarCornerRadiusPercent.collectAsState()
             // The Text search's own field, only that a tap opens the search.
-            val colors = resolveElementColors(fieldAppearance ?: automaticRailAppearance(false))
+            val colors = resolveElementColors(com.bisc.flauncher.ui.home.dock.followBase(fieldAppearance, automaticRailAppearance(false)))
             val shape = com.bisc.flauncher.ui.theme.PartCornerShape(fieldCorner ?: barCorner ?: 100)
             Row(
                 modifier = modifier

@@ -77,10 +77,11 @@ fun SettingsAppGridScreen(
     val barAt = if (barShown) position.value else lastPosition
 
     val dark = rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), draft.shownBackground(page.shown))
-    val bar = barLook.value ?: automaticRailAppearance(dark)
+    val bar = com.bisc.flauncher.ui.home.dock.followBase(barLook.value, automaticRailAppearance(dark))
 
     val off = stringResource(R.string.stack_summary_off)
-    val automatic = stringResource(R.string.settings_element_color_auto_hint)
+    // A part without a look of its own follows the base look.
+    val automatic = stringResource(R.string.looks_follows_short)
     val own = stringResource(R.string.settings_look_custom)
     val chosenFolders = folders.filter { it.id in folderIds.value }
 

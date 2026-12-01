@@ -47,6 +47,7 @@ class PartLookStore @Inject constructor(
         ShapePart.MENUS to "app_menu"
     )
     private val searchFields = listOf("search_field", "app_list_search_field", "app_grid_search_bar")
+    private val ROW_PARTS = setOf(ShapePart.DOCK, ShapePart.PANEL, ShapePart.WIDGETS, ShapePart.ELEMENT_BOXES)
     private val CATEGORY_PARTS = setOf(ShapePart.CATEGORY_FIELD, ShapePart.CATEGORY_CHIPS, ShapePart.CATEGORY_CARDS)
 
     private fun PageRow.part(): ShapePart = when (type) {
@@ -57,6 +58,26 @@ class PartLookStore @Inject constructor(
     }
 
     private fun FolderItem.isWidget() = type == GridItemType.WIDGET || type == GridItemType.SYSTEM_WIDGET
+
+    /** The base look; null = none set, each part its built-in one. */
+    suspend fun readBaseLook(): ElementAppearance? = settings.baseLook.first()
+
+    /** The parts that follow the base look: those stored under a name with no look of their own,
+     *  and the rows (always stored) whose look is the base look itself. */
+    suspend fun readFollowing(): Set<ShapePart> {
+        val base = readBaseLook()
+        val rows = rowDao.observeAll().first()
+        val categories = settings.categoriesPageLook.first()
+        return ShapePart.entries.filter { it.hasLook }.filter { part ->
+            when (part) {
+                in ROW_PARTS -> base != null && rows.firstOrNull { it.part() == part }?.appearance() == base
+                ShapePart.CATEGORY_FIELD -> categories.field == null
+                ShapePart.CATEGORY_CHIPS -> categories.chip == null
+                ShapePart.CATEGORY_CARDS -> categories.card == null
+                else -> named[part]?.let { settings.elementAppearanceOrNull(it) == null } ?: false
+            }
+        }.toSet()
+    }
 
     /** What each part with colors looks like now; one still on automatic shows the plain box of
      *  the launcher's color mode, or its own automatic look where it has one. */
@@ -71,16 +92,18 @@ class PartLookStore @Inject constructor(
         // The Categories page: each part its own look, or the element boxes' while on automatic.
         val categories = settings.categoriesPageLook.first()
         val boxLook = settings.newPartLook(widget = false, isDark = dark)
+        // Without a look of their own: the base look, else the built-in one.
+        val baseLook = readBaseLook()
         val categoryLooks = mapOf(
-            ShapePart.CATEGORY_FIELD to (categories.field ?: boxLook),
-            ShapePart.CATEGORY_CHIPS to (categories.chip ?: boxLook),
-            ShapePart.CATEGORY_CARDS to (categories.card ?: boxLook)
+            ShapePart.CATEGORY_FIELD to (categories.field ?: baseLook ?: boxLook),
+            ShapePart.CATEGORY_CHIPS to (categories.chip ?: baseLook ?: boxLook),
+            ShapePart.CATEGORY_CARDS to (categories.card ?: baseLook ?: boxLook)
         )
         return ShapePart.entries.filter { it.hasLook }.associateWith { part ->
             categoryLooks[part]?.let { return@associateWith it }
             val key = named[part]
             // The category bubbles are like the result cards until they have a look of their own.
-            if (key != null) settings.elementAppearanceOrNull(key) ?: automatic[part]
+            if (key != null) settings.elementAppearanceOrNull(key) ?: baseLook ?: automatic[part]
                 ?: (if (part == ShapePart.RAIL_BUBBLES) settings.elementAppearanceOrNull("search_results") else null) ?: box
             else rows.firstOrNull { it.part() == part }?.appearance()
                 // No such row yet: what a new one would get.
@@ -124,12 +147,12 @@ class PartLookStore @Inject constructor(
 
     /** Writes [looks] to every place each part is drawn from. [ownFolders]: folders with a look of
      *  their own give it up and follow the one for all folders. */
-    suspend fun writeLooks(looks: Map<ShapePart, ElementAppearance>, ownFolders: Boolean = false) {
+    suspend fun writeLooks(looks: Map<ShapePart, ElementAppearance?>, ownFolders: Boolean = false) {
         looks.forEach { (part, look) ->
             when (part) {
                 ShapePart.SEARCH_BAR -> searchFields.forEach { settings.setElementAppearanceByName(it, look) }
-                ShapePart.ELEMENT_BOXES -> settings.setNewPartLook(widget = false, look = look)
-                ShapePart.WIDGETS -> settings.setNewPartLook(widget = true, look = look)
+                ShapePart.ELEMENT_BOXES -> look?.let { settings.setNewPartLook(widget = false, look = it) }
+                ShapePart.WIDGETS -> look?.let { settings.setNewPartLook(widget = true, look = it) }
                 else -> named[part]?.let { settings.setElementAppearanceByName(it, look) }
             }
         }
@@ -142,9 +165,9 @@ class PartLookStore @Inject constructor(
         if (looks.keys.any { it in CATEGORY_PARTS }) {
             val now = settings.categoriesPageLook.first()
             settings.setCategoriesPageLook(now.copy(
-                field = looks[ShapePart.CATEGORY_FIELD] ?: now.field,
-                chip = looks[ShapePart.CATEGORY_CHIPS] ?: now.chip,
-                card = looks[ShapePart.CATEGORY_CARDS] ?: now.card
+                field = if (ShapePart.CATEGORY_FIELD in looks) looks[ShapePart.CATEGORY_FIELD] else now.field,
+                chip = if (ShapePart.CATEGORY_CHIPS in looks) looks[ShapePart.CATEGORY_CHIPS] else now.chip,
+                card = if (ShapePart.CATEGORY_CARDS in looks) looks[ShapePart.CATEGORY_CARDS] else now.card
             ))
         }
         if (ownFolders && ShapePart.FOLDERS in looks) {
@@ -201,16 +224,20 @@ class PartLookStore @Inject constructor(
      * reads everything back and says which parts did not arrive.
      */
     fun save(
-        looks: Map<ShapePart, ElementAppearance>,
+        looks: Map<ShapePart, ElementAppearance?>,
         corners: Map<ShapePart, Int>,
         ownFolders: Boolean = false,
         /** The widget arrows' symbol and opacity, when changed. */
         arrows: Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>? = null,
-        /** The border and text color of "Everything", when changed; null inside = adapt. */
-        base: Pair<Int?, Int?>? = null
+        /** The border and text color of the base look, when changed; null inside = adapt. */
+        base: Pair<Int?, Int?>? = null,
+        /** The base look, when changed: first, so parts following it read the new one. */
+        baseLook: ElementAppearance? = null,
+        baseLookChanged: Boolean = false
     ) {
         scope.launch {
             saving.withLock {
+                if (baseLookChanged) settings.setBaseLook(baseLook)
                 base?.let { (border, content) -> settings.setBaseColors(border, content) }
                 writeLooks(looks, ownFolders)
                 writeCorners(corners, ownFolders)
@@ -225,12 +252,13 @@ class PartLookStore @Inject constructor(
     }
 
     /** The parts whose stored colors or corners differ from [looks] and [corners] after a save. */
-    suspend fun notStored(looks: Map<ShapePart, ElementAppearance>, corners: Map<ShapePart, Int>): Set<ShapePart> {
+    suspend fun notStored(looks: Map<ShapePart, ElementAppearance?>, corners: Map<ShapePart, Int>): Set<ShapePart> {
         val nowLooks = readLooks()
         val nowCorners = readCorners()
         // A Dock or Panel that does not exist has nowhere to keep anything; that is not a failure.
         val rows = rowDao.observeAll().first()
         val absent = listOf(ShapePart.DOCK, ShapePart.PANEL).filter { part -> rows.none { it.part() == part } }
-        return (looks.filter { (part, look) -> nowLooks[part] != look }.keys + corners.filter { (part, c) -> nowCorners[part] != c }.keys) - absent.toSet()
+        // A part now following the base look has nothing of its own to compare.
+        return (looks.filter { (part, look) -> look != null && nowLooks[part] != look }.keys + corners.filter { (part, c) -> nowCorners[part] != c }.keys) - absent.toSet()
     }
 }

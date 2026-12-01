@@ -103,13 +103,14 @@ fun SettingsAppOverviewScreen(
     val pageBackground = draft.shownBackground(page.shown)
     val dark = rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), pageBackground)
     val left = handedness.value == Handedness.LEFT
-    val rail = railLook.value ?: automaticRailAppearance(dark)
-    val button = buttonLook.value ?: automaticRailAppearance(dark)
-    val field = fieldLook.value ?: automaticRailAppearance(dark)
+    val rail = com.bisc.flauncher.ui.home.dock.followBase(railLook.value, automaticRailAppearance(dark))
+    val button = com.bisc.flauncher.ui.home.dock.followBase(buttonLook.value, automaticRailAppearance(dark))
+    val field = com.bisc.flauncher.ui.home.dock.followBase(fieldLook.value, automaticRailAppearance(dark))
     val fieldShown = showButton.value && ownSearch.value
 
     val off = stringResource(R.string.stack_summary_off)
-    val automatic = stringResource(R.string.settings_element_color_auto_hint)
+    // A part without a look of its own follows the base look.
+    val automatic = stringResource(R.string.looks_follows_short)
     val own = stringResource(R.string.settings_look_custom)
     fun lookSummary(shown: Boolean, look: ElementAppearance?) = if (!shown) off else if (look != null) own else automatic
 
@@ -233,10 +234,10 @@ fun SettingsAppOverviewScreen(
             draftKeys = listOf("bubble_look"),
             ownLook = bubbleLook.value != null,
             onResetLook = { bubbleLook.value = null },
-            sample = { LookSample(LookSampleKind.LETTER, bubbleLook.value ?: accentBubble, 100, dark) }
+            sample = { LookSample(LookSampleKind.LETTER, com.bisc.flauncher.ui.home.dock.followBase(bubbleLook.value, accentBubble), 100, dark) }
         ) {
             PartIntro(stringResource(R.string.app_list_scroll_bubble_intro))
-            ElementAppearanceSection(bubbleLook.value ?: accentBubble, { bubbleLook.value = it }, stringResource(R.string.settings_element_fill_label))
+            ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(bubbleLook.value, accentBubble), { bubbleLook.value = it }, stringResource(R.string.settings_element_fill_label))
         }
     )
 

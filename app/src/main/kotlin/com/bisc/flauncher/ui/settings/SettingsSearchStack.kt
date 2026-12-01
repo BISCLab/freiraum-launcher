@@ -101,13 +101,14 @@ fun SettingsSearchFullScreen(
     // ---- What follows from it ----
     val dark = rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), draft.shownBackground(page.shown))
     val defaultBox = com.bisc.flauncher.ui.theme.defaultBoxAppearanceFor(MaterialTheme.colorScheme.background.luminance() < 0.5f)
-    val field = fieldLook.value ?: automaticRailAppearance(false)
-    val rail = railLook.value ?: automaticRailAppearance(dark)
-    val results = resultsLook.value ?: defaultBox
-    val bubble = bubbleLook.value ?: resultsLook.value ?: defaultBox
+    val field = com.bisc.flauncher.ui.home.dock.followBase(fieldLook.value, automaticRailAppearance(false))
+    val rail = com.bisc.flauncher.ui.home.dock.followBase(railLook.value, automaticRailAppearance(dark))
+    val results = com.bisc.flauncher.ui.home.dock.followBase(resultsLook.value, defaultBox)
+    val bubble = bubbleLook.value ?: com.bisc.flauncher.ui.home.dock.followBase(resultsLook.value, defaultBox)
 
     val off = stringResource(R.string.stack_summary_off)
-    val automatic = stringResource(R.string.settings_element_color_auto_hint)
+    // A part without a look of its own follows the base look.
+    val automatic = stringResource(R.string.looks_follows_short)
     val own = stringResource(R.string.settings_look_custom)
     fun lookSummary(look: ElementAppearance?) = if (look != null) own else automatic
     val fill = stringResource(R.string.settings_element_fill_label)
