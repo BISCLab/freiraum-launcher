@@ -432,7 +432,7 @@
     <string name="settings_search_include_shortcuts">Verknüpfungen</string>
     <string name="settings_search_open_with_default">Systemstandard</string>
     <string name="settings_search_open_with_clear">Systemstandard verwenden</string>
-    <string name="settings_search_open_with_info">Normalerweise nimmt Freiraum den Browser und die Karten-App, die du in Android eingestellt hast. Hier kannst du nur für Freiraum andere wählen. Klappt es mit der gewählten App nicht, springt die normale ein.</string>
+    <string name="settings_search_open_with_info">Normalerweise nimmt Freiraum den Browser und die Karten-App, die du in Android eingestellt hast. Hier kannst du nur für Freiraum andere wählen. Klappt es mit der gewählten App nicht, springt die normale ein. Die KI-App ist die, die in der Textsuche mit einem Tipp aufgeht.</string>
     <string name="settings_search_browser_title">Browser</string>
     <string name="settings_search_browser_pick">Browser auswählen</string>
     <string name="settings_search_maps_title">Karten-App</string>

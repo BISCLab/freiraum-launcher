@@ -432,7 +432,7 @@
     <string name="settings_search_include_shortcuts">Shortcuts</string>
     <string name="settings_search_open_with_default">System default</string>
     <string name="settings_search_open_with_clear">Use system default</string>
-    <string name="settings_search_open_with_info">Usually Freiraum uses the browser and maps app you set in Android. Here you can pick others just for Freiraum. If the chosen app can\'t open something, the usual one steps in.</string>
+    <string name="settings_search_open_with_info">Usually Freiraum uses the browser and maps app you set in Android. Here you can pick others just for Freiraum. If the chosen app cannot open something, the usual one steps in. The AI app is the one a tap opens in Text search.</string>
     <string name="settings_search_browser_title">Browser</string>
     <string name="settings_search_browser_pick">Choose browser</string>
     <string name="settings_search_maps_title">Maps app</string>
