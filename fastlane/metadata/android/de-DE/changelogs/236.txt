@@ -1,0 +1,3 @@
+- Hell oder dunkel: nur noch Hell und Dunkel, für Launcher-Teile und Einstellungen getrennt
+- KI-App bei den Standard-Apps führt zu den KI-Apps der Textsuche
+- Vorschau der Animationen nur in Schwarz und Weiß

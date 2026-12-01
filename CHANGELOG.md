@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.40.0
+
 - Animations: the preview is plain black or white like the gestures; only the charging dots keep their color
 - Light or dark: just Light and Dark for the launcher parts and for the settings; "Like the phone" and "Like the home screen" are gone and turn into what was shown
 - Standard apps: the AI app tile now leads to the AI apps in Text search instead of its own picker
