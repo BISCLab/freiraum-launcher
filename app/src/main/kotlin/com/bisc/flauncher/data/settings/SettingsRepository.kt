@@ -927,8 +927,27 @@ class SettingsRepository @Inject constructor(
 
     // ---- Setters: general ----
 
+    /** Only Light or Dark is stored; "System" (old settings, designs) becomes what the phone shows now. */
     suspend fun setTheme(theme: ThemePreference) {
-        dataStore.edit { it[THEME_KEY] = theme.name }
+        val fixed = if (theme == ThemePreference.SYSTEM) (if (theme.isDark(context)) ThemePreference.DARK else ThemePreference.LIGHT) else theme
+        dataStore.edit { it[THEME_KEY] = fixed.name }
+    }
+
+    /** Turns the old following choices ("Like the phone", "Like the home screen") into Light or Dark,
+     *  once, so both color modes stay put until changed by hand. */
+    suspend fun pinColorModes() {
+        val prefs = dataStore.data.first()
+        val launcher = prefs[THEME_KEY]?.let { runCatching { ThemePreference.valueOf(it) }.getOrNull() } ?: ThemePreference.SYSTEM
+        val launcherDark = launcher.isDark(context)
+        if (launcher == ThemePreference.SYSTEM) setTheme(if (launcherDark) ThemePreference.DARK else ThemePreference.LIGHT)
+        val mode = prefs[SETTINGS_THEME_KEY]?.let { v -> com.bisc.flauncher.ui.theme.SettingsThemeMode.entries.firstOrNull { it.name == v } }
+            ?: com.bisc.flauncher.ui.theme.SettingsThemeMode.LAUNCHER
+        val settingsDark = when (mode) {
+            com.bisc.flauncher.ui.theme.SettingsThemeMode.LAUNCHER -> launcherDark
+            com.bisc.flauncher.ui.theme.SettingsThemeMode.SYSTEM -> ThemePreference.SYSTEM.isDark(context)
+            else -> return
+        }
+        setSettingsThemeMode(if (settingsDark) com.bisc.flauncher.ui.theme.SettingsThemeMode.DARK else com.bisc.flauncher.ui.theme.SettingsThemeMode.LIGHT)
     }
 
     suspend fun setAppOverviewHandedness(handedness: Handedness) {

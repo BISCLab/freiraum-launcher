@@ -24,6 +24,7 @@ class FLauncherApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        scope.launch { settings.pinColorModes() }
         scope.launch { settings.searchBrowserApp.collect { ExternalApps.browser = it } }
         scope.launch { settings.searchMapsApp.collect { ExternalApps.maps = it } }
     }

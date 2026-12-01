@@ -95,30 +95,25 @@ fun SettingsAppearanceScreen(
                 AccentPalette(selected = accentColor, onSelect = viewModel::setAccentColor, onCustom = { accentPickerOpen = true })
             }
         }
-        // Light or dark: the home screen and the settings each on their own, every choice in view.
+        // Light or dark: the launcher's parts and these settings, each on its own.
         SettingsPreferenceGroup(title = stringResource(R.string.theme_group), info = stringResource(R.string.theme_group_info)) {
             SettingsChoiceRow(
                 title = stringResource(R.string.theme_home),
                 options = listOf(
                     ThemePreference.LIGHT to stringResource(R.string.settings_theme_light),
-                    ThemePreference.DARK to stringResource(R.string.settings_theme_dark),
-                    ThemePreference.SYSTEM to stringResource(R.string.theme_like_phone)
+                    ThemePreference.DARK to stringResource(R.string.settings_theme_dark)
                 ),
                 selected = theme,
-                onSelect = { if (it != theme) confirmingTheme = it },
-                below = true
+                onSelect = { if (it != theme) confirmingTheme = it }
             )
             SettingsChoiceRow(
                 title = stringResource(R.string.theme_settings),
                 options = listOf(
-                    SettingsThemeMode.LAUNCHER to stringResource(R.string.theme_like_home),
                     SettingsThemeMode.LIGHT to stringResource(R.string.settings_theme_light),
-                    SettingsThemeMode.DARK to stringResource(R.string.settings_theme_dark),
-                    SettingsThemeMode.SYSTEM to stringResource(R.string.theme_like_phone)
+                    SettingsThemeMode.DARK to stringResource(R.string.settings_theme_dark)
                 ),
                 selected = settingsThemeMode,
-                onSelect = viewModel::setSettingsThemeMode,
-                below = true
+                onSelect = viewModel::setSettingsThemeMode
             )
         }
         // The fonts side by side, each written in itself.

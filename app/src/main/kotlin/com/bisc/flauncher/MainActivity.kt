@@ -50,7 +50,6 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var appIconLoader: com.bisc.flauncher.util.AppIconLoader
     @Inject lateinit var notificationDots: com.bisc.flauncher.data.repository.NotificationDotsRepository
 
-    @Inject lateinit var themeRepository: com.bisc.flauncher.data.repository.ThemeRepository
 
     @Inject lateinit var settingsRepository: com.bisc.flauncher.data.settings.SettingsRepository
     @Inject lateinit var appOverrideRepository: com.bisc.flauncher.data.repository.AppOverrideRepository
@@ -106,19 +105,6 @@ class MainActivity : ComponentActivity() {
         if (intent.hasCategory(Intent.CATEGORY_HOME)) homeButtonPressCount++
         handleSettingsIntent(intent)
         handleIncomingIntent(intent)
-    }
-
-    // uiMode is declared in configChanges (manifest), so a device dark/light flip lands here
-    // instead of recreating the Activity. Only matters for ThemePreference.SYSTEM - Light/Dark
-    // ignore the device setting entirely, so reapplying for them here would just be a no-op
-    // rewrite. See ThemeRepository.reapplyTheme for what "System follows the device live" means
-    // in practice: it re-stamps the background and every box/card/widget/dock/panel's default
-    // fill, the same as a manual Light/Dark/System switch in Settings does.
-    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
-        super.onConfigurationChanged(newConfig)
-        lifecycleScope.launch {
-            if (settingsRepository.theme.first() == ThemePreference.SYSTEM) themeRepository.reapplyTheme()
-        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

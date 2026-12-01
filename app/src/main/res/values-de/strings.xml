@@ -1320,11 +1320,9 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="statusbar_hidden">Ausgeblendet</string>
     <string name="statusbar_hint">Tipp auf einen Bildschirm, um die Statusleiste dort zu zeigen oder auszublenden. Ohne Statusleiste bleibt oben der Platz für die Kamera frei. Benachrichtigungen holst du wie immer von oben.</string>
     <string name="theme_group">Hell oder dunkel</string>
-    <string name="theme_group_info">Startbildschirm heißt: alle Seiten, App-Liste, Suche, Widgets und Ordner. Einstellungen heißt: nur diese Einstellungen und die Einführung. So kann das eine hell sein und das andere dunkel.</string>
-    <string name="theme_home">Startbildschirm</string>
+    <string name="theme_group_info">Launcher-Teile sind Dock, Panel, Widgets, Ordner, Suche und Menüs. Sie bekommen helle oder dunkle Farben, dein Hintergrund bleibt. Einstellungen sind nur diese Seiten hier und die Einführung.</string>
+    <string name="theme_home">Launcher-Teile</string>
     <string name="theme_settings">Einstellungen</string>
-    <string name="theme_like_phone">Wie das Handy</string>
-    <string name="theme_like_home">Wie Startbildschirm</string>
     <string name="looks_follows_short">Grundaussehen</string>
     <string name="folder_like_all">Wie alle Ordner</string>
     <string name="standard_ai_title">KI-App</string>
