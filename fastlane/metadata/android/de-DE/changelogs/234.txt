@@ -1,0 +1,5 @@
+- Grundaussehen: jedes Teil ohne eigenes Aussehen folgt ihm, Farben zeigen, was wirklich gezeichnet wird
+- Animationen als Kartenstapel mit Vorführung, Statusleiste als Handy-Kacheln
+- Aussehen: Hell oder dunkel und Schriftarten neu geordnet
+- Neue Hintergrund-Seite, Titel laufen durch statt umzubrechen
+- Farbwähler übernimmt jetzt auch die angezeigte Farbe

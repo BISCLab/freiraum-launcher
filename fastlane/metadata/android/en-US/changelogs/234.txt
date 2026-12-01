@@ -1,0 +1,5 @@
+- Base look: every part without a look of its own follows it, colors show what is really drawn
+- Animations as a card stack showing each one, status bar as phone tiles
+- Appearance: light or dark and fonts sorted anew
+- New background page, titles run through instead of breaking
+- The color picker now takes the color shown too

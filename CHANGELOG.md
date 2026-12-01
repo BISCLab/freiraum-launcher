@@ -2,21 +2,16 @@
 
 ## Unreleased
 
+## 0.38.0
+
 - Base look: "Everything" in Colors & corners is now the base look, and every part without a look of its own follows it, the whole look and not only its colors: search fields, rails, results, menus, widget arrows, the Categories page, folders and more. Parts say "Follows the base look" or "Own look", and "To the base look" takes one back; Dock, Panel, widgets and element boxes follow too. Without a base look set, everything looks as before. Designs and "My look" keep it
 - Settings search: the corners entry is called after Colors & corners
-
 - Appearance: "Light or dark" is a section of its own with the home screen and the settings each as a row of choices in view (Like the phone, Like home screen) and a sentence on what belongs to which; the font is a section of its own with every font as a tile written in itself. Choice buttons whose text does not fit run through
-
 - Status bar: a small phone per screen, grouped into carousel, function pages and folders, with or without the bar; a tap switches it. "Show everywhere" and "Hide everywhere" replace the one switch for all
-
 - Animations: a card stack that shows each animation playing (or, switched off, as a plain cut), sorted by when it plays; the charging animation is one of them with its color, no separate section any more. Saved together with Save
-
 - Colors: no more hidden "Automatic". Every part without its own border or text color follows "Everything" in Colors & corners, which has its own border and text color (or adapts to the background). Color rows show the color really drawn and say "Like Everything"; the reset button takes a part back to it, and one tap lets all parts follow again. Designs and "My look" keep these colors too
-
 - Colors: on an automatic color (border, text and others) picking the color shown makes it your own; before, picking that same color changed nothing and the part stayed automatic (e.g. the letter headings stayed grey instead of white)
-
 - Settings: titles of rows stay on one line and run through now and then when too long, instead of breaking a word (e.g. "Border color" next to its buttons)
-
 - Background for all pages: no big preview on top any more; Picture and Color sit side by side in the middle, and Picture offers your wallpapers or your gallery instead of opening the gallery at once
 
 ## 0.37.0
