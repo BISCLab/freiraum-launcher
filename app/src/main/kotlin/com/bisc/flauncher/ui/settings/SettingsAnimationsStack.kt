@@ -188,16 +188,17 @@ fun SettingsAnimationsScreen(navController: NavController, onBack: () -> Unit, v
         val ink = if (lightBackdrop) Color.Black else Color.White
         Box(Modifier.fillMaxSize()) {
             com.bisc.flauncher.ui.home.dock.BackgroundFill(stack.shownBackground(com.bisc.flauncher.data.model.BackgroundConfig()), Modifier.fillMaxSize())
-            AnimationDemo(anim, plays(anim), ink, Color(chargingColor.value ?: accent), Color(accent), Modifier.fillMaxSize().padding(top = replicaStatusHeight()))
+            AnimationDemo(anim, plays(anim), ink, Color(chargingColor.value ?: accent), Modifier.fillMaxSize().padding(top = replicaStatusHeight()))
             StatusBarSketch(replicaStatusHeight(), ink)
         }
     }
 }
 
-/** [anim] playing over and over on a plain page. Switched off ([playing] false) the same change
- *  happens as a cut halfway through, so the difference shows. */
+/** [anim] playing over and over on a plain page, in black or white only like the gestures; just the
+ *  charging dots show their own color. Switched off ([playing] false) the same change happens as a
+ *  cut halfway through, so the difference shows. */
 @Composable
-private fun AnimationDemo(anim: Anim, playing: Boolean, ink: Color, chargeColor: Color, accent: Color, modifier: Modifier) {
+private fun AnimationDemo(anim: Anim, playing: Boolean, ink: Color, chargeColor: Color, modifier: Modifier) {
     val context = LocalContext.current
     val still = remember { systemAnimationsOff(context) }
     val time = remember(anim) { Animatable(if (still) 0.6f else 0f) }
@@ -211,15 +212,17 @@ private fun AnimationDemo(anim: Anim, playing: Boolean, ink: Color, chargeColor:
     val t = time.value
     // The change runs from 0.2 to 0.7; off, it jumps at 0.45.
     val p = if (playing) FastOutSlowInEasing.transform(((t - 0.2f) / 0.5f).coerceIn(0f, 1f)) else if (t < 0.45f) 0f else 1f
+    // The other of black and white, for things drawn on top of ink.
+    val paper = if (ink == Color.White) Color.Black else Color.White
     Canvas(modifier) {
         when (anim) {
             Anim.APP -> {
                 drawIconGrid(ink)
                 val from = iconRect(1, 2)
-                drawRoundRect(accent, from.topLeft, from.size, CornerRadius(12.dp.toPx()))
+                drawRoundRect(ink.copy(alpha = 0.7f), from.topLeft, from.size, CornerRadius(12.dp.toPx()))
                 if (p > 0f) {
                     val r = lerp(from, Rect(0f, 0f, size.width, size.height), p)
-                    drawRoundRect(accent.copy(alpha = 0.95f), r.topLeft, r.size, CornerRadius((12 + 12 * p).dp.toPx()))
+                    drawRoundRect(ink.copy(alpha = 0.85f), r.topLeft, r.size, CornerRadius((12 + 12 * p).dp.toPx()))
                 }
             }
             Anim.OVERLAY -> {
@@ -237,16 +240,16 @@ private fun AnimationDemo(anim: Anim, playing: Boolean, ink: Color, chargeColor:
             Anim.FOLDER -> {
                 drawIconGrid(ink)
                 val from = iconRect(2, 1)
-                drawRoundRect(accent.copy(alpha = 0.7f), from.topLeft, from.size, CornerRadius(12.dp.toPx()))
+                drawRoundRect(ink.copy(alpha = 0.6f), from.topLeft, from.size, CornerRadius(12.dp.toPx()))
                 if (p > 0f) {
                     val to = Rect(Offset(size.width * 0.1f, size.height * 0.28f), Size(size.width * 0.8f, size.height * 0.36f))
                     val r = lerp(from, to, p)
-                    drawRoundRect(accent.copy(alpha = 0.92f), r.topLeft, r.size, CornerRadius(20.dp.toPx()))
+                    drawRoundRect(ink.copy(alpha = 0.85f), r.topLeft, r.size, CornerRadius(20.dp.toPx()))
                     if (p > 0.6f) {
                         val cell = r.width / 4f
                         repeat(6) { i ->
                             val c = Offset(r.left + cell * (0.5f + 1.5f * (i % 3)) - cell * 0.25f, r.top + cell * (0.7f + 1.3f * (i / 3)))
-                            drawRoundRect(Color.White.copy(alpha = (p - 0.6f) * 2.5f), c, Size(cell * 0.9f, cell * 0.9f), CornerRadius(8.dp.toPx()))
+                            drawRoundRect(paper.copy(alpha = (p - 0.6f) * 2.5f * 0.8f), c, Size(cell * 0.9f, cell * 0.9f), CornerRadius(8.dp.toPx()))
                         }
                     }
                 }
@@ -286,7 +289,7 @@ private fun AnimationDemo(anim: Anim, playing: Boolean, ink: Color, chargeColor:
                 drawCircle(ink.copy(alpha = 0.6f), 12.dp.toPx(), at)
                 if (playing) listOf(0f, 0.25f).forEach { delay ->
                     val f = ((t - 0.2f - delay) / 0.5f)
-                    if (f in 0f..1f) drawCircle(accent.copy(alpha = 0.7f * (1f - f)), size.width * 0.35f * f, at, style = Stroke(3.dp.toPx()))
+                    if (f in 0f..1f) drawCircle(ink.copy(alpha = 0.6f * (1f - f)), size.width * 0.35f * f, at, style = Stroke(3.dp.toPx()))
                 }
             }
             Anim.CHARGING -> {
@@ -313,7 +316,7 @@ private fun AnimationDemo(anim: Anim, playing: Boolean, ink: Color, chargeColor:
                 val round = if (playing) 0.5f - 0.38f * kotlin.math.sin(Math.PI.toFloat() * p) else if (t < 0.45f) 0.5f else 0.12f
                 val side = size.width * 0.38f
                 val tl = Offset((size.width - side) / 2f, (size.height - side) / 2f)
-                drawRoundRect(accent, tl, Size(side, side), CornerRadius(side * round))
+                drawRoundRect(ink.copy(alpha = 0.8f), tl, Size(side, side), CornerRadius(side * round))
             }
         }
     }
