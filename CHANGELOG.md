@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Panorama: under One background for all, a wide picture can run across all pages. Each page shows its part and the picture moves along while swiping; you drag the home frame on a strip to where home should sit, the other pages follow. Pages with their own background keep it, light or dark text follows each part, and the page settings show "part 3 of 5"
 - Fix: the border thickness of the Dock and the Panel now shows, before they always drew 1 dp
 - Every slider shows its name, what it does, what each end means (darker, lighter, see-through, solid, smaller, bigger, thin, thick) and a field to type the exact number; no more fold-out rows with only a number
 
