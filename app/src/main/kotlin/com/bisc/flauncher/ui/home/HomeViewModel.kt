@@ -1126,7 +1126,7 @@ class HomeViewModel @Inject constructor(
             override ?: global.copy(shade = shade ?: global.shade, panoramaSlot = panoramaSlotOf(pageId, pages))
         }.distinctUntilChanged()
 
-    private fun panoramaSlotOf(pageId: Long, pages: List<LauncherPage>): com.bisc.flauncher.data.model.PanoramaSlot? {
+    fun panoramaSlotOf(pageId: Long, pages: List<LauncherPage>): com.bisc.flauncher.data.model.PanoramaSlot? {
         val index = pages.indexOfFirst { it.id == pageId }
         if (index < 0) return null
         return com.bisc.flauncher.data.model.PanoramaSlot(index.toFloat(), pages.indexOfFirst { it.isHome }.coerceAtLeast(0), pages.size)

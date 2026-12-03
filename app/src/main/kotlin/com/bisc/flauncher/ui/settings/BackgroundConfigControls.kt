@@ -283,6 +283,16 @@ fun BackgroundOverrideSection(
         )
     )
 
+    val slot = global.panoramaSlot
+    if (usesGlobal && global.isPanorama && slot != null) {
+        Text(
+            stringResource(R.string.panorama_part, slot.page.toInt() + 1, slot.count),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
     SettingsPreferenceGroup {
         when {
             usesGlobal -> {

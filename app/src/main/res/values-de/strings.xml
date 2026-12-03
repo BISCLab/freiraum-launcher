@@ -1333,4 +1333,5 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="panorama_too_narrow">Dieses Bild ist nicht breiter als dein Bildschirm. Für ein Panorama wähle ein breites Bild.</string>
     <string name="panorama_pick_again">Wähle das Bild noch einmal, damit es über alle Seiten scharf bleibt.</string>
     <string name="panorama_own_pages">Seiten mit eigenem Hintergrund zeigen ihren eigenen.</string>
+    <string name="panorama_part">Panorama: Teil %1$d von %2$d</string>
 </resources>

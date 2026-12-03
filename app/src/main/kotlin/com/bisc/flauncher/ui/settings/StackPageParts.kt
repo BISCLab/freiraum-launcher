@@ -64,7 +64,9 @@ fun rememberPageDraft(draft: StackDraft, home: HomeViewModel, id: Long): PageDra
     }
     val shade = draft.field<Float?>("shade", remember(id) { home.pageGlobalShade(id) }.collectAsState(initial = null).value) { it?.let { s -> home.setPageGlobalShade(id, s) } }
     val global by home.globalBackground.collectAsState()
-    return PageDraft("page_$id", background, shade, hideStatus, global)
+    val pages by home.pages.collectAsState()
+    // For a panorama, this page's own part, so the tiles and the replica show what the page shows.
+    return PageDraft("page_$id", background, shade, hideStatus, global.copy(panoramaSlot = home.panoramaSlotOf(id, pages)))
 }
 
 /**
