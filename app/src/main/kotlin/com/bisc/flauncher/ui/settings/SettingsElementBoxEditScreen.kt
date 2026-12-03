@@ -79,6 +79,9 @@ internal fun ColumnScope.ElementBoxContent(row: com.bisc.flauncher.data.model.Pa
     var showAddMapTargetDialog by remember { mutableStateOf(false) }
     var showAddWebsiteDialog by remember { mutableStateOf(false) }
     var pendingShortcut by remember { mutableStateOf(false) }
+    var showActionButtonPicker by remember { mutableStateOf(false) }
+    val contactPickerOpen by viewModel.contactPickerOpen.collectAsState()
+    val contactPickerList by viewModel.contactPickerList.collectAsState()
 
     // The dock row (PageRowType.SEARCH_BAR) always floats as a single-line pill regardless of its
     // own pillMode column - that flag only matters for an ordinary element box opting in. Showing the
@@ -156,8 +159,25 @@ internal fun ColumnScope.ElementBoxContent(row: com.bisc.flauncher.data.model.Pa
             onAddMapTargetClick = { addingElement = false; showMapTargetPicker = true },
             onAddWebsiteClick = { addingElement = false; showWebsitePicker = true },
             onAddPageLinkClick = { addingElement = false; showPagePicker = true },
+            onAddContactClick = { addingElement = false; viewModel.openContactPicker() },
+            onAddActionButtonClick = { addingElement = false; showActionButtonPicker = true },
             onAddCategory = { id -> viewModel.addCategoryEntryToRow(row.id, id) },
             onDismiss = { addingElement = false }
+        )
+    }
+    if (showActionButtonPicker) {
+        ActionButtonPickerSheet(
+            buttons = actionButtons,
+            onSelect = { button -> viewModel.addActionButtonEntryToRow(row.id, button.id); showActionButtonPicker = false },
+            onDismiss = { showActionButtonPicker = false }
+        )
+    }
+    if (contactPickerOpen) {
+        com.bisc.flauncher.ui.home.dock.ContactPickerSheet(
+            contacts = contactPickerList,
+            loadPhoto = viewModel::loadContactPhoto,
+            onSelected = { contact -> viewModel.addContactEntryToRow(row.id, contact); viewModel.dismissContactPicker() },
+            onDismiss = viewModel::dismissContactPicker
         )
     }
     if (showAppPicker) {

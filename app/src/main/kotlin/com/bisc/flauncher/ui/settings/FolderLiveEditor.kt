@@ -241,9 +241,11 @@ internal fun FolderItemIcon(
     folders: List<Folder>,
     itemsByFolder: Map<Long, List<FolderItem>>,
     loadIcon: (ComponentName) -> androidx.compose.ui.graphics.ImageBitmap?,
-    loadPackIcon: (String, String) -> androidx.compose.ui.graphics.ImageBitmap?
+    loadPackIcon: (String, String) -> androidx.compose.ui.graphics.ImageBitmap?,
+    actionButtons: List<com.bisc.flauncher.data.model.ActionButton> = emptyList()
 ) {
     when (item.type) {
+        GridItemType.ACTION_BUTTON -> com.bisc.flauncher.ui.home.ActionButtonFace(actionButtons.find { it.id == item.payload.toLongOrNull() }, size)
         GridItemType.APP -> {
             val icon = rememberAppIcon(ComponentName.unflattenFromString(item.payload), loadIcon)
             if (icon != null) Image(icon, contentDescription = null, modifier = Modifier.size(size))

@@ -311,7 +311,14 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun removeActionButton(button: com.bisc.flauncher.data.model.ActionButton) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { actionButtonRepository.remove(button) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
+            actionButtonRepository.remove(button)
+            pageContentRepository.removeEntriesEverywhere(com.bisc.flauncher.data.model.GridItemType.ACTION_BUTTON, button.id.toString())
+        }
+    }
+
+    fun addActionButtonToFolder(folderId: Long, buttonId: Long) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addItemToFolder(folderId, com.bisc.flauncher.data.model.GridItemType.ACTION_BUTTON, buttonId.toString()) }
     }
 
     fun setFolderItemSpan(item: com.bisc.flauncher.data.model.FolderItem, spanY: Int) {

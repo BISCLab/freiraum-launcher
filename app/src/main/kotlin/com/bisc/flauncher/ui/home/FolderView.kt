@@ -169,6 +169,7 @@ fun FolderView(
     onEditWidget: (FolderItem) -> Unit = {},
     /** False in the settings replica, where back belongs to the settings. */
     handlesBack: Boolean = true,
+    actionButtons: List<com.bisc.flauncher.data.model.ActionButton> = emptyList(),
 ) {
     // A pending removal asks first; picking "move" instead switches into reorder mode below.
     var pendingRemoval by remember(folder.id) { mutableStateOf<FolderItem?>(null) }
@@ -245,6 +246,7 @@ fun FolderView(
                                                 loadIcon = loadIcon,
                                                 loadPackIcon = loadPackIcon,
                                                 resolveLabel = resolveLabel,
+                                                actionButtons = actionButtons,
                                                 selected = entry.id == movingItemId,
                                                 enabled = movingItemId == null,
                                                 menuExpanded = menuForItemId == entry.id,
@@ -406,6 +408,7 @@ private fun FolderContentCell(
     loadIcon: (ComponentName) -> ImageBitmap?,
     loadPackIcon: (String, String) -> ImageBitmap?,
     resolveLabel: (ComponentName) -> String,
+    actionButtons: List<com.bisc.flauncher.data.model.ActionButton>,
     selected: Boolean,
     enabled: Boolean,
     menuExpanded: Boolean,
@@ -502,7 +505,15 @@ private fun FolderContentCell(
                     GridLabel(category?.name.orEmpty())
                 }
             }
-            GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET, GridItemType.PAGE, GridItemType.CONTACT, GridItemType.ACTION_BUTTON -> Unit
+            GridItemType.ACTION_BUTTON -> {
+                val button = actionButtons.find { it.id == item.payload.toLongOrNull() }
+                ActionButtonFace(button, 56.dp)
+                if (showLabel) {
+                    Spacer(Modifier.height(6.dp))
+                    GridLabel(button?.label.orEmpty())
+                }
+            }
+            GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET, GridItemType.PAGE, GridItemType.CONTACT -> Unit
         }
     }
 }

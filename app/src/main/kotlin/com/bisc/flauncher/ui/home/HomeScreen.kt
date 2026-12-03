@@ -840,7 +840,7 @@ fun HomeScreen(
 
 
 
-    HomeFolderOverlay(viewModel, openFolderPath, folderMotion, openPageById, openSettingsFromGesture, onNavigateToSettings)
+    HomeFolderOverlay(viewModel, openFolderPath, folderMotion, openPageById, openSettingsFromGesture, onNavigateToSettings, onActionButtonClick)
 
 }
 
@@ -854,11 +854,13 @@ private fun HomeFolderOverlay(
     folderMotion: com.bisc.flauncher.ui.MotionLevel,
     openPageById: (Long) -> Unit,
     openSettingsFromGesture: () -> Unit,
-    onNavigateToSettings: (String) -> Unit
+    onNavigateToSettings: (String) -> Unit,
+    onActionButtonClick: (com.bisc.flauncher.data.model.ActionButton) -> Unit
 ) {
     val context = LocalContext.current
     val view = LocalView.current
     val folders by viewModel.folders.collectAsState()
+    val actionButtons by viewModel.actionButtons.collectAsState()
     val folderItemsByFolder by viewModel.folderItemsByFolder.collectAsState()
     val savedMapTargets by viewModel.savedMapTargets.collectAsState()
     val pinnedWebsites by viewModel.pinnedWebsites.collectAsState()
@@ -904,7 +906,14 @@ private fun HomeFolderOverlay(
             loadIcon = viewModel::loadIcon,
             loadPackIcon = viewModel::loadPackIcon,
             resolveLabel = resolveLabel,
+            actionButtons = actionButtons,
             onAppClick = { item ->
+                // An action button may open the Panel or the Dock itself: the folder closes first, the rest stays.
+                if (item.type == GridItemType.ACTION_BUTTON) {
+                    viewModel.closeAllFolders()
+                    actionButtons.find { it.id == item.payload.toLongOrNull() }?.let(onActionButtonClick)
+                    return@FolderView
+                }
                 when (item.type) {
                     GridItemType.APP -> ComponentName.unflattenFromString(item.payload)?.let { launchApp(context, it) }
                     GridItemType.SHORTCUT -> viewModel.launchFolderShortcut(item.payload)

@@ -151,6 +151,8 @@ internal fun ColumnScope.FolderEditor(
     var showWebsitePicker by remember { mutableStateOf(false) }
     var showAddWebsiteDialog by remember { mutableStateOf(false) }
     var showAddChooser by remember { mutableStateOf(false) }
+    var showActionButtonPicker by remember { mutableStateOf(false) }
+    val actionButtons by viewModel.actionButtons.collectAsState()
     var pendingRemoval by remember { mutableStateOf<com.bisc.flauncher.data.model.FolderItem?>(null) }
     var showWidgetKindPicker by remember { mutableStateOf(false) }
     var sizingWidgetKind by remember { mutableStateOf<String?>(null) }
@@ -273,10 +275,10 @@ internal fun ColumnScope.FolderEditor(
                 itemLabel = { item ->
                     com.bisc.flauncher.ui.home.entryLabel(
                         RowEntry(id = item.id, pageRowId = 0L, orderIndex = item.orderIndex, type = item.type, payload = item.payload),
-                        folders, savedMapTargets, pinnedWebsites, emptyList(), emptyList(), viewModel::resolveLabel
+                        folders, savedMapTargets, pinnedWebsites, emptyList(), emptyList(), viewModel::resolveLabel, actionButtons
                     )
                 },
-                itemIcon = { item, size -> FolderItemIcon(item, size, folders, itemsByFolder, viewModel::loadIcon, viewModel::loadPackIcon) },
+                itemIcon = { item, size -> FolderItemIcon(item, size, folders, itemsByFolder, viewModel::loadIcon, viewModel::loadPackIcon, actionButtons) },
                 highlightRow = highlightRow
             )
             Text(
@@ -306,7 +308,7 @@ internal fun ColumnScope.FolderEditor(
                 FolderSelectionBar(
                     title = if (isWidget) folderWidgetLabel(selected, homeViewModel) else com.bisc.flauncher.ui.home.entryLabel(
                         RowEntry(id = selected.id, pageRowId = 0L, orderIndex = selected.orderIndex, type = selected.type, payload = selected.payload),
-                        folders, savedMapTargets, pinnedWebsites, emptyList(), emptyList(), viewModel::resolveLabel
+                        folders, savedMapTargets, pinnedWebsites, emptyList(), emptyList(), viewModel::resolveLabel, actionButtons
                     ),
                     isWidget = isWidget,
                     span = selected.spanY,
@@ -348,7 +350,7 @@ internal fun ColumnScope.FolderEditor(
         com.bisc.flauncher.ui.home.ConfirmRemoveDialog(
             label = if (item.isWidget()) folderWidgetLabel(item, homeViewModel) else com.bisc.flauncher.ui.home.entryLabel(
                 RowEntry(id = item.id, pageRowId = 0L, orderIndex = item.orderIndex, type = item.type, payload = item.payload),
-                folders, savedMapTargets, pinnedWebsites, emptyList(), emptyList(), viewModel::resolveLabel
+                folders, savedMapTargets, pinnedWebsites, emptyList(), emptyList(), viewModel::resolveLabel, actionButtons
             ),
             onConfirm = { viewModel.removeFolderItem(item); pendingRemoval = null; if (selectedId == item.id) selectedId = null },
             onDismiss = { pendingRemoval = null }
@@ -362,8 +364,16 @@ internal fun ColumnScope.FolderEditor(
             onAddShortcutClick = { showAddChooser = false; viewModel.openFolderShortcutAppPicker(folderId) },
             onAddMapTargetClick = { showAddChooser = false; showMapTargetPicker = true },
             onAddWebsiteClick = { showAddChooser = false; showWebsitePicker = true },
+            onAddActionButtonClick = { showAddChooser = false; showActionButtonPicker = true },
             onAddCategory = { id -> viewModel.addCategoryToFolder(folderId, id) },
             onDismiss = { showAddChooser = false }
+        )
+    }
+    if (showActionButtonPicker) {
+        ActionButtonPickerSheet(
+            buttons = actionButtons,
+            onSelect = { button -> viewModel.addActionButtonToFolder(folderId, button.id); showActionButtonPicker = false },
+            onDismiss = { showActionButtonPicker = false }
         )
     }
 

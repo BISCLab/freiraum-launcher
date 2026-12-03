@@ -664,6 +664,16 @@ private fun ContactCell(
     }
 }
 
+/** An action button's tile at [size], as it shows in folders. */
+@Composable
+internal fun ActionButtonFace(button: com.bisc.flauncher.data.model.ActionButton?, size: androidx.compose.ui.unit.Dp) {
+    TileFaceView(
+        button?.face() ?: TileFace(kind = TileKind.SYMBOL), UNSET_APP_SLOT_COLOR, button?.label.orEmpty(),
+        modifier = Modifier.size(size), shape = elementCellShape(LocalIconShape.current),
+        around = androidx.compose.material3.LocalContentColor.current, defaultSymbol = actionButtonDefaultIcon(button?.actionType)
+    )
+}
+
 @Composable
 private fun ActionButtonCell(
     button: com.bisc.flauncher.data.model.ActionButton?,
