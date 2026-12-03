@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Menus and widget arrows have a page of their own; every part in Colors & corners now leads to the page where it is set
 - Every look page uses the same block in the same order: Fill (with opacity), Border, Text, Corners; one name per thing (Fill color, Border color, Text color, Corners, Border instead of Rand)
 - Action buttons and contacts can go into element boxes on every page, action buttons also into folders; a deleted action button leaves every place it was in
 - Choices beside a title are as wide as their longest word, so "Dark" is no longer cut; "Launcher parts" is now "Launcher content"

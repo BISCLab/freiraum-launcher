@@ -515,7 +515,7 @@ class MainActivity : ComponentActivity() {
                             com.bisc.flauncher.ui.settings.SettingsAppOverviewScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         // Ways in from the settings search and shortcuts: the stack, opened on that part.
-                        listOf("page" to "page", "search_button" to "search_button", "search_field" to "search_field", "section_letters" to "letters", "az_index" to "az_index").forEach { (route, element) ->
+                        listOf("page" to "page", "search_button" to "search_button", "search_field" to "search_field", "section_letters" to "letters", "az_index" to "az_index", "scroll_bubble" to "scroll_bubble").forEach { (route, element) ->
                             settingsComposable("settings/app_overview/$route") {
                                 com.bisc.flauncher.ui.settings.SettingsAppOverviewScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
                             }
@@ -530,7 +530,7 @@ class MainActivity : ComponentActivity() {
                             com.bisc.flauncher.ui.settings.SettingsDesignsScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/appearance/widget_paging") {
-                            com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "part_WIDGET_ARROWS", startTab = 2)
+                            com.bisc.flauncher.ui.settings.SettingsPartPageScreen(com.bisc.flauncher.ui.settings.ShapePart.WIDGET_ARROWS, navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/app_grid") {
                             com.bisc.flauncher.ui.settings.SettingsAppGridScreen(navController = navController, onBack = { navController.popBackStack() })
@@ -583,7 +583,7 @@ class MainActivity : ComponentActivity() {
                             com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/appearance/menus") {
-                            com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "part_MENUS")
+                            com.bisc.flauncher.ui.settings.SettingsPartPageScreen(com.bisc.flauncher.ui.settings.ShapePart.MENUS, navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/appearance/corners") {
                             com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "all", startTab = 1)

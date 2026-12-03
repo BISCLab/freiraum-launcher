@@ -1343,4 +1343,5 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="look_border_show">Rahmen zeigen</string>
     <string name="look_text_label">Schrift</string>
     <string name="look_opacity_value">Deckkraft: %1$d %%</string>
+    <string name="looks_place_own">auf seiner eigenen Seite</string>
 </resources>

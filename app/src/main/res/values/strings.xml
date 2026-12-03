@@ -1343,4 +1343,5 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="look_border_show">Show border</string>
     <string name="look_text_label">Text</string>
     <string name="look_opacity_value">Opacity: %1$d %%</string>
+    <string name="looks_place_own">on its own page</string>
 </resources>

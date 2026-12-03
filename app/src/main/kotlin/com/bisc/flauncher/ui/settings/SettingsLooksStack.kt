@@ -64,6 +64,14 @@ class PartLooksViewModel @Inject constructor(private val store: PartLookStore) :
 
     init { reload() }
 
+    /** One part from its own page: its look and corners, and for the widget arrows their symbol. */
+    fun savePart(part: ShapePart, look: ElementAppearance, corner: Int, arrows: Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>?) {
+        _looks.value = _looks.value + (part to look)
+        _corners.value = _corners.value + (part to corner)
+        if (arrows != null) _arrows.value = arrows
+        store.save(mapOf(part to look), mapOf(part to corner), arrows = arrows)
+    }
+
     /** Reads everything again, e.g. after a part was changed on its own page. */
     fun reload() {
         viewModelScope.launch {
@@ -144,7 +152,7 @@ private val SECTIONS = listOf(
     R.string.settings_menus_title to listOf(ShapePart.MENUS)
 )
 
-private fun ShapePart.where() = when (this) {
+internal fun ShapePart.where() = when (this) {
     ShapePart.DOCK -> R.string.looks_where_dock
     ShapePart.PANEL -> R.string.looks_where_panel
     ShapePart.WIDGETS -> R.string.looks_where_widgets
@@ -179,6 +187,10 @@ private fun ShapePart.home(homeId: Long): Pair<String, Int>? = when (this) {
     ShapePart.CATEGORY_FIELD -> "settings/categories/search_field" to R.string.looks_place_categories
     ShapePart.CATEGORY_CHIPS -> "settings/categories/chips" to R.string.looks_place_categories
     ShapePart.CATEGORY_CARDS -> "settings/categories/cards" to R.string.looks_place_categories
+    ShapePart.SEARCH_BAR -> "settings/search/field" to R.string.looks_place_search
+    ShapePart.KEYBOARD_STRIP -> "settings/search/keyboard" to R.string.looks_place_search
+    ShapePart.MENUS -> "settings/appearance/menus" to R.string.looks_place_own
+    ShapePart.WIDGET_ARROWS -> "settings/appearance/widget_paging" to R.string.looks_place_own
     else -> null
 }
 
@@ -483,7 +495,7 @@ fun SettingsLooksStackScreen(
 /** The widget arrows' symbol and how see-through they are, above them the real buttons as the
  *  weather widget pairs them: upright for the hours, wide for the days. */
 @Composable
-private fun ColumnScope.ArrowsTab(
+internal fun ColumnScope.ArrowsTab(
     style: DraftField<com.bisc.flauncher.data.model.WidgetArrowStyle>,
     alpha: DraftField<Int>,
     look: ElementAppearance?,
