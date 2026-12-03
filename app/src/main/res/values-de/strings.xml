@@ -588,7 +588,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_motion_ripples">Wellen bei Tippen und Gesten</string>
     <string name="designs_title">Designs</string>
     <string name="designs_entry_summary">Fertige Looks mit Farben, Rahmen, Ecken und Effekten</string>
-    <string name="designs_intro">Ein Design ändert nur, wie alles aussieht: Farben, Rahmen, Ecken und Effekte. Es ersetzt dein Grundaussehen und auch einzeln gestaltete Teile. Mit „Zurück zu deinem Aussehen“ holst du alles wieder. Deine Seiten, Apps, Ordner, Notizen und Hintergründe bleiben. Freiraum geht nicht ins Internet. Darum lädst du Designs im Browser herunter und fügst sie hier hinzu.</string>
+    <string name="designs_intro">Ein Design ändert nur, wie alles aussieht: Farben, Rahmen, Ecken und Effekte. Es ersetzt das Aussehen aller Teile, auch der einzeln gestalteten. Mit „Zurück zu deinem Aussehen“ holst du alles wieder. Deine Seiten, Apps, Ordner, Notizen und Hintergründe bleiben. Freiraum geht nicht ins Internet. Darum lädst du Designs im Browser herunter und fügst sie hier hinzu.</string>
     <string name="designs_find">Designs finden</string>
     <string name="designs_find_summary">Zeigt dir die Designs im Browser</string>
     <string name="designs_add">Design hinzufügen</string>
@@ -655,7 +655,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_pick_file">Heruntergeladene Datei wählen</string>
     <string name="welcome_download">Herunterladen</string>
     <string name="welcome_shape_title">Form wählen</string>
-    <string name="welcome_shape_text">Wie rund die Ecken sind, für alles auf einmal. Einzelne Teile kannst du später unter Aussehen → Farben &amp; Ecken ändern.</string>
+    <string name="welcome_shape_text">Wie rund die Ecken sind, für alles auf einmal. Einzelne Teile kannst du später unter Aussehen → Farben &amp; Formen ändern.</string>
     <string name="welcome_shape_round">Rund</string>
     <string name="welcome_shape_soft">Weich</string>
     <string name="welcome_shape_square">Eckig</string>
@@ -678,7 +678,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_shape_part_search_bar">Suchfelder (alle)</string>
     <string name="welcome_shape_part_search_results">Suchergebnisse (Textsuche)</string>
     <string name="settings_ready_look_label">Vorlagen</string>
-    <string name="settings_corners_all">Ecken (Farben &amp; Ecken)</string>
+    <string name="settings_corners_all">Ecken (Farben &amp; Formen)</string>
     <string name="folder_widget_edit">Bearbeiten</string>
     <string name="folder_widget_remove">Entfernen</string>
     <string name="search_filter_favorites">Favoriten</string>
@@ -707,7 +707,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_app_grid_page_dots">Seitenpunkte zeigen</string>
     <string name="settings_search_field_position_info">Oben, oder direkt über der Tastatur, wo dein Daumen gut hinkommt.</string>
     <string name="settings_folder_look_like_all">Wie alle Ordner</string>
-    <string name="settings_colors_all">Farben &amp; Ecken</string>
+    <string name="settings_colors_all">Farben &amp; Formen</string>
     <string name="settings_colors_light">Weiß</string>
     <string name="settings_colors_dark">Schwarz</string>
     <string name="settings_colors_glass">Glas</string>
@@ -752,8 +752,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_reset_auto_short">Automatisch</string>
     <string name="settings_reset_global_short">Global</string>
     <string name="settings_look_custom">Eigenes Aussehen</string>
-    <string name="settings_look_automatic">Folgt dem Grundaussehen aus Farben &amp; Ecken</string>
-    <string name="settings_look_reset">Zum Grundaussehen</string>
+    <string name="settings_look_automatic">Wie alle Teile aus Farben &amp; Formen</string>
+    <string name="settings_look_reset">Wie alle Teile</string>
     <string name="settings_search_bubble_label">Leisten-Blase</string>
     <string name="settings_search_legend_search_body">Ihre Ergebnisse erscheinen bei jeder Eingabe.</string>
     <string name="settings_search_legend_rail_body">Ein Platz in der Leiste. Ist nur das an, kommen die Ergebnisse erst nach einem Tipp dort.</string>
@@ -819,14 +819,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_element_contacts">Kontakte</string>
     <string name="welcome_element_actions">Aktionsbuttons</string>
     <string name="welcome_elements_where">Elemente legst du ins Dock, ins Panel, in Element-Boxen auf deinen Seiten und in Ordner. Einrichten kannst du sie unter Einstellungen → Apps &amp; Elemente.</string>
-    <plurals name="settings_hub_elements_count">
-        <item quantity="one">%1$d Element</item>
-        <item quantity="other">%1$d Elemente</item>
-    </plurals>
-    <plurals name="settings_hub_widgets_count">
-        <item quantity="one">%1$d Widget</item>
-        <item quantity="other">%1$d Widgets</item>
-    </plurals>
     <string name="settings_widget_place_bottom">Unter allen Zeilen</string>
     <string name="settings_widget_place_above_row">Über Zeile %1$d</string>
     <string name="settings_move_up">Nach oben</string>
@@ -1228,16 +1220,11 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_field_needs_own_search">Das Suchfeld erscheint, wenn der Suchbutton die eigene App-Suche öffnet.</string>
     <string name="stack_name_label">Name und Symbol</string>
     <string name="stack_page_full">Diese Seite ist voll</string>
-    <string name="looks_list_name">Teile</string>
-    <string name="looks_all">Grundaussehen</string>
-    <string name="looks_all_summary">Gilt für jedes Teil ohne eigenes Aussehen</string>
-    <string name="looks_tab_color">Farbe</string>
+    <string name="looks_list_name">Einzeln</string>
+    <string name="looks_all">Alle Teile</string>
+    <string name="looks_all_summary">Ändert alles auf einmal</string>
     <string name="looks_tab_corners">Ecken</string>
-    <string name="looks_all_color_intro">Eine Vorlage gilt für alle Teile, auch für einzeln gestaltete. Was du darunter änderst, übernehmen alle Teile, die dem Grundaussehen folgen.</string>
     <string name="looks_all_corner_intro">Wähl, wie rund alle Teile sind. Widgets bleiben etwas eckiger, damit nichts abgeschnitten wird.</string>
-    <string name="looks_own_color">Grundaussehen anpassen</string>
-    <string name="looks_own_folders">Auch Ordner mit eigenem Aussehen</string>
-    <string name="looks_own_folders_summary">Sonst behalten sie ihr eigenes Aussehen</string>
     <string name="looks_section_home">Startseite</string>
     <string name="looks_section_folders">Ordner</string>
     <string name="looks_section_search">Suche und Listen</string>
@@ -1281,18 +1268,9 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_background_color">Farbe</string>
     <string name="settings_background_from_gallery">Aus deiner Galerie</string>
     <string name="settings_background_from_gallery_summary">Ein eigenes Foto oder Bild vom Handy</string>
-    <string name="color_follows_all">Wie das Grundaussehen</string>
-    <string name="color_follows_background">Wie das Grundaussehen: passt sich dem Hintergrund an</string>
-    <string name="color_back_to_all">Zum Grundaussehen</string>
-    <string name="looks_base_colors">Rahmen und Schrift</string>
-    <string name="looks_base_colors_info">Jedes Teil ohne eigene Rand- oder Schriftfarbe nimmt diese. Passt sich an heißt: hell auf dunklem Hintergrund, dunkel auf hellem.</string>
-    <string name="looks_parts_follow_all">Alle Teile zum Grundaussehen</string>
-    <string name="looks_adapts">Passt sich dem Hintergrund an</string>
-    <string name="looks_adapts_short">Passt sich an</string>
-    <plurals name="looks_parts_own_colors">
-        <item quantity="one">%d Teil hat ein eigenes Aussehen</item>
-        <item quantity="other">%d Teile haben ein eigenes Aussehen</item>
-    </plurals>
+    <string name="color_follows_all">Wie alle Teile</string>
+    <string name="color_follows_background">Passt sich dem Hintergrund an</string>
+    <string name="color_back_to_all">Wie alle Teile</string>
     <string name="anim_section_open">Beim Öffnen</string>
     <string name="anim_section_swipe">Beim Wischen</string>
     <string name="anim_section_feedback">Rückmeldung</string>
@@ -1321,7 +1299,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="theme_group_info">Launcherinhalte sind Dock, Panel, Widgets, Ordner, Suche und Menüs. Sie bekommen helle oder dunkle Farben, dein Hintergrund bleibt. Einstellungen sind nur diese Seiten hier und die Einführung.</string>
     <string name="theme_home">Launcherinhalte</string>
     <string name="theme_settings">Einstellungen</string>
-    <string name="looks_follows_short">Grundaussehen</string>
+    <string name="looks_follows_short">Wie alle Teile</string>
     <string name="folder_like_all">Wie alle Ordner</string>
     <string name="standard_ai_title">KI-App</string>
     <string name="standard_ai_none">Keine</string>
@@ -1330,18 +1308,24 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="looks_place_app_list">in der App-Liste</string>
     <string name="looks_place_search">in der Textsuche</string>
     <string name="looks_place_categories">auf der Kategorien-Seite</string>
-    <string name="looks_change_there">Ändern %1$s</string>
-    <string name="looks_change_there_summary">Dort siehst du es an seinem Platz.</string>
-    <string name="looks_group_none">Noch keins auf deinen Seiten.</string>
-    <string name="looks_group_all_follow">Alle folgen dem Grundaussehen. Einzeln änderst du sie auf ihrer Seite.</string>
-    <plurals name="looks_group_own">
-        <item quantity="one">%d hat ein eigenes Aussehen. Tipp darauf, um es auf seiner Seite zu ändern.</item>
-        <item quantity="other">%d haben ein eigenes Aussehen. Tipp darauf, um sie auf ihrer Seite zu ändern.</item>
-    </plurals>
     <string name="appearance_colors_forms">Farben und Formen</string>
     <string name="look_fill_color">Flächenfarbe</string>
     <string name="look_border_show">Rahmen zeigen</string>
     <string name="look_text_label">Schrift</string>
     <string name="look_opacity_value">Deckkraft: %1$d %%</string>
     <string name="looks_place_own">auf seiner eigenen Seite</string>
+    <string name="looks_section_widgets">Widgets</string>
+    <string name="looks_where_text_search">Textsuche</string>
+    <string name="looks_where_app_list">App-Liste</string>
+    <string name="looks_where_app_grid">App-Raster</string>
+    <string name="looks_where_categories_page">Kategorien-Seite</string>
+    <string name="looks_in_panel">Im Panel</string>
+    <string name="looks_in_folder">Im Ordner %1$s</string>
+    <string name="looks_all_folders">Alle Ordner</string>
+    <string name="looks_all_intro">Optional, für große Änderungen auf einmal: Was du hier änderst, bekommen alle Teile, auch die mit eigenem Aussehen. Jedes Teil behält, was du hier nicht änderst. Einzelne Teile passt du unter Einzeln an.</string>
+    <string name="looks_all_same">Alle Teile genau so</string>
+    <plurals name="looks_parts_differ">
+        <item quantity="one">%d Teil sieht gerade anders aus</item>
+        <item quantity="other">%d Teile sehen gerade anders aus</item>
+    </plurals>
 </resources>

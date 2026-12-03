@@ -586,7 +586,7 @@ class MainActivity : ComponentActivity() {
                             com.bisc.flauncher.ui.settings.SettingsPartPageScreen(com.bisc.flauncher.ui.settings.ShapePart.MENUS, navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/appearance/corners") {
-                            com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "all", startTab = 1)
+                            com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "all")
                         }
                         settingsComposable("settings/wallpaper_packs") {
                             com.bisc.flauncher.ui.settings.SettingsWallpaperPacksScreen(navController = navController, onBack = { navController.popBackStack() })

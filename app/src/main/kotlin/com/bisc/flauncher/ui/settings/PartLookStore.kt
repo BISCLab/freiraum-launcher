@@ -10,6 +10,9 @@ import com.bisc.flauncher.data.model.PageRow
 import com.bisc.flauncher.data.model.PageRowType
 import com.bisc.flauncher.data.model.appearance
 import com.bisc.flauncher.data.model.withAppearance
+import com.bisc.flauncher.data.model.effectiveAppearance
+import com.bisc.flauncher.data.model.withContentAppearance
+import com.bisc.flauncher.data.model.withBorderAppearance
 import com.bisc.flauncher.data.settings.SettingsRepository
 import com.bisc.flauncher.ui.theme.DEFAULT_WIDGET_CORNER_RADIUS_PERCENT
 import com.bisc.flauncher.ui.theme.defaultBoxAppearanceFor
@@ -47,6 +50,9 @@ class PartLookStore @Inject constructor(
         ShapePart.MENUS to "app_menu"
     )
     private val searchFields = listOf("search_field", "app_list_search_field", "app_grid_search_bar")
+    /** Every part kept under a name: the same list designs carry, without the search page itself
+     *  (a whole screen, not a part) and the base look (written on its own). */
+    private val ALL_NAMED = com.bisc.flauncher.data.design.DESIGN_ELEMENTS - setOf("search_appearance", "base_look")
     private val ROW_PARTS = setOf(ShapePart.DOCK, ShapePart.PANEL, ShapePart.WIDGETS, ShapePart.ELEMENT_BOXES)
     private val CATEGORY_PARTS = setOf(ShapePart.CATEGORY_FIELD, ShapePart.CATEGORY_CHIPS, ShapePart.CATEGORY_CARDS)
 
@@ -59,32 +65,8 @@ class PartLookStore @Inject constructor(
 
     private fun FolderItem.isWidget() = type == GridItemType.WIDGET || type == GridItemType.SYSTEM_WIDGET
 
-    /** Single rows (a widget, an element box) back to the base look. */
-    suspend fun resetRows(ids: Set<Long>, base: ElementAppearance) {
-        val changed = rowDao.observeAll().first().filter { it.id in ids }.map { it.withAppearance(base) }
-        if (changed.isNotEmpty()) rowDao.updateAll(changed)
-    }
-
     /** The base look; null = none set, each part its built-in one. */
     suspend fun readBaseLook(): ElementAppearance? = settings.baseLook.first()
-
-    /** The parts that follow the base look: those stored under a name with no look of their own,
-     *  and the rows (always stored) whose look is the base look itself. */
-    suspend fun readFollowing(): Set<ShapePart> {
-        val base = readBaseLook()
-        val rows = rowDao.observeAll().first()
-        val categories = settings.categoriesPageLook.first()
-        return ShapePart.entries.filter { it.hasLook }.filter { part ->
-            when (part) {
-                // Every row of the kind: one widget or box with a look of its own and the kind does not follow.
-                in ROW_PARTS -> base != null && rows.filter { it.part() == part }.let { mine -> mine.isNotEmpty() && mine.all { it.appearance() == base } }
-                ShapePart.CATEGORY_FIELD -> categories.field == null
-                ShapePart.CATEGORY_CHIPS -> categories.chip == null
-                ShapePart.CATEGORY_CARDS -> categories.card == null
-                else -> named[part]?.let { settings.elementAppearanceOrNull(it) == null } ?: false
-            }
-        }.toSet()
-    }
 
     /** What each part with colors looks like now; one still on automatic shows the plain box of
      *  the launcher's color mode, or its own automatic look where it has one. */
@@ -236,19 +218,9 @@ class PartLookStore @Inject constructor(
         ownFolders: Boolean = false,
         /** The widget arrows' symbol and opacity, when changed. */
         arrows: Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>? = null,
-        /** The border and text color of the base look, when changed; null inside = adapt. */
-        base: Pair<Int?, Int?>? = null,
-        /** The base look, when changed: first, so parts following it read the new one. */
-        baseLook: ElementAppearance? = null,
-        baseLookChanged: Boolean = false,
-        /** Single rows going back to the base look. */
-        resetRowIds: Set<Long> = emptySet()
     ) {
         scope.launch {
             saving.withLock {
-                if (baseLookChanged) settings.setBaseLook(baseLook)
-                if (resetRowIds.isNotEmpty() && baseLook != null) resetRows(resetRowIds, baseLook)
-                base?.let { (border, content) -> settings.setBaseColors(border, content) }
                 writeLooks(looks, ownFolders)
                 writeCorners(corners, ownFolders)
                 arrows?.let { (style, alpha) -> settings.setWidgetPaging(settings.widgetPaging.first().copy(arrowStyle = style, alphaPercent = alpha)) }
@@ -261,6 +233,50 @@ class PartLookStore @Inject constructor(
         }
     }
 
+    /**
+     * "All parts": [edits] on every part there is, each part keeping what they leave alone, and
+     * [corner] as the corners of all (widgets a little less round, so their content is not cut).
+     * Parts without a look of their own follow the base look, which takes the edits too.
+     */
+    fun saveAll(edits: List<LookEdit>, corner: Int?) {
+        scope.launch { saving.withLock { applyToAll(edits, corner) } }
+    }
+
+    suspend fun applyToAll(edits: List<LookEdit>, corner: Int?) {
+        if (edits.isNotEmpty()) {
+            fun edit(look: ElementAppearance) = edits.fold(look) { now, e -> e.applyTo(now) }
+            val dark = settings.theme.first().isDark(context)
+            val rows = rowDao.observeAll().first()
+            // The base look with its border and text color, which parts without their own show.
+            val start = (readBaseLook() ?: rows.firstOrNull { it.part() == ShapePart.DOCK }?.appearance() ?: defaultBoxAppearanceFor(dark))
+                .copy(borderColor = settings.baseBorderColor.first(), contentColor = settings.baseContentColor.first())
+            val base = edit(start)
+            settings.setBaseLook(base.copy(borderColor = null, contentColor = null))
+            settings.setBaseColors(base.borderColor, base.contentColor)
+            // Every part stored under a name that has a look of its own.
+            ALL_NAMED.forEach { key -> settings.elementAppearanceOrNull(key)?.let { settings.setElementAppearanceByName(key, edit(it)) } }
+            // What new widgets and element boxes start with.
+            settings.setNewPartLook(widget = true, look = edit(settings.newPartLook(widget = true, isDark = dark)))
+            settings.setNewPartLook(widget = false, look = edit(settings.newPartLook(widget = false, isDark = dark)))
+            if (rows.isNotEmpty()) rowDao.updateAll(rows.map { it.withAppearance(edit(it.appearance())) })
+            val widgets = folderItemDao.observeAll().first().filter { it.isWidget() }
+            if (widgets.isNotEmpty()) folderItemDao.updateAll(widgets.map { it.withAppearance(edit(it.appearance())) })
+            // Folders with a look of their own keep it, with the edits on.
+            val allFolders = settings.elementAppearanceOrNull("folder_card") ?: base
+            folderDao.observeAll().first().filter { it.appearanceOverrideEnabled || it.borderOverrideEnabled }.forEach { folder ->
+                val now = edit(folder.effectiveAppearance(allFolders))
+                var changed = folder
+                if (folder.appearanceOverrideEnabled) changed = changed.withContentAppearance(now)
+                if (folder.borderOverrideEnabled) changed = changed.withBorderAppearance(now)
+                folderDao.update(changed)
+            }
+        }
+        if (corner != null) {
+            val widgets = minOf(corner, ShapePreset.ROUND.widgets)
+            writeCorners(ShapePart.entries.filter { it.hasCorner }.associateWith { if (it.isWidget) widgets else corner }, ownFolders = true)
+        }
+    }
+
     /** The parts whose stored colors or corners differ from [looks] and [corners] after a save. */
     suspend fun notStored(looks: Map<ShapePart, ElementAppearance?>, corners: Map<ShapePart, Int>): Set<ShapePart> {
         val nowLooks = readLooks()
@@ -270,5 +286,37 @@ class PartLookStore @Inject constructor(
         val absent = listOf(ShapePart.DOCK, ShapePart.PANEL).filter { part -> rows.none { it.part() == part } }
         // A part now following the base look has nothing of its own to compare.
         return (looks.filter { (part, look) -> look != null && nowLooks[part] != look }.keys + corners.filter { (part, c) -> nowCorners[part] != c }.keys) - absent.toSet()
+    }
+}
+
+/** One value of a look that "All parts" can set on its own. */
+enum class LookField { FILL_MODE, FILL, OPACITY, BORDER_ON, BORDER_WIDTH, BORDER_COLOR, CONTENT_COLOR }
+
+/** A change made under "All parts": the [fields] taken from [value], everything else left as each
+ *  part has it. A preset takes every field. */
+data class LookEdit(val fields: Set<LookField>, val value: ElementAppearance) {
+    fun applyTo(look: ElementAppearance) = look.copy(
+        fillMode = if (LookField.FILL_MODE in fields) value.fillMode else look.fillMode,
+        fill = if (LookField.FILL in fields) value.fill else look.fill,
+        opacity = if (LookField.OPACITY in fields) value.opacity else look.opacity,
+        borderEnabled = if (LookField.BORDER_ON in fields) value.borderEnabled else look.borderEnabled,
+        borderWidth = if (LookField.BORDER_WIDTH in fields) value.borderWidth else look.borderWidth,
+        borderColor = if (LookField.BORDER_COLOR in fields) value.borderColor else look.borderColor,
+        contentColor = if (LookField.CONTENT_COLOR in fields) value.contentColor else look.contentColor
+    )
+
+    companion object {
+        /** What was changed from [old] to [new], and only that. */
+        fun between(old: ElementAppearance, new: ElementAppearance) = LookEdit(buildSet {
+            if (old.fillMode != new.fillMode) add(LookField.FILL_MODE)
+            if (old.fill != new.fill) add(LookField.FILL)
+            if (old.opacity != new.opacity) add(LookField.OPACITY)
+            if (old.borderEnabled != new.borderEnabled) add(LookField.BORDER_ON)
+            if (old.borderWidth != new.borderWidth) add(LookField.BORDER_WIDTH)
+            if (old.borderColor != new.borderColor) add(LookField.BORDER_COLOR)
+            if (old.contentColor != new.contentColor) add(LookField.CONTENT_COLOR)
+        }, new)
+
+        fun whole(look: ElementAppearance) = LookEdit(LookField.entries.toSet(), look)
     }
 }

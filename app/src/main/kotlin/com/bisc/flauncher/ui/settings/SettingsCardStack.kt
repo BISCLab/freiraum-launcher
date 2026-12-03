@@ -127,6 +127,8 @@ class StackElement(
     val inList: Boolean = true,
     /** The part in small on top of its options; null = none. */
     val sample: (@Composable () -> Unit)? = null,
+    /** Set where the part is shaped on a page of its own: a tap in the list goes there. */
+    val link: (() -> Unit)? = null,
     val options: @Composable ColumnScope.() -> Unit
 )
 
@@ -291,7 +293,8 @@ fun SettingsCardStackScreen(
     val markers = remember { StackMarkers() }
     markers.ghosted = elements.filter { !it.shown }.map { it.id }.toSet()
 
-    val choose: (StackElement) -> Unit = { element ->
+    val choose: (StackElement) -> Unit = choose@{ element ->
+        element.link?.let { it(); return@choose }
         selectedId = element.id
         // Show the part: its own state, or the normal one when it is not there in this state.
         val state = when {
