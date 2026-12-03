@@ -641,8 +641,15 @@ fun SettingsFixedDialog(
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, info: String? = null, below: Boolean = false) {
-    // Four or more options leave no room for the title beside them: then they go below it, full width.
-    if (options.size >= 4 || below) {
+    // Each option as wide as the longest one, so none is cut, in any language.
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelLarge
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val segment = with(density) { options.maxOf { measurer.measure(it.second, labelStyle).size.width }.toDp() } + 32.dp
+    val needed = segment * options.size
+    // Room beside the title: about half the row. Four or more options, or labels too long, go below it.
+    val rowWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.coerceAtMost(com.bisc.flauncher.ui.MaxContentWidth) - 64.dp
+    if (options.size >= 4 || below || needed > rowWidth * 0.55f) {
         Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {
             SettingsPreference(icon = null, title = title, info = info, onClick = null, trailing = null)
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
@@ -665,7 +672,7 @@ fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selecte
         info = info,
         onClick = null,
         trailing = {
-            SingleChoiceSegmentedButtonRow {
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.width(needed)) {
                 options.forEachIndexed { index, (value, label) ->
                     SegmentedButton(
                         selected = value == selected,
