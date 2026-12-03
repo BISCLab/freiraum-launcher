@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Settings lists: rows you can reorder (AI apps, search engines, categories, search parts) are as tall as every other row
 - Fixed: notes and to-do lists stay above the keyboard, so long lists scroll to what you type; a new item gets the cursor and Enter goes to the next one
 - Fixed: widgets in the Panel and in folders can be edited again; their page closed right after opening
 

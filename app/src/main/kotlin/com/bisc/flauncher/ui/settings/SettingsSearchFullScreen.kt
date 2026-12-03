@@ -114,7 +114,7 @@ fun SettingsSearchBehaviorScreen(navController: NavController, onBack: () -> Uni
                     items = categoryOrder,
                     key = { it },
                     onReorder = viewModel::setSearchCategoryOrder,
-                    itemHeight = 76.dp,
+                    itemHeight = SettingsRowHeight,
                     shape = androidx.compose.ui.graphics.RectangleShape,
                     dividers = true
                 ) { category ->

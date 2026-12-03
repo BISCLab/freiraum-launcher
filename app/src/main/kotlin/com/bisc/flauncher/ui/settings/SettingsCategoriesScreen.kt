@@ -157,7 +157,7 @@ fun SettingsCategoriesScreen(
             }
             if (categories.size > 1) {
                 SettingsGroupLabel(stringResource(R.string.settings_categories_order), subtitle = stringResource(R.string.stack_categories_drag_info))
-                ReorderableList(items = categories, key = { it.id }, onReorder = viewModel::reorderCategories, itemHeight = 64.dp, dividers = true) { category ->
+                ReorderableList(items = categories, key = { it.id }, onReorder = viewModel::reorderCategories, itemHeight = SettingsRowHeight, dividers = true) { category ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         CategoryBadge(category)
                         Text(category.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut())

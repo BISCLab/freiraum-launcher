@@ -145,7 +145,7 @@ fun SettingsSearchWebScreen(navController: NavController, onBack: () -> Unit, pa
                 items = engines,
                 key = { it.id },
                 onReorder = viewModel::setSearchEngines,
-                itemHeight = 68.dp,
+                itemHeight = SettingsRowHeight,
                 shape = RectangleShape
             ) { engine ->
                 val choice = engineChoices.firstOrNull { it.key == engine.id }
@@ -186,7 +186,7 @@ fun SettingsSearchWebScreen(navController: NavController, onBack: () -> Unit, pa
                     items = aiChoices,
                     key = { it.key },
                     onReorder = { viewModel.setSearchAiApps(it.map { c -> c.key }) },
-                    itemHeight = 68.dp,
+                    itemHeight = SettingsRowHeight,
                     shape = RectangleShape
                 ) { choice ->
                     val first = choice == aiChoices.first()

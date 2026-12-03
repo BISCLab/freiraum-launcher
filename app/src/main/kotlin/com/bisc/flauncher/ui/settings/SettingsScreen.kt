@@ -414,6 +414,9 @@ fun SettingsGroupLabel(title: String, info: String? = null, subtitle: String? = 
     }
 }
 
+/** The height of every settings row, also of rows in lists that can be reordered. */
+internal val SettingsRowHeight = 80.dp
+
 /** One row of a [SettingsPreferenceGroup]. */
 @Composable
 fun SettingsPreference(
@@ -450,7 +453,7 @@ fun SettingsPreference(
                 .fillMaxWidth()
                 // Same height as a row with a Switch (48dp touch target + padding), so rows with and
                 // without a trailing control line up as equals inside one group.
-                .heightIn(min = 80.dp)
+                .heightIn(min = SettingsRowHeight)
                 .background(MaterialTheme.colorScheme.surfaceContainer)
                 .then(if (enabled && onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
