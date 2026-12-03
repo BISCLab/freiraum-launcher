@@ -120,10 +120,7 @@ fun SettingsFolderScreen(
             PartIntro(stringResource(R.string.settings_folder_global_intro))
             StackTabs(listOf(
                 stringResource(R.string.stack_el_folder_window) to {
-                    ElementAppearanceSection(appearance = all.look.value, onAppearanceChange = { all.look.value = it }, styleGroupTitle = stringResource(R.string.settings_element_fill_label))
-                    SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-                        CornerPercentPicker(percent = all.corner.value, onChange = { all.corner.value = it })
-                    }
+                    ElementAppearanceSection(appearance = all.look.value, onAppearanceChange = { all.look.value = it }, corner = all.corner.value, onCornerChange = { all.corner.value = it })
                     CaptionsSection(
                         showLabels = all.labels.value,
                         onShowLabelsChange = { all.labels.value = it },

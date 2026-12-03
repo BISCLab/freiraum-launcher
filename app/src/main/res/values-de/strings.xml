@@ -225,7 +225,7 @@
     <string name="settings_folder_icon_pack_no_results">Keine passenden Symbole</string>
 
     <string name="settings_background_source_custom_image">Eigenes Bild</string>
-    <string name="settings_background_change_image">Bild ändern</string>
+    <string name="settings_background_change_image">Hintergrundbild</string>
     <string name="settings_background_source_color">Farbe</string>
     <string name="settings_section_global_background">Hintergrund</string>
     <string name="settings_background_opacity_label">Deckkraft</string>
@@ -305,7 +305,6 @@
     <string name="settings_page_full_title">Diese Seite ist voll</string>
     <string name="settings_page_full_message">Das passt hier nicht mehr mit drauf. Soll eine neue Seite dafür her?</string>
     <string name="settings_page_full_confirm">Seite hinzufügen</string>
-    <string name="settings_widgets_corner_shape_label">Eckenrundung</string>
     <string name="settings_widgets_edge_label">Rand</string>
     <string name="settings_widgets_edge_to_edge_label">Randlos</string>
     <string name="settings_widgets_edge_to_edge_summary">Das Widget geht bis ganz an den Bildschirmrand. Ist das aus, ist es so breit wie das Dock.</string>
@@ -341,7 +340,7 @@
     <string name="settings_panel_row_number">Zeile %1$d</string>
     <string name="settings_panel_add_row">Zeile hinzufügen</string>
     <string name="settings_row_entry_add_folder">Ordner hinzufügen</string>
-    <string name="settings_element_box_form_label">Form</string>
+    <string name="settings_element_box_form_label">Aufbau</string>
     <string name="settings_element_box_pill_mode_label">Einzeiliges Layout</string>
     <string name="settings_element_box_pill_mode_summary">Alles in einer Reihe statt im Raster, wie im Dock</string>
     <string name="settings_map_mode_address">Adresse</string>
@@ -401,7 +400,7 @@
     <string name="settings_search_results_label">Ergebniskästen</string>
     <string name="settings_search_keyboard_cap_label">Tastaturblende</string>
     <string name="settings_search_keyboard_cap_info">Ein schmaler Rand direkt über der Tastatur. Hat er die Farbe deiner Tastatur, bekommt sie oben runde Ecken.</string>
-    <string name="settings_search_keyboard_cap_color">Farbe</string>
+    <string name="settings_search_keyboard_cap_color">Flächenfarbe</string>
     <string name="settings_search_keyboard_cap_color_info">Tipp im Farbmenü in die Probierzeile. Dann geht die Tastatur auf und du siehst gleich, ob die Farbe passt.</string>
     <string name="settings_search_keyboard_cap_arrow">Pfeil zum Schließen</string>
     <string name="settings_search_keyboard_cap_arrow_info">Ein kleiner Pfeil in der Blende. Tippst du darauf, geht die Tastatur zu.</string>
@@ -722,7 +721,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_folder_rows_info">So viele Apps stehen in einer Zeile. Was nicht mehr passt, rutscht in die nächste Zeile, mit derselben Zahl wie die letzte. Widgets sind immer so breit wie der Ordner.</string>
     <string name="settings_folder_creator_empty">Wähl unten Apps aus. Widgets und mehr kannst du gleich danach dazutun.</string>
     <string name="settings_category_symbol">Symbol</string>
-    <string name="settings_category_color">Farbe</string>
+    <string name="settings_category_color">Kategoriefarbe</string>
     <string name="settings_search_web_engines">Suchmaschinen</string>
     <string name="settings_search_web_engines_info">Die erste Suchmaschine startet, wenn du auf die Karte tippst oder Enter drückst. Zum Sortieren ziehen.</string>
     <string name="settings_search_web_ai">KI-Apps</string>
@@ -879,7 +878,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_background_like_all">Wie alle Seiten</string>
     <string name="settings_background_own_color">Eigene Farbe</string>
     <string name="settings_background_for_all_edit">Hintergrund für alle Seiten ändern</string>
-    <string name="settings_background_change_color">Farbe ändern</string>
+    <string name="settings_background_change_color">Hintergrundfarbe</string>
     <string name="settings_entry_settings">Einstellungen</string>
     <string name="settings_quick_info">Hier stehen die Seiten, die du wahrscheinlich als Nächstes brauchst. Erst was zur aktuellen Seite passt, dann was weit weg liegt, dann was du oft öffnest. Alles bleibt auf deinem Handy.</string>
     <string name="settings_find_crumb">Suche</string>
@@ -1078,7 +1077,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="tile_content_folder">Zeigt die ersten vier Apps des Ordners.</string>
     <string name="settings_folder_tile_info">So sieht der Ordner im Dock, im Panel, in Element-Boxen und auf Seiten aus.</string>
     <string name="category_name_look_info">So steht die Kategorie auf der Kategorien-Seite, in der Suche, im Widget und in der App-Liste.</string>
-    <string name="category_color_title">Farbe der Kategorie</string>
+    <string name="category_color_title">Farbe</string>
     <string name="settings_folder_row_like">wie Zeile %1$d</string>
     <string name="settings_folder_show_real">Ordner so zeigen, wie er wirklich aussieht</string>
     <string name="settings_folder_show_aids">Felder zum Hinzufügen zeigen</string>
@@ -1128,7 +1127,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="dock_stand_in_info">Ohne Ersatz werden die Zeilen und ihre Abstände größer und füllen die Seite. Ein Suchfeld oder eine Leerzeile lässt die Zeilen so, wie sie mit Dock sind. Das Suchfeld öffnet die Textsuche.</string>
     <string name="dock_stand_in_search_summary">Suchfeld stattdessen</string>
     <string name="dock_stand_in_blank_summary">Leerzeile stattdessen</string>
-    <string name="row_tab_form">Form</string>
+    <string name="row_tab_form">Aufbau</string>
     <string name="icons_tab_look">Aussehen</string>
     <string name="row_tab_row">Zeile</string>
     <string name="row_tab_size">Größe</string>
@@ -1147,18 +1146,17 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_icon_shape_leaf">Blatt</string>
     <string name="icons_tab_shape">Form</string>
     <string name="icons_tab_extras">Extras</string>
-    <string name="icons_corner_label">Wie rund?</string>
     <string name="icons_fill_title">Kleine Icons</string>
     <string name="icons_fill_small">In die Form setzen</string>
     <string name="icons_fill_small_summary">Icons, die die Form nicht füllen, bekommen eine Fläche in ihrer Farbe.</string>
-    <string name="icons_border_title">Rand</string>
-    <string name="icons_border">Rand um alle Icons</string>
+    <string name="icons_border_title">Rahmen</string>
+    <string name="icons_border">Rahmen um alle Icons</string>
     <string name="icons_border_summary">Hilft auf hellen oder bunten Hintergründen.</string>
-    <string name="icons_border_width">Stärke</string>
+    <string name="icons_border_width">Rahmenstärke</string>
     <string name="icons_border_thin">Dünn</string>
     <string name="icons_border_medium">Mittel</string>
     <string name="icons_border_thick">Dick</string>
-    <string name="icons_border_color">Farbe</string>
+    <string name="icons_border_color">Rahmenfarbe</string>
     <string name="stack_el_folder">Ordner</string>
     <string name="stack_places_intro">Orte, die du mit einem Tipp in deiner Navi-App öffnest.</string>
     <string name="stack_links_intro">Webseiten, die du mit einem Tipp öffnest.</string>
@@ -1313,7 +1311,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="anim_off">Aus</string>
     <string name="anim_switch">Animation</string>
     <string name="anim_needs_all">Erst „Alle Animationen“ anmachen</string>
-    <string name="anim_charging_color">Farbe</string>
+    <string name="anim_charging_color">Punktfarbe</string>
     <string name="statusbar_show_all">Überall zeigen</string>
     <string name="statusbar_hide_all">Überall ausblenden</string>
     <string name="statusbar_shown">Sichtbar</string>
@@ -1341,4 +1339,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
         <item quantity="other">%d haben ein eigenes Aussehen. Tipp darauf, um sie auf ihrer Seite zu ändern.</item>
     </plurals>
     <string name="appearance_colors_forms">Farben und Formen</string>
+    <string name="look_fill_color">Flächenfarbe</string>
+    <string name="look_border_show">Rahmen zeigen</string>
+    <string name="look_text_label">Schrift</string>
+    <string name="look_opacity_value">Deckkraft: %1$d %%</string>
 </resources>

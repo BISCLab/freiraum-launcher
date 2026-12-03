@@ -159,7 +159,7 @@ fun SettingsAppOverviewScreen(
             anchor = if (left) Offset(-0.7f, 0.5f) else Offset(1.7f, 0.5f),
             sample = { LookSample(LookSampleKind.LETTER, letterLook.value, 100, dark) }
         ) {
-            ElementAppearanceSection(letterLook.value, { letterLook.value = it }, stringResource(R.string.settings_element_fill_label))
+            ElementAppearanceSection(letterLook.value, { letterLook.value = it })
         },
         StackElement(
             id = "az_index", number = 3,
@@ -174,10 +174,7 @@ fun SettingsAppOverviewScreen(
         ) {
             StackShowSwitch(stringResource(R.string.stack_show), showAz.value, { showAz.value = it })
             StackDimmed(!showAz.value) {
-                ElementAppearanceSection(rail, { railLook.value = it }, stringResource(R.string.settings_element_fill_label))
-                SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-                    CornerPercentPicker(percent = railCorner.value, onChange = { railCorner.value = it })
-                }
+                ElementAppearanceSection(rail, { railLook.value = it }, corner = railCorner.value, onCornerChange = { railCorner.value = it })
             }
         },
         StackElement(
@@ -196,10 +193,7 @@ fun SettingsAppOverviewScreen(
                 SettingsPreferenceGroup {
                     DraftSwitchRow(stringResource(R.string.settings_app_list_own_search), ownSearch.value, { ownSearch.value = it }, info = stringResource(R.string.settings_app_list_own_search_info))
                 }
-                ElementAppearanceSection(button, { buttonLook.value = it }, stringResource(R.string.settings_element_fill_label))
-                SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-                    CornerPercentPicker(percent = buttonCorner.value, onChange = { buttonCorner.value = it })
-                }
+                ElementAppearanceSection(button, { buttonLook.value = it }, corner = buttonCorner.value, onCornerChange = { buttonCorner.value = it })
             }
         },
         StackElement(
@@ -220,10 +214,7 @@ fun SettingsAppOverviewScreen(
                 enabled = showButton.value
             )
             StackDimmed(!fieldShown) {
-                ElementAppearanceSection(field, { fieldLook.value = it }, stringResource(R.string.settings_element_fill_label))
-                SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-                    CornerPercentPicker(percent = fieldCorner.value, onChange = { fieldCorner.value = it })
-                }
+                ElementAppearanceSection(field, { fieldLook.value = it }, corner = fieldCorner.value, onCornerChange = { fieldCorner.value = it })
             }
         },
         StackElement(
@@ -237,7 +228,7 @@ fun SettingsAppOverviewScreen(
             sample = { LookSample(LookSampleKind.LETTER, com.bisc.flauncher.ui.home.dock.followBase(bubbleLook.value, accentBubble), 100, dark) }
         ) {
             PartIntro(stringResource(R.string.app_list_scroll_bubble_intro))
-            ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(bubbleLook.value, accentBubble), { bubbleLook.value = it }, stringResource(R.string.settings_element_fill_label))
+            ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(bubbleLook.value, accentBubble), { bubbleLook.value = it })
         }
     )
 

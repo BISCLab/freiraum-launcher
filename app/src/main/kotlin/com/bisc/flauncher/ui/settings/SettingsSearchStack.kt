@@ -111,14 +111,6 @@ fun SettingsSearchFullScreen(
     val automatic = stringResource(R.string.looks_follows_short)
     val own = stringResource(R.string.settings_look_custom)
     fun lookSummary(look: ElementAppearance?) = if (look != null) own else automatic
-    val fill = stringResource(R.string.settings_element_fill_label)
-
-    @Composable
-    fun Corners(value: Int, onChange: (Int) -> Unit) {
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-            CornerPercentPicker(percent = value, onChange = onChange)
-        }
-    }
 
     @Composable
     fun LinkRow(title: String, summary: String?, route: String) {
@@ -171,8 +163,7 @@ fun SettingsSearchFullScreen(
                     info = stringResource(R.string.settings_search_field_position_info)
                 )
             }
-            ElementAppearanceSection(field, { fieldLook.value = it }, fill)
-            Corners(fieldCorner.value) { fieldCorner.value = it }
+            ElementAppearanceSection(field, { fieldLook.value = it }, corner = fieldCorner.value, onCornerChange = { fieldCorner.value = it })
         },
         StackElement(
             id = "rail", number = 2,
@@ -198,8 +189,7 @@ fun SettingsSearchFullScreen(
                         onSelect = { railLeft.value = it }
                     )
                 }
-                ElementAppearanceSection(rail, { railLook.value = it }, fill)
-                Corners(railCorner.value) { railCorner.value = it }
+                ElementAppearanceSection(rail, { railLook.value = it }, corner = railCorner.value, onCornerChange = { railCorner.value = it })
             }
         },
         StackElement(
@@ -220,8 +210,7 @@ fun SettingsSearchFullScreen(
             SettingsPreferenceGroup {
                 DraftSwitchRow(stringResource(R.string.settings_widgets_edge_to_edge_label), edgeToEdge.value, { edgeToEdge.value = it }, info = stringResource(R.string.settings_edge_to_edge_summary))
             }
-            ElementAppearanceSection(results, { resultsLook.value = it }, fill)
-            Corners(resultsCorner.value) { resultsCorner.value = it }
+            ElementAppearanceSection(results, { resultsLook.value = it }, corner = resultsCorner.value, onCornerChange = { resultsCorner.value = it })
         },
         StackElement(
             id = "bubble", number = 4,
@@ -239,7 +228,7 @@ fun SettingsSearchFullScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             StackDimmed(!railShown.value) {
-                ElementAppearanceSection(bubble, { bubbleLook.value = it }, fill)
+                ElementAppearanceSection(bubble, { bubbleLook.value = it })
             }
         },
         StackElement(
@@ -262,7 +251,7 @@ fun SettingsSearchFullScreen(
                     KeyboardCoverColorRow(color = capColor.value, cornerRadiusPercent = capCorner.value, arrow = capArrow.value, onColorChange = { capColor.value = it })
                     DraftSwitchRow(stringResource(R.string.settings_search_keyboard_cap_arrow), capArrow.value, { capArrow.value = it }, info = stringResource(R.string.settings_search_keyboard_cap_arrow_info))
                 }
-                Corners(capCorner.value) { capCorner.value = it }
+                CornersSection(capCorner.value, { capCorner.value = it })
             }
         }
     )

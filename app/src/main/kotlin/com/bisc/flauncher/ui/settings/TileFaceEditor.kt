@@ -264,7 +264,7 @@ internal fun SurfaceLookSection(
             ColorFillPickerContent(fill = draft, onFillChange = { draft = it }, modifier = Modifier.fillMaxWidth())
         }
     }
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.looks_tab_corners)) {
         val own = face.ownCornerPercent
         if (cornersFollowApps) {
             val setFollow = { follow: Boolean -> set(face.copy(corners = null, cornerPercent = if (follow) null else own ?: 56)) }

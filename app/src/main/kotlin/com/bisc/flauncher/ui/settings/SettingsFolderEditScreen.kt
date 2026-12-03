@@ -246,10 +246,7 @@ internal fun ColumnScope.FolderEditor(
                     trailing = if (win.own) ({ AutoResetChip(onClick = { window.value = win.copy(own = false, look = all.look.value, corner = null) }, label = stringResource(R.string.folder_like_all)) }) else null
                 )
             }
-            ElementAppearanceSection(appearance = look, onAppearanceChange = { window.value = win.copy(own = true, look = it) }, styleGroupTitle = stringResource(R.string.settings_element_fill_label))
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-                CornerPercentPicker(percent = shownCorner, onChange = { window.value = win.copy(own = true, corner = it) })
-            }
+            ElementAppearanceSection(appearance = look, onAppearanceChange = { window.value = win.copy(own = true, look = it) }, corner = shownCorner, onCornerChange = { window.value = win.copy(own = true, corner = it) })
             CaptionsSection(
                 showLabels = showLabels,
                 onShowLabelsChange = { window.value = win.copy(labels = it) },

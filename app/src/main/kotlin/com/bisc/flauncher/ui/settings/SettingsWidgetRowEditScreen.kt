@@ -178,21 +178,13 @@ internal fun ColumnScope.WidgetParts(
             ElementAppearanceSection(
                 appearance = row.appearance(),
                 onAppearanceChange = { onRow(row.withAppearance(it)) },
-                styleGroupTitle = surfaceLabel(R.string.settings_layer_surface_widget),
                 onEyedropperCapture = if (row.type == PageRowType.SYSTEM_WIDGET) {
                     { hostedWidgetView?.let(::captureViewBitmap) }
-                } else null
+                } else null,
+                corner = row.cornerRadiusPercent,
+                onCornerChange = { onRow(row.copy(cornerRadiusPercent = it)) },
+                cornerInfo = stringResource(R.string.settings_widgets_corner_hint)
             )
-            SettingsPreferenceGroup(
-                title = stringResource(R.string.settings_widgets_corner_shape_label),
-                info = stringResource(R.string.settings_widgets_corner_hint)
-            ) {
-                ExpandablePercentSlider(
-                    percent = row.cornerRadiusPercent,
-                    onSettled = { onRow(row.copy(cornerRadiusPercent = it)) },
-                    max = 100
-                )
-            }
             if (showEdgeToEdge) SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_edge_label)) {
                 SettingsPreference(
                     icon = null,

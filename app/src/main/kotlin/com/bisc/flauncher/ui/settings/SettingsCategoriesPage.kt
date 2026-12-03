@@ -72,14 +72,6 @@ fun SettingsCategoriesPageScreen(
     val automatic = stringResource(R.string.looks_follows_short)
     val own = stringResource(R.string.settings_look_custom)
 
-    /** Fill, border and text color, then the corners: the same block for every part. */
-    @Composable
-    fun androidx.compose.foundation.layout.ColumnScope.LookAndCorners(look: ElementAppearance, onLook: (ElementAppearance) -> Unit, corner: Int, onCorner: (Int) -> Unit) {
-        ElementAppearanceSection(look, onLook, stringResource(R.string.settings_element_fill_label))
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-            CornerPercentPicker(percent = corner, onChange = onCorner)
-        }
-    }
     val tabs = view.value == "TABS"
 
     @Composable
@@ -119,7 +111,7 @@ fun SettingsCategoriesPageScreen(
                 DraftSwitchRow(stringResource(R.string.settings_categories_counts), counts.value, { counts.value = it })
             }
             PartIntro(stringResource(R.string.categories_chips_look_intro))
-            LookAndCorners(com.bisc.flauncher.ui.home.dock.followBase(chipLook.value, boxLook), { chipLook.value = it }, chipCorner.value ?: 100, { chipCorner.value = it })
+            ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(chipLook.value, boxLook), { chipLook.value = it }, corner = chipCorner.value ?: 100, onCornerChange = { chipCorner.value = it })
             SettingsPreferenceGroup {
                 SettingsPreference(
                     icon = null,
@@ -143,7 +135,7 @@ fun SettingsCategoriesPageScreen(
         ) {
             StackShowSwitch(stringResource(R.string.stack_show), showSearch.value, { showSearch.value = it }, summary = stringResource(R.string.settings_categories_search_field_summary))
             StackDimmed(!showSearch.value) {
-                LookAndCorners(com.bisc.flauncher.ui.home.dock.followBase(fieldLook.value, boxLook), { fieldLook.value = it }, fieldCorner.value ?: textFieldCorner ?: boxCorner, { fieldCorner.value = it })
+                ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(fieldLook.value, boxLook), { fieldLook.value = it }, corner = fieldCorner.value ?: textFieldCorner ?: boxCorner, onCornerChange = { fieldCorner.value = it })
             }
         },
         StackElement(
@@ -171,7 +163,7 @@ fun SettingsCategoriesPageScreen(
                 DraftSwitchRow(stringResource(R.string.categories_labels), labels.value, { labels.value = it })
             }
             PartIntro(stringResource(R.string.categories_cards_look_intro))
-            LookAndCorners(com.bisc.flauncher.ui.home.dock.followBase(cardLook.value, boxLook), { cardLook.value = it }, cardCorner.value ?: boxCorner, { cardCorner.value = it })
+            ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(cardLook.value, boxLook), { cardLook.value = it }, corner = cardCorner.value ?: boxCorner, onCornerChange = { cardCorner.value = it })
             ManageLink()
         }
     )

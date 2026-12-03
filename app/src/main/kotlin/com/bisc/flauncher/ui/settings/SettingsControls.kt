@@ -155,12 +155,6 @@ internal fun ExpandableSlider(
     }
 }
 
-/** 0-100 percent case, e.g. corner roundness. */
-@Composable
-fun ExpandablePercentSlider(percent: Int, onSettled: (Int) -> Unit, max: Int = 100) {
-    CornerPercentPicker(percent = percent.coerceAtMost(max), onChange = onSettled, max = max)
-}
-
 /**
  * Corners picked at a glance: five presets as tiles, each showing a small square with that
  * rounding, and a field for an own value. Every change takes effect at once, so the preview above
@@ -338,26 +332,27 @@ fun FillModePreference(
     )
 }
 
-/** Editor for a layer 2/3 appearance: fill, opacity, border, text color. [styleGroupTitle] is
- *  nullable for a caller whose own already-visible context (a page title, a related on/off switch
- *  right above) already names it - a repeated heading right underneath would just be noise, same
- *  as the rest of this section. */
+/**
+ * The one block for how a part looks, the same on every page and always in this order:
+ * Fläche (fill and opacity), Rahmen, Schrift and, where the part has corners, Ecken.
+ * [corner] null = the part has no corners to set here.
+ */
 @Composable
 fun ElementAppearanceSection(
     appearance: ElementAppearance,
     onAppearanceChange: (ElementAppearance) -> Unit,
-    styleGroupTitle: String?,
     allowNone: Boolean = true,
     onEyedropperCapture: (() -> androidx.compose.ui.graphics.ImageBitmap?)? = null,
     /** False for full-screen surfaces (e.g. the search page), which have no edge to frame. */
-    showBorder: Boolean = true
+    showBorder: Boolean = true,
+    corner: Int? = null,
+    onCornerChange: (Int) -> Unit = {},
+    cornerInfo: String? = null
 ) {
     var colorEditorOpen by remember { mutableStateOf(false) }
 
-    // One connected card for everything color-related: fill mode, then (once a fill mode other than
-    // None needs an actual color) the text color right underneath - no separate untitled "Color" row
-    // to tap through first, tapping "Color" itself opens its own full editor screen directly.
-    SettingsPreferenceGroup(title = styleGroupTitle) {
+    // Fläche: none or a color (tapping it opens the color editor), then how see-through it is.
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_element_fill_label)) {
         ElementFillMode.entries.filter { allowNone || it != ElementFillMode.NONE }.forEach { mode ->
             FillModePreference(
                 value = mode,
@@ -369,18 +364,18 @@ fun ElementAppearanceSection(
                 }
             )
         }
-        ColorPickerRow(
-            title = stringResource(R.string.settings_element_text_color_label),
-            summary = if (appearance.contentColor == null) followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.content) else null,
-            color = appearance.contentColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).contentColor.toArgb(),
-            onColorChange = { onAppearanceChange(appearance.copy(contentColor = it)) },
-            onReset = if (appearance.contentColor != null) ({ onAppearanceChange(appearance.copy(contentColor = null)) }) else null,
-            resetLabel = stringResource(R.string.color_back_to_all)
-        )
+        if (appearance.fillMode != ElementFillMode.NONE) {
+            ExpandableSlider(
+                value = appearance.opacity,
+                onSettled = { onAppearanceChange(appearance.copy(opacity = it)) },
+                valueRange = 0f..1f,
+                valueLabel = { stringResource(R.string.look_opacity_value, (it * 100).roundToInt()) }
+            )
+        }
     }
     if (colorEditorOpen) {
         var draft by rememberDraft(appearance)
-        SettingsEditPage(title = stringResource(R.string.settings_background_source_color), onDismiss = { colorEditorOpen = false }, onSave = { onAppearanceChange(draft) }, dirty = draft != appearance) {
+        SettingsEditPage(title = stringResource(R.string.look_fill_color), onDismiss = { colorEditorOpen = false }, onSave = { onAppearanceChange(draft) }, dirty = draft != appearance) {
             ColorFillPickerContent(
                 fill = draft.fill,
                 onFillChange = { fill -> draft = draft.copy(fill = fill) },
@@ -390,23 +385,11 @@ fun ElementAppearanceSection(
         }
     }
 
-    if (appearance.fillMode != ElementFillMode.NONE) {
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_background_opacity_label)) {
-            ExpandableSlider(
-                value = appearance.opacity,
-                onSettled = { onAppearanceChange(appearance.copy(opacity = it)) },
-                valueRange = 0f..1f,
-                valueLabel = { stringResource(R.string.settings_background_opacity_value, (it * 100).roundToInt()) }
-            )
-        }
-    }
-
-    // Border, all in one connected card under its own heading: on/off, then (once on) thickness and
-    // color stacked right underneath.
+    // Rahmen: on or off, then its width and color.
     if (showBorder) SettingsPreferenceGroup(title = stringResource(R.string.settings_element_border_label)) {
         SettingsPreference(
             icon = null,
-            title = stringResource(R.string.settings_element_border_label),
+            title = stringResource(R.string.look_border_show),
             onClick = { onAppearanceChange(appearance.copy(borderEnabled = !appearance.borderEnabled)) },
             trailing = {
                 Switch(
@@ -432,6 +415,29 @@ fun ElementAppearanceSection(
                 resetLabel = stringResource(R.string.color_back_to_all)
             )
         }
+    }
+
+    // Schrift: the color of text and symbols on it.
+    SettingsPreferenceGroup(title = stringResource(R.string.look_text_label)) {
+        ColorPickerRow(
+            title = stringResource(R.string.settings_element_text_color_label),
+            summary = if (appearance.contentColor == null) followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.content) else null,
+            color = appearance.contentColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).contentColor.toArgb(),
+            onColorChange = { onAppearanceChange(appearance.copy(contentColor = it)) },
+            onReset = if (appearance.contentColor != null) ({ onAppearanceChange(appearance.copy(contentColor = null)) }) else null,
+            resetLabel = stringResource(R.string.color_back_to_all)
+        )
+    }
+
+    // Ecken.
+    if (corner != null) CornersSection(corner, onCornerChange, cornerInfo)
+}
+
+/** The corners of a part, under the same heading everywhere. */
+@Composable
+fun CornersSection(percent: Int, onChange: (Int) -> Unit, info: String? = null, max: Int = 100) {
+    SettingsPreferenceGroup(title = stringResource(R.string.looks_tab_corners), info = info) {
+        CornerPercentPicker(percent = percent, onChange = onChange, max = max)
     }
 }
 

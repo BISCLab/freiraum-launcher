@@ -185,10 +185,7 @@ fun SettingsHomeStackScreen(
                 stringResource(R.string.section_content) to { ElementBoxContent(row, navController, home) },
                 stringResource(R.string.row_tab_form) to { ElementBoxForm(row) { field.value = it } },
                 stringResource(R.string.icons_tab_look) to {
-                    ElementAppearanceSection(row.appearance(), { field.value = row.withAppearance(it) }, stringResource(R.string.settings_element_fill_label))
-                    SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-                        CornerPercentPicker(percent = row.cornerRadiusPercent, onChange = { field.value = row.copy(cornerRadiusPercent = it) })
-                    }
+                    ElementAppearanceSection(row.appearance(), { field.value = row.withAppearance(it) }, corner = row.cornerRadiusPercent, onCornerChange = { field.value = row.copy(cornerRadiusPercent = it) })
                 },
                 stringResource(R.string.row_tab_row) to place
             ), start = tabFor("row_${saved.id}"))
@@ -219,10 +216,7 @@ fun SettingsHomeStackScreen(
 
     @Composable
     fun RowLook(row: PageRow, onChange: (PageRow) -> Unit) {
-        ElementAppearanceSection(row.appearance(), { onChange(row.withAppearance(it)) }, stringResource(R.string.settings_element_fill_label))
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-            CornerPercentPicker(percent = row.cornerRadiusPercent, onChange = { onChange(row.copy(cornerRadiusPercent = it)) })
-        }
+        ElementAppearanceSection(row.appearance(), { onChange(row.withAppearance(it)) }, corner = row.cornerRadiusPercent, onCornerChange = { onChange(row.copy(cornerRadiusPercent = it)) })
     }
 
     val elements = buildList {

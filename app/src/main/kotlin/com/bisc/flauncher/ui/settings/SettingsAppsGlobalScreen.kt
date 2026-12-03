@@ -137,9 +137,7 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
             }
             // How round: only where the shape has corners to round.
             if (all.shape.value == IconShape.ROUNDED_SQUARE) {
-                SettingsPreferenceGroup(title = stringResource(R.string.icons_corner_label)) {
-                    CornerPercentPicker(percent = style.cornerPercent, onChange = { all.style.value = style.copy(cornerPercent = it) })
-                }
+                CornersSection(style.cornerPercent, { all.style.value = style.copy(cornerPercent = it) })
             }
             SettingsPreferenceGroup(title = stringResource(R.string.settings_icon_size_label)) {
                 ExpandableIconSizeSlider(percent = all.size.value, onSettled = { all.size.value = it })

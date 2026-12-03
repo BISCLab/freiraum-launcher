@@ -129,10 +129,7 @@ fun SettingsAppGridScreen(
                         onSelect = { lastPosition = it; if (barShown) position.value = it }
                     )
                 }
-                ElementAppearanceSection(bar, { barLook.value = it }, stringResource(R.string.settings_element_fill_label))
-                SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-                    CornerPercentPicker(percent = barCorner.value, onChange = { barCorner.value = it })
-                }
+                ElementAppearanceSection(bar, { barLook.value = it }, corner = barCorner.value, onCornerChange = { barCorner.value = it })
             }
         },
         StackElement(

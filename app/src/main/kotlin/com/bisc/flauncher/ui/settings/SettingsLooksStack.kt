@@ -290,15 +290,13 @@ fun SettingsLooksStackScreen(
     fun ColumnScope.ColorTab(part: ShapePart) {
         val field = looks.getValue(part)
         // Changing it gives the part a look of its own, starting from what it shows now.
-        ElementAppearanceSection(appearance = shownLook(part), onAppearanceChange = { field.value = it; following.value = following.value - part }, styleGroupTitle = stringResource(R.string.settings_element_fill_label))
+        ElementAppearanceSection(appearance = shownLook(part), onAppearanceChange = { field.value = it; following.value = following.value - part })
     }
 
     @Composable
     fun ColumnScope.CornerTab(part: ShapePart) {
         val field = corners.getValue(part)
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-            ExpandablePercentSlider(percent = field.value, onSettled = { field.value = it })
-        }
+        CornersSection(field.value, { field.value = it })
     }
 
     val elements = buildList {
@@ -369,15 +367,13 @@ fun SettingsLooksStackScreen(
                     }
                     // The base look itself; the parts following it take every change on.
                     val shownBase = (baseLook.value ?: draftLooks.getValue(ShapePart.DOCK)).copy(borderColor = baseBorder.value, contentColor = baseContent.value)
-                    ElementAppearanceSection(appearance = shownBase, onAppearanceChange = { setBaseLook(it, allParts = false) }, styleGroupTitle = stringResource(R.string.looks_own_color))
+                    ElementAppearanceSection(appearance = shownBase, onAppearanceChange = { setBaseLook(it, allParts = false) })
                 },
                 stringResource(R.string.looks_tab_corners) to {
                     PartIntro(stringResource(R.string.looks_all_corner_intro))
                     val common = corners.filterKeys { !it.isWidget }.values.map { it.value }.distinct().singleOrNull() ?: corners.getValue(ShapePart.DOCK).value
-                    SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_corner_shape_label)) {
-                        // Widgets stay a little less round, so their content is not cut.
-                        ExpandablePercentSlider(percent = common, onSettled = { setAllCorners(it, minOf(it, ShapePreset.ROUND.widgets)) })
-                    }
+                    // Widgets stay a little less round, so their content is not cut.
+                    CornersSection(common, { setAllCorners(it, minOf(it, ShapePreset.ROUND.widgets)) })
                 }
             ), start = if (startElement == ALL) startTab else 0)
             StackShowSwitch(
