@@ -1,5 +1,11 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.aspectRatio
 import android.net.Uri
@@ -129,14 +135,17 @@ private fun ImagePreview(path: String?) {
 fun BackgroundConfigSection(
     imageKey: String,
     config: BackgroundConfig,
-    onConfigChange: (BackgroundConfig) -> Unit
+    onConfigChange: (BackgroundConfig) -> Unit,
+    /** The swipeable pages (home index, count) where a panorama can run; null = no panorama here. */
+    panoramaPages: Pair<Int, Int>? = null
 ) {
+    val wide = panoramaPages != null
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) {
             scope.launch {
-                val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, uri, imageKey) }
+                val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, uri, imageKey, wide) }
                 if (path != null) onConfigChange(config.withImage(path))
             }
         }
@@ -145,7 +154,7 @@ fun BackgroundConfigSection(
     var packPickerOpen by remember { mutableStateOf(false) }
     if (packPickerOpen) PackPicturePicker(onPick = { file ->
         scope.launch {
-            val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, Uri.fromFile(file), imageKey) }
+            val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, Uri.fromFile(file), imageKey, wide) }
             if (path != null) onConfigChange(config.withImage(path))
         }
     }, onDismiss = { packPickerOpen = false })
@@ -177,6 +186,20 @@ fun BackgroundConfigSection(
                 summary = stringResource(R.string.settings_background_from_gallery_summary),
                 onClick = launchImagePicker
             )
+        }
+        if (panoramaPages != null && usesImage) {
+            SettingsPreferenceGroup(title = stringResource(R.string.panorama_title)) {
+                SettingsPreference(
+                    icon = null,
+                    title = stringResource(R.string.panorama_switch),
+                    summary = stringResource(R.string.panorama_switch_summary),
+                    onClick = { onConfigChange(config.copy(panorama = !config.panorama)) },
+                    trailing = { androidx.compose.material3.Switch(checked = config.panorama, onCheckedChange = { onConfigChange(config.copy(panorama = it)) }) }
+                )
+                if (config.panorama) PanoramaStrip(imagePath!!, config.panoramaCenter, panoramaPages.first, panoramaPages.second) {
+                    onConfigChange(config.copy(panoramaCenter = it))
+                }
+            }
         }
     } else {
         SettingsPreferenceGroup(title = stringResource(R.string.settings_background_color)) {
@@ -317,3 +340,61 @@ private fun PackPictureRow(onClick: () -> Unit) {
 
 private fun BackgroundConfig.withImage(path: String) =
     copy(source = BackgroundSource.IMAGE, imagePath = path)
+
+/**
+ * The whole panorama with a frame for each page, drawn by the same rule as the home screen. The
+ * home page's frame has a house; dragging or tapping moves it, the others follow.
+ */
+@Composable
+private fun PanoramaStrip(path: String, center: Float, home: Int, count: Int, onCenter: (Float) -> Unit) {
+    val bitmap = rememberBackgroundBitmap(path) ?: return
+    val screen = androidx.compose.ui.platform.LocalConfiguration.current
+    val screenRatio = screen.screenWidthDp.toFloat() / screen.screenHeightDp.coerceAtLeast(1)
+    val ratio = bitmap.width.toFloat() / bitmap.height
+    val primary = MaterialTheme.colorScheme.primary
+    Column(
+        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        if (ratio <= screenRatio * 1.05f) {
+            Text(stringResource(R.string.panorama_too_narrow), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            return@Column
+        }
+        Text(stringResource(R.string.panorama_strip_hint), style = MaterialTheme.typography.bodyMedium)
+        androidx.compose.foundation.layout.BoxWithConstraints(
+            Modifier.fillMaxWidth().aspectRatio(ratio.coerceAtLeast(1.2f)).clip(RoundedCornerShape(8.dp))
+        ) {
+            val stripW = constraints.maxWidth.toFloat()
+            val stripH = constraints.maxHeight.toFloat()
+            val viewW = stripH * screenRatio
+            val half = (viewW / 2f / stripW).coerceAtMost(0.5f)
+            var local by remember(center) { mutableStateOf(center) }
+            fun move(to: Float) { local = to.coerceIn(half, 1f - half); onCenter(local) }
+            Image(bitmap, null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+            androidx.compose.foundation.Canvas(
+                Modifier.fillMaxSize()
+                    .pointerInput(stripW) { detectTapGestures { move(it.x / stripW) } }
+                    .pointerInput(stripW) { detectHorizontalDragGestures { _, dx -> move(local + dx / stripW) } }
+            ) {
+                for (i in 0 until count) {
+                    if (i == home) continue
+                    val f = com.bisc.flauncher.data.model.panoramaFrame(stripW, stripH, viewW, stripH, local, com.bisc.flauncher.data.model.PanoramaSlot(i.toFloat(), home, count))
+                    drawRect(Color.White.copy(alpha = 0.85f), androidx.compose.ui.geometry.Offset(f.left, 0f), androidx.compose.ui.geometry.Size(viewW, stripH), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+                }
+                val f = com.bisc.flauncher.data.model.panoramaFrame(stripW, stripH, viewW, stripH, local, com.bisc.flauncher.data.model.PanoramaSlot(home.toFloat(), home, count))
+                drawRect(Color.Black.copy(alpha = 0.25f), androidx.compose.ui.geometry.Offset(f.left, 0f), androidx.compose.ui.geometry.Size(viewW, stripH))
+                drawRect(primary, androidx.compose.ui.geometry.Offset(f.left, 0f), androidx.compose.ui.geometry.Size(viewW, stripH), style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+            }
+            val homeLeft = com.bisc.flauncher.data.model.panoramaFrame(stripW, stripH, viewW, stripH, local, com.bisc.flauncher.data.model.PanoramaSlot(home.toFloat(), home, count)).left
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            Icon(
+                Icons.Filled.Home, contentDescription = null, tint = Color.White,
+                modifier = Modifier.align(Alignment.CenterStart).offset(x = with(density) { (homeLeft + viewW / 2f).toDp() } - 10.dp).size(20.dp)
+            )
+        }
+        if (bitmap.height < 1000) {
+            Text(stringResource(R.string.panorama_pick_again), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(stringResource(R.string.panorama_own_pages), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

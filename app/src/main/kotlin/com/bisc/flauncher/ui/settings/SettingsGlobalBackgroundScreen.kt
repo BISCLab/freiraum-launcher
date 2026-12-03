@@ -15,6 +15,7 @@ import com.bisc.flauncher.R
 fun SettingsGlobalBackgroundScreen(navController: NavController, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val saved by viewModel.globalBackground.collectAsState()
     var draft by rememberDraft(saved)
+    val pages by viewModel.pages.collectAsState()
 
     SettingsSubScreen(
         title = stringResource(R.string.appearance_quick_background),
@@ -26,7 +27,8 @@ fun SettingsGlobalBackgroundScreen(navController: NavController, onBack: () -> U
         BackgroundConfigSection(
             imageKey = "global",
             config = draft,
-            onConfigChange = { draft = it }
+            onConfigChange = { draft = it },
+            panoramaPages = pages.indexOfFirst { it.isHome }.coerceAtLeast(0) to pages.size.coerceAtLeast(1)
         )
     }
 }
