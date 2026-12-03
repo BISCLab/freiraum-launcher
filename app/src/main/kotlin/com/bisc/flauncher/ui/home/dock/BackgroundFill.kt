@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import com.bisc.flauncher.data.model.BackgroundConfig
@@ -33,7 +35,9 @@ fun BackgroundFill(config: BackgroundConfig, modifier: Modifier = Modifier) {
                 // below - the home screen and its Dock under the app list or search - never shows.
                 Box(Modifier.matchParentSize().background(config.fill.asBrush()))
                 val bitmap = rememberBackgroundBitmap(config.imagePath)
-                if (bitmap != null) {
+                if (bitmap != null && config.isPanorama) {
+                    PanoramaImage(bitmap, config, Modifier.matchParentSize())
+                } else if (bitmap != null) {
                     Image(
                         bitmap = bitmap,
                         contentDescription = null,
@@ -53,6 +57,20 @@ fun BackgroundFill(config: BackgroundConfig, modifier: Modifier = Modifier) {
     }
 }
 
+/** This page's part of a panorama, moved smoothly (no whole-pixel steps) while swiping. */
+@Composable
+private fun PanoramaImage(bitmap: ImageBitmap, config: BackgroundConfig, modifier: Modifier) {
+    androidx.compose.foundation.Canvas(modifier.clipToBounds()) {
+        val frame = com.bisc.flauncher.data.model.panoramaFrame(
+            bitmap.width.toFloat(), bitmap.height.toFloat(), size.width, size.height, config.panoramaCenter, config.panoramaSlot
+        )
+        withTransform({
+            translate(-frame.left, -frame.top)
+            scale(frame.scale, frame.scale, androidx.compose.ui.geometry.Offset.Zero)
+        }) { drawImage(bitmap) }
+    }
+}
+
 /** Two neighboring backgrounds blended by [fraction] (0 = [lower] only). When both show the same
  *  image, only their shades differ - the image is drawn once and just the shade is blended, instead
  *  of alpha-blending two full-screen photos every frame (expensive, and it flickers). */
@@ -64,7 +82,17 @@ fun BackgroundCrossfade(lower: BackgroundConfig, upper: BackgroundConfig?, fract
     }
     val sameImage = lower.source == BackgroundSource.IMAGE && upper.source == BackgroundSource.IMAGE &&
         lower.imagePath == upper.imagePath
-    if (sameImage) {
+    val lowerSlot = lower.panoramaSlot
+    val upperSlot = upper.panoramaSlot
+    val panoramaNeighbors = sameImage && lower.isPanorama && upper.isPanorama && lowerSlot != null && upperSlot != null &&
+        upperSlot.page - lowerSlot.page == 1f
+    if (panoramaNeighbors) {
+        // Neighbors on one panorama: the image just slides along with the pages.
+        BackgroundFill(lower.copy(
+            shade = lower.shade + (upper.shade - lower.shade) * fraction,
+            panoramaSlot = lowerSlot!!.copy(page = lowerSlot.page + fraction)
+        ), modifier)
+    } else if (sameImage && !lower.isPanorama && !upper.isPanorama) {
         BackgroundFill(lower.copy(shade = lower.shade + (upper.shade - lower.shade) * fraction), modifier)
     } else {
         Box(modifier = modifier) {

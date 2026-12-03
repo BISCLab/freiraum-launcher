@@ -20,9 +20,10 @@ object BackgroundImageStore {
     // matter how the crossfade's own timing logic was rewritten). Smaller source bitmaps blend cheaper.
     private const val MAX_DIMENSION = 1080
 
-    fun save(context: Context, uri: Uri, key: String): String? {
+    /** [wide]: kept up to [WIDE_HEIGHT] high and [WIDE_WIDTH] wide, so a panorama stays sharp. */
+    fun save(context: Context, uri: Uri, key: String, wide: Boolean = false): String? {
         return runCatching {
-            val bitmap = decodeSampled(context, uri) ?: return null
+            val bitmap = (if (wide) decodeWide(context, uri) else decodeSampled(context, uri)) ?: return null
             val path = writeToStore(context, bitmap, key)
             // The freshly-picked bitmap is right here in memory - caching it under its final path now
             // means the very first time a page with this background renders, it already has both the
@@ -60,6 +61,7 @@ object BackgroundImageStore {
     private fun cache(path: String, bitmap: Bitmap) {
         val key = cacheKey(path)
         luminanceCache[key] = averageLuminance(bitmap)
+        columnCache[key] = columnLuminance(bitmap)
         bitmapCache.put(key, bitmap.asImageBitmap())
     }
 
@@ -69,17 +71,29 @@ object BackgroundImageStore {
 
     private val luminanceCache = java.util.concurrent.ConcurrentHashMap<String, Float>()
 
+    /** Luminance of [COLUMNS] vertical strips, left to right, for a panorama's parts. */
+    private val columnCache = java.util.concurrent.ConcurrentHashMap<String, FloatArray>()
+
     private fun cacheKey(path: String) = "$path@${File(path).lastModified()}"
 
     fun peek(path: String): ImageBitmap? = bitmapCache.get(cacheKey(path))
 
     fun peekLuminance(path: String): Float? = luminanceCache[cacheKey(path)]
 
+    /** Average luminance between [from] and [to] (0 = left edge, 1 = right edge); null = not loaded. */
+    fun peekLuminance(path: String, from: Float, to: Float): Float? {
+        val columns = columnCache[cacheKey(path)] ?: return null
+        val first = (from * COLUMNS).toInt().coerceIn(0, COLUMNS - 1)
+        val last = (to * COLUMNS).toInt().coerceIn(first, COLUMNS - 1)
+        return (first..last).map { columns[it] }.average().toFloat()
+    }
+
     fun load(context: Context, path: String): ImageBitmap? {
         val key = cacheKey(path)
         bitmapCache.get(key)?.let { return it }
         val bitmap = runCatching { decodeFull(path) }.getOrNull() ?: return null
         luminanceCache[key] = averageLuminance(bitmap)
+        columnCache[key] = columnLuminance(bitmap)
         return bitmap.asImageBitmap().also { bitmapCache.put(key, it) }
     }
 
@@ -89,6 +103,14 @@ object BackgroundImageStore {
         small.getPixels(pixels, 0, 16, 0, 0, 16, 16)
         if (small !== bitmap) small.recycle()
         return pixels.map { androidx.core.graphics.ColorUtils.calculateLuminance(it).toFloat() }.average().toFloat()
+    }
+
+    private fun columnLuminance(bitmap: Bitmap): FloatArray {
+        val small = bitmap.scale(COLUMNS, 8, true)
+        val pixels = IntArray(COLUMNS * 8)
+        small.getPixels(pixels, 0, COLUMNS, 0, 0, COLUMNS, 8)
+        if (small !== bitmap) small.recycle()
+        return FloatArray(COLUMNS) { x -> (0 until 8).map { y -> androidx.core.graphics.ColorUtils.calculateLuminance(pixels[y * COLUMNS + x]) }.average().toFloat() }
     }
 
     fun delete(context: Context, key: String) {
@@ -122,5 +144,28 @@ object BackgroundImageStore {
         return context.contentResolver.openInputStream(uri)?.use { input ->
             BitmapFactory.decodeStream(input, null, decodeOptions)
         }
+    }
+
+    private const val COLUMNS = 32
+    private const val WIDE_HEIGHT = 1440
+    private const val WIDE_WIDTH = 4320
+
+    private fun decodeWide(context: Context, uri: Uri): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds); true } ?: return null
+        val (width, height) = bounds.outWidth to bounds.outHeight
+        if (width <= 0 || height <= 0) return null
+        var sampleSize = 1
+        // Halved while still at least as big as the final size, then scaled exactly.
+        val target = minOf(1f, WIDE_HEIGHT.toFloat() / height, WIDE_WIDTH.toFloat() / width)
+        while (sampleSize * 2 * target <= 1f) sampleSize *= 2
+        val decoded = context.contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sampleSize })
+        } ?: return null
+        val factor = minOf(1f, WIDE_HEIGHT.toFloat() / decoded.height, WIDE_WIDTH.toFloat() / decoded.width)
+        if (factor >= 1f) return decoded
+        val scaled = decoded.scale((decoded.width * factor).toInt().coerceAtLeast(1), (decoded.height * factor).toInt().coerceAtLeast(1), true)
+        if (scaled !== decoded) decoded.recycle()
+        return scaled
     }
 }

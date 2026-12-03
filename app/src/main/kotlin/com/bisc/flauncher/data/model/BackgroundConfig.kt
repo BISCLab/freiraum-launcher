@@ -13,5 +13,39 @@ data class BackgroundConfig(
     val source: BackgroundSource = BackgroundSource.COLOR,
     val fill: ColorFill = ColorFill(),
     val imagePath: String? = null,
-    val shade: Float = 0f
-)
+    val shade: Float = 0f,
+    /** A wide image runs across the swipeable pages, each showing its own part of it. */
+    val panorama: Boolean = false,
+    /** Where the home page's part sits in the image, 0 = left edge, 1 = right edge. */
+    val panoramaCenter: Float = 0.5f,
+    /** Not stored: the page this is drawn for; null = the home page. */
+    val panoramaSlot: PanoramaSlot? = null
+) {
+    val isPanorama: Boolean get() = panorama && source == BackgroundSource.IMAGE && imagePath != null
+}
+
+/** A page's place among the swipeable pages; [page] is fractional while swiping between two. */
+data class PanoramaSlot(val page: Float, val home: Int, val count: Int)
+
+/** How a panorama image lies on a view: its scale and how far its left edge is pushed out. */
+class PanoramaFrame(val scale: Float, val left: Float, val top: Float, val scaledWidth: Float)
+
+/**
+ * The one rule for which part of a panorama a page shows. The image fills the height; the home
+ * page's part sits at [BackgroundConfig.panoramaCenter], the others follow one view width apart, or
+ * closer when the image is too narrow, so no page ever reaches past the image's ends.
+ */
+fun panoramaFrame(imageW: Float, imageH: Float, viewW: Float, viewH: Float, center: Float, slot: PanoramaSlot?): PanoramaFrame {
+    val scale = maxOf(viewW / imageW, viewH / imageH)
+    val scaledW = imageW * scale
+    val top = (imageH * scale - viewH) / 2f
+    val range = (scaledW - viewW).coerceAtLeast(0f)
+    val home = (center * scaledW - viewW / 2f).coerceIn(0f, range)
+    if (slot == null) return PanoramaFrame(scale, home, top, scaledW)
+    val before = slot.home
+    val after = slot.count - 1 - slot.home
+    var step = viewW
+    if (before > 0) step = minOf(step, home / before)
+    if (after > 0) step = minOf(step, (range - home) / after)
+    return PanoramaFrame(scale, (home + (slot.page - slot.home) * step).coerceIn(0f, range), top, scaledW)
+}

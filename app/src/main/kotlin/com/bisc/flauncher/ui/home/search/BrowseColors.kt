@@ -76,9 +76,21 @@ fun rememberSurfaceIsDark(fill: ElementAppearance, page: BackgroundConfig): Bool
     }
     val pageLum = when (page.source) {
         BackgroundSource.COLOR -> page.fill.averageLuminance()
-        BackgroundSource.IMAGE -> imageLum ?: return systemDark
+        BackgroundSource.IMAGE -> (imageLum?.let { page.panoramaLuminance() ?: it }) ?: return systemDark
     }
     // Estimate the luminance after the shade overlay: negative shade blends toward black, positive toward white.
     val shadedLum = if (page.shade >= 0f) pageLum + (1f - pageLum) * page.shade else pageLum * (1f + page.shade)
     return shadedLum < 0.5f
+}
+
+/** For a panorama, the luminance of just the part this page shows; null otherwise or not loaded. */
+@Composable
+private fun BackgroundConfig.panoramaLuminance(): Float? {
+    val path = imagePath?.takeIf { isPanorama } ?: return null
+    val bitmap = com.bisc.flauncher.util.BackgroundImageStore.peek(path) ?: return null
+    val screen = androidx.compose.ui.platform.LocalConfiguration.current
+    val viewW = screen.screenWidthDp.toFloat()
+    val viewH = screen.screenHeightDp.toFloat()
+    val frame = com.bisc.flauncher.data.model.panoramaFrame(bitmap.width.toFloat(), bitmap.height.toFloat(), viewW, viewH, panoramaCenter, panoramaSlot)
+    return com.bisc.flauncher.util.BackgroundImageStore.peekLuminance(path, frame.left / frame.scaledWidth, (frame.left + viewW) / frame.scaledWidth)
 }

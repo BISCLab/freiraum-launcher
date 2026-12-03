@@ -81,6 +81,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -1113,14 +1114,23 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** A page's background: its own, else the one for all pages with this page's shade and, for a
+     *  panorama, this page's place; pages outside the swipe row (app list, ...) get the home page's part. */
     fun pageBackgroundConfig(pageId: Long): Flow<BackgroundConfig> =
         combine(
             settingsRepository.pageBackgroundOverride(pageId),
             settingsRepository.globalBackground,
-            settingsRepository.pageGlobalShade(pageId)
-        ) { override, global, shade ->
-            override ?: global.copy(shade = shade ?: global.shade)
-        }
+            settingsRepository.pageGlobalShade(pageId),
+            pages
+        ) { override, global, shade, pages ->
+            override ?: global.copy(shade = shade ?: global.shade, panoramaSlot = panoramaSlotOf(pageId, pages))
+        }.distinctUntilChanged()
+
+    private fun panoramaSlotOf(pageId: Long, pages: List<LauncherPage>): com.bisc.flauncher.data.model.PanoramaSlot? {
+        val index = pages.indexOfFirst { it.id == pageId }
+        if (index < 0) return null
+        return com.bisc.flauncher.data.model.PanoramaSlot(index.toFloat(), pages.indexOfFirst { it.isHome }.coerceAtLeast(0), pages.size)
+    }
 
     fun pageBackgroundOverride(pageId: Long): Flow<BackgroundConfig?> = settingsRepository.pageBackgroundOverride(pageId)
 
