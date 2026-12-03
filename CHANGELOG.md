@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Appearance: Quick setup with a short explanation holds Colors & forms, Icons and One background for all; it is optional, single parts are set where they are
-- Colors & corners is now Colors & forms: All parts changes every part at once, also those with a look of their own, and each keeps what you do not change; presets, accent borders and All parts exactly like this stay
+- Colors & corners is now Colors & forms: All parts changes every part at once, also those with a look of their own, and each keeps what you do not change; accent borders and All parts exactly like this stay, the White, Black, Glass and Accent looks are gone
 - Colors & forms lists every part one by one, each leading to its page: every widget and element box, Panel widgets, widgets in folders, every folder, the app list search field, scroll bubble and the app grid search bar too
 - Menus and widget arrows have a page of their own; every part in Colors & corners now leads to the page where it is set
 - Every look page uses the same block in the same order: Fill (with opacity), Border, Text, Corners; one name per thing (Fill color, Border color, Text color, Corners, Border instead of Rand)
@@ -22,7 +22,7 @@
 ## 0.39.0
 
 - Looks made clearer: every part is shaped in one place, where it lives; Colors & corners is the base look plus an overview of all parts, with "Change on the start page" (and the like) leading there and "To the base look" bringing one back. Widgets and element boxes are listed one by one instead of being overwritten all at once. Parts without a page of their own (search fields, menus, keyboard strip, widget arrows) stay shaped there
-- Names: the base look's presets are White, Black, Glass and Accent (Light and Dark only mean the color mode now), "Back to your look" undoes a design, and the design and preset texts say what they replace
+- Names: "Back to your look" undoes a design, and the design and preset texts say what they replace
 - Appearance in three blocks: Presets (designs, wallpapers), Colors and forms (Colors & corners, icons, background, accent color) and display (light or dark, font, status bar, animations, portrait)
 - Status bar: slim tiles, two to a row, each with a tiny phone whose top strip shows whether the bar is there, instead of a big phone per screen
 - System, Standard apps: the AI app sits next to the browser and the maps app; it is the one a tap opens in Text search, and picking another puts it first there

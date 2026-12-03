@@ -708,10 +708,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_search_field_position_info">At the top, or right above the keyboard where your thumb reaches it easily.</string>
     <string name="settings_folder_look_like_all">Like all folders</string>
     <string name="settings_colors_all">Colors &amp; forms</string>
-    <string name="settings_colors_light">White</string>
-    <string name="settings_colors_dark">Black</string>
-    <string name="settings_colors_glass">Glass</string>
-    <string name="settings_colors_accent">Accent</string>
     <string name="settings_folder_widget_height">Height</string>
     <string name="settings_folder_live_hint">This is how the folder looks when open. Tap something to change or move it. You only see the dashed fields for adding here, not in the folder itself. The eye at the top right shows it without them.</string>
     <string name="settings_folder_add_content">App or element</string>

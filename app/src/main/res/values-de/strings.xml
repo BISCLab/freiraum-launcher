@@ -708,10 +708,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_search_field_position_info">Oben, oder direkt über der Tastatur, wo dein Daumen gut hinkommt.</string>
     <string name="settings_folder_look_like_all">Wie alle Ordner</string>
     <string name="settings_colors_all">Farben &amp; Formen</string>
-    <string name="settings_colors_light">Weiß</string>
-    <string name="settings_colors_dark">Schwarz</string>
-    <string name="settings_colors_glass">Glas</string>
-    <string name="settings_colors_accent">Akzent</string>
     <string name="settings_folder_widget_height">Höhe</string>
     <string name="settings_folder_live_hint">So sieht der Ordner offen aus. Tipp auf etwas, um es zu ändern oder zu verschieben. Die gestrichelten Felder zum Hinzufügen siehst du nur hier, im Ordner selbst nicht. Mit dem Auge oben rechts siehst du ihn ohne sie.</string>
     <string name="settings_folder_add_content">App oder Element</string>

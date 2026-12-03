@@ -89,18 +89,6 @@ class PartLooksViewModel @Inject constructor(private val store: PartLookStore) :
     }
 }
 
-/** One look for every part at once. */
-private enum class ColorPreset(val label: Int) {
-    LIGHT(R.string.settings_colors_light), DARK(R.string.settings_colors_dark), GLASS(R.string.settings_colors_glass), ACCENT(R.string.settings_colors_accent)
-}
-
-private fun ColorPreset.look(accent: Int): ElementAppearance = when (this) {
-    ColorPreset.LIGHT -> ElementAppearance(fill = ColorFill(color = android.graphics.Color.WHITE), opacity = 0.85f, borderEnabled = true)
-    ColorPreset.DARK -> ElementAppearance(fill = ColorFill(color = android.graphics.Color.BLACK), opacity = 0.8f, borderEnabled = true)
-    ColorPreset.GLASS -> ElementAppearance(fill = ColorFill(color = android.graphics.Color.WHITE), opacity = 0.18f, borderEnabled = true, borderColor = 0x55FFFFFF)
-    ColorPreset.ACCENT -> ElementAppearance(fill = ColorFill(color = accent), opacity = 0.9f, borderEnabled = false, contentColor = android.graphics.Color.WHITE)
-}
-
 internal fun ShapePart.where() = when (this) {
     ShapePart.DOCK -> R.string.looks_where_dock
     ShapePart.PANEL -> R.string.looks_where_panel
@@ -284,32 +272,6 @@ fun SettingsLooksStackScreen(
             draftKeys = listOf(edits.key, allCorner.key)
         ) {
             PartIntro(stringResource(R.string.looks_all_intro))
-            // Ready looks for everything.
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                ColorPreset.entries.forEach { preset ->
-                    val look = preset.look(accent)
-                    val colors = resolveElementColors(look)
-                    val chosen = all == look
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(44.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest)
-                            .clickable { add(LookEdit.whole(look)) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Box(
-                                Modifier.size(16.dp).clip(RoundedCornerShape(50))
-                                    .background(colors.background, alpha = colors.backgroundAlpha.coerceAtLeast(0.3f))
-                                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(50))
-                            )
-                            Text(stringResource(preset.label), style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                        }
-                    }
-                }
-            }
             SettingsPreferenceGroup {
                 // Borders in the accent color on every part, or off again on every part.
                 val accentBorders = all.borderEnabled && all.borderColor == accent
