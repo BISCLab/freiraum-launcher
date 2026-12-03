@@ -1238,7 +1238,7 @@ private fun androidx.compose.foundation.layout.BoxScope.HomeDockLayer(
                 .wrapContentHeight(Alignment.Bottom)
                 .then(
                     if (dockAppearance.borderEnabled || com.bisc.flauncher.ui.AccessibilityMode.on) {
-                        Modifier.freeEdgeBorder(1.dp, dockBorderColor, dockCornerRadius, FreeEdge.TOP)
+                        Modifier.freeEdgeBorder(resolveElementColors(dockAppearance).borderWidth, dockBorderColor, dockCornerRadius, FreeEdge.TOP)
                     } else {
                         Modifier
                     }
@@ -1376,7 +1376,8 @@ private fun androidx.compose.foundation.layout.BoxScope.HomePanelLayer(
         val panelWidgetsHeight = panelWidgets.fold(0.dp) { sum, item -> sum + PageRowDimens.spanHeight(PageRowDimens.rowUnitHeight, item.spanY) + 8.dp }
         val panelHeight = (96.dp * panelRowShape.size + 64.dp + panelWidgetsHeight).coerceIn(140.dp, maxHeight)
         val panelAppearance = homePanelRow?.appearance() ?: com.bisc.flauncher.data.model.ElementAppearance(borderEnabled = true)
-        val panelBorderColor = resolveElementColors(panelAppearance).borderColor
+        val panelBorder = resolveElementColors(panelAppearance)
+        val panelBorderColor = panelBorder.borderColor
 
         AnimatedVisibility(
             visible = visible,
@@ -1399,7 +1400,7 @@ private fun androidx.compose.foundation.layout.BoxScope.HomePanelLayer(
                     .wrapContentHeight(Alignment.Top)
                     .then(
                         if (panelAppearance.borderEnabled || com.bisc.flauncher.ui.AccessibilityMode.on) {
-                            Modifier.freeEdgeBorder(1.dp, panelBorderColor, panelCornerRadius, FreeEdge.BOTTOM)
+                            Modifier.freeEdgeBorder(panelBorder.borderWidth, panelBorderColor, panelCornerRadius, FreeEdge.BOTTOM)
                         } else {
                             Modifier
                         }

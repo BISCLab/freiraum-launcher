@@ -299,7 +299,7 @@ internal fun MockScreen(
                     if (colors != null) Modifier.background(colors.background, alpha = colors.backgroundAlpha)
                     else Modifier.background(if (focus == part) accent.copy(alpha = 0.55f) else neutral)
                 )
-                .then(if (colors != null && look.borderEnabled) Modifier.border(1.dp, colors.borderColor, shape) else Modifier)
+                .then(if (colors != null && look.borderEnabled) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
                 .then(if (focus == part) Modifier.border(2.dp, accent, shape) else Modifier),
             contentAlignment = Alignment.Center
         ) {

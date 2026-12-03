@@ -522,7 +522,7 @@ private fun HomeReplica(
                         .fillMaxWidth()
                         .height(DockDimens.shownHeight(dock) + navBottom)
                         .stackElement("dock")
-                        .then(if (look.borderEnabled) Modifier.freeEdgeBorder(1.dp, resolveElementColors(look).borderColor, radius, FreeEdge.TOP) else Modifier)
+                        .then(if (look.borderEnabled) Modifier.freeEdgeBorder(resolveElementColors(look).borderWidth, resolveElementColors(look).borderColor, radius, FreeEdge.TOP) else Modifier)
                 ) {
                     Column(
                         verticalArrangement = Arrangement.Top,
@@ -549,7 +549,7 @@ private fun HomeReplica(
                         .fillMaxWidth()
                         .height((96.dp * shape.size + 64.dp + widgetsHeight).coerceIn(140.dp, maxHeight))
                         .stackElement("panel")
-                        .then(if (look.borderEnabled) Modifier.freeEdgeBorder(1.dp, resolveElementColors(look).borderColor, radius, FreeEdge.BOTTOM) else Modifier)
+                        .then(if (look.borderEnabled) Modifier.freeEdgeBorder(resolveElementColors(look).borderWidth, resolveElementColors(look).borderColor, radius, FreeEdge.BOTTOM) else Modifier)
                 ) {
                     Column(
                         modifier = Modifier.fillMaxSize().padding(top = statusTop).padding(16.dp),

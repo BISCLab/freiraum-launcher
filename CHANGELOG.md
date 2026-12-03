@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fix: the border thickness of the Dock and the Panel now shows, before they always drew 1 dp
 - Every slider shows its name, what it does, what each end means (darker, lighter, see-through, solid, smaller, bigger, thin, thick) and a field to type the exact number; no more fold-out rows with only a number
 
 - Appearance: Quick setup with a short explanation holds Colors & forms, Icons and One background for all; it is optional, single parts are set where they are
