@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.SegmentedButton
@@ -92,66 +93,75 @@ val SettingsCardShape = RoundedCornerShape(12.dp)
 val SettingsTextFieldShape = SettingsCardShape
 
 /**
- * A [Slider] whose value is only persisted once the drag ends, not on every intermediate frame.
- * Persisted settings live in a single shared DataStore Preferences file, and every write there
- * re-serializes and rewrites the *whole* file to disk - firing that on every drag frame (as plain
- * `onValueChange` does) can queue up dozens of full-file writes per second while dragging, which is
- * what made these screens feel massively laggy, and could even bury a just-made unrelated change
- * (like picking a background image) behind a long backlog of stale slider writes. The slider itself
- * still tracks the drag smoothly via local state - [label] is handed that live value so any text next
- * to the slider (e.g. a percentage) stays in sync while dragging too.
+ * One number setting: a title with what it does, a field to type the exact value, and a slider
+ * with what each end means. The value is only handed on once the drag ends or a valid number is
+ * typed, so saves don't pile up while dragging.
  */
 @Composable
-fun SettledSlider(
+internal fun ValueSlider(
+    title: String,
     value: Float,
     onSettled: (Float) -> Unit,
     valueRange: ClosedFloatingPointRange<Float>,
-    modifier: Modifier = Modifier,
-    label: @Composable (Float) -> Unit = {}
+    startLabel: String,
+    endLabel: String,
+    unit: String = "%",
+    summary: String? = null,
+    decimals: Int = 0
 ) {
+    fun round(v: Float): Float = if (decimals == 0) kotlin.math.round(v) else kotlin.math.round(v * 10f) / 10f
+    fun show(v: Float): String = if (decimals == 0) round(v).roundToInt().toString() else String.format(java.util.Locale.US, "%.1f", round(v))
     var local by remember(value) { mutableFloatStateOf(value) }
-    Column(modifier = modifier) {
-        label(local)
+    var focused by remember { mutableStateOf(false) }
+    var text by remember { mutableStateOf(show(value)) }
+    androidx.compose.runtime.LaunchedEffect(local, focused) { if (!focused) text = show(local) }
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    fun typed(input: String): Float? = input.replace(',', '.').toFloatOrNull()
+    fun commit() {
+        val v = typed(text)?.coerceIn(valueRange.start, valueRange.endInclusive)?.let(::round)
+        if (v != null && v != value) { local = v; onSettled(v) }
+        text = show(v ?: local)
+    }
+    Column(
+        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                if (summary != null) Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            androidx.compose.material3.OutlinedTextField(
+                value = text,
+                onValueChange = { input ->
+                    val clean = input.filterIndexed { i, c -> c.isDigit() || (c == '-' && i == 0 && valueRange.start < 0f) || (decimals > 0 && (c == '.' || c == ',')) }.take(6)
+                    text = clean
+                    // A number inside the range counts at once; others once the field is left.
+                    typed(clean)?.let(::round)?.takeIf { it in valueRange && it != local }?.let { local = it; onSettled(it) }
+                },
+                singleLine = true,
+                suffix = { Text(unit) },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Done
+                ),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { commit(); focus.clearFocus() }),
+                shape = SettingsTextFieldShape,
+                modifier = Modifier.width(110.dp).onFocusChanged { state ->
+                    if (focused && !state.isFocused) commit()
+                    focused = state.isFocused
+                }
+            )
+        }
         Slider(
             value = local,
             onValueChange = { local = it },
-            onValueChangeFinished = { onSettled(local) },
+            onValueChangeFinished = { local = round(local); if (local != value) onSettled(local) },
             valueRange = valueRange
         )
-    }
-}
-
-/** A collapsible row for a [SettledSlider]: shows the current value (via [valueLabel]) and a chevron,
- *  and only reveals the slider once tapped, so a compact numeric setting doesn't always take up the
- *  extra vertical space in a settings list. */
-@Composable
-internal fun ExpandableSlider(
-    value: Float,
-    onSettled: (Float) -> Unit,
-    valueRange: ClosedFloatingPointRange<Float>,
-    valueLabel: @Composable (Float) -> String
-) {
-    var expanded by remember { mutableStateOf(false) }
-    SettingsPreference(
-        icon = null,
-        title = valueLabel(value),
-        onClick = { expanded = !expanded },
-        trailing = {
-            Icon(
-                imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        Row(Modifier.fillMaxWidth()) {
+            Text(startLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(endLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-    )
-    if (expanded) {
-        SettledSlider(
-            value = value,
-            onSettled = onSettled,
-            valueRange = valueRange,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            label = { live -> Text(valueLabel(live), style = MaterialTheme.typography.bodyMedium) }
-        )
     }
 }
 
@@ -214,44 +224,63 @@ fun CornerPercentPicker(percent: Int, onChange: (Int) -> Unit, max: Int = 100) {
     }
 }
 
-/** -100..100 signed percent case, e.g. background darken/lighten shade. */
+/** How much a background is darkened (below 0) or lightened (above 0). */
 @Composable
-fun ExpandableShadePercentSlider(percent: Int, onSettled: (Int) -> Unit) {
-    ExpandableSlider(
+fun ShadeSlider(percent: Int, onSettled: (Int) -> Unit) {
+    ValueSlider(
+        title = stringResource(R.string.settings_background_shade_label),
+        summary = stringResource(R.string.slider_shade_summary),
         value = percent.toFloat(),
         onSettled = { onSettled(it.roundToInt()) },
         valueRange = -100f..100f,
-        valueLabel = { stringResource(R.string.settings_background_shade_value, it.roundToInt()) }
+        startLabel = stringResource(R.string.slider_darker),
+        endLabel = stringResource(R.string.slider_lighter)
     )
 }
 
-/** 0..200 percent case for icon size - the icon's actual size relative to normal, 100 being
- *  neutral/default, smaller below and larger above. */
+/** Icon size relative to normal (100). With [globalDefault], null means the size of all apps;
+ *  moving it sets an own size, and a reset row clears it again. */
 @Composable
-fun ExpandableIconSizeSlider(percent: Int, onSettled: (Int) -> Unit) {
-    ExpandableSlider(
-        value = percent.toFloat(),
+fun IconSizeSlider(percent: Int?, onSettled: (Int?) -> Unit, range: ClosedFloatingPointRange<Float> = 0f..200f, globalDefault: Int? = null) {
+    ValueSlider(
+        title = stringResource(R.string.settings_icon_size_label),
+        summary = if (percent == null && globalDefault != null) stringResource(R.string.settings_element_color_auto_hint) else null,
+        value = (percent ?: globalDefault ?: 100).toFloat(),
         onSettled = { onSettled(it.roundToInt()) },
-        valueRange = 0f..200f,
-        valueLabel = { stringResource(R.string.settings_icon_size_value, it.roundToInt()) }
+        valueRange = range,
+        startLabel = stringResource(R.string.slider_smaller),
+        endLabel = stringResource(R.string.slider_bigger)
+    )
+    if (globalDefault != null && percent != null) AutoResetLine(onClick = { onSettled(null) })
+}
+
+/** How see-through something is, 0..1. */
+@Composable
+fun OpacitySlider(opacity: Float, onSettled: (Float) -> Unit, summary: String? = null) {
+    ValueSlider(
+        title = stringResource(R.string.settings_background_opacity_label),
+        summary = summary,
+        value = opacity * 100f,
+        onSettled = { onSettled(it / 100f) },
+        valueRange = 0f..100f,
+        startLabel = stringResource(R.string.slider_see_through),
+        endLabel = stringResource(R.string.slider_solid)
     )
 }
 
-/** Same as [ExpandableIconSizeSlider], but [percent] is nullable (null = inherit the global
- *  default); moving the slider sets an explicit override, and a reset row clears it back to null
- *  once one is set - the same "Automatic until touched" pattern as [AutomaticColorPicker]. */
+/** Border thickness in dp. */
 @Composable
-fun ExpandableOptionalIconSizeSlider(percent: Int?, globalDefault: Int, onSettled: (Int?) -> Unit) {
-    ExpandableSlider(
-        value = (percent ?: globalDefault).toFloat(),
-        onSettled = { onSettled(it.roundToInt()) },
-        valueRange = 0f..200f,
-        valueLabel = {
-            if (percent == null) stringResource(R.string.settings_element_color_auto_hint)
-            else stringResource(R.string.settings_icon_size_value, it.roundToInt())
-        }
+fun BorderWidthSlider(width: Float, onSettled: (Float) -> Unit) {
+    ValueSlider(
+        title = stringResource(R.string.slider_border_width),
+        value = width,
+        onSettled = { onSettled((it * 2f).roundToInt() / 2f) },
+        valueRange = 0.5f..6f,
+        unit = "dp",
+        decimals = 1,
+        startLabel = stringResource(R.string.slider_thin),
+        endLabel = stringResource(R.string.slider_thick)
     )
-    if (percent != null) AutoResetLine(onClick = { onSettled(null) })
 }
 
 /** Shared generic radio-list row, one [SettingsPreference] with a trailing [RadioButton]. */
@@ -369,12 +398,7 @@ fun ElementAppearanceSection(
             )
         }
         if (appearance.fillMode != ElementFillMode.NONE) {
-            ExpandableSlider(
-                value = appearance.opacity,
-                onSettled = { onAppearanceChange(appearance.copy(opacity = it)) },
-                valueRange = 0f..1f,
-                valueLabel = { stringResource(R.string.look_opacity_value, (it * 100).roundToInt()) }
-            )
+            OpacitySlider(appearance.opacity, { onAppearanceChange(appearance.copy(opacity = it)) })
         }
     }
     if (colorEditorOpen) {
@@ -403,12 +427,7 @@ fun ElementAppearanceSection(
             }
         )
         if (appearance.borderEnabled) {
-            ExpandableSlider(
-                value = appearance.borderWidth,
-                onSettled = { onAppearanceChange(appearance.copy(borderWidth = (it * 2f).roundToInt() / 2f)) },
-                valueRange = 0.5f..6f,
-                valueLabel = { stringResource(R.string.settings_element_border_width_value, String.format(java.util.Locale.US, "%.1f", it)) }
-            )
+            BorderWidthSlider(appearance.borderWidth, { onAppearanceChange(appearance.copy(borderWidth = it)) })
             // Without its own, the color it really is drawn in: the one of "Everything" or the adapting one.
             ColorPickerRow(
                 title = stringResource(R.string.settings_element_border_color),

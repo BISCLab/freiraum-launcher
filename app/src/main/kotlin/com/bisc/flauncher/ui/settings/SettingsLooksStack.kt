@@ -393,16 +393,8 @@ internal fun ColumnScope.ArrowsTab(
             )
         }
     }
-    SettingsPreferenceGroup(
-        title = stringResource(R.string.settings_widget_paging_opacity),
-        info = stringResource(R.string.settings_widget_paging_opacity_info)
-    ) {
-        ExpandableSlider(
-            value = alpha.value.toFloat(),
-            onSettled = { alpha.value = kotlin.math.round(it).toInt() },
-            valueRange = 0f..100f,
-            valueLabel = { stringResource(R.string.settings_corner_radius_value, kotlin.math.round(it).toInt()) }
-        )
+    SettingsPreferenceGroup {
+        OpacitySlider(alpha.value / 100f, { alpha.value = kotlin.math.round(it * 100f).toInt() }, summary = stringResource(R.string.settings_widget_paging_opacity_info))
     }
 }
 

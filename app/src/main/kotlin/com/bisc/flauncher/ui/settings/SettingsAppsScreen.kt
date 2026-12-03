@@ -311,8 +311,8 @@ private fun ColumnScope.AppEditor(
                     }
                 }
             )
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_icon_size_label)) {
-                ExpandableOptionalIconSizeSlider(percent = e.size, globalDefault = all.size.value, onSettled = { field.value = e.copy(size = it) })
+            SettingsPreferenceGroup {
+                IconSizeSlider(e.size, { field.value = e.copy(size = it) }, globalDefault = all.size.value)
             }
             Text(
                 stringResource(R.string.settings_icon_size_dock_note),

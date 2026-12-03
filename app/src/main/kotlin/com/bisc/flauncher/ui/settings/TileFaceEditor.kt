@@ -218,13 +218,8 @@ internal fun SurfaceLookSection(
         }
     }
     if (face.hasFill) {
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_background_opacity_label)) {
-            ExpandableSlider(
-                value = face.surfaceAlpha ?: 1f,
-                onSettled = { set(face.copy(surfaceAlpha = ((it * 20f).roundToInt() / 20f).takeIf { a -> a < 1f })) },
-                valueRange = 0f..1f,
-                valueLabel = { stringResource(R.string.settings_background_opacity_value, (it * 100).roundToInt()) }
-            )
+        SettingsPreferenceGroup {
+            OpacitySlider(face.surfaceAlpha ?: 1f, { set(face.copy(surfaceAlpha = it.takeIf { a -> a < 1f })) })
         }
     }
     SettingsPreferenceGroup(title = stringResource(R.string.settings_element_border_label)) {
@@ -236,12 +231,7 @@ internal fun SurfaceLookSection(
             trailing = { Switch(checked = face.hasBorder, onCheckedChange = { setBorder(it) }) }
         )
         if (face.hasBorder) {
-            ExpandableSlider(
-                value = face.borderWidth ?: 1.5f,
-                onSettled = { onChange(face.copy(borderWidth = (it * 2f).roundToInt() / 2f, border = true)) },
-                valueRange = 0.5f..6f,
-                valueLabel = { stringResource(R.string.settings_element_border_width_value, String.format(java.util.Locale.US, "%.1f", it)) }
-            )
+            BorderWidthSlider(face.borderWidth ?: 1.5f, { onChange(face.copy(borderWidth = it, border = true)) })
             AutomaticColorPicker(
                 title = stringResource(R.string.settings_element_border_color),
                 custom = face.borderColor,

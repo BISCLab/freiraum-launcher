@@ -167,13 +167,8 @@ fun SettingsAppGridScreen(
                     moreEnabled = c < 6
                 )
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_app_grid_icon_size)) {
-                ExpandableSlider(
-                    value = iconSize.value.toFloat(),
-                    onSettled = { iconSize.value = it.roundToInt() },
-                    valueRange = 60f..140f,
-                    valueLabel = { stringResource(R.string.settings_icon_size_value, it.roundToInt()) }
-                )
+            SettingsPreferenceGroup {
+                IconSizeSlider(iconSize.value, { iconSize.value = it ?: 100 }, range = 60f..140f)
             }
             SettingsPreferenceGroup(title = stringResource(R.string.settings_captions_label)) {
                 DraftSwitchRow(stringResource(R.string.settings_element_show_labels_label), labels.value, { labels.value = it })

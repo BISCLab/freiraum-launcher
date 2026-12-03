@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Every slider shows its name, what it does, what each end means (darker, lighter, see-through, solid, smaller, bigger, thin, thick) and a field to type the exact number; no more fold-out rows with only a number
 
 - Appearance: Quick setup with a short explanation holds Colors & forms, Icons and One background for all; it is optional, single parts are set where they are
 - Colors & corners is now Colors & forms: All parts changes every part at once, also those with a look of their own, and each keeps what you do not change; accent borders and All parts exactly like this stay, the White, Black, Glass and Accent looks are gone

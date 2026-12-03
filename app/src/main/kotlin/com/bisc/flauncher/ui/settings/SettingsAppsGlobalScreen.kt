@@ -139,8 +139,8 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
             if (all.shape.value == IconShape.ROUNDED_SQUARE) {
                 CornersSection(style.cornerPercent, { all.style.value = style.copy(cornerPercent = it) })
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_icon_size_label)) {
-                ExpandableIconSizeSlider(percent = all.size.value, onSettled = { all.size.value = it })
+            SettingsPreferenceGroup {
+                IconSizeSlider(all.size.value, { all.size.value = it ?: 100 })
             }
         },
         stringResource(R.string.settings_section_icon_pack) to {

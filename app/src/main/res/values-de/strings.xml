@@ -112,7 +112,6 @@
     <string name="settings_icon_shape_rounded_square">Abgerundetes Quadrat</string>
     <string name="settings_icon_shape_circle">Kreis</string>
     <string name="settings_icon_size_label">Icongröße</string>
-    <string name="settings_icon_size_value">%1$d%%</string>
 
     <string name="settings_app_overview_alignment_label">Ausrichtung</string>
     <string name="settings_app_overview_align_left">Links</string>
@@ -133,7 +132,6 @@
     <string name="element_fill_mode_none">Ohne</string>
     <string name="element_fill_mode_color">Farbe</string>
     <string name="settings_element_border_color">Rahmenfarbe</string>
-    <string name="settings_element_border_width_value">Stärke: %1$s dp</string>
     <string name="settings_element_color_auto_hint">Automatisch</string>
     <string name="settings_element_text_color_label">Schriftfarbe</string>
     <string name="settings_element_border_label">Rahmen</string>
@@ -229,9 +227,7 @@
     <string name="settings_background_source_color">Farbe</string>
     <string name="settings_section_global_background">Hintergrund</string>
     <string name="settings_background_opacity_label">Deckkraft</string>
-    <string name="settings_background_opacity_value">%1$d%%</string>
     <string name="settings_background_shade_label">Abdunkeln / Aufhellen</string>
-    <string name="settings_background_shade_value">%1$d%%</string>
 
     <string name="settings_section_gestures">Gesten</string>
     <string name="settings_gesture_long_press">Langes Drücken</string>
@@ -526,7 +522,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="app_search_hint">Apps suchen…</string>
     <string name="settings_app_grid_grid_label">Raster</string>
     <string name="settings_app_grid_columns">Spalten</string>
-    <string name="settings_app_grid_icon_size">Icongröße</string>
     <string name="settings_app_grid_search_field">Suchfeld</string>
     <string name="settings_app_grid_bar_bottom">Unten</string>
     <string name="settings_app_grid_bar_top">Oben</string>
@@ -560,7 +555,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_widget_arrow_chevron">Winkel</string>
     <string name="settings_widget_arrow_triangle">Dreieck</string>
     <string name="settings_widget_arrow_arrow">Pfeil</string>
-    <string name="settings_widget_paging_opacity">Deckkraft</string>
     <string name="settings_widget_paging_opacity_info">Auch bei 0 kannst du die Tasten noch antippen. Du siehst sie nur nicht.</string>
     <string name="welcome_skip">Überspringen</string>
     <string name="welcome_next">Weiter</string>
@@ -1303,7 +1297,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="look_fill_color">Flächenfarbe</string>
     <string name="look_border_show">Rahmen zeigen</string>
     <string name="look_text_label">Schrift</string>
-    <string name="look_opacity_value">Deckkraft: %1$d %%</string>
     <string name="looks_section_widgets">Widgets</string>
     <string name="looks_where_text_search">Textsuche</string>
     <string name="looks_where_app_list">App-Liste</string>
@@ -1323,4 +1316,14 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="appearance_quick_icons">Form, Größe und Rahmen aller App-Icons</string>
     <string name="appearance_quick_background">Einheitlicher Hintergrund</string>
     <string name="appearance_quick_background_summary">Ein Hintergrund für alle Seiten ohne eigenen</string>
+    <string name="slider_shade_summary">Macht das Bild dunkler oder heller, damit Schrift gut lesbar bleibt.</string>
+    <string name="slider_darker">Dunkler</string>
+    <string name="slider_lighter">Heller</string>
+    <string name="slider_smaller">Kleiner</string>
+    <string name="slider_bigger">Größer</string>
+    <string name="slider_see_through">Durchsichtig</string>
+    <string name="slider_solid">Deckend</string>
+    <string name="slider_border_width">Stärke</string>
+    <string name="slider_thin">Dünn</string>
+    <string name="slider_thick">Dick</string>
 </resources>

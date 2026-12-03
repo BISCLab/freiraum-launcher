@@ -112,7 +112,6 @@
     <string name="settings_icon_shape_rounded_square">Rounded square</string>
     <string name="settings_icon_shape_circle">Circle</string>
     <string name="settings_icon_size_label">Icon size</string>
-    <string name="settings_icon_size_value">%1$d%%</string>
 
     <string name="settings_app_overview_alignment_label">Alignment</string>
     <string name="settings_app_overview_align_left">Left</string>
@@ -132,7 +131,6 @@
     <string name="element_fill_mode_none">None</string>
     <string name="element_fill_mode_color">Color</string>
     <string name="settings_element_border_color">Border color</string>
-    <string name="settings_element_border_width_value">Thickness: %1$s dp</string>
     <string name="settings_element_color_auto_hint">Automatic</string>
     <string name="settings_element_text_color_label">Text color</string>
     <string name="settings_element_border_label">Border</string>
@@ -220,9 +218,7 @@
     <string name="settings_background_source_color">Color</string>
     <string name="settings_section_global_background">Background</string>
     <string name="settings_background_opacity_label">Opacity</string>
-    <string name="settings_background_opacity_value">%1$d%%</string>
     <string name="settings_background_shade_label">Darken / Lighten</string>
-    <string name="settings_background_shade_value">%1$d%%</string>
     <string name="settings_manage_apps_edit_title">Edit app</string>
     <string name="settings_manage_apps_name_label">Display name</string>
     <string name="settings_manage_apps_visibility_app_list_label">App list</string>
@@ -526,7 +522,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="app_search_hint">Search apps…</string>
     <string name="settings_app_grid_grid_label">Grid</string>
     <string name="settings_app_grid_columns">Columns</string>
-    <string name="settings_app_grid_icon_size">Icon size</string>
     <string name="settings_app_grid_search_field">Search field</string>
     <string name="settings_app_grid_bar_bottom">Bottom</string>
     <string name="settings_app_grid_bar_top">Top</string>
@@ -560,7 +555,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_widget_arrow_chevron">Chevron</string>
     <string name="settings_widget_arrow_triangle">Triangle</string>
     <string name="settings_widget_arrow_arrow">Arrow</string>
-    <string name="settings_widget_paging_opacity">Opacity</string>
     <string name="settings_widget_paging_opacity_info">Even at 0 you can still tap the buttons. You just can\'t see them.</string>
     <string name="welcome_skip">Skip</string>
     <string name="welcome_next">Next</string>
@@ -1303,7 +1297,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="look_fill_color">Fill color</string>
     <string name="look_border_show">Show border</string>
     <string name="look_text_label">Text</string>
-    <string name="look_opacity_value">Opacity: %1$d %%</string>
     <string name="looks_section_widgets">Widgets</string>
     <string name="looks_where_text_search">Text search</string>
     <string name="looks_where_app_list">App list</string>
@@ -1323,4 +1316,14 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="appearance_quick_icons">Shape, size and border of all app icons</string>
     <string name="appearance_quick_background">One background for all</string>
     <string name="appearance_quick_background_summary">One background for every page without its own</string>
+    <string name="slider_shade_summary">Makes the picture darker or lighter, so text stays easy to read.</string>
+    <string name="slider_darker">Darker</string>
+    <string name="slider_lighter">Lighter</string>
+    <string name="slider_smaller">Smaller</string>
+    <string name="slider_bigger">Bigger</string>
+    <string name="slider_see_through">See-through</string>
+    <string name="slider_solid">Solid</string>
+    <string name="slider_border_width">Thickness</string>
+    <string name="slider_thin">Thin</string>
+    <string name="slider_thick">Thick</string>
 </resources>

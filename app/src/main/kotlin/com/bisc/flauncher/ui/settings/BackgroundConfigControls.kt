@@ -191,11 +191,8 @@ fun BackgroundConfigSection(
         }
     }
 
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_background_shade_label)) {
-        ExpandableShadePercentSlider(
-            percent = (config.shade * 100).roundToInt(),
-            onSettled = { onConfigChange(config.copy(shade = it / 100f)) }
-        )
+    SettingsPreferenceGroup {
+        ShadeSlider((config.shade * 100).roundToInt(), { onConfigChange(config.copy(shade = it / 100f)) })
     }
 }
 
@@ -266,10 +263,7 @@ fun BackgroundOverrideSection(
     SettingsPreferenceGroup {
         when {
             usesGlobal -> {
-                ExpandableShadePercentSlider(
-                    percent = ((globalShade ?: global.shade) * 100).roundToInt(),
-                    onSettled = { onGlobalShadeChange(it / 100f) }
-                )
+                ShadeSlider(((globalShade ?: global.shade) * 100).roundToInt(), { onGlobalShadeChange(it / 100f) })
                 if (onEditGlobal != null) {
                     SettingsPreference(
                         icon = null,
@@ -282,10 +276,7 @@ fun BackgroundOverrideSection(
             usesOwnImage -> {
                 SettingsPreference(icon = null, title = stringResource(R.string.settings_background_change_image), onClick = launchImagePicker)
                 PackPictureRow { packPickerOpen = true }
-                ExpandableShadePercentSlider(
-                    percent = (current.shade * 100).roundToInt(),
-                    onSettled = { onCustomColor(current.copy(shade = it / 100f)) }
-                )
+                ShadeSlider((current.shade * 100).roundToInt(), { onCustomColor(current.copy(shade = it / 100f)) })
             }
             else -> SettingsPreference(
                 icon = null,
@@ -306,11 +297,8 @@ fun BackgroundOverrideSection(
                 onFillChange = { fill -> draft = draft.copy(fill = fill) },
                 modifier = Modifier.fillMaxWidth()
             )
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_background_shade_label)) {
-                ExpandableShadePercentSlider(
-                    percent = (draft.shade * 100).roundToInt(),
-                    onSettled = { draft = draft.copy(shade = it / 100f) }
-                )
+            SettingsPreferenceGroup {
+                ShadeSlider((draft.shade * 100).roundToInt(), { draft = draft.copy(shade = it / 100f) })
             }
         }
     }
