@@ -17,7 +17,7 @@ object LauncherSettingsTargets {
             listOf("aussehen", "farben", "akzentfarbe", "farbmodus", "hell", "dunkel", "schriftart", "hochformat", "drehen",
                 "farbmodus einstellungen", "appearance", "colors", "accent color", "light", "dark", "font",
                 "portrait", "rotation", "settings color mode")),
-        LauncherSettingsTarget(R.string.settings_section_global_background, "settings/appearance/background",
+        LauncherSettingsTarget(R.string.appearance_quick_background, "settings/appearance/background",
             listOf("hintergrundbild", "abdunkeln", "wallpaper", "background")),
         LauncherSettingsTarget(R.string.settings_icons_label, "settings/appearance/icons",
             listOf("icons", "symbole", "icon pack", "symbolgröße", "icon size", "benachrichtigungspunkte", "punkte", "notification dots", "badges")),

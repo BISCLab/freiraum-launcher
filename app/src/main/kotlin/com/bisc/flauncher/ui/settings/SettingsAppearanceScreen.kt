@@ -73,16 +73,18 @@ fun SettingsAppearanceScreen(
                 SettingsTile(Icons.Filled.Wallpaper, stringResource(R.string.packs_title), stringResource(R.string.packs_entry_summary)) { onNavigate("wallpaper_packs") }
             )
         )
-        // Colors and forms: the base look of every part, icons and the background, then the accent.
-        SettingsTileGrid(
-            title = stringResource(R.string.appearance_colors_forms),
-            columns = 3,
-            tiles = listOf(
-                SettingsTile(Icons.Filled.FormatColorFill, stringResource(R.string.settings_colors_all)) { onNavigate("appearance/colors") },
-                SettingsTile(Icons.Filled.Interests, stringResource(R.string.settings_icons_label)) { onNavigate("appearance/icons") },
-                SettingsTile(Icons.Filled.Image, stringResource(R.string.settings_section_global_background)) { onNavigate("appearance/background") }
+        // Quick setup: much at once, optional. Single parts are set where they are.
+        SettingsPreferenceGroup(title = stringResource(R.string.appearance_colors_forms)) {
+            Text(
+                stringResource(R.string.appearance_quick_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 14.dp)
             )
-        )
+            SettingsPreference(icon = Icons.Filled.FormatColorFill, title = stringResource(R.string.settings_colors_all), summary = stringResource(R.string.appearance_quick_colors), onClick = { onNavigate("appearance/colors") })
+            SettingsPreference(icon = Icons.Filled.Interests, title = stringResource(R.string.settings_icons_label), summary = stringResource(R.string.appearance_quick_icons), onClick = { onNavigate("appearance/icons") })
+            SettingsPreference(icon = Icons.Filled.Image, title = stringResource(R.string.appearance_quick_background), summary = stringResource(R.string.appearance_quick_background_summary), onClick = { onNavigate("appearance/background") })
+        }
         SettingsPreferenceGroup(
             title = stringResource(R.string.settings_accent_label),
             info = stringResource(R.string.settings_accent_global_info)

@@ -100,7 +100,7 @@ private fun settingsCrumbLabel(entry: NavBackStackEntry): String {
         "settings/appearance/menus" -> stringResource(R.string.settings_menus_title)
         "settings/extensions/widgets" -> stringResource(R.string.extensions_widgets_title)
         "settings/about" -> stringResource(R.string.about_title)
-        "settings/appearance/background" -> stringResource(R.string.settings_section_global_background)
+        "settings/appearance/background" -> stringResource(R.string.appearance_quick_background)
         "settings/categories" -> stringResource(R.string.settings_categories_page)
         "settings/categories/page", "settings/categories/chips", "settings/categories/search_field", "settings/categories/cards" -> stringResource(R.string.settings_categories_page)
         "settings/elements/categories" -> stringResource(R.string.settings_pages_categories)

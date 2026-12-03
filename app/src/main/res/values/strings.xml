@@ -1308,7 +1308,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="looks_place_app_list">in the App list</string>
     <string name="looks_place_search">in Text search</string>
     <string name="looks_place_categories">on the Categories page</string>
-    <string name="appearance_colors_forms">Colors and forms</string>
+    <string name="appearance_colors_forms">Quick setup</string>
     <string name="look_fill_color">Fill color</string>
     <string name="look_border_show">Show border</string>
     <string name="look_text_label">Text</string>
@@ -1328,4 +1328,9 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
         <item quantity="one">%d part looks different right now</item>
         <item quantity="other">%d parts look different right now</item>
     </plurals>
+    <string name="appearance_quick_intro">Optional: here you change much at once, for a quick start or a big makeover. Single parts you set where they are.</string>
+    <string name="appearance_quick_colors">All parts at once, below each one by one</string>
+    <string name="appearance_quick_icons">Shape, size and border of all app icons</string>
+    <string name="appearance_quick_background">One background for all</string>
+    <string name="appearance_quick_background_summary">One background for every page without its own</string>
 </resources>

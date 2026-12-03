@@ -17,7 +17,7 @@ fun SettingsGlobalBackgroundScreen(navController: NavController, onBack: () -> U
     var draft by rememberDraft(saved)
 
     SettingsSubScreen(
-        title = stringResource(R.string.settings_section_global_background),
+        title = stringResource(R.string.appearance_quick_background),
         navController = navController,
         onBack = onBack,
         onSave = { viewModel.setGlobalBackground(draft) },

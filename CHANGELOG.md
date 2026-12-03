@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Appearance: Quick setup with a short explanation holds Colors & forms, Icons and One background for all; it is optional, single parts are set where they are
 - Colors & corners is now Colors & forms: All parts changes every part at once, also those with a look of their own, and each keeps what you do not change; presets, accent borders and All parts exactly like this stay
 - Colors & forms lists every part one by one, each leading to its page: every widget and element box, Panel widgets, widgets in folders, every folder, the app list search field, scroll bubble and the app grid search bar too
 - Menus and widget arrows have a page of their own; every part in Colors & corners now leads to the page where it is set
