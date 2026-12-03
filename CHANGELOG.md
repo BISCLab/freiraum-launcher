@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: widgets in the Panel and in folders can be edited again; their page closed right after opening
+
 ## 0.40.0
 
 - Animations: the preview is plain black or white like the gestures; only the charging dots keep their color

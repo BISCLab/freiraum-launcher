@@ -746,7 +746,10 @@ fun SettingsFolderWidgetEditScreen(
     val folder = folders.find { it.id == folderId }
     val items = folderItems.filter { it.folderId == folderId }
     val item = items.find { it.id == itemId }
-    LaunchedEffect(item == null) { if (item == null) onBack() }
+    // The list is empty for a moment while it loads: only an item that was there and is gone closes the page.
+    var seen by remember { mutableStateOf(false) }
+    if (item != null) seen = true
+    LaunchedEffect(item == null) { if (item == null && seen) onBack() }
     if (item == null || folder == null) return
     val isBuiltIn = item.type == GridItemType.WIDGET
     val minSpan = if (isBuiltIn) com.bisc.flauncher.data.model.WidgetKind.minSpan(item.payload) else 1
