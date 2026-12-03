@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -89,7 +90,7 @@ fun NoteEditorDialog(
                     onDelete = onDelete
                 )
             } else {
-                Column(modifier = Modifier.fillMaxSize().systemBarsPadding().padding(20.dp)) {
+                Column(modifier = Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(20.dp)) {
                     Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                         NoteReadContent(
                             note = shown,
@@ -157,7 +158,7 @@ private fun NoteEditForm(
         if (!everStored) null
         else Note(id = noteId, title = title, type = type, content = content, items = items, updatedAt = System.currentTimeMillis())
 
-    Column(modifier = Modifier.fillMaxSize().systemBarsPadding().padding(20.dp)) {
+    Column(modifier = Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(20.dp)) {
         Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             androidx.compose.material3.OutlinedTextField(
                 value = title,

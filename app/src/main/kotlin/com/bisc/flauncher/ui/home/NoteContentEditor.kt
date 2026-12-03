@@ -5,6 +5,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.background
@@ -98,10 +103,19 @@ fun NoteContentEditor(
             modifier = modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = contentMinHeight)
         )
     } else {
+        // The item that gets the cursor next: a new one, or the one after Enter.
+        var focusIndex by remember { mutableIntStateOf(-1) }
+        fun addItem() {
+            focusIndex = items.size
+            onItemsChange(items + ChecklistItem())
+        }
         Column(modifier = modifier.fillMaxWidth().padding(top = 4.dp)) {
             items.forEachIndexed { index, item ->
                 ChecklistItemRow(
                     item = item,
+                    focus = index == focusIndex,
+                    onFocused = { focusIndex = -1 },
+                    onNext = { if (index == items.lastIndex) addItem() else focusIndex = index + 1 },
                     onToggle = { onItemsChange(items.toMutableList().also { it[index] = item.copy(checked = !item.checked) }) },
                     onTextChange = { text -> onItemsChange(items.toMutableList().also { it[index] = item.copy(text = text) }) },
                     onRemove = { onItemsChange(items.toMutableList().also { it.removeAt(index) }) }
@@ -110,7 +124,7 @@ fun NoteContentEditor(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .noRippleClickable { onItemsChange(items + ChecklistItem()) }
+                    .noRippleClickable { addItem() }
                     .padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -133,10 +147,20 @@ fun NoteContentEditor(
 @Composable
 private fun ChecklistItemRow(
     item: ChecklistItem,
+    focus: Boolean,
+    onFocused: () -> Unit,
+    onNext: () -> Unit,
     onToggle: () -> Unit,
     onTextChange: (String) -> Unit,
     onRemove: () -> Unit
 ) {
+    val focusRequester = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(focus) {
+        if (focus) {
+            focusRequester.requestFocus()
+            onFocused()
+        }
+    }
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Checkbox(checked = item.checked, onCheckedChange = { onToggle() })
         BasicTextField(
@@ -147,7 +171,11 @@ private fun ChecklistItemRow(
                 textDecoration = if (item.checked) TextDecoration.LineThrough else TextDecoration.None
             ),
             cursorBrush = SolidColor(LocalContentColor.current),
-            modifier = Modifier.weight(1f)
+            // One line per item; Enter goes on to the next one, or makes a new one at the end.
+            singleLine = true,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Next),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onNext = { onNext() }),
+            modifier = Modifier.weight(1f).focusRequester(focusRequester)
         )
         IconButton(onClick = onRemove, modifier = Modifier.size(32.dp)) {
             Icon(
