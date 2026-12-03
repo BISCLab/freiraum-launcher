@@ -122,24 +122,24 @@ internal fun ShapePart.where() = when (this) {
     ShapePart.CATEGORY_CARDS -> R.string.looks_where_category_cards
 }
 
-/** The page a part is shaped on, and that page's name; null = here, it has no page of its own. */
-private fun ShapePart.home(homeId: Long): Pair<String, Int>? = when (this) {
-    ShapePart.DOCK -> "settings/pages/$homeId/home/layout/dock" to R.string.looks_place_home
-    ShapePart.PANEL -> "settings/pages/$homeId/home/panel" to R.string.looks_place_home
-    ShapePart.FOLDERS -> "settings/folder/global" to R.string.looks_place_folders
-    ShapePart.SEARCH_BUTTON -> "settings/app_overview/search_button" to R.string.looks_place_app_list
-    ShapePart.ALPHABET_RAIL -> "settings/app_overview/az_index" to R.string.looks_place_app_list
-    ShapePart.HEADER_LETTERS -> "settings/app_overview/section_letters" to R.string.looks_place_app_list
-    ShapePart.SEARCH_RESULTS -> "settings/search/results" to R.string.looks_place_search
-    ShapePart.CATEGORY_RAIL -> "settings/search/rail" to R.string.looks_place_search
-    ShapePart.RAIL_BUBBLES -> "settings/search/bubble" to R.string.looks_place_search
-    ShapePart.CATEGORY_FIELD -> "settings/categories/search_field" to R.string.looks_place_categories
-    ShapePart.CATEGORY_CHIPS -> "settings/categories/chips" to R.string.looks_place_categories
-    ShapePart.CATEGORY_CARDS -> "settings/categories/cards" to R.string.looks_place_categories
-    ShapePart.SEARCH_BAR -> "settings/search/field" to R.string.looks_place_search
-    ShapePart.KEYBOARD_STRIP -> "settings/search/keyboard" to R.string.looks_place_search
-    ShapePart.MENUS -> "settings/appearance/menus" to R.string.looks_place_own
-    ShapePart.WIDGET_ARROWS -> "settings/appearance/widget_paging" to R.string.looks_place_own
+/** The page a part is shaped on. */
+private fun ShapePart.home(homeId: Long): String? = when (this) {
+    ShapePart.DOCK -> "settings/pages/$homeId/home/layout/dock"
+    ShapePart.PANEL -> "settings/pages/$homeId/home/panel"
+    ShapePart.FOLDERS -> "settings/folder/global"
+    ShapePart.SEARCH_BUTTON -> "settings/app_overview/search_button"
+    ShapePart.ALPHABET_RAIL -> "settings/app_overview/az_index"
+    ShapePart.HEADER_LETTERS -> "settings/app_overview/section_letters"
+    ShapePart.SEARCH_RESULTS -> "settings/search/results"
+    ShapePart.CATEGORY_RAIL -> "settings/search/rail"
+    ShapePart.RAIL_BUBBLES -> "settings/search/bubble"
+    ShapePart.CATEGORY_FIELD -> "settings/categories/search_field"
+    ShapePart.CATEGORY_CHIPS -> "settings/categories/chips"
+    ShapePart.CATEGORY_CARDS -> "settings/categories/cards"
+    ShapePart.SEARCH_BAR -> "settings/search/field"
+    ShapePart.KEYBOARD_STRIP -> "settings/search/keyboard"
+    ShapePart.MENUS -> "settings/appearance/menus"
+    ShapePart.WIDGET_ARROWS -> "settings/appearance/widget_paging"
     else -> null
 }
 
@@ -223,7 +223,7 @@ fun SettingsLooksStackScreen(
     val appList = stringResource(R.string.looks_where_app_list)
     val categoriesPage = stringResource(R.string.looks_where_categories_page)
     fun shapePart(part: ShapePart, section: String, summary: String) {
-        val route = part.home(homeId)?.first ?: return
+        val route = part.home(homeId) ?: return
         list += LookEntry("part_${part.name}", "", summary, section, draftLooks[part], draftCorners[part], route)
     }
     // Home: the Dock and the Panel.
@@ -331,7 +331,8 @@ fun SettingsLooksStackScreen(
             ElementAppearanceSection(
                 all, { add(LookEdit.between(all, it)) },
                 corner = allCorner.value ?: commonCorner, onCornerChange = { allCorner.value = it },
-                cornerInfo = stringResource(R.string.looks_all_corner_intro)
+                cornerInfo = stringResource(R.string.looks_all_corner_intro),
+                forAllParts = true
             )
         })
         var number = 1

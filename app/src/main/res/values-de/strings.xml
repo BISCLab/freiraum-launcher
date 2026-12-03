@@ -1303,17 +1303,11 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="folder_like_all">Wie alle Ordner</string>
     <string name="standard_ai_title">KI-App</string>
     <string name="standard_ai_none">Keine</string>
-    <string name="looks_place_home">auf der Startseite</string>
-    <string name="looks_place_folders">bei Alle Ordner</string>
-    <string name="looks_place_app_list">in der App-Liste</string>
-    <string name="looks_place_search">in der Textsuche</string>
-    <string name="looks_place_categories">auf der Kategorien-Seite</string>
     <string name="appearance_colors_forms">Schnelleinrichtung</string>
     <string name="look_fill_color">Flächenfarbe</string>
     <string name="look_border_show">Rahmen zeigen</string>
     <string name="look_text_label">Schrift</string>
     <string name="look_opacity_value">Deckkraft: %1$d %%</string>
-    <string name="looks_place_own">auf seiner eigenen Seite</string>
     <string name="looks_section_widgets">Widgets</string>
     <string name="looks_where_text_search">Textsuche</string>
     <string name="looks_where_app_list">App-Liste</string>

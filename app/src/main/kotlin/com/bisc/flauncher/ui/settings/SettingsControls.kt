@@ -347,8 +347,12 @@ fun ElementAppearanceSection(
     showBorder: Boolean = true,
     corner: Int? = null,
     onCornerChange: (Int) -> Unit = {},
-    cornerInfo: String? = null
+    cornerInfo: String? = null,
+    /** For "All parts" itself: a color of its own or adapting to the background, nothing to follow. */
+    forAllParts: Boolean = false
 ) {
+    val adaptSummary = stringResource(R.string.color_follows_background)
+    val resetLabel = stringResource(if (forAllParts) R.string.settings_element_color_auto_hint else R.string.color_back_to_all)
     var colorEditorOpen by remember { mutableStateOf(false) }
 
     // Fläche: none or a color (tapping it opens the color editor), then how see-through it is.
@@ -408,11 +412,11 @@ fun ElementAppearanceSection(
             // Without its own, the color it really is drawn in: the one of "Everything" or the adapting one.
             ColorPickerRow(
                 title = stringResource(R.string.settings_element_border_color),
-                summary = if (appearance.borderColor == null) followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.border) else null,
+                summary = if (appearance.borderColor == null) (if (forAllParts) adaptSummary else followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.border)) else null,
                 color = appearance.borderColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).borderColor.toArgb(),
                 onColorChange = { onAppearanceChange(appearance.copy(borderColor = it)) },
                 onReset = if (appearance.borderColor != null) ({ onAppearanceChange(appearance.copy(borderColor = null)) }) else null,
-                resetLabel = stringResource(R.string.color_back_to_all)
+                resetLabel = resetLabel
             )
         }
     }
@@ -421,11 +425,11 @@ fun ElementAppearanceSection(
     SettingsPreferenceGroup(title = stringResource(R.string.look_text_label)) {
         ColorPickerRow(
             title = stringResource(R.string.settings_element_text_color_label),
-            summary = if (appearance.contentColor == null) followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.content) else null,
+            summary = if (appearance.contentColor == null) (if (forAllParts) adaptSummary else followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.content)) else null,
             color = appearance.contentColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).contentColor.toArgb(),
             onColorChange = { onAppearanceChange(appearance.copy(contentColor = it)) },
             onReset = if (appearance.contentColor != null) ({ onAppearanceChange(appearance.copy(contentColor = null)) }) else null,
-            resetLabel = stringResource(R.string.color_back_to_all)
+            resetLabel = resetLabel
         )
     }
 
