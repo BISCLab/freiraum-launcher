@@ -40,7 +40,7 @@ object LauncherSettingsTargets {
         LauncherSettingsTarget(R.string.settings_corners_all, "settings/appearance/corners",
             listOf("ecken", "rund", "eckig", "form", "corners", "round", "square", "shape")),
         LauncherSettingsTarget(R.string.packs_title, "settings/wallpaper_packs",
-            listOf("wallpaper", "hintergrundbilder", "bilder", "sperrbildschirm", "pack", "pictures", "lock screen")),
+            listOf("wallpaper", "hintergrundbilder", "bilder", "sperrbildschirm", "pack", "pictures", "lock screen", "theme", "themes", "jahreszeit", "season")),
         LauncherSettingsTarget(R.string.settings_pages_app_grid, "settings/app_grid",
             listOf("app-raster", "raster", "app-drawer", "spalten", "app grid", "grid", "app drawer", "columns")),
         LauncherSettingsTarget(R.string.settings_section_search_full, "settings/search",

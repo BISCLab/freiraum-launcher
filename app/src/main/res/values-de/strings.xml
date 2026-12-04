@@ -615,7 +615,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_backup_export_confirm">Exportieren</string>
     <string name="settings_widgets_corner_hint" formatted="false">Je höher, desto runder. Bei sehr runden Ecken kann am Rand etwas abgeschnitten werden.</string>
     <string name="designs_export_info">Ein Design ist nur das Aussehen: Farben, Rahmen, Ecken und Effekte. Keine Bilder und nichts Persönliches. Du kannst es also ruhig teilen.</string>
-    <string name="packs_title">Wallpaper</string>
+    <string name="packs_title">Wallpaper und Themes</string>
     <string name="packs_intro">Ein Wallpaper bringt für jede Seite ein Bild mit, auch für den Sperrbildschirm. Es passt zu jedem Design.</string>
     <string name="packs_find">Wallpaper finden</string>
     <string name="packs_find_summary">Zeigt dir die Wallpaper im Browser</string>
