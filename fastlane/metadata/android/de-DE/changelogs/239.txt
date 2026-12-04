@@ -1,0 +1,2 @@
+- Vorschau vom Startbildschirm stimmt jetzt: Dock und Panel liegen bündig am Rand, Rahmen in echter Stärke, Effekte sichtbar
+- Neuer Hinweis in der Schnelleinrichtung: wofür sie ist und wie man am besten anfängt

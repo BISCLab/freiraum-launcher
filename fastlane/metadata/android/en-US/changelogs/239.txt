@@ -1,0 +1,2 @@
+- The home screen preview now matches: Dock and Panel sit flush with the edge, borders in their real thickness, effects shown
+- New text in Quick setup: what it is for and how best to start
