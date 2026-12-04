@@ -218,7 +218,7 @@ internal fun ColumnScope.FolderEditor(
                 shape = SettingsTextFieldShape,
                 modifier = Modifier.fillMaxWidth()
             )
-            UsagesGroup(usages, navController)
+            UsagesGroup(usages, navController, GridItemType.FOLDER, folderId.toString(), homeViewModel)
             SettingsPreferenceGroup {
                 SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_folder_delete), onClick = { confirmingDelete = true }, trailing = null)
             }

@@ -114,9 +114,7 @@ private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navC
     // A wrong address is not written; the field says what is wrong.
     stack.saveTogether(key) { if (website != saved && urlValid) viewModel.updateWebsite(website) }
     var confirmingDelete by remember { mutableStateOf(false) }
-    var addingTo by remember { mutableStateOf(false) }
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.WEBSITE, saved.id.toString(), home)
-    if (addingTo) AddElementPanel(com.bisc.flauncher.data.model.GridItemType.WEBSITE, saved.id.toString(), home) { addingTo = false }
 
     StackTabs(listOf(
         stringResource(R.string.stack_el_link) to {
@@ -145,7 +143,7 @@ private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navC
                 uri = "https://example.com", browsable = true,
                 onChange = { item.value = item.value.copy(browserApp = it) }
             )
-            UsagesGroup(usages, navController, onAdd = { addingTo = true })
+            UsagesGroup(usages, navController, com.bisc.flauncher.data.model.GridItemType.WEBSITE, saved.id.toString(), home)
             SettingsPreferenceGroup {
                 SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_elements_delete_link), onClick = { confirmingDelete = true }, trailing = null)
             }

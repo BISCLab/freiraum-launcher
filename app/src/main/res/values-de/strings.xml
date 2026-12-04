@@ -1333,7 +1333,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="panorama_part">Panorama: Teil %1$d von %2$d</string>
     <string name="settings_search_folder_icons">Ordnersymbole</string>
     <string name="settings_search_folder_icons_summary">Gefundene Ordner zeigen ihr eigenes Symbol vor dem Namen</string>
-    <string name="stack_usage_add">Irgendwo hinzufügen</string>
+    <string name="stack_usage_add">Hinzufügen zu …</string>
     <string name="stack_add_box">Element-Box</string>
     <string name="stack_add_section_pages">Seiten</string>
     <string name="stack_add_section_folders">Ordner</string>
@@ -1366,4 +1366,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="open_with_all_places_this">Auch für diese Orte diese nehmen</string>
     <string name="panorama_mode_title">Startseiten</string>
     <string name="panorama_mode_single">Einzeln</string>
+    <string name="stack_usage_in_category">In Kategorie</string>
+    <string name="stack_usage_automatic">automatisch</string>
+    <string name="stack_add_panel_title">Hinzufügen zu</string>
+    <string name="stack_add_where_all">Einer Seite, einem Ordner oder einer Kategorie</string>
+    <string name="stack_add_where_page_folder">Einer Seite oder einem Ordner</string>
+    <string name="stack_add_where_page">Einer Seite</string>
 </resources>

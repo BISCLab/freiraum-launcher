@@ -285,7 +285,7 @@ private fun ColumnScope.AppEditor(
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
-            UsagesGroup(usages, navController)
+            UsagesGroup(usages, navController, com.bisc.flauncher.data.model.GridItemType.APP, app.componentName.flattenToString(), home)
         },
         stringResource(R.string.stack_el_app_symbol) to {
             SettingsPreferenceGroup {

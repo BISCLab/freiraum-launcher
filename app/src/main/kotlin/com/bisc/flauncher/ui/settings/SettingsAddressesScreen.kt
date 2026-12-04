@@ -114,9 +114,7 @@ private fun ColumnScope.PlaceEditor(saved: SavedMapTarget, stack: StackDraft, na
     // Stored as one place.
     stack.saveTogether(key) { if (target != saved) viewModel.updateMapTarget(target) }
     var confirmingDelete by remember { mutableStateOf(false) }
-    var addingTo by remember { mutableStateOf(false) }
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.MAP_TARGET, saved.id.toString(), home)
-    if (addingTo) AddElementPanel(com.bisc.flauncher.data.model.GridItemType.MAP_TARGET, saved.id.toString(), home) { addingTo = false }
 
     StackTabs(listOf(
         stringResource(R.string.stack_el_address) to {
@@ -142,7 +140,7 @@ private fun ColumnScope.PlaceEditor(saved: SavedMapTarget, stack: StackDraft, na
                 uri = "geo:0,0?q=test", browsable = false,
                 onChange = { item.value = item.value.copy(navigationApp = it) }
             )
-            UsagesGroup(usages, navController, onAdd = { addingTo = true })
+            UsagesGroup(usages, navController, com.bisc.flauncher.data.model.GridItemType.MAP_TARGET, saved.id.toString(), home)
             SettingsPreferenceGroup {
                 SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_elements_delete_address), onClick = { confirmingDelete = true }, trailing = null)
             }

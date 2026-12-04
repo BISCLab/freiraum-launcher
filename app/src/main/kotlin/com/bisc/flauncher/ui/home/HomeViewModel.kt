@@ -1375,8 +1375,14 @@ class HomeViewModel @Inject constructor(
 
     /** Puts a place, link or action button into a row (Dock, Panel, element box) like its own "+" does. */
     fun addElementToRow(pageRowId: Long, type: GridItemType, payload: String) {
+        if (type == GridItemType.APP) {
+            viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.addAppEntry(pageRowId, payload, orderIndex = takeRowSlot(pageRowId)) }
+            return
+        }
         val id = payload.toLongOrNull() ?: return
         when (type) {
+            GridItemType.FOLDER -> addExistingFolderToRow(pageRowId, id)
+            GridItemType.CATEGORY -> addCategoryEntryToRow(pageRowId, id)
             GridItemType.ACTION_BUTTON -> addActionButtonEntryToRow(pageRowId, id)
             GridItemType.MAP_TARGET -> addMapTargetEntryToRow(pageRowId, id)
             GridItemType.WEBSITE -> addWebsiteEntryToRow(pageRowId, id)

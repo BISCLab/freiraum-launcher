@@ -7,6 +7,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import com.bisc.flauncher.R
@@ -30,6 +31,7 @@ internal fun rememberUsages(type: GridItemType, payload: String, home: HomeViewM
     val folders by home.folders.collectAsState()
     val folderItems by home.folderItemsByFolder.collectAsState()
     val gridFolders by home.appGridFolderIds.collectAsState()
+    val categories by home.resolvedCategories.collectAsState()
     val dock = stringResource(R.string.settings_home_dock_label)
     val panel = stringResource(R.string.settings_home_panel_label)
     val rowWord = stringResource(R.string.stack_usage_row)
@@ -57,13 +59,37 @@ internal fun rememberUsages(type: GridItemType, payload: String, home: HomeViewM
             folders.find { it.id == folderId }?.let { out += Usage("$inFolder ${it.name}", "settings/folder/$folderId") }
         }
     }
+    val inCategory = stringResource(R.string.stack_usage_in_category)
+    val automatic = stringResource(R.string.stack_usage_automatic)
+    categories.forEach { r ->
+        if (r.members.any { it.type == type && it.payload == payload }) {
+            val auto = if (r.category.smartRule != null) " ($automatic)" else ""
+            out += Usage("$inCategory ${r.category.name}$auto", "settings/elements/categories/${r.category.id}")
+        }
+    }
     return extra + out.distinct()
 }
 
-/** The places as a list, each a way there; with none, a line that says so. With [onAdd], a row
- *  at the end puts it somewhere new. */
+/** What can be added where: rows take every element, folders and categories only what they show. */
+internal fun addPlaces(type: GridItemType): Triple<Boolean, Boolean, Boolean> = when (type) {
+    GridItemType.APP, GridItemType.ACTION_BUTTON, GridItemType.MAP_TARGET, GridItemType.WEBSITE -> Triple(true, true, true)
+    GridItemType.FOLDER, GridItemType.CATEGORY -> Triple(true, true, false)
+    else -> Triple(false, false, false)
+}
+
+/** The places as a list, each a way there; with none, a line that says so. With [home], a row at
+ *  the end adds the element ([type], [payload]) to one more place. */
 @Composable
-internal fun UsagesGroup(usages: List<Usage>, navController: NavController, onAdd: (() -> Unit)? = null) {
+internal fun UsagesGroup(
+    usages: List<Usage>,
+    navController: NavController,
+    type: GridItemType? = null,
+    payload: String? = null,
+    home: HomeViewModel? = null
+) {
+    var adding by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val (rows, inFolders, inCategories) = type?.let(::addPlaces) ?: Triple(false, false, false)
+    val canAdd = home != null && payload != null && rows
     SettingsPreferenceGroup(title = stringResource(R.string.stack_usage_title)) {
         if (usages.isEmpty()) {
             SettingsPreference(icon = null, title = stringResource(R.string.stack_usage_none), onClick = null, trailing = null)
@@ -76,18 +102,29 @@ internal fun UsagesGroup(usages: List<Usage>, navController: NavController, onAd
                 trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
             )
         }
-        if (onAdd != null) {
-            SettingsPreference(icon = Icons.Filled.Add, title = stringResource(R.string.stack_usage_add), onClick = onAdd, trailing = null)
+        if (canAdd) {
+            SettingsPreference(
+                icon = Icons.Filled.Add,
+                title = stringResource(R.string.stack_usage_add),
+                summary = stringResource(when {
+                    inCategories -> R.string.stack_add_where_all
+                    inFolders -> R.string.stack_add_where_page_folder
+                    else -> R.string.stack_add_where_page
+                }),
+                onClick = { adding = true },
+                trailing = null
+            )
         }
     }
+    if (adding && home != null && type != null && payload != null) AddElementPanel(type, payload, home) { adding = false }
 }
 
 /** One place an element can go: a row (Dock, Panel, element box), a folder or a category. */
 private class AddTarget(val label: String, val section: String, val inside: Boolean, val add: () -> Unit)
 
 /**
- * Where a place, link or action button can be put: the Dock, the Panel, every element box of a
- * page, every folder and every category that is not filled by a rule. Where it is already, it shows
+ * Where an element can be put: the Dock, the Panel, every element box of a page, and where they
+ * show it, every folder and every category that is not filled by a rule. Where it is already, it shows
  * ticked and stays as it is.
  */
 @Composable
@@ -105,6 +142,16 @@ internal fun AddElementPanel(type: GridItemType, payload: String, home: HomeView
     val sPages = stringResource(R.string.stack_add_section_pages)
     val sFolders = stringResource(R.string.stack_add_section_folders)
     val sCategories = stringResource(R.string.stack_add_section_categories)
+    val (_, inFolders, inCategories) = addPlaces(type)
+    // A folder never goes into itself or into one of its own subfolders.
+    val blocked = if (type == GridItemType.FOLDER) buildSet {
+        val start = payload.toLongOrNull()
+        val todo = ArrayDeque(listOfNotNull(start))
+        while (todo.isNotEmpty()) {
+            val id = todo.removeFirst()
+            if (add(id)) folderItems[id].orEmpty().filter { it.type == GridItemType.FOLDER }.mapNotNullTo(todo) { it.payload.toLongOrNull() }
+        }
+    } else emptySet()
     val targets = buildList {
         pages.forEach { page ->
             val rows = rowsByPage[page.id].orEmpty().filter { it.enabled }.sortedBy { it.orderIndex }
@@ -121,17 +168,17 @@ internal fun AddElementPanel(type: GridItemType, payload: String, home: HomeView
                 add(AddTarget(label, sPages, inside) { home.addElementToRow(row.id, type, payload) })
             }
         }
-        folders.sortedBy { it.name.lowercase() }.forEach { folder ->
+        if (inFolders) folders.filter { it.id !in blocked }.sortedBy { it.name.lowercase() }.forEach { folder ->
             val inside = folderItems[folder.id].orEmpty().any { it.type == type && it.payload == payload }
             add(AddTarget(folder.name, sFolders, inside) { home.addElementToFolder(folder.id, type, payload) })
         }
-        categories.filter { it.category.smartRule == null }.forEach { r ->
+        if (inCategories) categories.filter { it.category.smartRule == null }.forEach { r ->
             val inside = r.members.any { it.type == type && it.payload == payload }
             add(AddTarget(r.category.name, sCategories, inside) { home.setCategoryMember(r.category.id, type, payload, true) })
         }
     }
     ChoicePanel(
-        title = stringResource(R.string.stack_usage_add),
+        title = stringResource(R.string.stack_add_panel_title),
         options = targets.map { t ->
             ChoiceOption(
                 label = t.label,

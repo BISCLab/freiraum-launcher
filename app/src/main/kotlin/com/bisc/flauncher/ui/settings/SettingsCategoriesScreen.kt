@@ -687,7 +687,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
                     ownGroup = false
                 )
             }
-            UsagesGroup(usages, navController)
+            UsagesGroup(usages, navController, GridItemType.CATEGORY, categoryId.toString(), homeViewModel)
             SettingsPreferenceGroup {
                 SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_category_delete), onClick = { confirmingDelete = true }, trailing = null)
             }

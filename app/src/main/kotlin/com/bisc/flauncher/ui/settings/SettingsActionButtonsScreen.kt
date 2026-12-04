@@ -150,9 +150,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
     var showPagePicker by remember { mutableStateOf(false) }
     var showSettingPicker by remember { mutableStateOf(false) }
     var confirmingDelete by remember { mutableStateOf(false) }
-    var addingTo by remember { mutableStateOf(false) }
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.ACTION_BUTTON, saved.id.toString(), home)
-    if (addingTo) AddElementPanel(com.bisc.flauncher.data.model.GridItemType.ACTION_BUTTON, saved.id.toString(), home) { addingTo = false }
     fun set(change: (ActionButton) -> ActionButton) { item.value = change(item.value) }
 
     StackTabs(listOf(
@@ -191,7 +189,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
                 }
                 RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_launcher_settings), ActionButtonActionType.LAUNCHER_SETTINGS, button.actionType, { t -> set { it.copy(actionType = t, actionPageId = null) } })
             }
-            UsagesGroup(usages, navController, onAdd = { addingTo = true })
+            UsagesGroup(usages, navController, com.bisc.flauncher.data.model.GridItemType.ACTION_BUTTON, saved.id.toString(), home)
             SettingsPreferenceGroup {
                 SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_elements_delete_actionbutton), onClick = { confirmingDelete = true }, trailing = null)
             }
