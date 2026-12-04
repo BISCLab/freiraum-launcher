@@ -40,6 +40,7 @@ fun SettingsAddressesScreen(navController: NavController, onBack: () -> Unit, st
     val home: HomeViewModel = hiltViewModel()
     val stack: StackDraft = viewModel()
     val targets by viewModel.savedMapTargets.collectAsState()
+    val mapsApp = stack.field("maps_default", viewModel.searchMapsApp.collectAsState().value) { viewModel.setSearchMapsApp(it) }
     var adding by remember { mutableStateOf(false) }
     val sorted = targets.sortedBy { it.label.lowercase() }
     // What is drawn: the draft where there is one.
@@ -52,9 +53,17 @@ fun SettingsAddressesScreen(navController: NavController, onBack: () -> Unit, st
         add(StackElement(
             id = "all", number = 0,
             title = stringResource(R.string.settings_elements_addresses_title),
-            summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, targets.size, targets.size)
+            summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, targets.size, targets.size),
+            draftKeys = listOf("maps_default")
         ) {
             PartIntro(stringResource(R.string.stack_places_intro))
+            ElementAppGroup(
+                title = stringResource(R.string.places_app_for_all),
+                pickTitle = stringResource(R.string.settings_search_maps_pick),
+                own = mapsApp.value, shared = null, likeAll = null,
+                uri = "geo:0,0?q=test", browsable = false,
+                onChange = { mapsApp.value = it }
+            )
         })
         sorted.forEachIndexed { i, t ->
             val s = shown(t)
@@ -65,7 +74,7 @@ fun SettingsAddressesScreen(navController: NavController, onBack: () -> Unit, st
                 draftKeys = listOf(placeKey(t.id) + ":item", placeKey(t.id) + ":face"),
                 anchor = androidx.compose.ui.geometry.Offset(1f, 0f),
                 leading = { ElementTile(s.face(), s.label, 32.dp, androidx.compose.material3.MaterialTheme.colorScheme.onSurface, Icons.Filled.Place) }
-            ) { PlaceEditor(t, stack, navController, home, viewModel) })
+            ) { PlaceEditor(t, stack, navController, home, viewModel, mapsApp.value) })
         }
     }
 
@@ -97,17 +106,17 @@ fun SettingsAddressDetailScreen(targetId: Long, navController: NavController, on
 
 /** A place's options: name, address and the app it opens in, where it is used; and its symbol. */
 @Composable
-private fun ColumnScope.PlaceEditor(saved: SavedMapTarget, stack: StackDraft, navController: NavController, home: HomeViewModel, viewModel: SettingsViewModel) {
+private fun ColumnScope.PlaceEditor(saved: SavedMapTarget, stack: StackDraft, navController: NavController, home: HomeViewModel, viewModel: SettingsViewModel, sharedApp: String?) {
     val key = placeKey(saved.id)
     val item = stack.field("$key:item", saved.copy(tileFace = null)) {}
     val face = stack.field("$key:face", saved.tileFace) {}
     val target = item.value.copy(tileFace = face.value)
     // Stored as one place.
     stack.saveTogether(key) { if (target != saved) viewModel.updateMapTarget(target) }
-    val browsableApps by viewModel.labeledApps.collectAsState()
-    var showAppPicker by remember { mutableStateOf(false) }
     var confirmingDelete by remember { mutableStateOf(false) }
+    var addingTo by remember { mutableStateOf(false) }
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.MAP_TARGET, saved.id.toString(), home)
+    if (addingTo) AddElementPanel(com.bisc.flauncher.data.model.GridItemType.MAP_TARGET, saved.id.toString(), home) { addingTo = false }
 
     StackTabs(listOf(
         stringResource(R.string.stack_el_address) to {
@@ -126,18 +135,14 @@ private fun ColumnScope.PlaceEditor(saved: SavedMapTarget, stack: StackDraft, na
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_elements_navigation_app_label)) {
-                val appLabel = target.navigationApp?.let { pkg -> browsableApps.find { it.componentName.packageName == pkg }?.label }
-                SettingsPreference(
-                    icon = null,
-                    title = appLabel ?: stringResource(R.string.settings_elements_app_default),
-                    onClick = { showAppPicker = true },
-                    trailing = if (target.navigationApp != null) {
-                        { TextButton(onClick = { item.value = item.value.copy(navigationApp = null) }) { Text(stringResource(R.string.settings_elements_use_default)) } }
-                    } else null
-                )
-            }
-            UsagesGroup(usages, navController)
+            ElementAppGroup(
+                title = stringResource(R.string.settings_elements_navigation_app_label),
+                pickTitle = stringResource(R.string.settings_search_maps_pick),
+                own = target.navigationApp, shared = sharedApp, likeAll = stringResource(R.string.places_like_all),
+                uri = "geo:0,0?q=test", browsable = false,
+                onChange = { item.value = item.value.copy(navigationApp = it) }
+            )
+            UsagesGroup(usages, navController, onAdd = { addingTo = true })
             SettingsPreferenceGroup {
                 SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_elements_delete_address), onClick = { confirmingDelete = true }, trailing = null)
             }
@@ -158,14 +163,6 @@ private fun ColumnScope.PlaceEditor(saved: SavedMapTarget, stack: StackDraft, na
         }
     ))
 
-    if (showAppPicker) {
-        ShortcutSourceAppSheet(
-            apps = browsableApps,
-            loadIcon = viewModel::loadIcon,
-            onAppSelected = { app -> item.value = item.value.copy(navigationApp = app.componentName.packageName); showAppPicker = false },
-            onDismiss = { showAppPicker = false }
-        )
-    }
     if (confirmingDelete) {
         ConfirmRemoveDialog(
             label = target.label,

@@ -2,6 +2,7 @@ package com.bisc.flauncher.ui.settings
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -59,9 +60,10 @@ internal fun rememberUsages(type: GridItemType, payload: String, home: HomeViewM
     return extra + out.distinct()
 }
 
-/** The places as a list, each a way there; with none, a line that says so. */
+/** The places as a list, each a way there; with none, a line that says so. With [onAdd], a row
+ *  at the end puts it somewhere new. */
 @Composable
-internal fun UsagesGroup(usages: List<Usage>, navController: NavController) {
+internal fun UsagesGroup(usages: List<Usage>, navController: NavController, onAdd: (() -> Unit)? = null) {
     SettingsPreferenceGroup(title = stringResource(R.string.stack_usage_title)) {
         if (usages.isEmpty()) {
             SettingsPreference(icon = null, title = stringResource(R.string.stack_usage_none), onClick = null, trailing = null)
@@ -74,5 +76,71 @@ internal fun UsagesGroup(usages: List<Usage>, navController: NavController) {
                 trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
             )
         }
+        if (onAdd != null) {
+            SettingsPreference(icon = Icons.Filled.Add, title = stringResource(R.string.stack_usage_add), onClick = onAdd, trailing = null)
+        }
     }
 }
+
+/** One place an element can go: a row (Dock, Panel, element box), a folder or a category. */
+private class AddTarget(val label: String, val section: String, val inside: Boolean, val add: () -> Unit)
+
+/**
+ * Where a place, link or action button can be put: the Dock, the Panel, every element box of a
+ * page, every folder and every category that is not filled by a rule. Where it is already, it shows
+ * ticked and stays as it is.
+ */
+@Composable
+internal fun AddElementPanel(type: GridItemType, payload: String, home: HomeViewModel, onDismiss: () -> Unit) {
+    val rowsByPage by home.rowsByPage.collectAsState()
+    val entriesByRow by home.rowEntriesByRow.collectAsState()
+    val pages by home.pages.collectAsState()
+    val allPages by home.allPages.collectAsState()
+    val folders by home.folders.collectAsState()
+    val folderItems by home.folderItemsByFolder.collectAsState()
+    val categories by home.resolvedCategories.collectAsState()
+    val dock = stringResource(R.string.settings_home_dock_label)
+    val panel = stringResource(R.string.settings_home_panel_label)
+    val boxWord = stringResource(R.string.stack_add_box)
+    val sPages = stringResource(R.string.stack_add_section_pages)
+    val sFolders = stringResource(R.string.stack_add_section_folders)
+    val sCategories = stringResource(R.string.stack_add_section_categories)
+    val targets = buildList {
+        pages.forEach { page ->
+            val rows = rowsByPage[page.id].orEmpty().filter { it.enabled }.sortedBy { it.orderIndex }
+            val boxes = rows.filter { it.type == PageRowType.ELEMENT_BOX }
+            val name = com.bisc.flauncher.ui.pageLabel(page, allPages)
+            rows.forEach { row ->
+                val label = when (row.type) {
+                    PageRowType.SEARCH_BAR -> dock
+                    PageRowType.PANEL -> panel
+                    PageRowType.ELEMENT_BOX -> "$name · $boxWord ${boxes.indexOf(row) + 1}"
+                    else -> return@forEach
+                }
+                val inside = entriesByRow[row.id].orEmpty().any { it.type == type && it.payload == payload }
+                add(AddTarget(label, sPages, inside) { home.addElementToRow(row.id, type, payload) })
+            }
+        }
+        folders.sortedBy { it.name.lowercase() }.forEach { folder ->
+            val inside = folderItems[folder.id].orEmpty().any { it.type == type && it.payload == payload }
+            add(AddTarget(folder.name, sFolders, inside) { home.addElementToFolder(folder.id, type, payload) })
+        }
+        categories.filter { it.category.smartRule == null }.forEach { r ->
+            val inside = r.members.any { it.type == type && it.payload == payload }
+            add(AddTarget(r.category.name, sCategories, inside) { home.setCategoryMember(r.category.id, type, payload, true) })
+        }
+    }
+    ChoicePanel(
+        title = stringResource(R.string.stack_usage_add),
+        options = targets.map { t ->
+            ChoiceOption(
+                label = t.label,
+                selected = t.inside,
+                summary = t.section,
+                onClick = { if (!t.inside) t.add(); onDismiss() }
+            )
+        },
+        onDismiss = onDismiss
+    )
+}
+

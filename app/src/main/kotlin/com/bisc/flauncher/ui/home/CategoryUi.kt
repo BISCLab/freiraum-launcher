@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.Shortcut
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -175,6 +176,7 @@ fun CategoryMark(
                 GridItemType.WEBSITE -> TileContent.Element(Icons.Filled.Language)
                 GridItemType.MAP_TARGET -> TileContent.Element(Icons.Filled.Place)
                 GridItemType.CONTACT -> TileContent.Element(Icons.Filled.Person)
+                GridItemType.ACTION_BUTTON -> TileContent.Element(Icons.Filled.TouchApp)
                 else -> TileContent.Element(Icons.AutoMirrored.Filled.Shortcut)
             }
         }

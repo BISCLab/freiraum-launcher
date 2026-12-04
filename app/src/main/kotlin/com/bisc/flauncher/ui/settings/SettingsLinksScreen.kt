@@ -40,6 +40,7 @@ fun SettingsLinksScreen(navController: NavController, onBack: () -> Unit, startE
     val home: HomeViewModel = hiltViewModel()
     val stack: StackDraft = viewModel()
     val websites by viewModel.pinnedWebsites.collectAsState()
+    val browser = stack.field("browser_default", viewModel.searchBrowserApp.collectAsState().value) { viewModel.setSearchBrowserApp(it) }
     var adding by remember { mutableStateOf(false) }
     val sorted = websites.sortedBy { it.label.lowercase() }
     fun shown(w: PinnedWebsite): PinnedWebsite {
@@ -51,9 +52,17 @@ fun SettingsLinksScreen(navController: NavController, onBack: () -> Unit, startE
         add(StackElement(
             id = "all", number = 0,
             title = stringResource(R.string.settings_elements_links_title),
-            summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, websites.size, websites.size)
+            summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, websites.size, websites.size),
+            draftKeys = listOf("browser_default")
         ) {
             PartIntro(stringResource(R.string.stack_links_intro))
+            ElementAppGroup(
+                title = stringResource(R.string.links_app_for_all),
+                pickTitle = stringResource(R.string.settings_search_browser_pick),
+                own = browser.value, shared = null, likeAll = null,
+                uri = "https://example.com", browsable = true,
+                onChange = { browser.value = it }
+            )
         })
         sorted.forEachIndexed { i, w ->
             val s = shown(w)
@@ -64,7 +73,7 @@ fun SettingsLinksScreen(navController: NavController, onBack: () -> Unit, startE
                 draftKeys = listOf(linkKey(w.id) + ":item", linkKey(w.id) + ":face"),
                 anchor = androidx.compose.ui.geometry.Offset(1f, 0f),
                 leading = { ElementTile(s.face(), s.label, 32.dp, androidx.compose.material3.MaterialTheme.colorScheme.onSurface, Icons.Filled.Language) }
-            ) { LinkEditor(w, stack, navController, home, viewModel) })
+            ) { LinkEditor(w, stack, navController, home, viewModel, browser.value) })
         }
     }
 
@@ -96,7 +105,7 @@ fun SettingsLinkDetailScreen(websiteId: Long, navController: NavController, onBa
 
 /** A link's options: name, address and the browser it opens in, where it is used; and its symbol. */
 @Composable
-private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navController: NavController, home: HomeViewModel, viewModel: SettingsViewModel) {
+private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navController: NavController, home: HomeViewModel, viewModel: SettingsViewModel, sharedApp: String?) {
     val key = linkKey(saved.id)
     val item = stack.field("$key:item", saved.copy(tileFace = null)) {}
     val face = stack.field("$key:face", saved.tileFace) {}
@@ -104,10 +113,10 @@ private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navC
     val urlValid = com.bisc.flauncher.util.linkAddress(website.url) != null
     // A wrong address is not written; the field says what is wrong.
     stack.saveTogether(key) { if (website != saved && urlValid) viewModel.updateWebsite(website) }
-    val browsableApps by viewModel.labeledApps.collectAsState()
-    var showAppPicker by remember { mutableStateOf(false) }
     var confirmingDelete by remember { mutableStateOf(false) }
+    var addingTo by remember { mutableStateOf(false) }
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.WEBSITE, saved.id.toString(), home)
+    if (addingTo) AddElementPanel(com.bisc.flauncher.data.model.GridItemType.WEBSITE, saved.id.toString(), home) { addingTo = false }
 
     StackTabs(listOf(
         stringResource(R.string.stack_el_link) to {
@@ -129,18 +138,14 @@ private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navC
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_elements_browser_app_label)) {
-                val appLabel = website.browserApp?.let { pkg -> browsableApps.find { it.componentName.packageName == pkg }?.label }
-                SettingsPreference(
-                    icon = null,
-                    title = appLabel ?: stringResource(R.string.settings_elements_app_default),
-                    onClick = { showAppPicker = true },
-                    trailing = if (website.browserApp != null) {
-                        { TextButton(onClick = { item.value = item.value.copy(browserApp = null) }) { Text(stringResource(R.string.settings_elements_use_default)) } }
-                    } else null
-                )
-            }
-            UsagesGroup(usages, navController)
+            ElementAppGroup(
+                title = stringResource(R.string.settings_elements_browser_app_label),
+                pickTitle = stringResource(R.string.settings_search_browser_pick),
+                own = website.browserApp, shared = sharedApp, likeAll = stringResource(R.string.links_like_all),
+                uri = "https://example.com", browsable = true,
+                onChange = { item.value = item.value.copy(browserApp = it) }
+            )
+            UsagesGroup(usages, navController, onAdd = { addingTo = true })
             SettingsPreferenceGroup {
                 SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_elements_delete_link), onClick = { confirmingDelete = true }, trailing = null)
             }
@@ -161,14 +166,6 @@ private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navC
         }
     ))
 
-    if (showAppPicker) {
-        ShortcutSourceAppSheet(
-            apps = browsableApps,
-            loadIcon = viewModel::loadIcon,
-            onAppSelected = { app -> item.value = item.value.copy(browserApp = app.componentName.packageName); showAppPicker = false },
-            onDismiss = { showAppPicker = false }
-        )
-    }
     if (confirmingDelete) {
         ConfirmRemoveDialog(
             label = website.label,

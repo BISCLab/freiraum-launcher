@@ -340,6 +340,10 @@ fun HomeScreen(
             com.bisc.flauncher.data.model.ActionButtonActionType.LAUNCHER_SETTINGS -> onNavigateToSettings("settings")
         }
     }
+    val currentActionButtonClick by androidx.compose.runtime.rememberUpdatedState(onActionButtonClick)
+    LaunchedEffect(Unit) {
+        viewModel.actionButtonRequests.collect { viewModel.closeCategories(); currentActionButtonClick(it) }
+    }
     // The one place "go back to home" is defined: closes every overlay and also scrolls the pager
     // back to home, so the system home gesture and back-swipes never leave you on another page.
     val returnHome: () -> Unit = {

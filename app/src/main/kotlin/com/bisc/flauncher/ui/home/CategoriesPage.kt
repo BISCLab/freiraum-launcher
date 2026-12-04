@@ -93,13 +93,15 @@ internal fun rememberMemberLabeler(viewModel: HomeViewModel): (CategoryMember) -
     val websites by viewModel.pinnedWebsites.collectAsState()
     val places by viewModel.savedMapTargets.collectAsState()
     val contacts by viewModel.pinnedContacts.collectAsState()
-    return remember(websites, places, contacts) {
+    val buttons by viewModel.actionButtons.collectAsState()
+    return remember(websites, places, contacts, buttons) {
         { member ->
             when (member.type) {
                 GridItemType.APP -> android.content.ComponentName.unflattenFromString(member.payload)?.let(viewModel::resolveLabel).orEmpty()
                 GridItemType.WEBSITE -> websites.find { it.id == member.payload.toLongOrNull() }?.label.orEmpty()
                 GridItemType.MAP_TARGET -> places.find { it.id == member.payload.toLongOrNull() }?.label.orEmpty()
                 GridItemType.CONTACT -> contacts.find { it.contactId == member.payload.toLongOrNull() }?.displayName.orEmpty()
+                GridItemType.ACTION_BUTTON -> buttons.find { it.id == member.payload.toLongOrNull() }?.label.orEmpty()
                 GridItemType.SHORTCUT -> member.payload.split("|").getOrNull(2).orEmpty()
                 else -> ""
             }
@@ -124,9 +126,11 @@ internal fun CategoryMemberGrid(
     val websites by viewModel.pinnedWebsites.collectAsState()
     val places by viewModel.savedMapTargets.collectAsState()
     val contacts by viewModel.pinnedContacts.collectAsState()
-    val shown = remember(members, websites, places, contacts) {
+    val buttons by viewModel.actionButtons.collectAsState()
+    val shown = remember(members, websites, places, contacts, buttons) {
         members.filter { m ->
             when (m.type) {
+                GridItemType.ACTION_BUTTON -> buttons.any { it.id == m.payload.toLongOrNull() }
                 GridItemType.WEBSITE -> websites.any { it.id == m.payload.toLongOrNull() }
                 GridItemType.MAP_TARGET -> places.any { it.id == m.payload.toLongOrNull() }
                 GridItemType.CONTACT -> contacts.any { it.contactId == m.payload.toLongOrNull() }
@@ -161,6 +165,8 @@ internal fun CategoryMemberGrid(
                     )
                 }
             },
+            actionButtons = buttons,
+            onActionButtonClick = viewModel::requestActionButton,
             showLabels = showLabels,
             labelColor = labelColor,
             iconSizeScale = iconSizeScale,

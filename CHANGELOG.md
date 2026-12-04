@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Action buttons, places and links: "Add somewhere" under "Where it is" puts them into the Dock, the Panel, any element box, a folder or a category; where it already is shows ticked
+- Action buttons work in categories too: shown with their symbol and run when tapped
+- Places and links: the first card sets the map app or browser for all of them (the same setting as in Standard apps); each one says "Like all places" or "Like all links" until it gets its own, and only apps that can open them are offered
+- Action buttons: the list starts with a heading instead of an empty first card
 - Fixed: tapping a widget in the Panel to edit it showed a black page; now it opens, so it can be edited and removed again
 
 ## 0.41.0

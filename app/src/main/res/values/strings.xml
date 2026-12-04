@@ -143,7 +143,6 @@
     <string name="settings_elements_address_hint">Address</string>
     <string name="settings_elements_navigation_app_label">Navigation app</string>
     <string name="settings_elements_app_default">System default</string>
-    <string name="settings_elements_use_default">Use default</string>
     <string name="settings_elements_delete_address">Delete place</string>
     <string name="settings_elements_links_title">Links</string>
     <string name="settings_elements_add_link">Add link</string>
@@ -1336,4 +1335,13 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="panorama_part">Panorama: part %1$d of %2$d</string>
     <string name="settings_search_folder_icons">Folder symbols</string>
     <string name="settings_search_folder_icons_summary">Found folders show their own symbol in front of the name</string>
+    <string name="stack_usage_add">Add somewhere</string>
+    <string name="stack_add_box">Element box</string>
+    <string name="stack_add_section_pages">Pages</string>
+    <string name="stack_add_section_folders">Folder</string>
+    <string name="stack_add_section_categories">Category</string>
+    <string name="places_app_for_all">Map app for all places</string>
+    <string name="places_like_all">Like all places</string>
+    <string name="links_app_for_all">Browser for all links</string>
+    <string name="links_like_all">Like all links</string>
 </resources>

@@ -1363,6 +1363,30 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.addActionButtonEntry(pageRowId, actionButtonId, orderIndex = takeRowSlot(pageRowId)) }
     }
 
+    /** Puts a place, link or action button into a row (Dock, Panel, element box) like its own "+" does. */
+    fun addElementToRow(pageRowId: Long, type: GridItemType, payload: String) {
+        val id = payload.toLongOrNull() ?: return
+        when (type) {
+            GridItemType.ACTION_BUTTON -> addActionButtonEntryToRow(pageRowId, id)
+            GridItemType.MAP_TARGET -> addMapTargetEntryToRow(pageRowId, id)
+            GridItemType.WEBSITE -> addWebsiteEntryToRow(pageRowId, id)
+            else -> Unit
+        }
+    }
+
+    fun addElementToFolder(folderId: Long, type: GridItemType, payload: String) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addItemToFolder(folderId, type, payload) }
+    }
+
+    private val _actionButtonRequests = kotlinx.coroutines.flow.MutableSharedFlow<com.bisc.flauncher.data.model.ActionButton>(extraBufferCapacity = 1)
+
+    /** Action buttons tapped where the home screen's own handler isn't at hand (categories). */
+    val actionButtonRequests: kotlinx.coroutines.flow.SharedFlow<com.bisc.flauncher.data.model.ActionButton> = _actionButtonRequests
+
+    fun requestActionButton(button: com.bisc.flauncher.data.model.ActionButton) {
+        _actionButtonRequests.tryEmit(button)
+    }
+
     fun setRowPillMode(row: PageRow, pillMode: Boolean) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setRowPillMode(row, pillMode) }
     }

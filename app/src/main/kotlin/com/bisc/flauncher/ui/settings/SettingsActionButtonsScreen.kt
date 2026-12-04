@@ -65,7 +65,9 @@ fun SettingsActionButtonsScreen(navController: NavController, onBack: () -> Unit
         add(StackElement(
             id = "all", number = 0,
             title = stringResource(R.string.settings_elements_actionbuttons_title),
-            summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, buttons.size, buttons.size)
+            summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, buttons.size, buttons.size),
+            // Nothing to set for all of them: a heading over the list instead of a card.
+            inList = false
         ) {
             PartIntro(stringResource(R.string.stack_buttons_intro))
         })
@@ -90,7 +92,8 @@ fun SettingsActionButtonsScreen(navController: NavController, onBack: () -> Unit
         home = home,
         elements = elements,
         items = sorted.map { b -> val s = shown(b); CollectionItem(buttonKey(b.id), s.label) { size, ink -> ElementTile(s.face(), s.label, size, ink, actionButtonActionIcon(s.actionType)) } },
-        listAdd = StackListAdd(stringResource(R.string.settings_elements_add_actionbutton)) { adding = true }
+        listAdd = StackListAdd(stringResource(R.string.settings_elements_add_actionbutton)) { adding = true },
+        listHeader = { CollectionHeading(stringResource(R.string.settings_elements_actionbuttons_title), stringResource(R.string.stack_buttons_intro)) }
     )
 
     if (adding) {
@@ -147,7 +150,9 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
     var showPagePicker by remember { mutableStateOf(false) }
     var showSettingPicker by remember { mutableStateOf(false) }
     var confirmingDelete by remember { mutableStateOf(false) }
+    var addingTo by remember { mutableStateOf(false) }
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.ACTION_BUTTON, saved.id.toString(), home)
+    if (addingTo) AddElementPanel(com.bisc.flauncher.data.model.GridItemType.ACTION_BUTTON, saved.id.toString(), home) { addingTo = false }
     fun set(change: (ActionButton) -> ActionButton) { item.value = change(item.value) }
 
     StackTabs(listOf(
@@ -186,7 +191,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
                 }
                 RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_launcher_settings), ActionButtonActionType.LAUNCHER_SETTINGS, button.actionType, { t -> set { it.copy(actionType = t, actionPageId = null) } })
             }
-            UsagesGroup(usages, navController)
+            UsagesGroup(usages, navController, onAdd = { addingTo = true })
             SettingsPreferenceGroup {
                 SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_elements_delete_actionbutton), onClick = { confirmingDelete = true }, trailing = null)
             }
