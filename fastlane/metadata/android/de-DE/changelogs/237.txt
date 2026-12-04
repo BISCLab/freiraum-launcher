@@ -1,0 +1,7 @@
+- Panorama: ein breites Bild läuft über alle Seiten mit
+- Farben & Formen: "Alle Teile" ändert alles auf einmal, darunter jedes Teil einzeln
+- Gleicher Aufbau überall: Fläche, Rahmen, Schrift, Ecken
+- Regler mit Namen, Beschriftung und Zahlenfeld
+- Aktionsknöpfe auch in Element-Boxen und Ordnern
+- Ordner zeigen in der Textsuche ihr eigenes Symbol
+- Fehler behoben: Rahmenstärke von Dock und Panel, Notizen über der Tastatur, Widgets im Panel bearbeiten

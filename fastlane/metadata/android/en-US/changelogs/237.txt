@@ -1,0 +1,7 @@
+- Panorama: a wide picture runs across all pages
+- Colors & forms: "All parts" changes everything at once, below it every part one by one
+- Same layout everywhere: Fill, Border, Text, Corners
+- Sliders with a name, end labels and a number field
+- Action buttons also in element boxes and folders
+- Folders show their own symbol in the text search
+- Fixed: Dock and Panel border thickness, notes above the keyboard, editing Panel widgets
