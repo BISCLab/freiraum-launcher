@@ -76,6 +76,7 @@ fun SettingsSearchFullScreen(
     val capCorner = draft.field("cap_corner", viewModel.searchKeyboardCapCornerRadiusPercent.collectAsState().value, viewModel::setSearchKeyboardCapCornerRadiusPercent)
     val capArrow = draft.field("cap_arrow", viewModel.searchKeyboardCapArrow.collectAsState().value, viewModel::setSearchKeyboardCapArrow)
     val edgeToEdge = draft.field("edge", viewModel.searchResultsEdgeToEdge.collectAsState().value, viewModel::setSearchResultsEdgeToEdge)
+    val folderIcons = draft.field("folder_icons", viewModel.folderIconsInSearch.collectAsState().value) { viewModel.setFolderIconsInSearch(it) }
     val symbols = draft.field("symbols", viewModel.categorySymbolsSearch.collectAsState().value) { viewModel.setCategorySymbols("search", it) }
     val counts = draft.field("counts", viewModel.categoryCountsSearch.collectAsState().value) { viewModel.setCategoryCounts("search", it) }
 
@@ -196,7 +197,7 @@ fun SettingsSearchFullScreen(
             id = "results", number = 3,
             title = stringResource(R.string.settings_search_results_label),
             summary = lookSummary(resultsLook.value),
-            draftKeys = listOf("edge", "symbols", "counts", "results_look", "results_corner"),
+            draftKeys = listOf("edge", "symbols", "folder_icons", "counts", "results_look", "results_corner"),
             anchor = Offset(0.92f, 0f),
             ownLook = resultsLook.value != null,
             onResetLook = { resultsLook.value = null },
@@ -205,6 +206,7 @@ fun SettingsSearchFullScreen(
             SettingsPreferenceGroup {
                 LinkRow(stringResource(R.string.settings_search_found_title), stringResource(R.string.settings_search_found_summary), "settings/search/behavior")
                 DraftSwitchRow(stringResource(R.string.settings_categories_symbols), symbols.value, { symbols.value = it }, summary = stringResource(R.string.settings_category_symbols_search_summary))
+                DraftSwitchRow(stringResource(R.string.settings_search_folder_icons), folderIcons.value, { folderIcons.value = it }, summary = stringResource(R.string.settings_search_folder_icons_summary))
                 DraftSwitchRow(stringResource(R.string.settings_categories_counts), counts.value, { counts.value = it })
             }
             SettingsPreferenceGroup {

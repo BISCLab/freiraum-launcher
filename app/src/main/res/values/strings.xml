@@ -1334,4 +1334,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="panorama_pick_again">Pick the picture again so it stays sharp across all pages.</string>
     <string name="panorama_own_pages">Pages with their own background show that one instead.</string>
     <string name="panorama_part">Panorama: part %1$d of %2$d</string>
+    <string name="settings_search_folder_icons">Folder symbols</string>
+    <string name="settings_search_folder_icons_summary">Found folders show their own symbol in front of the name</string>
 </resources>

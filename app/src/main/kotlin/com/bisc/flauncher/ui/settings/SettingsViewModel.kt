@@ -715,6 +715,12 @@ class SettingsViewModel @Inject constructor(
     val categorySymbolsSearch: StateFlow<Boolean> = repository.categorySymbolsIn("search").stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val categorySymbolsAppList: StateFlow<Boolean> = repository.categorySymbolsIn("app_list").stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    val folderIconsInSearch: StateFlow<Boolean> = repository.folderIconsInSearch.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setFolderIconsInSearch(show: Boolean) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setFolderIconsInSearch(show) }
+    }
+
     fun setCategorySymbols(place: String, show: Boolean) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setCategorySymbolsIn(place, show) }
     }

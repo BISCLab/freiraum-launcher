@@ -750,6 +750,9 @@ class HomeViewModel @Inject constructor(
         folderRepository.folders.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Each folder's items. */
+    val folderIconsInSearch: StateFlow<Boolean> =
+        settingsRepository.folderIconsInSearch.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     val folderItemsByFolder: StateFlow<Map<Long, List<FolderItem>>> =
         folderRepository.folderItems.map { items -> items.groupBy { it.folderId } }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())

@@ -1334,4 +1334,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="panorama_pick_again">Wähle das Bild noch einmal, damit es über alle Seiten scharf bleibt.</string>
     <string name="panorama_own_pages">Seiten mit eigenem Hintergrund zeigen ihren eigenen.</string>
     <string name="panorama_part">Panorama: Teil %1$d von %2$d</string>
+    <string name="settings_search_folder_icons">Ordnersymbole</string>
+    <string name="settings_search_folder_icons_summary">Gefundene Ordner zeigen ihr eigenes Symbol vor dem Namen</string>
 </resources>

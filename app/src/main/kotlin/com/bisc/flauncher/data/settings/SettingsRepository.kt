@@ -379,6 +379,13 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[booleanPreferencesKey("category_symbols_$place")] = show }
     }
 
+    /** Whether found folders in the text search show their own symbol; off = a plain folder. On by default. */
+    val folderIconsInSearch: Flow<Boolean> = dataStore.data.map { it[booleanPreferencesKey("folder_icons_search")] ?: true }
+
+    suspend fun setFolderIconsInSearch(show: Boolean) {
+        dataStore.edit { it[booleanPreferencesKey("folder_icons_search")] = show }
+    }
+
     /** Whether a place that shows categories by name shows how much is in them. On by default. */
     fun categoryCountsIn(place: String): Flow<Boolean> = dataStore.data.map { it[booleanPreferencesKey("category_counts_$place")] ?: true }
 

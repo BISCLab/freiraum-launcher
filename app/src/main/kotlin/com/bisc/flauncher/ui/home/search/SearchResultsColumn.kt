@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
@@ -247,7 +248,7 @@ fun SearchResultsColumn(
                         }
                     }
                     SearchCategory.FOLDERS -> sectionCard(cards[category] ?: 0, dimmed(category), onClearFocus, category, shownFolderResults, categoryColor(category), cardAppearance, isExpanded(category), { toggleExpanded(category) }) { folder ->
-                        ResultRow(leading = { Icon(Icons.Filled.Folder, contentDescription = null, modifier = Modifier.size(28.dp), tint = categoryColor(category)) }, title = folder.name, onClick = { onFolderClick(folder) })
+                        ResultRow(leading = { FolderResultIcon(folder, categoryColor(category)) }, title = folder.name, onClick = { onFolderClick(folder) })
                     }
                     SearchCategory.CONTACTS -> sectionCard(cards[category] ?: 0, dimmed(category), onClearFocus, category, shownContactResults, categoryColor(category), cardAppearance, isExpanded(category), { toggleExpanded(category) }) { contact ->
                         ResultRow(
@@ -605,5 +606,18 @@ private fun CategoryHitRow(hit: CategoryHit, onClick: () -> Unit) {
         if (com.bisc.flauncher.ui.home.LauncherCategories.countsInSearch) {
             Text(hit.count.toString(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 12.dp))
         }
+    }
+}
+
+/** A found folder's own symbol, as on the home screen; a plain folder when that is switched off. */
+@Composable
+private fun FolderResultIcon(folder: com.bisc.flauncher.data.model.Folder, tint: androidx.compose.ui.graphics.Color) {
+    val home: com.bisc.flauncher.ui.home.HomeViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+    val own by home.folderIconsInSearch.collectAsState()
+    if (own) {
+        val items by home.folderItemsByFolder.collectAsState()
+        com.bisc.flauncher.ui.home.FolderIcon(folder = folder, previewItems = items[folder.id].orEmpty(), modifier = Modifier.size(28.dp))
+    } else {
+        Icon(Icons.Filled.Folder, contentDescription = null, modifier = Modifier.size(28.dp), tint = tint)
     }
 }
