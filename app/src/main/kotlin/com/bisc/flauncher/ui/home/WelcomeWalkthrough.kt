@@ -104,9 +104,9 @@ import kotlinx.coroutines.launch
 
 private enum class WelcomeStep { HELLO, DESIGN, WALLPAPER, SHAPE, ELEMENTS, GESTURES, WIDGETS, SETTINGS, PERMISSIONS, LOCK_SCREEN }
 
-/** The first-start tour: welcome with a quick setup, the gestures, where the settings are, then
- *  design, wallpaper pack and shape to choose, the permissions, and the lock screen when the pack
- *  has a picture for it. Skippable at any point; shown once. */
+/** The first-start tour: welcome with a quick setup, then design, wallpaper or theme and shape to
+ *  choose, elements, gestures, widgets, where the settings are, the permissions, and the lock screen
+ *  when the pack has a picture for it. Skippable at any point; shown once. */
 @Composable
 fun WelcomeWalkthrough(
     onDone: () -> Unit,
@@ -518,7 +518,8 @@ private fun DesignChoice(viewModel: DesignsViewModel, onboarding: OnboardingView
     })
 }
 
-/** Installed packs, the official ones to download, and plain backgrounds, side by side. */
+/** Installed packs and themes (a theme brings its design along), the official ones to download, and
+ *  plain backgrounds, side by side. */
 @Composable
 private fun WallpaperChoice(viewModel: WallpaperPacksViewModel, dark: Boolean) {
     val context = LocalContext.current
@@ -528,7 +529,7 @@ private fun WallpaperChoice(viewModel: WallpaperPacksViewModel, dark: Boolean) {
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.import(uri) { name ->
             if (name == null) android.widget.Toast.makeText(context, R.string.packs_import_failed, android.widget.Toast.LENGTH_LONG).show()
-            else viewModel.packs.value.firstOrNull { it.name == name }?.let { viewModel.apply(it, lockScreen = false) {} }
+            else viewModel.packs.value.firstOrNull { it.name == name }?.let { viewModel.apply(it, lockScreen = false, withDesign = it.design != null) {} }
         }
     }
     val missing = listOf("modern-light" to R.string.welcome_pack_modern_light, "modern-dark" to R.string.welcome_pack_modern_dark)
@@ -537,7 +538,7 @@ private fun WallpaperChoice(viewModel: WallpaperPacksViewModel, dark: Boolean) {
     val outline = MaterialTheme.colorScheme.outline
     TileRow(buildList {
         packs.forEach { pack ->
-            add(Tile(pack.displayName(german), pack.id == activeId, { viewModel.apply(pack, lockScreen = false) {} }) {
+            add(Tile(pack.displayName(german), pack.id == activeId, { viewModel.apply(pack, lockScreen = false, withDesign = pack.design != null) {} }) {
                 PictureThumb(pack.preview, Modifier.fillMaxWidth().aspectRatio(0.5f).clip(RoundedCornerShape(20.dp)))
             })
         }

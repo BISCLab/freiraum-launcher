@@ -563,7 +563,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="welcome_gestures_title">Gestures</string>
     <string name="welcome_gestures_text">This is how you get everywhere. Tap a gesture and choose what it opens. You can change it any time under Settings → Pages → Gestures.</string>
     <string name="welcome_settings_title">Settings</string>
-    <string name="welcome_settings_text">The button with the sliders in the Dock opens the settings. If you remove it, you find them through the text search or in Freiraum\'s app info. In the settings you can get designs, wallpapers and widgets under Extensions later.</string>
+    <string name="welcome_settings_text">The button with the sliders in the Dock opens the settings. If you remove it, you find them through the text search or in the app info of Freiraum. All designs are there too. More wallpapers and themes are under Extensions.</string>
     <string name="welcome_permissions_title">Permissions</string>
     <string name="welcome_permissions_text">Everything here is optional. Freiraum never goes online. Tap a row to allow it now, or do it later in the settings.</string>
     <string name="welcome_lock_title">Lock screen</string>
@@ -634,12 +634,12 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="welcome_own_setup">Set up myself</string>
     <string name="welcome_design_title">Choose a design</string>
     <string name="welcome_design_text">Colors, borders and effects. You see right away above how it looks. Later, every part can get its own effect.</string>
-    <string name="welcome_wallpaper_title">Choose a wallpaper</string>
-    <string name="welcome_wallpaper_text">A picture for every page, going with any design. More are downloads.</string>
+    <string name="welcome_wallpaper_title">Choose a wallpaper or theme</string>
+    <string name="welcome_wallpaper_text">A picture for every page, going with any design. A theme also brings its own design. More are downloads.</string>
     <string name="welcome_pack_modern_light">Modern Light</string>
     <string name="welcome_pack_modern_dark">Modern Dark</string>
     <string name="welcome_pack_plain">Without pictures</string>
-    <string name="welcome_pick_file">Pick downloaded file</string>
+    <string name="welcome_pick_file">Pick a downloaded file</string>
     <string name="welcome_download">Download</string>
     <string name="welcome_shape_title">Choose a shape</string>
     <string name="welcome_shape_text">How round the corners are, for everything at once. You can change single parts later under Appearance → Colors &amp; forms.</string>
@@ -652,7 +652,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="welcome_shape_part_search_button">Search button (App list)</string>
     <string name="welcome_shape_part_folders">Folders</string>
     <string name="settings_widget_paging_mode_row_info">How this widget turns its pages. How the arrow buttons look counts for all widgets.</string>
-    <string name="welcome_wallpaper_own_hint">You can pick your own pictures any time later: Settings → Appearance → Background, or in the settings of each page.</string>
+    <string name="welcome_wallpaper_own_hint">You can pick your own pictures any time later: Settings → Appearance → One background for all, or in the settings of each page. One wide picture across all start pages is set as a panorama in the start page settings.</string>
     <string name="welcome_screen_home">Home</string>
     <string name="welcome_screen_panel">Panel</string>
     <string name="welcome_screen_app_list">App list</string>
@@ -797,7 +797,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="welcome_element_links">Links</string>
     <string name="welcome_element_contacts">Contacts</string>
     <string name="welcome_element_actions">Action buttons</string>
-    <string name="welcome_elements_where">You place elements in the Dock, the Panel, in Element-Boxes on your pages and in folders. Set them up under Settings > Apps and elements.</string>
+    <string name="welcome_elements_where">You place elements in the Dock, the Panel, in element boxes on your pages, in folders and in categories. Set them up under Settings → Apps &amp; elements. With \"Add to …\" you bring each one wherever you want it.</string>
     <string name="settings_widget_place_bottom">Below all rows</string>
     <string name="settings_widget_place_above_row">Above row %1$d</string>
     <string name="settings_move_up">Move up</string>

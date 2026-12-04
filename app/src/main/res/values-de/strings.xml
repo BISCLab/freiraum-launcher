@@ -563,7 +563,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_gestures_title">Gesten</string>
     <string name="welcome_gestures_text">So kommst du überall hin. Tipp auf eine Geste und wähl aus, was sie öffnet. Ändern kannst du das jederzeit unter Einstellungen → Seiten → Gesten.</string>
     <string name="welcome_settings_title">Einstellungen</string>
-    <string name="welcome_settings_text">Der Button mit den Reglern im Dock öffnet die Einstellungen. Nimmst du ihn weg, findest du sie über die Textsuche oder in der App-Info von Freiraum. In den Einstellungen holst du dir unter Erweiterungen später auch Designs, Wallpaper und Widgets.</string>
+    <string name="welcome_settings_text">Der Button mit den Reglern im Dock öffnet die Einstellungen. Nimmst du ihn weg, findest du sie über die Textsuche oder in der App-Info von Freiraum. Dort findest du auch alle Designs. Weitere Wallpaper und Themes holst du dir unter Erweiterungen.</string>
     <string name="welcome_permissions_title">Berechtigungen</string>
     <string name="welcome_permissions_text">Alles hier ist freiwillig. Freiraum geht nie ins Internet. Tipp auf eine Zeile, um es gleich zu erlauben, oder mach es später in den Einstellungen.</string>
     <string name="welcome_lock_title">Sperrbildschirm</string>
@@ -634,8 +634,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_own_setup">Selbst einrichten</string>
     <string name="welcome_design_title">Design wählen</string>
     <string name="welcome_design_text">Farben, Rahmen und Effekte. Oben siehst du sofort, wie es aussieht. Später kann jedes Teil seinen eigenen Effekt bekommen.</string>
-    <string name="welcome_wallpaper_title">Wallpaper wählen</string>
-    <string name="welcome_wallpaper_text">Ein Bild für jede Seite, passend zu jedem Design. Weitere gibt es zum Herunterladen.</string>
+    <string name="welcome_wallpaper_title">Wallpaper oder Theme wählen</string>
+    <string name="welcome_wallpaper_text">Ein Bild für jede Seite, passend zu jedem Design. Ein Theme bringt dazu sein eigenes Design mit. Weitere gibt es zum Herunterladen.</string>
     <string name="welcome_pack_modern_light">Modern Hell</string>
     <string name="welcome_pack_modern_dark">Modern Dunkel</string>
     <string name="welcome_pack_plain">Ohne Bilder</string>
@@ -652,7 +652,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_shape_part_search_button">Suchbutton (App-Liste)</string>
     <string name="welcome_shape_part_folders">Ordner</string>
     <string name="settings_widget_paging_mode_row_info">Wie dieses Widget blättert. Wie die Pfeiltasten aussehen, gilt für alle Widgets.</string>
-    <string name="welcome_wallpaper_own_hint">Eigene Bilder kannst du jederzeit später wählen: Einstellungen → Aussehen → Hintergrund, oder in den Einstellungen jeder Seite.</string>
+    <string name="welcome_wallpaper_own_hint">Eigene Bilder kannst du jederzeit später wählen: Einstellungen → Aussehen → Einheitlicher Hintergrund, oder in den Einstellungen jeder Seite. Ein breites Bild über alle Startseiten stellst du in den Einstellungen der Startseite als Panorama ein.</string>
     <string name="welcome_screen_home">Startseite</string>
     <string name="welcome_screen_panel">Panel</string>
     <string name="welcome_screen_app_list">App-Liste</string>
@@ -797,7 +797,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_element_links">Links</string>
     <string name="welcome_element_contacts">Kontakte</string>
     <string name="welcome_element_actions">Aktionsbuttons</string>
-    <string name="welcome_elements_where">Elemente legst du ins Dock, ins Panel, in Element-Boxen auf deinen Seiten und in Ordner. Einrichten kannst du sie unter Einstellungen → Apps &amp; Elemente.</string>
+    <string name="welcome_elements_where">Elemente legst du ins Dock, ins Panel, in Element-Boxen auf deinen Seiten, in Ordner und in Kategorien. Einrichten kannst du sie unter Einstellungen → Apps &amp; Elemente. Mit „Hinzufügen zu …“ bringst du jedes dorthin, wo du es haben willst.</string>
     <string name="settings_widget_place_bottom">Unter allen Zeilen</string>
     <string name="settings_widget_place_above_row">Über Zeile %1$d</string>
     <string name="settings_move_up">Nach oben</string>

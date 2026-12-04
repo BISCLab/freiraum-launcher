@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Welcome tour: the wallpaper step offers wallpapers and themes (a theme brings its design along), and the texts say where designs, extensions, panorama and "Add to …" are now
 - Themes: a wallpaper pack may bring a matching design. It shows up under Designs too, and applying the pack offers to apply the design as well
 - Extensions: new texts now that designs come with the app; the Widgets page shows only what matters, whether Weather gets data and how to set up Breezy Weather
 - Extensions page on GitHub: designs show as included in the launcher, without download; the Wallpapers section is now "Wallpapers and themes"
