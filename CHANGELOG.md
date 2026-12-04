@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fixed: tapping a widget in the Panel to edit it showed a black page; now it opens, so it can be edited and removed again
 
 ## 0.41.0
 - Text search: found folders show their own symbol in front of the name, like on the home screen; a new switch "Folder symbols" under results turns it back to a plain folder

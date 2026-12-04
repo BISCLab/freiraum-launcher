@@ -33,6 +33,9 @@ class FolderRepository @Inject constructor(
         if (panelId == null) all else all.filter { it.id != panelId }
     }
 
+    /** Every folder, the Panel's included. */
+    val allFolders: Flow<List<Folder>> = folderDao.observeAll()
+
     /** The folder holding the Panel's widgets, made on first use. */
     suspend fun panelWidgetFolderId(): Long {
         settingsRepository.panelWidgetFolderId.first()?.let { id -> if (folderDao.get(id) != null) return id }

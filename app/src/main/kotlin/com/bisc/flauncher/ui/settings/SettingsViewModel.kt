@@ -193,6 +193,10 @@ class SettingsViewModel @Inject constructor(
     val folders: StateFlow<List<com.bisc.flauncher.data.model.Folder>> =
         folderRepository.folders.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    /** With the Panel's folder, for editing its widgets. */
+    val allFolders: StateFlow<List<com.bisc.flauncher.data.model.Folder>> =
+        folderRepository.allFolders.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     val folderItems: StateFlow<List<com.bisc.flauncher.data.model.FolderItem>> =
         folderRepository.folderItems.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 

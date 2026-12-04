@@ -747,7 +747,8 @@ fun SettingsFolderWidgetEditScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
     homeViewModel: com.bisc.flauncher.ui.home.HomeViewModel = hiltViewModel()
 ) {
-    val folders by viewModel.folders.collectAsState()
+    // All folders: the Panel's widgets live in a folder the normal list leaves out.
+    val folders by viewModel.allFolders.collectAsState()
     val folderItems by viewModel.folderItems.collectAsState()
     val showLabels by viewModel.folderShowLabels.collectAsState()
     val folder = folders.find { it.id == folderId }
