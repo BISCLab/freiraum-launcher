@@ -1,0 +1,9 @@
+- Effekt für jedes Teil: keiner, 3D, Leuchtrand oder beides, auch ohne Design
+- Neon und 3D sind jetzt in der App, kein Download mehr
+- Wallpaper heißen jetzt "Wallpaper und Themes"; ein Theme bringt sein Design mit
+- "Hinzufügen zu …" bei jedem Element: Seite, Ordner oder Kategorie
+- Aktionsknöpfe auch in Kategorien
+- Browser und Karten-App für alles an einer Stelle
+- Panorama gehört jetzt zu den Startseiten
+- Willkommen-Rundgang überarbeitet
+- Fehler behoben: Widgets im Panel bearbeiten

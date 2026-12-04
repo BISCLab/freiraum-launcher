@@ -1,0 +1,9 @@
+- Effect for every part: none, 3D, glowing border or both, also without a design
+- Neon and 3D now come with the app, no download
+- Wallpapers are now "Wallpapers and themes"; a theme brings its design along
+- "Add to …" on every element: page, folder or category
+- Action buttons in categories too
+- Browser and map app for everything in one place
+- Panorama now belongs to the start pages
+- Welcome tour reworked
+- Fixed: editing Panel widgets
