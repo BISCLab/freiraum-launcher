@@ -4,6 +4,7 @@
 <ul>
 <li>Eine Startseite und beliebig viele weitere Seiten, jede mit eigenem Hintergrund, auf Wunsch als Endlos-Karussell</li>
 <li>Seiten bestehen aus Zeilen: Element-Boxen und Widgets in einem sauberen Zeilenraster</li>
+<li>Panorama: ein breites Bild über alle Startseiten, das beim Wischen mitläuft</li>
 <li>Ein Dock unten und ein herunterziehbares Panel oben, auf jeder Seite sichtbar</li>
 <li>Funktionsseiten: App-Liste, App-Raster, Textsuche und Kategorien</li>
 </ul>
@@ -11,6 +12,8 @@
 <p><b>Elemente</b></p>
 <ul>
 <li>Alles, was du antippen kannst, ist ein Element: Apps, Ordner, Orte, Links, Kontakte, Verknüpfungen, Aktionsbuttons und Kategorien. Einmal einrichten, dann überall ablegen</li>
+<li>„Hinzufügen zu …“ legt ein Element auf eine Seite, in einen Ordner oder in eine Kategorie</li>
+<li>Ein Browser und eine Karten-App für alle Links, Orte und die Web- und Kartensuche; jeder Link und Ort kann trotzdem seine eigene haben</li>
 <li>„Zum Startbildschirm hinzufügen“ aus anderen Apps, zum Beispiel eine Webseite aus dem Browser</li>
 </ul>
 
@@ -41,8 +44,10 @@
 <p><b>Aussehen</b></p>
 <ul>
 <li>Hell- und Dunkelmodus, Akzentfarbe, Eckenform, Icon-Packs und Themed Icons (Android 13+)</li>
-<li>Füllung, Rahmen und Textfarbe für jedes Teil, mit Live-Vorschau</li>
-<li>Designs (Neon, 3D) und Wallpaper-Pakete zum Herunterladen, mit Bildern für jede Seite und den Sperrbildschirm</li>
+<li>Füllung, Rahmen, Textfarbe, Ecken und Effekt für jedes Teil, mit Live-Vorschau</li>
+<li>Effekte pro Teil: keiner, 3D, Leuchtrand oder beides, mit oder ohne Design</li>
+<li>Sechs Designs in der App: Modern, Neon und 3D, jeweils hell und dunkel</li>
+<li>Wallpaper und Themes zum Herunterladen, mit Bildern für jede Seite und den Sperrbildschirm</li>
 <li>Tastaturblende über der Tastatur und eine Ladeanimation</li>
 <li>Sieben Gesten: nach oben und unten wischen, Doppeltippen, langes Drücken, zwei Finger nach oben und unten, Zusammenziehen</li>
 <li>Tablets: im Querformat zeigen Seiten ihre Zeilen in zwei Spalten</li>

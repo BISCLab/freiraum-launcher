@@ -4,13 +4,16 @@
 <ul>
 <li>A home page plus as many pages as you like, each with its own background, optionally as an endless carousel</li>
 <li>Pages are built from rows: element boxes and widgets on a tidy row grid</li>
+<li>Panorama: one wide picture across all start pages that moves along while you swipe</li>
 <li>A Dock at the bottom and a pull-down Panel at the top, shown on every page</li>
 <li>Function pages: App list, App grid, Text search and Categories</li>
 </ul>
 
 <p><b>Elements</b></p>
 <ul>
-<li>Everything you can tap is an element: apps, folders, places, links, contacts, shortcuts, action buttons and categories. Set it up once, then place it in the Dock, the Panel, element boxes or folders</li>
+<li>Everything you can tap is an element: apps, folders, places, links, contacts, shortcuts, action buttons and categories. Set it up once, then place it in the Dock, the Panel, element boxes, folders or categories</li>
+<li>"Add to …" puts an element on a page, into a folder or into a category</li>
+<li>One browser and one map app for all links, places and the web and map search; each link or place can still have its own</li>
 <li>"Add to home screen" from other apps, for example a website from the browser</li>
 </ul>
 
@@ -42,8 +45,10 @@
 <p><b>Look and feel</b></p>
 <ul>
 <li>Light and dark mode, accent color, corner shapes, icon packs and themed icons (Android 13+)</li>
-<li>Fill, border and text color for every part, with live previews</li>
-<li>Designs (Neon, 3D) and wallpaper packs to download, with pictures for every page and the lock screen</li>
+<li>Fill, border, text color, corners and effect for every part, with live previews</li>
+<li>Effects per part: none, 3D, a glowing border or both, with or without a design</li>
+<li>Six designs in the app: Modern, Neon and 3D, each light and dark</li>
+<li>Wallpapers and themes to download, with pictures for every page and the lock screen</li>
 <li>Keyboard bezel over the keyboard and a charging animation</li>
 <li>Seven gestures: swipe up and down, double tap, long press, two fingers up and down, pinch</li>
 <li>Tablets: held sideways, pages show their rows in two columns</li>

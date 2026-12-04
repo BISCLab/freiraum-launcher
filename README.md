@@ -12,14 +12,19 @@ tracking, no proprietary libraries. Nothing leaves your phone.
 ### Pages
 - A home page plus as many pages as you like, each with its own background; optionally an endless
   carousel
+- Panorama: one wide picture across all start pages that moves along while you swipe
 - Pages are built from rows: element boxes and widgets on a tidy row grid
 - A Dock at the bottom and a pull-down Panel at the top, shown on every page
 - Function pages: App list, App grid, Text search and Categories
 
 ### Elements
 Everything you can tap is an element: set it up once, then place it anywhere (Dock, Panel, element
-boxes, folders).
+boxes, folders, categories).
 - Apps, folders, places, links, contacts, shortcuts and action buttons
+- "Add to …" in each element's settings puts it on a page, into a folder or into a category, and
+  "Where it is" lists every place it is in
+- One browser and one map app for all links, places and the web and map search; each link or place
+  can still have its own
 - "Add to home screen" from other apps, for example a website from the browser
 - **Categories**: sort apps and other elements, one app can be in several
   - ready-made from what Android knows about an app (games, music, photos and more)
@@ -43,11 +48,13 @@ boxes, folders).
 
 ### Look and feel
 - Light and dark mode, accent color, corner shapes, icon packs and themed icons (Android 13+)
-- Fill, border and text color for every part, with live previews
-- **Designs**: ready-made looks with colors, borders and effects (Neon, 3D), see
-  [designs](designs/README.md)
-- **Wallpapers**: a picture for every page and the lock screen, see
-  [wallpapers](wallpaper-packs/README.md)
+- Fill, border, text color, corners and effect for every part, with live previews; "All parts"
+  changes everything at once
+- **Effects**: none, 3D, a glowing border or both, chosen per part, with or without a design
+- **Designs**: six ready-made looks come with the app (Modern, Neon and 3D, each light and dark),
+  more can be added as a file, see [designs](designs/README.md)
+- **Wallpapers and themes**: a picture for every page and the lock screen; a theme also brings a
+  matching design, see [wallpapers and themes](wallpaper-packs/README.md)
 - Keyboard bezel: a strip over the keyboard in a color of your choice
 - Charging animation
 - Seven gestures (swipe, double tap, long press, two fingers up and down, pinch), each assignable
@@ -83,8 +90,10 @@ app.
 
 ## Download
 
-Get the APK from the [releases page](https://github.com/BISCLab/freiraum-launcher/releases). Designs
-and wallpaper packs are attached to each release. F-Droid is coming soon.
+Get the APK from the [releases page](https://github.com/BISCLab/freiraum-launcher/releases).
+Wallpaper packs are attached to each release and on the
+[extensions page](https://bisclab.github.io/freiraum-launcher/); designs come with the app.
+F-Droid is coming soon.
 
 ## Inspired by
 
