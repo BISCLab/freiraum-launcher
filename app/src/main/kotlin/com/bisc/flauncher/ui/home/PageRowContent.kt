@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home
 
+import com.bisc.flauncher.ui.theme.designGlow
 import com.bisc.flauncher.ui.home.dock.shownContentColor
 import com.bisc.flauncher.ui.home.dock.shownBorderColor
 import com.bisc.flauncher.data.model.TileKind
@@ -759,6 +760,8 @@ fun PillRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(barHeight)
+                // Element boxes count as widgets for a design's effects.
+                .then(Modifier.designGlow(barShape, "widgets", colors))
                 .then(
                     if (colors.backgroundAlpha > 0f) Modifier.clip(barShape).background(colors.background, alpha = colors.backgroundAlpha)
                     else Modifier

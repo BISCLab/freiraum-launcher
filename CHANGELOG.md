@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Element boxes and category chips show effects too; in designs, element boxes count as widgets. All parts sets the effect for every part at once, and each part can then choose its own
 - Every look page has a new part "Effect": None, 3D, Glowing border or both, and "Like the design" while a design with effects is on; 3D has a Depth slider. Works without a design too: the glow then shines in your accent color
 - Wallpapers are now called "Wallpapers and themes"
 - Appearance: the Templates heading with designs and wallpaper packs is gone; both stay under Extensions on the first settings page

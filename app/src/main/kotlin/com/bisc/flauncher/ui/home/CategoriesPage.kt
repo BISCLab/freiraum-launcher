@@ -211,6 +211,8 @@ internal fun CategoryChip(
         modifier = modifier
             .heightIn(min = 40.dp)
             .then(if (face != null && !selected) Modifier.alpha(0.55f) else Modifier)
+            // A label of its own brings its own look; the others show the chips' effect.
+            .then(if (face == null) Modifier.designGlow(shape, "buttons", colors) else Modifier)
             .clip(shape)
             .then(
                 when {
