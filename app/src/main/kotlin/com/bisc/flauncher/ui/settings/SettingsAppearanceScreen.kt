@@ -12,8 +12,6 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.RoundedCorner
 import androidx.compose.material.icons.filled.FormatColorFill
-import androidx.compose.material.icons.filled.Wallpaper
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
@@ -46,7 +44,7 @@ import com.bisc.flauncher.ui.theme.FontPreference
 import com.bisc.flauncher.ui.theme.SettingsThemeMode
 import com.bisc.flauncher.ui.theme.ThemePreference
 
-/** Appearance: everything about how the launcher looks and moves - ready-made looks, color modes,
+/** Appearance: everything about how the launcher looks and moves - color modes,
  *  accent, font, corners, background and icons, status bar and rotation, and animations. Pages
  *  and elements can override parts of it on their own screens. */
 @Composable
@@ -65,14 +63,6 @@ fun SettingsAppearanceScreen(
     var accentPickerOpen by remember { mutableStateOf(false) }
 
     SettingsSubScreen(title = stringResource(R.string.settings_design_title), navController = navController, onBack = onBack) {
-        // Presets: a whole look at once, and pictures.
-        SettingsTileGrid(
-            title = stringResource(R.string.settings_ready_look_label),
-            tiles = listOf(
-                SettingsTile(Icons.Filled.AutoAwesome, stringResource(R.string.designs_title), stringResource(R.string.designs_entry_summary)) { onNavigate("appearance/designs") },
-                SettingsTile(Icons.Filled.Wallpaper, stringResource(R.string.packs_title), stringResource(R.string.packs_entry_summary)) { onNavigate("wallpaper_packs") }
-            )
-        )
         // Quick setup: much at once, optional. Single parts are set where they are.
         SettingsPreferenceGroup(title = stringResource(R.string.appearance_colors_forms)) {
             Text(

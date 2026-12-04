@@ -580,7 +580,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_motion_settings_slide">Einstellungsseiten gleiten</string>
     <string name="settings_motion_ripples">Wellen bei Tippen und Gesten</string>
     <string name="designs_title">Designs</string>
-    <string name="designs_entry_summary">Fertige Looks mit Farben, Rahmen, Ecken und Effekten</string>
     <string name="designs_intro">Ein Design ändert nur, wie alles aussieht: Farben, Rahmen, Ecken und Effekte. Es ersetzt das Aussehen aller Teile, auch der einzeln gestalteten. Mit „Zurück zu deinem Aussehen“ holst du alles wieder. Deine Seiten, Apps, Ordner, Notizen und Hintergründe bleiben. Freiraum geht nicht ins Internet. Darum lädst du Designs im Browser herunter und fügst sie hier hinzu.</string>
     <string name="designs_find">Designs finden</string>
     <string name="designs_find_summary">Zeigt dir die Designs im Browser</string>
@@ -617,7 +616,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_widgets_corner_hint" formatted="false">Je höher, desto runder. Bei sehr runden Ecken kann am Rand etwas abgeschnitten werden.</string>
     <string name="designs_export_info">Ein Design ist nur das Aussehen: Farben, Rahmen, Ecken und Effekte. Keine Bilder und nichts Persönliches. Du kannst es also ruhig teilen.</string>
     <string name="packs_title">Wallpaper</string>
-    <string name="packs_entry_summary">Hintergrundbilder für alle Seiten</string>
     <string name="packs_intro">Ein Wallpaper bringt für jede Seite ein Bild mit, auch für den Sperrbildschirm. Es passt zu jedem Design.</string>
     <string name="packs_find">Wallpaper finden</string>
     <string name="packs_find_summary">Zeigt dir die Wallpaper im Browser</string>
@@ -670,7 +668,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_shape_part_alphabet_rail">A–Z-Leiste (App-Liste)</string>
     <string name="welcome_shape_part_search_bar">Suchfelder (alle)</string>
     <string name="welcome_shape_part_search_results">Suchergebnisse (Textsuche)</string>
-    <string name="settings_ready_look_label">Vorlagen</string>
     <string name="settings_corners_all">Ecken (Farben &amp; Formen)</string>
     <string name="folder_widget_edit">Bearbeiten</string>
     <string name="folder_widget_remove">Entfernen</string>
