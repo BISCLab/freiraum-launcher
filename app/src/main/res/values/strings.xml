@@ -1300,7 +1300,11 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
         <item quantity="one">%d part looks different right now</item>
         <item quantity="other">%d parts look different right now</item>
     </plurals>
-    <string name="appearance_quick_intro">Optional: here you change much at once, for a quick start or a big makeover. Single parts you set where they are.</string>
+    <string name="appearance_quick_intro">Here you set colors, forms, icons and the background for everything at once.
+
+Good for: experienced users, a quick start and a big makeover.
+
+New here? Best pick a design under Extensions → Designs. Then look at the single parts in their menus. That way you get to know them and change them one by one.</string>
     <string name="appearance_quick_colors">All parts at once, below each one by one</string>
     <string name="appearance_quick_icons">Shape, size and border of all app icons</string>
     <string name="appearance_quick_background">One background for all</string>

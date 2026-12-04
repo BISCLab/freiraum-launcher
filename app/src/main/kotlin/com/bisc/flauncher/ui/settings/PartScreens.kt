@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import com.bisc.flauncher.ui.theme.designGlow
+import com.bisc.flauncher.ui.home.dock.freeEdgeBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.background
@@ -287,19 +289,36 @@ internal fun MockScreen(
     val frame = RoundedCornerShape(18.dp)
     val neutral = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
     val accent = MaterialTheme.colorScheme.primary
+    // The phone in small: borders and the Dock's and Panel's corners shrink with it, as on the real screen.
+    val k = width.value / androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.coerceAtLeast(1)
     @Composable
-    fun Part(part: ShapePart, modifier: Modifier, text: String? = null, content: @Composable BoxScope.() -> Unit = {}) {
-        val shape = com.bisc.flauncher.ui.theme.PartCornerShape(corners[part] ?: 50, full = 9.dp)
+    fun Part(
+        part: ShapePart,
+        modifier: Modifier,
+        text: String? = null,
+        /** The Dock and the Panel sit flush with the screen's edge: only the other edge is round and framed. */
+        free: com.bisc.flauncher.ui.home.dock.FreeEdge? = null,
+        content: @Composable BoxScope.() -> Unit = {}
+    ) {
+        val radius = 28.dp * ((corners[part] ?: 50).coerceIn(0, 100) / 100f) * k
+        val shape = when (free) {
+            com.bisc.flauncher.ui.home.dock.FreeEdge.TOP -> RoundedCornerShape(topStart = radius, topEnd = radius)
+            com.bisc.flauncher.ui.home.dock.FreeEdge.BOTTOM -> RoundedCornerShape(bottomStart = radius, bottomEnd = radius)
+            null -> com.bisc.flauncher.ui.theme.PartCornerShape(corners[part] ?: 50, full = 9.dp)
+        }
         val look = looks?.get(part)
         val colors = look?.let { com.bisc.flauncher.ui.home.dock.resolveElementColors(it) }
+        val border = colors?.takeIf { look.borderEnabled || com.bisc.flauncher.ui.AccessibilityMode.on }
         Box(
             modifier = modifier
+                .then(if (colors != null) Modifier.designGlow(shape, part.effectTarget(), colors) else Modifier)
+                .then(if (border != null && free != null) Modifier.freeEdgeBorder(border.borderWidth * k, border.borderColor, radius, free) else Modifier)
                 .clip(shape)
                 .then(
                     if (colors != null) Modifier.background(colors.background, alpha = colors.backgroundAlpha)
                     else Modifier.background(if (focus == part) accent.copy(alpha = 0.55f) else neutral)
                 )
-                .then(if (colors != null && look.borderEnabled) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
+                .then(if (border != null && free == null) Modifier.border(border.borderWidth * k, border.borderColor, shape) else Modifier)
                 .then(if (focus == part) Modifier.border(2.dp, accent, shape) else Modifier),
             contentAlignment = Alignment.Center
         ) {
@@ -321,10 +340,12 @@ internal fun MockScreen(
                 if (framed) Modifier.clip(frame).background(MaterialTheme.colorScheme.surfaceContainerHigh).border(2.dp, MaterialTheme.colorScheme.outline, frame)
                 else Modifier
             )
-            .padding(8.dp)
+            // The Dock and the Panel reach the screen's edges; everything else keeps a margin.
+            .padding(if (screen == ShapeScreen.HOME || screen == ShapeScreen.PANEL) 0.dp else 8.dp)
     ) {
         when (screen) {
             ShapeScreen.HOME -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.weight(1f).padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Spacer(Modifier.height(10.dp))
                 Part(ShapePart.WIDGETS, Modifier.fillMaxWidth().height(52.dp)) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -336,11 +357,11 @@ internal fun MockScreen(
                     }
                 }
                 Part(ShapePart.ELEMENT_BOXES, Modifier.fillMaxWidth().height(34.dp)) { Dots(4) }
-                Spacer(Modifier.weight(1f))
-                Part(ShapePart.DOCK, Modifier.fillMaxWidth().height(28.dp), stringResource(R.string.welcome_shape_part_dock))
+                }
+                Part(ShapePart.DOCK, Modifier.fillMaxWidth().height(32.dp), stringResource(R.string.welcome_shape_part_dock), free = com.bisc.flauncher.ui.home.dock.FreeEdge.TOP)
             }
             ShapeScreen.PANEL -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Part(ShapePart.PANEL, Modifier.fillMaxWidth().height(96.dp)) {
+                Part(ShapePart.PANEL, Modifier.fillMaxWidth().height(104.dp), free = com.bisc.flauncher.ui.home.dock.FreeEdge.BOTTOM) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(R.string.welcome_shape_part_panel), fontSize = 8.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f))
                         Dots(4)
@@ -348,7 +369,7 @@ internal fun MockScreen(
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Part(ShapePart.DOCK, Modifier.fillMaxWidth().height(28.dp), stringResource(R.string.welcome_shape_part_dock))
+                Part(ShapePart.DOCK, Modifier.fillMaxWidth().height(32.dp), stringResource(R.string.welcome_shape_part_dock), free = com.bisc.flauncher.ui.home.dock.FreeEdge.TOP)
             }
             ShapeScreen.APP_LIST -> {
                 Column(Modifier.fillMaxSize().padding(end = 16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -431,3 +452,15 @@ internal fun MockScreen(
     }
 }
 
+/** The kind of surface a part is for a design's effects, as the real one is drawn. */
+internal fun ShapePart.effectTarget(): String = when (this) {
+    ShapePart.DOCK -> "dock"
+    ShapePart.PANEL -> "panel"
+    ShapePart.WIDGETS, ShapePart.ELEMENT_BOXES, ShapePart.CATEGORY_CARDS -> "widgets"
+    ShapePart.FOLDERS -> "folders"
+    ShapePart.SEARCH_BAR, ShapePart.CATEGORY_FIELD -> "search"
+    ShapePart.SEARCH_RESULTS -> "cards"
+    ShapePart.ALPHABET_RAIL, ShapePart.CATEGORY_RAIL -> "rail"
+    ShapePart.MENUS -> "menus"
+    ShapePart.WIDGET_ARROWS, ShapePart.SEARCH_BUTTON, ShapePart.HEADER_LETTERS, ShapePart.RAIL_BUBBLES, ShapePart.CATEGORY_CHIPS, ShapePart.KEYBOARD_STRIP -> "buttons"
+}

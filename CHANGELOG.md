@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Previews of the home screen (Colors & forms, part pages, corners): the Dock and the Panel sit flush with the screen edge with only the free edge round and framed, borders keep their real thickness, and effects show, so the preview matches the home screen
+- Appearance: the Quick setup text says what it is for, who it suits, and that newcomers best start with a design and then the single parts
 
 ## 0.42.0
 - Welcome tour: the wallpaper step offers wallpapers and themes (a theme brings its design along), and the texts say where designs, extensions, panorama and "Add to …" are now
