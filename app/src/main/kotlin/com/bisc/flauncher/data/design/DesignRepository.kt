@@ -111,6 +111,20 @@ class DesignRepository @Inject constructor(
         }
     }
 
+    /** Installs a design that came inside a theme (a wallpaper pack with a design). Returns its id;
+     *  one with the id of a design of the app's own stays that one. */
+    suspend fun install(design: Design): String? = withContext(Dispatchers.IO) {
+        if (_designs.value.isEmpty()) refresh()
+        val id = design.id.lowercase().replace(Regex("[^a-z0-9-]"), "-").take(40).ifBlank { return@withContext null }
+        if (id == MINE) return@withContext null
+        if (_designs.value.none { it.bundled && it.id == id }) {
+            File(root, id).deleteRecursively()
+            writeDesign(design.copy(id = id, bundled = false), File(root, id))
+            refresh()
+        }
+        id
+    }
+
     suspend fun delete(design: Design) = withContext(Dispatchers.IO) {
         if (design.bundled) return@withContext
         if (settingsRepository.activeDesignId.first() == design.id) restoreMine()

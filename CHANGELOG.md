@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Themes: a wallpaper pack may bring a matching design. It shows up under Designs too, and applying the pack offers to apply the design as well
 - Extensions: new texts now that designs come with the app; the Widgets page shows only what matters, whether Weather gets data and how to set up Breezy Weather
 - Extensions page on GitHub: designs show as included in the launcher, without download; the Wallpapers section is now "Wallpapers and themes"
 - Neon and 3D now come with the app, no download needed: all six designs are in Settings → Designs and in the welcome tour. Designs from others still come in as a file ("Add from a file"); the "Open in Freiraum" link is gone

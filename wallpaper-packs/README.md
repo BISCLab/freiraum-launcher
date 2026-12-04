@@ -1,7 +1,7 @@
-# Freiraum wallpapers
+# Freiraum wallpapers and themes
 
 A wallpaper brings a background picture for each page of Freiraum Launcher. Wallpapers go with
-every design.
+every design. A theme is a wallpaper that also brings a matching design, for example for a season.
 
 ## Install a wallpaper
 
@@ -9,8 +9,9 @@ every design.
    and download a wallpaper. The files are also on the
    [releases page](https://github.com/BISCLab/freiraum-launcher/releases).
 2. Tap the downloaded file in the Files app and choose Freiraum. Or in Freiraum: Settings →
-   Extensions → Wallpapers → Add wallpaper, and pick the file.
-3. Tap the wallpaper to see its pictures, then Apply. It can also set the lock screen.
+   Wallpapers and themes → Add wallpaper, and pick the file.
+3. Tap the wallpaper to see its pictures, then Apply. It can also set the lock screen. A theme
+   offers to apply its design too.
 
 "Without pictures" gives every page a plain background instead: matte black in dark mode, chalk
 white in light mode.
@@ -43,6 +44,9 @@ A pack file is a ZIP with `pack.json` and the pictures (png, jpg or webp) side b
 
 Every picture is optional. Pages without their own picture show the Home picture. `extras` go onto
 further pages in their order.
+
+For a theme, put a `design.json` (see [designs](../designs/README.md)) next to `pack.json`.
+Installing the pack adds the design under Designs too, and applying the pack offers to apply it.
 
 `python tools/build_extensions.py import-pack <folder> <id> "<Name>" "<Name DE>" <light|dark>`
 turns a folder of pictures into a pack folder here (names like `homescreen`, `applist`,

@@ -72,7 +72,8 @@ import javax.inject.Inject
 @HiltViewModel
 class WallpaperPacksViewModel @Inject constructor(
     private val repository: WallpaperPackRepository,
-    settingsRepository: SettingsRepository
+    settingsRepository: SettingsRepository,
+    private val designRepository: com.bisc.flauncher.data.design.DesignRepository
 ) : ViewModel() {
     val packs: StateFlow<List<WallpaperPack>> = repository.packs
     val activeId: StateFlow<String?> = settingsRepository.activeWallpaperPackId.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -80,7 +81,16 @@ class WallpaperPacksViewModel @Inject constructor(
     init { viewModelScope.launch { repository.refresh() } }
 
     fun import(uri: Uri, onDone: (String?) -> Unit) = viewModelScope.launch { onDone(repository.import(uri)) }
-    fun apply(pack: WallpaperPack, lockScreen: Boolean, onDone: () -> Unit) = viewModelScope.launch { repository.apply(pack, lockScreen); onDone() }
+    /** [withDesign]: a theme's design is applied too, as the installed one under Designs. */
+    fun apply(pack: WallpaperPack, lockScreen: Boolean, withDesign: Boolean = false, onDone: () -> Unit) = viewModelScope.launch {
+        repository.apply(pack, lockScreen)
+        val design = pack.design
+        if (withDesign && design != null) {
+            val id = designRepository.install(design)
+            designRepository.apply(designRepository.designs.value.firstOrNull { it.id == id } ?: design)
+        }
+        onDone()
+    }
     fun applyPlain(onDone: () -> Unit) = viewModelScope.launch { repository.applyPlain(); onDone() }
     fun delete(pack: WallpaperPack) = viewModelScope.launch { repository.delete(pack) }
 }
@@ -212,6 +222,7 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
 
     previewing?.let { pack ->
         var lockScreen by remember(pack.id) { mutableStateOf(false) }
+        var withDesign by remember(pack.id) { mutableStateOf(true) }
         AlertDialog(
             onDismissRequest = { previewing = null },
             title = { Text(pack.displayName(german)) },
@@ -233,10 +244,16 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
                             Text(stringResource(R.string.designs_lock_screen_too), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
+                    pack.design?.let { design ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = withDesign, onCheckedChange = { withDesign = it })
+                            Text(stringResource(R.string.packs_design_too, design.displayName(german)), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.apply(pack, lockScreen, applied); previewing = null }) {
+                TextButton(onClick = { viewModel.apply(pack, lockScreen, withDesign, applied); previewing = null }) {
                     Text(stringResource(R.string.designs_apply))
                 }
             },

@@ -28,19 +28,21 @@ object IncomingExtension {
         runCatching { kindOf(context, data)?.let { Pending(data, it) } }.getOrNull()
     }
 
-    /** By what is inside, not by the file's name: downloads often arrive without one. */
+    /** By what is inside, not by the file's name: downloads often arrive without one. A theme (a pack
+     *  with a design) is a pack. */
     private fun kindOf(context: Context, uri: Uri): Kind? =
         context.contentResolver.openInputStream(uri)?.use { input ->
             ZipInputStream(input).use { zip ->
+                var design = false
                 var checked = 0
                 while (checked++ < 64) {
                     val entry = zip.nextEntry ?: break
                     when (entry.name) {
-                        "design.json" -> return@use Kind.DESIGN
                         "pack.json" -> return@use Kind.PACK
+                        "design.json" -> design = true
                     }
                 }
-                null
+                if (design) Kind.DESIGN else null
             }
         }
 }

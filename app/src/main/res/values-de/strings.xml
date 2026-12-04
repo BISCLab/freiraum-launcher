@@ -1375,4 +1375,5 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="look_effect_depth_amount">Tiefe</string>
     <string name="slider_flat">Flach</string>
     <string name="slider_deep">Tief</string>
+    <string name="packs_design_too">Auch das passende Design „%1$s“ anwenden</string>
 </resources>
