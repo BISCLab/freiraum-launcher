@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.42.2
 - Colors & forms: the preview is now a cloud of every part you can change, each in its own look; tap one and the list jumps to it
 
 ## 0.42.1

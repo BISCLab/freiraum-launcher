@@ -1,0 +1,1 @@
+- Farben & Formen: die Vorschau ist jetzt eine Wolke aller Teile, jedes in seinem Look; antippen springt zum Eintrag in der Liste
