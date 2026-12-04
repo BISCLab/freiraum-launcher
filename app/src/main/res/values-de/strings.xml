@@ -1369,4 +1369,17 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_add_where_all">Einer Seite, einem Ordner oder einer Kategorie</string>
     <string name="stack_add_where_page_folder">Einer Seite oder einem Ordner</string>
     <string name="stack_add_where_page">Einer Seite</string>
+    <string name="look_effect_label">Effekt</string>
+    <string name="look_effect_info">3D hebt das Teil mit einem weichen Schatten und einer hellen Kante von der Seite ab. Der Leuchtrand strahlt in den Farben des Designs oder in deiner Akzentfarbe.</string>
+    <string name="look_effect_design">Wie das Design</string>
+    <string name="look_effect_design_summary">Was das angewendete Design für dieses Teil vorsieht</string>
+    <string name="look_effect_none">Keiner</string>
+    <string name="look_effect_depth">3D</string>
+    <string name="look_effect_depth_summary">Schatten unten, helle Kante oben</string>
+    <string name="look_effect_glow">Leuchtrand</string>
+    <string name="look_effect_glow_summary">Ein Rahmen, der leuchtet</string>
+    <string name="look_effect_both">3D und Leuchtrand</string>
+    <string name="look_effect_depth_amount">Tiefe</string>
+    <string name="slider_flat">Flach</string>
+    <string name="slider_deep">Tief</string>
 </resources>

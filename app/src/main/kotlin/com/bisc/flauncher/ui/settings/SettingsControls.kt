@@ -74,6 +74,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.bisc.flauncher.R
 import com.bisc.flauncher.data.model.ElementAppearance
+import com.bisc.flauncher.data.model.ElementEffect
 import com.bisc.flauncher.data.model.ElementFillMode
 import com.bisc.flauncher.data.model.asBrush
 import com.bisc.flauncher.data.settings.IconShape
@@ -452,8 +453,42 @@ fun ElementAppearanceSection(
         )
     }
 
+    // Effekt: only where the part has an edge to stand out with.
+    if (showBorder) EffectSection(appearance, onAppearanceChange)
+
     // Ecken.
     if (corner != null) CornersSection(corner, onCornerChange, cornerInfo)
+}
+
+/** What a part shows over its fill: like the design, nothing, 3D, a glowing border or both, and
+ *  for 3D how deep. "Like the design" is offered only while a design with effects is applied. */
+@Composable
+fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementAppearance) -> Unit) {
+    val design = com.bisc.flauncher.ui.theme.LocalDesignEffects.current
+    val designHasEffects = design != null && (design.depth > 0f || design.glowBorder)
+    val shown = if (!designHasEffects && appearance.effect == ElementEffect.DESIGN) ElementEffect.NONE else appearance.effect
+    fun set(effect: ElementEffect) = onAppearanceChange(appearance.copy(effect = effect))
+    SettingsPreferenceGroup(title = stringResource(R.string.look_effect_label), info = stringResource(R.string.look_effect_info)) {
+        if (designHasEffects) RadioPreference(stringResource(R.string.look_effect_design), ElementEffect.DESIGN, shown, ::set, summary = stringResource(R.string.look_effect_design_summary))
+        RadioPreference(stringResource(R.string.look_effect_none), ElementEffect.NONE, shown, ::set)
+        RadioPreference(stringResource(R.string.look_effect_depth), ElementEffect.DEPTH, shown, ::set, summary = stringResource(R.string.look_effect_depth_summary))
+        RadioPreference(stringResource(R.string.look_effect_glow), ElementEffect.GLOW, shown, ::set, summary = stringResource(R.string.look_effect_glow_summary))
+        RadioPreference(stringResource(R.string.look_effect_both), ElementEffect.BOTH, shown, ::set)
+        if (shown == ElementEffect.DEPTH || shown == ElementEffect.BOTH) DepthSlider(appearance.depth, { onAppearanceChange(appearance.copy(depth = it)) })
+    }
+}
+
+/** How deep the 3D relief is. */
+@Composable
+fun DepthSlider(depth: Float, onSettled: (Float) -> Unit) {
+    ValueSlider(
+        title = stringResource(R.string.look_effect_depth_amount),
+        value = depth * 100f,
+        onSettled = { onSettled((it / 100f).coerceIn(0.1f, 1f)) },
+        valueRange = 10f..100f,
+        startLabel = stringResource(R.string.slider_flat),
+        endLabel = stringResource(R.string.slider_deep)
+    )
 }
 
 /** The corners of a part, under the same heading everywhere. */

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Every look page has a new part "Effect": None, 3D, Glowing border or both, and "Like the design" while a design with effects is on; 3D has a Depth slider. Works without a design too: the glow then shines in your accent color
 - Wallpapers are now called "Wallpapers and themes"
 - Appearance: the Templates heading with designs and wallpaper packs is gone; both stay under Extensions on the first settings page
 - Panorama moved to the start pages: in each start page's background you choose "One by one" or "Panorama". Panorama is one wide picture over all start pages (with its own strip, shade and "part 3 of 5"); their own backgrounds rest meanwhile. App list, search, categories and the app grid keep the background for all. A panorama set under One background for all moves over by itself

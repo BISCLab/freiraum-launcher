@@ -1369,4 +1369,17 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="stack_add_where_all">A page, a folder or a category</string>
     <string name="stack_add_where_page_folder">A page or a folder</string>
     <string name="stack_add_where_page">A page</string>
+    <string name="look_effect_label">Effect</string>
+    <string name="look_effect_info">3D lifts the part off the page with a soft shadow and a lit edge. The glowing border shines in the colors of the design, or in your accent color.</string>
+    <string name="look_effect_design">Like the design</string>
+    <string name="look_effect_design_summary">What the applied design gives this part</string>
+    <string name="look_effect_none">None</string>
+    <string name="look_effect_depth">3D</string>
+    <string name="look_effect_depth_summary">Shadow below, lit edge on top</string>
+    <string name="look_effect_glow">Glowing border</string>
+    <string name="look_effect_glow_summary">A border that shines</string>
+    <string name="look_effect_both">3D and glowing border</string>
+    <string name="look_effect_depth_amount">Depth</string>
+    <string name="slider_flat">Flat</string>
+    <string name="slider_deep">Deep</string>
 </resources>

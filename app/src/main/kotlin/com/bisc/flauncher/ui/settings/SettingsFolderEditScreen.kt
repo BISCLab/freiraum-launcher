@@ -189,7 +189,7 @@ internal fun ColumnScope.FolderEditor(
             if (folder.cornerPercent != null) viewModel.setFolderOwnCorner(folderId, null)
         } else {
             val d = e.look
-            val fillChanged = d.fillMode != savedLook.fillMode || d.fill != savedLook.fill || d.opacity != savedLook.opacity || d.contentColor != savedLook.contentColor
+            val fillChanged = d.fillMode != savedLook.fillMode || d.fill != savedLook.fill || d.opacity != savedLook.opacity || d.contentColor != savedLook.contentColor || d.effect != savedLook.effect || d.depth != savedLook.depth
             val borderChanged = d.borderEnabled != savedLook.borderEnabled || d.borderColor != savedLook.borderColor || d.borderWidth != savedLook.borderWidth
             if (fillChanged) viewModel.setFolderAppearance(folderId, d)
             if (borderChanged) viewModel.setFolderBorderAppearance(folderId, d)
