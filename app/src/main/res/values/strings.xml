@@ -751,14 +751,13 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_back">Back</string>
     <string name="settings_search_rail_side">Side of the rail</string>
     <string name="incoming_unknown">This is neither a Freiraum design nor a Freiraum wallpaper</string>
-    <string name="extensions_intro">Extensions bring something new into the launcher: a ready-made look, pictures for every page or data for a widget. You pick them in the browser. A tap there opens them here. Freiraum itself does not go online.</string>
+    <string name="extensions_intro">All designs are already in Freiraum. You pick wallpapers and themes in the browser and then open the file with Freiraum. The weather widget gets its data from a weather app. Freiraum itself does not go online.</string>
     <string name="extensions_widgets_title">Widgets</string>
     <string name="extensions_browse">See all extensions</string>
     <string name="extensions_browse_summary">Shows you everything in the browser</string>
-    <string name="extensions_widgets_intro">You place widgets on a page as a row. Some show what is already on the phone. Others need data from the internet. They get it from an app of their own, so Freiraum stays offline.</string>
-    <string name="extensions_widgets_included">Always included</string>
+    <string name="extensions_widgets_intro">Clock, notes, music and categories are always there. You place them on a page as a row. Weather needs data from the internet. A weather app brings it, so Freiraum stays offline.</string>
     <string name="extensions_widgets_with_source">With a data source of their own</string>
-    <string name="extensions_weather_info">The weather widget shows what a weather app sends. For example Breezy Weather, when its sharing with Gadgetbridge is on.</string>
+    <string name="extensions_weather_info">With Breezy Weather: install the app, set up a place, switch on sharing for Gadgetbridge there and pick Freiraum.</string>
     <string name="extensions_weather_no_source">No data received yet</string>
     <string name="extensions_weather_receiving">Receiving data, last %1$s</string>
     <string name="extensions_weather_find">See weather sources</string>
@@ -767,7 +766,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
         <item quantity="one">%1$d available</item>
         <item quantity="other">%1$d available</item>
     </plurals>
-    <string name="extensions_from_outside_note">This came from outside, through a link or a file, and is already added. Only use it if you trust where it came from. It only changes the look, and you can delete it any time.</string>
+    <string name="extensions_from_outside_note">This came from outside as a file and is already added. Only use it if you trust where it came from. You can delete it any time.</string>
     <string name="about_promise_offline">No internet</string>
     <string name="about_promise_tracking">No tracking</string>
     <string name="about_promise_ads">No ads</string>

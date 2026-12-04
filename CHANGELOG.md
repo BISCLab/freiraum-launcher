@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Extensions: new texts now that designs come with the app; the Widgets page shows only what matters, whether Weather gets data and how to set up Breezy Weather
+- Extensions page on GitHub: designs show as included in the launcher, without download; the Wallpapers section is now "Wallpapers and themes"
 - Neon and 3D now come with the app, no download needed: all six designs are in Settings → Designs and in the welcome tour. Designs from others still come in as a file ("Add from a file"); the "Open in Freiraum" link is gone
 - Element boxes and category chips show effects too; in designs, element boxes count as widgets. All parts sets the effect for every part at once, and each part can then choose its own
 - Every look page has a new part "Effect": None, 3D, Glowing border or both, and "Like the design" while a design with effects is on; 3D has a Depth slider. Works without a design too: the glow then shines in your accent color

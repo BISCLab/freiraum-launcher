@@ -6,14 +6,10 @@ import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Icon
@@ -32,16 +28,16 @@ import androidx.navigation.NavController
 import com.bisc.flauncher.R
 import com.bisc.flauncher.ui.home.HomeViewModel
 
-/** The page in the browser that shows every design, wallpaper pack and widget source there is. The
- *  launcher has no internet access, so finding and downloading happens there. */
+/** The page in the browser that shows the designs, every wallpaper pack and widget source there is.
+ *  The launcher has no internet access, so finding and downloading happens there. */
 internal const val EXTENSIONS_URL = "https://bisclab.github.io/freiraum-launcher/"
 
 internal fun openExtensionsPage(context: Context, section: String = "") {
     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, (EXTENSIONS_URL + section).toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
-/** Extensions: what can be added to the launcher - designs, wallpaper packs and widgets - with what
- *  is installed of each, and the way to the page that shows everything there is. */
+/** Extensions: designs (all in the app), wallpaper packs and widgets, with what is there of each,
+ *  and the way to the page that shows everything. */
 @Composable
 fun SettingsExtensionsScreen(
     navController: NavController,
@@ -81,8 +77,8 @@ fun SettingsExtensionsScreen(
     }
 }
 
-/** Widgets: the ones that come with the launcher, and Weather, which needs an app that brings the
- *  data (the launcher itself has no internet access). */
+/** Widgets: Weather, which needs an app that brings the data (the launcher itself has no internet
+ *  access), and whether it receives any. The others come with the launcher and need nothing. */
 @Composable
 fun SettingsExtensionWidgetsScreen(navController: NavController, onBack: () -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
     val context = LocalContext.current
@@ -94,12 +90,6 @@ fun SettingsExtensionWidgetsScreen(navController: NavController, onBack: () -> U
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
-        SettingsPreferenceGroup(title = stringResource(R.string.extensions_widgets_included)) {
-            SettingsPreference(icon = Icons.Filled.Schedule, title = stringResource(R.string.picker_widget_clock), onClick = null, trailing = null)
-            SettingsPreference(icon = Icons.Filled.EditNote, title = stringResource(R.string.picker_widget_notes), onClick = null, trailing = null)
-            SettingsPreference(icon = Icons.AutoMirrored.Filled.Label, title = stringResource(R.string.settings_pages_categories), onClick = null, trailing = null)
-            SettingsPreference(icon = Icons.Filled.MusicNote, title = stringResource(R.string.picker_widget_music), onClick = null, trailing = null)
-        }
         SettingsPreferenceGroup(
             title = stringResource(R.string.extensions_widgets_with_source),
             info = stringResource(R.string.extensions_weather_info)

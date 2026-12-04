@@ -751,14 +751,13 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_back">Zurück</string>
     <string name="settings_search_rail_side">Seite der Leiste</string>
     <string name="incoming_unknown">Das ist weder ein Freiraum-Design noch ein Freiraum-Wallpaper</string>
-    <string name="extensions_intro">Erweiterungen bringen Neues in den Launcher: ein fertiges Aussehen, Bilder für jede Seite oder Daten für ein Widget. Du suchst sie im Browser aus. Ein Tipp dort öffnet sie hier. Freiraum selbst geht nicht ins Internet.</string>
+    <string name="extensions_intro">Alle Designs sind schon in Freiraum. Wallpaper und Themes suchst du im Browser aus und öffnest die Datei dann mit Freiraum. Das Wetter-Widget bekommt seine Daten von einer Wetter-App. Freiraum selbst geht nicht ins Internet.</string>
     <string name="extensions_widgets_title">Widgets</string>
     <string name="extensions_browse">Alle Erweiterungen ansehen</string>
     <string name="extensions_browse_summary">Zeigt dir alles im Browser</string>
-    <string name="extensions_widgets_intro">Widgets legst du als Zeile auf eine Seite. Manche zeigen, was schon auf dem Handy ist. Andere brauchen Daten aus dem Internet. Die bekommen sie von einer eigenen App, damit Freiraum offline bleibt.</string>
-    <string name="extensions_widgets_included">Immer dabei</string>
+    <string name="extensions_widgets_intro">Uhr, Notizen, Musik und Kategorien sind immer dabei. Du legst sie als Zeile auf eine Seite. Das Wetter braucht Daten aus dem Internet. Die bringt eine Wetter-App, damit Freiraum offline bleibt.</string>
     <string name="extensions_widgets_with_source">Mit eigener Datenquelle</string>
-    <string name="extensions_weather_info">Das Wetter-Widget zeigt, was eine Wetter-App schickt. Zum Beispiel Breezy Weather, wenn dort die Weitergabe an Gadgetbridge an ist.</string>
+    <string name="extensions_weather_info">So geht es mit Breezy Weather: App installieren, einen Ort einrichten, dort die Weitergabe für Gadgetbridge einschalten und Freiraum wählen.</string>
     <string name="extensions_weather_no_source">Noch keine Daten empfangen</string>
     <string name="extensions_weather_receiving">Empfängt Daten, zuletzt %1$s</string>
     <string name="extensions_weather_find">Wetterquellen ansehen</string>
@@ -767,7 +766,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
         <item quantity="one">%1$d vorhanden</item>
         <item quantity="other">%1$d vorhanden</item>
     </plurals>
-    <string name="extensions_from_outside_note">Das kam von außen, über einen Link oder eine Datei, und ist schon hinzugefügt. Nutz es nur, wenn du der Quelle vertraust. Es ändert nur das Aussehen, und du kannst es jederzeit wieder löschen.</string>
+    <string name="extensions_from_outside_note">Das kam von außen als Datei und ist schon hinzugefügt. Nutz es nur, wenn du der Quelle vertraust. Du kannst es jederzeit wieder löschen.</string>
     <string name="about_promise_offline">Kein Internet</string>
     <string name="about_promise_tracking">Kein Tracking</string>
     <string name="about_promise_ads">Keine Werbung</string>
