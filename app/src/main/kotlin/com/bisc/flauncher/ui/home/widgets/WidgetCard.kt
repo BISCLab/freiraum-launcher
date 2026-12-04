@@ -38,7 +38,7 @@ fun WidgetCard(
             modifier = modifier
                 .fillMaxSize()
                 .padding(horizontal = horizontalMargin)
-                .then(Modifier.designGlow(shape, "widgets", ownEdge = colors.showBorder))
+                .then(Modifier.designGlow(shape, "widgets", colors))
                 .clip(shape)
                 .background(colors.background, alpha = colors.backgroundAlpha)
                 .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)

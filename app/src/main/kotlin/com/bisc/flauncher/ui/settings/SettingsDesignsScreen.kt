@@ -350,7 +350,7 @@ private fun MiniSurface(
     val colors = resolveElementColors(look)
     Box(
         modifier = modifier
-            .designGlow(shape, target)
+            .designGlow(shape, target, colors)
             .clip(shape)
             .background(colors.background, alpha = colors.backgroundAlpha)
             .then(if (look.borderEnabled) Modifier.border(1.dp, colors.borderColor, shape) else Modifier),

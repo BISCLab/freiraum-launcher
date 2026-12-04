@@ -33,6 +33,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.bisc.flauncher.data.design.DesignEffects
 import com.bisc.flauncher.data.design.EffectMotion
+import com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH
+import com.bisc.flauncher.data.model.ElementEffect
+import androidx.compose.ui.graphics.toArgb
 import com.bisc.flauncher.ui.LocalMotion
 import com.bisc.flauncher.ui.MotionLevel
 
@@ -86,20 +89,48 @@ private fun rememberGlowAngle(effects: DesignEffects): State<Float> {
 }
 
 /**
- * The design's glowing border on a surface of [shape] - put it before the surface's own clip so the
- * glow can spread past the edge. [target] is the kind of surface (dock, panel, search, widgets,
- * folders, cards, buttons); the design decides which ones glow. Does nothing without a design.
+ * The effects on a surface of [shape]: relief (3D), a glowing border, or both. Put it before the
+ * surface's own clip so the glow can spread past the edge. [target] is the kind of surface (dock,
+ * panel, search, widgets, boxes, folders, cards, buttons, rail, menus). [colors] carries the part's
+ * own choice; "like the design" takes what the applied design gives that kind, none without one.
  */
+@Composable
+fun Modifier.designGlow(shape: Shape, target: String, colors: com.bisc.flauncher.ui.home.dock.ElementColors?): Modifier =
+    designGlow(shape, target, ownEdge = colors?.showBorder == true, effect = colors?.effect ?: ElementEffect.DESIGN, depth = colors?.depth ?: DEFAULT_EFFECT_DEPTH)
+
 @Composable
 fun Modifier.designGlow(
     shape: Shape,
     target: String,
     /** The part draws a border of its own: the 3D light edge is left out, so that border shows as set. */
-    ownEdge: Boolean = false
+    ownEdge: Boolean = false,
+    effect: ElementEffect = ElementEffect.DESIGN,
+    depth: Float = DEFAULT_EFFECT_DEPTH
 ): Modifier {
-    val effects = LocalDesignEffects.current ?: return this
-    val relief = if (effects.depth > 0f && target in effects.depthTargets) Modifier.designRelief(shape, effects.depth, edge = !ownEdge) else Modifier
-    if (!effects.glowBorder || target !in effects.targets) return this.then(relief)
+    val design = LocalDesignEffects.current
+    val withDepth = when (effect) {
+        ElementEffect.DESIGN -> design != null && design.depth > 0f && target in design.depthTargets
+        ElementEffect.DEPTH, ElementEffect.BOTH -> true
+        ElementEffect.NONE, ElementEffect.GLOW -> false
+    }
+    val withGlow = when (effect) {
+        ElementEffect.DESIGN -> design != null && design.glowBorder && target in design.targets
+        ElementEffect.GLOW, ElementEffect.BOTH -> true
+        ElementEffect.NONE, ElementEffect.DEPTH -> false
+    }
+    val amount = if (effect == ElementEffect.DESIGN) design?.depth ?: 0f else depth
+    val relief = if (withDepth && amount > 0f) Modifier.designRelief(shape, amount, edge = !ownEdge) else Modifier
+    if (!withGlow) return this.then(relief)
+    // Without a design (or one without a glow), the border glows in the accent.
+    val accent = androidx.compose.material3.MaterialTheme.colorScheme.primary
+    val effects = remember(design, accent) {
+        design?.takeIf { it.glowBorder } ?: DesignEffects(
+            glowBorder = true,
+            glowColors = listOf(accent.toArgb(), androidx.compose.ui.graphics.lerp(accent, Color.White, 0.45f).toArgb()),
+            baseColor = accent.copy(alpha = 0.12f).toArgb(),
+            motion = design?.motion ?: EffectMotion.ONCE
+        )
+    }
     val (colors, stops) = remember(effects) { sweepColors(effects) }
     val angle = rememberGlowAngle(effects)
     val strength = effects.glowStrength

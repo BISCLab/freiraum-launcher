@@ -40,6 +40,8 @@ data class FolderItem(
     val elementBorderColor: Int? = null,
     val elementBorderWidth: Float = 1f,
     val elementContentColor: Int? = null,
+    val elementEffect: ElementEffect = ElementEffect.DESIGN,
+    val elementDepth: Float = DEFAULT_EFFECT_DEPTH,
     // The clock widget's own settings, the same as PageRow's.
     val clockStyle: String = ClockStyle.DIGITAL,
     val clockDateActionType: String = GestureActionType.NONE.name,
@@ -97,7 +99,9 @@ fun FolderItem.appearance(): ElementAppearance = ElementAppearance(
     borderEnabled = borderEnabled,
     borderColor = elementBorderColor,
     borderWidth = elementBorderWidth,
-    contentColor = elementContentColor
+    contentColor = elementContentColor,
+    effect = elementEffect,
+    depth = elementDepth
 )
 
 /** Writes an [ElementAppearance] back into the flattened style columns. */
@@ -111,5 +115,7 @@ fun FolderItem.withAppearance(appearance: ElementAppearance): FolderItem = copy(
     borderEnabled = appearance.borderEnabled,
     elementBorderColor = appearance.borderColor,
     elementBorderWidth = appearance.borderWidth,
-    elementContentColor = appearance.contentColor
+    elementContentColor = appearance.contentColor,
+    elementEffect = appearance.effect,
+    elementDepth = appearance.depth
 )

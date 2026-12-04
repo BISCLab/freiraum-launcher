@@ -115,7 +115,7 @@ fun PieceMenu(expanded: Boolean, onDismissRequest: () -> Unit, content: @Composa
                             scaleX = scale
                             scaleY = scale
                         }
-                        .designGlow(menuShape, "menus", ownEdge = menuColors?.showBorder == true)
+                        .designGlow(menuShape, "menus", menuColors)
                         .width(IntrinsicSize.Max)
                         .widthIn(min = 220.dp)
                         .clip(menuShape)

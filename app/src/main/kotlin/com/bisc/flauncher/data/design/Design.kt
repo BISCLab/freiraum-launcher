@@ -4,6 +4,8 @@ import androidx.core.graphics.toColorInt
 import com.bisc.flauncher.data.model.ColorFill
 import com.bisc.flauncher.data.model.ElementAppearance
 import com.bisc.flauncher.data.model.ElementFillMode
+import com.bisc.flauncher.data.model.ElementEffect
+import com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH
 import com.bisc.flauncher.data.model.FillMode
 import com.bisc.flauncher.data.model.GradientDirection
 import com.bisc.flauncher.ui.theme.FontPreference
@@ -217,7 +219,9 @@ object DesignJson {
         borderEnabled = json.optBoolean("border"),
         borderColor = color(json.optString("borderColor")),
         borderWidth = json.optDouble("borderWidth", 1.0).toFloat().coerceIn(0.5f, 6f),
-        contentColor = color(json.optString("contentColor"))
+        contentColor = color(json.optString("contentColor")),
+        effect = json.optString("effect").let { v -> ElementEffect.entries.firstOrNull { it.name == v } } ?: ElementEffect.DESIGN,
+        depth = json.optDouble("depth", DEFAULT_EFFECT_DEPTH.toDouble()).toFloat().coerceIn(0.1f, 1f)
     )
 
     private fun appearanceJson(a: ElementAppearance) = JSONObject().apply {
@@ -231,6 +235,8 @@ object DesignJson {
         a.borderColor?.let { put("borderColor", hex(it)) }
         put("borderWidth", a.borderWidth.toDouble())
         a.contentColor?.let { put("contentColor", hex(it)) }
+        if (a.effect != ElementEffect.DESIGN) put("effect", a.effect.name)
+        if (a.depth != DEFAULT_EFFECT_DEPTH) put("depth", a.depth.toDouble())
     }
 
     private fun colors(array: JSONArray?): List<Int> =

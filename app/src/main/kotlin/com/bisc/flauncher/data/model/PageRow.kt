@@ -54,6 +54,8 @@ data class PageRow(
     val elementBorderColor: Int? = null,
     val elementBorderWidth: Float = 1f,
     val elementContentColor: Int? = null,
+    val elementEffect: ElementEffect = ElementEffect.DESIGN,
+    val elementDepth: Float = DEFAULT_EFFECT_DEPTH,
     // Single-line/pill layout, opt-in on any row (not just the dock's own SEARCH_BAR row) - entries
     // laid out in one non-wrapping line instead of ElementBoxGrid's usual column-wrapped grid, as wide
     // as the row (edgeToEdge decides the side margin) and capped to pillMaxEntries.
@@ -115,7 +117,9 @@ fun PageRow.appearance(): ElementAppearance = ElementAppearance(
     borderEnabled = borderEnabled,
     borderColor = elementBorderColor,
     borderWidth = elementBorderWidth,
-    contentColor = elementContentColor
+    contentColor = elementContentColor,
+    effect = elementEffect,
+    depth = elementDepth
 )
 
 /** Writes an [ElementAppearance] back into the flattened style columns. */
@@ -129,5 +133,7 @@ fun PageRow.withAppearance(appearance: ElementAppearance): PageRow = copy(
     borderEnabled = appearance.borderEnabled,
     elementBorderColor = appearance.borderColor,
     elementBorderWidth = appearance.borderWidth,
-    elementContentColor = appearance.contentColor
+    elementContentColor = appearance.contentColor,
+    elementEffect = appearance.effect,
+    elementDepth = appearance.depth
 )

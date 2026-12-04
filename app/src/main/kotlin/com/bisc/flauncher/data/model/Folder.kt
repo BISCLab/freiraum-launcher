@@ -24,6 +24,8 @@ data class Folder(
     val fillDirection: GradientDirection = GradientDirection.TOP_TO_BOTTOM,
     val elementOpacity: Float = 1f,
     val elementContentColor: Int? = null,
+    val elementEffect: ElementEffect = ElementEffect.DESIGN,
+    val elementDepth: Float = DEFAULT_EFFECT_DEPTH,
     // Independent override flag for just the border columns below - same override-vs-global idea as
     // [appearanceOverrideEnabled], but covers only borderEnabled/elementBorderColor/elementBorderWidth
     // so Appearance and Border can each be reset to the shared global default on their own.
@@ -73,14 +75,16 @@ fun Folder.rows(): List<Int> =
 fun Folder.withRows(rows: List<Int>): Folder =
     copy(rowColumns = rows.ifEmpty { listOf(4) }.joinToString(",") { it.coerceIn(1, MAX_FOLDER_ROW_COLUMNS).toString() })
 
-/** Content half (fill/opacity/text color) of this folder's appearance override, independent of
+/** Content half (fill/opacity/text color/effect) of this folder's appearance override, independent of
  *  [borderAppearance]. Assembled regardless of whether [Folder.appearanceOverrideEnabled] is
  *  actually on - callers check that themselves. The returned border fields are unused placeholders. */
 fun Folder.contentAppearance(): ElementAppearance = ElementAppearance(
     fillMode = elementFillMode,
     fill = ColorFill(mode = fillMode, color = fillColor, secondaryColor = fillSecondaryColor, direction = fillDirection),
     opacity = elementOpacity,
-    contentColor = elementContentColor
+    contentColor = elementContentColor,
+    effect = elementEffect,
+    depth = elementDepth
 )
 
 /** Writes an [ElementAppearance]'s content fields back into this folder's override columns; its
@@ -92,7 +96,9 @@ fun Folder.withContentAppearance(appearance: ElementAppearance): Folder = copy(
     fillMode = appearance.fill.mode,
     fillDirection = appearance.fill.direction,
     elementOpacity = appearance.opacity,
-    elementContentColor = appearance.contentColor
+    elementContentColor = appearance.contentColor,
+    elementEffect = appearance.effect,
+    elementDepth = appearance.depth
 )
 
 /** Border half (on/off, width, color) of this folder's appearance override, independent of

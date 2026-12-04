@@ -290,7 +290,7 @@ class PartLookStore @Inject constructor(
 }
 
 /** One value of a look that "All parts" can set on its own. */
-enum class LookField { FILL_MODE, FILL, OPACITY, BORDER_ON, BORDER_WIDTH, BORDER_COLOR, CONTENT_COLOR }
+enum class LookField { FILL_MODE, FILL, OPACITY, BORDER_ON, BORDER_WIDTH, BORDER_COLOR, CONTENT_COLOR, EFFECT, DEPTH }
 
 /** A change made under "All parts": the [fields] taken from [value], everything else left as each
  *  part has it. A preset takes every field. */
@@ -302,7 +302,9 @@ data class LookEdit(val fields: Set<LookField>, val value: ElementAppearance) {
         borderEnabled = if (LookField.BORDER_ON in fields) value.borderEnabled else look.borderEnabled,
         borderWidth = if (LookField.BORDER_WIDTH in fields) value.borderWidth else look.borderWidth,
         borderColor = if (LookField.BORDER_COLOR in fields) value.borderColor else look.borderColor,
-        contentColor = if (LookField.CONTENT_COLOR in fields) value.contentColor else look.contentColor
+        contentColor = if (LookField.CONTENT_COLOR in fields) value.contentColor else look.contentColor,
+        effect = if (LookField.EFFECT in fields) value.effect else look.effect,
+        depth = if (LookField.DEPTH in fields) value.depth else look.depth
     )
 
     companion object {
@@ -315,6 +317,8 @@ data class LookEdit(val fields: Set<LookField>, val value: ElementAppearance) {
             if (old.borderWidth != new.borderWidth) add(LookField.BORDER_WIDTH)
             if (old.borderColor != new.borderColor) add(LookField.BORDER_COLOR)
             if (old.contentColor != new.contentColor) add(LookField.CONTENT_COLOR)
+            if (old.effect != new.effect) add(LookField.EFFECT)
+            if (old.depth != new.depth) add(LookField.DEPTH)
         }, new)
 
         fun whole(look: ElementAppearance) = LookEdit(LookField.entries.toSet(), look)

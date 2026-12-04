@@ -16,6 +16,7 @@ import com.bisc.flauncher.data.model.BackgroundSource
 import com.bisc.flauncher.data.model.ColorFill
 import com.bisc.flauncher.data.model.ElementAppearance
 import com.bisc.flauncher.data.model.ElementFillMode
+import com.bisc.flauncher.data.model.ElementEffect
 import com.bisc.flauncher.data.model.FillMode
 import com.bisc.flauncher.data.model.GestureAction
 import com.bisc.flauncher.data.model.GradientDirection
@@ -1122,6 +1123,8 @@ class SettingsRepository @Inject constructor(
             prefs.remove(elementBorderColorKey(prefix))
             prefs.remove(elementBorderWidthKey(prefix))
             prefs.remove(elementContentColorKey(prefix))
+            prefs.remove(elementEffectKey(prefix))
+            prefs.remove(elementDepthKey(prefix))
         }
     }
 
@@ -1188,7 +1191,9 @@ class SettingsRepository @Inject constructor(
             borderEnabled = prefs[elementBorderKey(prefix)] ?: default.borderEnabled,
             borderColor = prefs[elementBorderColorKey(prefix)] ?: default.borderColor,
             borderWidth = (prefs[elementBorderWidthKey(prefix)] ?: default.borderWidth).coerceIn(0.5f, 6f),
-            contentColor = prefs[elementContentColorKey(prefix)] ?: default.contentColor
+            contentColor = prefs[elementContentColorKey(prefix)] ?: default.contentColor,
+            effect = prefs[elementEffectKey(prefix)]?.let { runCatching { ElementEffect.valueOf(it) }.getOrNull() } ?: default.effect,
+            depth = (prefs[elementDepthKey(prefix)] ?: default.depth).coerceIn(0.1f, 1f)
         )
 
     private fun resolveDefaultSurfaceColor(prefs: Preferences): Int {
@@ -1208,6 +1213,8 @@ class SettingsRepository @Inject constructor(
             appearance.borderColor?.let { prefs[elementBorderColorKey(prefix)] = it } ?: prefs.remove(elementBorderColorKey(prefix))
             prefs[elementBorderWidthKey(prefix)] = appearance.borderWidth.coerceIn(0.5f, 6f)
             appearance.contentColor?.let { prefs[elementContentColorKey(prefix)] = it } ?: prefs.remove(elementContentColorKey(prefix))
+            prefs[elementEffectKey(prefix)] = appearance.effect.name
+            prefs[elementDepthKey(prefix)] = appearance.depth.coerceIn(0.1f, 1f)
         }
     }
 
@@ -1221,6 +1228,8 @@ class SettingsRepository @Inject constructor(
     private fun elementBorderColorKey(prefix: String) = intPreferencesKey("${prefix}_border_color")
     private fun elementBorderWidthKey(prefix: String) = floatPreferencesKey("${prefix}_border_width")
     private fun elementContentColorKey(prefix: String) = intPreferencesKey("${prefix}_content_color")
+    private fun elementEffectKey(prefix: String) = stringPreferencesKey("${prefix}_effect")
+    private fun elementDepthKey(prefix: String) = floatPreferencesKey("${prefix}_depth")
 
     // ---- Setters: display and text search ----
 

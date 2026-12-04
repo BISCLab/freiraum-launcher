@@ -25,7 +25,10 @@ data class ElementColors(
     val dividerColor: Color,
     val contentColor: Color,
     /** Whether a border is drawn: the element's own choice, or always in the accessibility mode. */
-    val showBorder: Boolean = false
+    val showBorder: Boolean = false,
+    /** What the part shows over its fill, see [com.bisc.flauncher.ui.theme.designGlow]. */
+    val effect: com.bisc.flauncher.data.model.ElementEffect = com.bisc.flauncher.data.model.ElementEffect.DESIGN,
+    val depth: Float = com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH
 )
 
 private fun ElementAppearance.fillLuminance(): Float = when (fill.mode) {
@@ -91,7 +94,9 @@ fun resolveElementColors(appearance: ElementAppearance, surfaceDark: Boolean): E
         borderWidth = look.borderWidth.dp,
         dividerColor = if (fillLight) Color.Black else Color.White,
         contentColor = if (a11y) (if (isLight) Color.Black else Color.White) else look.shownContentColor()?.let { Color(it) } ?: autoContent,
-        showBorder = look.borderEnabled
+        showBorder = look.borderEnabled,
+        effect = look.effect,
+        depth = look.depth
     )
 }
 

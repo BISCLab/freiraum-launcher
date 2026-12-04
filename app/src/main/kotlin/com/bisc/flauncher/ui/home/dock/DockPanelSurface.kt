@@ -34,7 +34,7 @@ fun DockPanelSurface(
     CompositionLocalProvider(LocalContentColor provides colors.contentColor) {
         Box(
             modifier = modifier
-                .then(if (effectTarget != null) Modifier.designGlow(shape, effectTarget, ownEdge = colors.showBorder) else Modifier)
+                .then(if (effectTarget != null) Modifier.designGlow(shape, effectTarget, colors) else Modifier)
                 .clip(shape)
                 .background(colors.background, alpha = colors.backgroundAlpha)
                 .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)

@@ -59,7 +59,7 @@ internal fun LookSample(kind: LookSampleKind, look: ElementAppearance, cornerPer
     fun Surface(modifier: Modifier, shape: Shape, target: String, content: @Composable () -> Unit) {
         Box(
             modifier = modifier
-                .designGlow(shape, target)
+                .designGlow(shape, target, colors)
                 .clip(shape)
                 .background(colors.background, alpha = colors.backgroundAlpha)
                 .then(if (look.borderEnabled) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier),

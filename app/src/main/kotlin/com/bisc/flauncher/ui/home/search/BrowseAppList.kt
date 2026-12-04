@@ -358,7 +358,7 @@ private fun LetterCircle(letter: Char, appearance: ElementAppearance) {
         modifier = Modifier
             .stackElement("letters", rank = letter.code)
             .size(HEADER_CIRCLE_SIZE)
-            .then(Modifier.designGlow(CircleShape, "buttons", ownEdge = colors.showBorder))
+            .then(Modifier.designGlow(CircleShape, "buttons", colors))
             .clip(CircleShape)
             .background(colors.background, alpha = colors.backgroundAlpha)
             .then(if (colors.showBorder) Modifier.border(colors.borderWidth, letterBorderColor, CircleShape) else Modifier),
@@ -448,7 +448,7 @@ private fun ScrubMagnifier(label: String, verticalFraction: Float, pull: Float, 
                     scaleX = grow
                     scaleY = grow
                 }
-                .then(Modifier.designGlow(CircleShape, "buttons", ownEdge = own?.showBorder == true))
+                .then(Modifier.designGlow(CircleShape, "buttons", own))
                 .clip(CircleShape)
                 .then(
                     if (own != null) Modifier.background(own.background, alpha = own.backgroundAlpha)
