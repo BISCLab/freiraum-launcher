@@ -338,7 +338,14 @@ fun SettingsCardStackScreen(
                     replica = { androidx.compose.runtime.CompositionLocalProvider(LocalStackSelected provides selected.id) { replica(stateId, markers) } }
                 )
             }
-            val list = @Composable { ElementsCard(elements, selected, draft, listHeader, listAdd, onChoose = choose) }
+            // A part tapped in the replica: the list opens and shows it.
+            androidx.compose.runtime.LaunchedEffect(markers.listFocus) {
+                if (markers.listFocus != null) {
+                    host.pages.toList().forEach { it.onBack() }
+                    if (card == StackCard.SCREEN || (card == StackCard.ADJUST && columns < 3)) card = StackCard.ELEMENTS
+                }
+            }
+            val list = @Composable { ElementsCard(elements, selected, draft, listHeader, listAdd, markers.listFocus, { markers.listFocus = null }, onChoose = choose) }
             val adjust = @Composable {
                 androidx.compose.runtime.CompositionLocalProvider(LocalStackSubPageHost provides host) {
                     AdjustCard(selected, changed = draft.changed(selected.draftKeys), host = host)
@@ -796,11 +803,46 @@ private fun Rect.inflate(by: Float) = Rect(left - by, top - by, right + by, bott
 // ---- Card 2: the list of parts ----
 
 @Composable
-private fun ElementsCard(elements: List<StackElement>, selected: StackElement, draft: StackDraft, header: (@Composable () -> Unit)?, add: StackListAdd?, onChoose: (StackElement) -> Unit) {
+private fun ElementsCard(
+    elements: List<StackElement>,
+    selected: StackElement,
+    draft: StackDraft,
+    header: (@Composable () -> Unit)?,
+    add: StackListAdd?,
+    focus: String?,
+    onFocused: () -> Unit,
+    onChoose: (StackElement) -> Unit
+) {
     val shown = elements.filter { it.inList }
     // Right after the part it follows, or at the end.
     val addAfter = add?.let { a -> shown.find { it.id == a.after }?.id ?: shown.lastOrNull()?.id }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // A part asked for from the replica: scroll to it (with its section above) and let it light up.
+    var lit by remember { mutableStateOf<String?>(null) }
+    androidx.compose.runtime.LaunchedEffect(focus) {
+        val id = focus ?: return@LaunchedEffect
+        val keys = mutableListOf("intro")
+        shown.forEachIndexed { i, e ->
+            if (e.section != null && e.section != shown.getOrNull(i - 1)?.section) keys += "section_${e.section}"
+            keys += e.id
+            if (add != null && e.id == addAfter) keys += "add"
+        }
+        val index = keys.indexOf(id)
+        if (index >= 0) {
+            listState.animateScrollToItem(maxOf(0, index - 1))
+            lit = id
+        }
+        onFocused()
+    }
+    androidx.compose.runtime.LaunchedEffect(lit) {
+        if (lit != null) {
+            kotlinx.coroutines.delay(1600)
+            lit = null
+        }
+    }
+    val glow = MaterialTheme.colorScheme.primaryContainer
     androidx.compose.foundation.lazy.LazyColumn(
+        state = listState,
         modifier = Modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(20.dp))
@@ -835,11 +877,18 @@ private fun ElementsCard(elements: List<StackElement>, selected: StackElement, d
             item(key = e.id) {
                 val chosen = e === selected
                 val changed = draft.changed(e.draftKeys)
+                val base = if (chosen) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer
+                val back by androidx.compose.animation.animateColorAsState(
+                    if (lit == e.id) glow else base,
+                    androidx.compose.animation.core.tween(if (lit == e.id) 250 else 900),
+                    label = "lit"
+                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer)
+                        .background(back)
+                        .then(if (lit == e.id) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp)) else Modifier)
                         .clickable(onClick = { onChoose(e) })
                         .padding(horizontal = 12.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,

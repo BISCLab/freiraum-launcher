@@ -1200,6 +1200,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="stack_name_label">Name and symbol</string>
     <string name="stack_page_full">This page is full</string>
     <string name="looks_list_name">One by one</string>
+    <string name="looks_cloud_hint">Tap a part to find it in the list</string>
     <string name="looks_all">All parts</string>
     <string name="looks_all_summary">Changes everything at once</string>
     <string name="looks_tab_corners">Corners</string>

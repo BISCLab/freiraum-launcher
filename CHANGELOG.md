@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Colors & forms: the preview is now a cloud of every part you can change, each in its own look; tap one and the list jumps to it
 
 ## 0.42.1
 - Previews of the home screen (Colors & forms, part pages, corners): the Dock and the Panel sit flush with the screen edge with only the free edge round and framed, borders keep their real thickness, and effects show, so the preview matches the home screen

@@ -18,6 +18,8 @@ class StackMarkers {
     private val parts = HashMap<String, Pair<Int, LayoutCoordinates>>()
     /** Parts that are switched off: still drawn, but faint. */
     var ghosted by mutableStateOf<Set<String>>(emptySet())
+    /** A part tapped in the replica that the list should scroll to and light up. */
+    var listFocus by mutableStateOf<String?>(null)
 
     /** The replica's frame; the bounds are measured from it. Parts may report before it is known. */
     var container: LayoutCoordinates? = null

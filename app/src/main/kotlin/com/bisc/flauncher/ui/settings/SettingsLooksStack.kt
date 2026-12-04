@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.Icons
@@ -28,6 +32,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.animation.core.animateFloat
+import com.bisc.flauncher.ui.theme.designGlow
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -311,6 +318,21 @@ fun SettingsLooksStackScreen(
         }
     }
 
+    // The cloud: every part in its own look, the big ones bigger, mixed in a fixed order.
+    val titles = elements.associate { it.id to it.title }
+    val twice = list.groupingBy { titles[it.id] }.eachCount().filterValues { it > 1 }.keys
+    val words = remember(list.map { it.id }) {
+        list.map { it.id }.shuffled(kotlin.random.Random(7))
+    }.let { order ->
+        val byId = list.associateBy { it.id }
+        val parts = order.mapNotNull { byId[it] }.map { e ->
+            val title = titles[e.id].orEmpty()
+            CloudWord(e.id, if (title in twice) "$title · ${e.summary}" else title, e.look, e.corner, e.effectTarget(), e.weight())
+        }
+        val middle = parts.size / 2
+        parts.take(middle) + CloudWord(ALL, titles.getValue(ALL), all, allCorner.value ?: commonCorner, "buttons", 3) + parts.drop(middle)
+    }
+
     val global by home.globalBackground.collectAsState()
     val background by androidx.compose.runtime.remember(homeId) { home.pageBackgroundConfig(homeId) }.collectAsState(initial = global)
     val surfaceDark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE), stack.shownBackground(background))
@@ -325,19 +347,115 @@ fun SettingsLooksStackScreen(
             firstCard = StackCard.ELEMENTS,
             listName = stringResource(R.string.looks_list_name),
             zoomable = false
-        ) { _, _ ->
-            BoxWithConstraints(Modifier.fillMaxSize()) {
+        ) { _, markers ->
+            Box(Modifier.fillMaxSize()) {
                 com.bisc.flauncher.ui.home.dock.BackgroundFill(stack.shownBackground(background), Modifier.fillMaxSize())
-                // The home screen with every change on.
-                val mockWidth = 130.dp
-                val scale = minOf(maxWidth / mockWidth, maxHeight / (mockWidth * 2)) * 0.9f
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) {
-                        MockScreen(ShapeScreen.HOME, draftCorners, null, mockWidth, draftLooks, framed = false)
-                    }
-                }
+                LookCloud(words) { markers.listFocus = it }
             }
         }
+    }
+}
+
+/** The kind of surface an entry is for a design's effects. */
+private fun LookEntry.effectTarget(): String = when {
+    id.startsWith("part_") -> ShapePart.valueOf(id.removePrefix("part_")).effectTarget()
+    id.startsWith("row_") || id.startsWith("item_") -> "widgets"
+    id.startsWith("folder") -> "folders"
+    id == "scroll_bubble" -> "buttons"
+    else -> "search"
+}
+
+/** How big an entry is in the cloud: the large surfaces most, single widgets and folders least. */
+private fun LookEntry.weight(): Int = when {
+    id == "part_DOCK" || id == "part_PANEL" -> 3
+    id.startsWith("row_") || id.startsWith("item_") || id.startsWith("folder_") -> 1
+    else -> 2
+}
+
+private class CloudWord(val id: String, val title: String, val look: ElementAppearance?, val corner: Int?, val target: String, val weight: Int)
+
+/** Every part as a word in its own look, gently floating; a tap finds it in the list. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun LookCloud(words: List<CloudWord>, onTap: (String) -> Unit) {
+    val wave = androidx.compose.animation.core.rememberInfiniteTransition(label = "cloud")
+    val t = wave.animateFloat(
+        0f, (2 * Math.PI).toFloat(),
+        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(7000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "wave"
+    )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val boxHeight = maxHeight
+        androidx.compose.foundation.layout.Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .heightIn(min = boxHeight)
+                .padding(horizontal = 10.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                words.forEach { w ->
+                    val random = kotlin.random.Random(w.id.hashCode())
+                    val phase = random.nextFloat() * 6.28f
+                    val tilt = if (w.weight == 3) 0f else random.nextFloat() * 6f - 3f
+                    CloudChip(
+                        w,
+                        Modifier
+                            .align(Alignment.CenterVertically)
+                            .graphicsLayer {
+                                translationY = kotlin.math.sin(t.value + phase) * 3.dp.toPx()
+                                rotationZ = tilt
+                            },
+                        onTap
+                    )
+                }
+            }
+            Text(
+                stringResource(R.string.looks_cloud_hint),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f))
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun CloudChip(w: CloudWord, modifier: Modifier, onTap: (String) -> Unit) {
+    val colors = w.look?.let { resolveElementColors(it) }
+    val border = colors?.takeIf { w.look.borderEnabled || com.bisc.flauncher.ui.AccessibilityMode.on }
+    val (size, full, padX, padY) = when (w.weight) {
+        3 -> listOf(22f, 22f, 16f, 9f)
+        2 -> listOf(16f, 17f, 12f, 7f)
+        else -> listOf(12.5f, 13f, 9f, 5f)
+    }
+    val shape = com.bisc.flauncher.ui.theme.PartCornerShape(w.corner ?: 50, full = full.dp)
+    Box(
+        modifier = modifier
+            .then(if (colors != null) Modifier.designGlow(shape, w.target, colors) else Modifier)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .then(if (colors != null) Modifier.background(colors.background, alpha = colors.backgroundAlpha) else Modifier)
+            .then(if (border != null) Modifier.border(border.borderWidth, border.borderColor, shape) else Modifier)
+            .clickable { onTap(w.id) }
+            .padding(horizontal = padX.dp, vertical = padY.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            w.title,
+            fontSize = size.sp,
+            fontWeight = if (w.weight == 3) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Medium,
+            color = colors?.contentColor ?: MaterialTheme.colorScheme.onSurface,
+            maxLines = 1
+        )
     }
 }
 
