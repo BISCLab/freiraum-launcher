@@ -1117,17 +1117,27 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** A page's background: its own, else the one for all pages with this page's shade and, for a
-     *  panorama, this page's place; pages outside the swipe row (app list, ...) get the home page's part. */
+    /** A page's background. The start pages show their part of the panorama while it is on; else, and
+     *  on every other page (app list, ...), its own background or the one for all with its shade. */
     fun pageBackgroundConfig(pageId: Long): Flow<BackgroundConfig> =
         combine(
             settingsRepository.pageBackgroundOverride(pageId),
             settingsRepository.globalBackground,
             settingsRepository.pageGlobalShade(pageId),
-            pages
-        ) { override, global, shade, pages ->
-            override ?: global.copy(shade = shade ?: global.shade, panoramaSlot = panoramaSlotOf(pageId, pages))
+            pages,
+            settingsRepository.panoramaBackground
+        ) { override, global, shade, pages, panorama ->
+            val slot = panoramaSlotOf(pageId, pages)
+            if (slot != null && panorama.isPanorama) panorama.copy(panoramaSlot = slot)
+            else override ?: global.copy(shade = shade ?: global.shade, panorama = false)
         }.distinctUntilChanged()
+
+    val panoramaBackground: StateFlow<BackgroundConfig> =
+        settingsRepository.panoramaBackground.stateIn(viewModelScope, SharingStarted.Eagerly, BackgroundConfig(source = com.bisc.flauncher.data.model.BackgroundSource.IMAGE))
+
+    fun setPanoramaBackground(config: BackgroundConfig) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setPanoramaBackground(config) }
+    }
 
     fun panoramaSlotOf(pageId: Long, pages: List<LauncherPage>): com.bisc.flauncher.data.model.PanoramaSlot? {
         val index = pages.indexOfFirst { it.id == pageId }
@@ -1150,7 +1160,7 @@ class HomeViewModel @Inject constructor(
             settingsRepository.globalBackground,
             settingsRepository.searchGlobalShade
         ) { override, global, shade ->
-            override ?: global.copy(shade = shade ?: global.shade)
+            override ?: global.copy(shade = shade ?: global.shade, panorama = false)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, BackgroundConfig())
 
     fun setPageBackgroundConfig(pageId: Long, config: BackgroundConfig) {

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Panorama moved to the start pages: in each start page's background you choose "One by one" or "Panorama". Panorama is one wide picture over all start pages (with its own strip, shade and "part 3 of 5"); their own backgrounds rest meanwhile. App list, search, categories and the app grid keep the background for all. A panorama set under One background for all moves over by itself
 - Standard apps: Browser and Map app open their own page like the AI app. It sets one app for everything (web or map search in the Text search, every link or place without its own), shows where it is used and can put the links or places with their own app back on it
 - Action buttons, places and links: "Add somewhere" under "Where it is" puts them into the Dock, the Panel, any element box, a folder or a category; where it already is shows ticked
 - Action buttons work in categories too: shown with their symbol and run when tapped

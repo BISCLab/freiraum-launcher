@@ -113,6 +113,16 @@ object BackgroundImageStore {
         return FloatArray(COLUMNS) { x -> (0 until 8).map { y -> androidx.core.graphics.ColorUtils.calculateLuminance(pixels[y * COLUMNS + x]) }.average().toFloat() }
     }
 
+    /** A copy of the stored image at [path] under [key], so the two can change apart. */
+    fun copy(context: Context, path: String, key: String): String? = runCatching {
+        val dir = backgroundsDir(context)
+        dir.mkdirs()
+        val file = File(dir, "${key}_${System.currentTimeMillis()}.jpg")
+        File(path).copyTo(file, overwrite = true)
+        filesOf(context, key).filter { it != file }.forEach { it.delete() }
+        file.absolutePath
+    }.getOrNull()
+
     fun delete(context: Context, key: String) {
         runCatching { filesOf(context, key).forEach { it.delete() } }
     }

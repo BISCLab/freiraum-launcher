@@ -1326,12 +1326,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="slider_thin">Dünn</string>
     <string name="slider_thick">Dick</string>
     <string name="panorama_title">Panorama</string>
-    <string name="panorama_switch">Über alle Seiten</string>
-    <string name="panorama_switch_summary">Ein breites Bild wandert beim Wischen mit. Jede Seite zeigt ihren Teil.</string>
+    <string name="panorama_switch_summary">Ein breites Bild läuft über alle Startseiten und wandert beim Wischen mit. Eigene Hintergründe der Startseiten ruhen so lange. App-Liste, Suche und die anderen Seiten behalten ihren Hintergrund.</string>
     <string name="panorama_strip_hint">Zieh den Rahmen mit dem Haus dorthin, wo dein Startbildschirm sitzen soll. Die anderen Seiten schließen sich links und rechts an.</string>
     <string name="panorama_too_narrow">Dieses Bild ist nicht breiter als dein Bildschirm. Für ein Panorama wähle ein breites Bild.</string>
     <string name="panorama_pick_again">Wähle das Bild noch einmal, damit es über alle Seiten scharf bleibt.</string>
-    <string name="panorama_own_pages">Seiten mit eigenem Hintergrund zeigen ihren eigenen.</string>
     <string name="panorama_part">Panorama: Teil %1$d von %2$d</string>
     <string name="settings_search_folder_icons">Ordnersymbole</string>
     <string name="settings_search_folder_icons_summary">Gefundene Ordner zeigen ihr eigenes Symbol vor dem Namen</string>
@@ -1366,4 +1364,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     </plurals>
     <string name="open_with_all_links_this">Auch für diese Links diesen nehmen</string>
     <string name="open_with_all_places_this">Auch für diese Orte diese nehmen</string>
+    <string name="panorama_mode_title">Startseiten</string>
+    <string name="panorama_mode_single">Einzeln</string>
 </resources>

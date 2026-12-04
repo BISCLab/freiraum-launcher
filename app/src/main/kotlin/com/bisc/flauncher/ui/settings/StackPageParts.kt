@@ -49,11 +49,20 @@ class PageDraft(
     val background: DraftField<BackgroundConfig?>,
     val shade: DraftField<Float?>,
     val hideStatus: DraftField<Boolean>,
-    val global: BackgroundConfig
+    val global: BackgroundConfig,
+    /** The panorama over the start pages, shared by all of them. */
+    val panorama: DraftField<BackgroundConfig>? = null,
+    /** This page's place among the start pages; null = not one of them (app list, ...). */
+    val slot: com.bisc.flauncher.data.model.PanoramaSlot? = null
 ) {
+    /** Whether this page shows its part of the panorama instead of its own background. */
+    val inPanorama: Boolean get() = slot != null && panorama?.value?.isPanorama == true
+
     /** The background as the page shows it, from the draft. */
-    val shown: BackgroundConfig get() = background.value ?: global.copy(shade = shade.value ?: global.shade)
-    val keys = listOf("background", "shade", "status")
+    val shown: BackgroundConfig get() =
+        if (inPanorama) panorama!!.value.copy(panoramaSlot = slot)
+        else background.value ?: global.copy(shade = shade.value ?: global.shade)
+    val keys = listOf("background", "shade", "status", "panorama")
 }
 
 @Composable
@@ -65,8 +74,8 @@ fun rememberPageDraft(draft: StackDraft, home: HomeViewModel, id: Long): PageDra
     val shade = draft.field<Float?>("shade", remember(id) { home.pageGlobalShade(id) }.collectAsState(initial = null).value) { it?.let { s -> home.setPageGlobalShade(id, s) } }
     val global by home.globalBackground.collectAsState()
     val pages by home.pages.collectAsState()
-    // For a panorama, this page's own part, so the tiles and the replica show what the page shows.
-    return PageDraft("page_$id", background, shade, hideStatus, global.copy(panoramaSlot = home.panoramaSlotOf(id, pages)))
+    val panorama = draft.field("panorama", home.panoramaBackground.collectAsState().value) { home.setPanoramaBackground(it) }
+    return PageDraft("page_$id", background, shade, hideStatus, global.copy(panorama = false), panorama, home.panoramaSlotOf(id, pages))
 }
 
 /**
@@ -82,7 +91,21 @@ internal fun ColumnScope.PageStackOptions(
     before: @Composable ColumnScope.() -> Unit = {}
 ) {
     before()
-    BackgroundOverrideSection(
+    val slot = page.slot
+    val panoramaField = page.panorama
+    // Start pages: one picture across all of them, or each its own.
+    if (slot != null && panoramaField != null) {
+        val panorama = panoramaField.value
+        SettingsChoiceRow(
+            title = stringResource(R.string.panorama_mode_title),
+            options = listOf(false to stringResource(R.string.panorama_mode_single), true to stringResource(R.string.panorama_title)),
+            selected = panorama.panorama,
+            onSelect = { panoramaField.value = panorama.copy(panorama = it) }
+        )
+    }
+    if (slot != null && panoramaField != null && panoramaField.value.panorama) {
+        PanoramaSection(panoramaField.value, { panoramaField.value = it }, slot)
+    } else BackgroundOverrideSection(
         override = page.background.value,
         global = page.global,
         onUseGlobal = { page.background.value = null },

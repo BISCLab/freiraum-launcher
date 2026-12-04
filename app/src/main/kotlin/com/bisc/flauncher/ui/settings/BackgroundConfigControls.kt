@@ -135,17 +135,14 @@ private fun ImagePreview(path: String?) {
 fun BackgroundConfigSection(
     imageKey: String,
     config: BackgroundConfig,
-    onConfigChange: (BackgroundConfig) -> Unit,
-    /** The swipeable pages (home index, count) where a panorama can run; null = no panorama here. */
-    panoramaPages: Pair<Int, Int>? = null
+    onConfigChange: (BackgroundConfig) -> Unit
 ) {
-    val wide = panoramaPages != null
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) {
             scope.launch {
-                val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, uri, imageKey, wide) }
+                val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, uri, imageKey) }
                 if (path != null) onConfigChange(config.withImage(path))
             }
         }
@@ -154,7 +151,7 @@ fun BackgroundConfigSection(
     var packPickerOpen by remember { mutableStateOf(false) }
     if (packPickerOpen) PackPicturePicker(onPick = { file ->
         scope.launch {
-            val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, Uri.fromFile(file), imageKey, wide) }
+            val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, Uri.fromFile(file), imageKey) }
             if (path != null) onConfigChange(config.withImage(path))
         }
     }, onDismiss = { packPickerOpen = false })
@@ -186,20 +183,6 @@ fun BackgroundConfigSection(
                 summary = stringResource(R.string.settings_background_from_gallery_summary),
                 onClick = launchImagePicker
             )
-        }
-        if (panoramaPages != null && usesImage) {
-            SettingsPreferenceGroup(title = stringResource(R.string.panorama_title)) {
-                SettingsPreference(
-                    icon = null,
-                    title = stringResource(R.string.panorama_switch),
-                    summary = stringResource(R.string.panorama_switch_summary),
-                    onClick = { onConfigChange(config.copy(panorama = !config.panorama)) },
-                    trailing = { androidx.compose.material3.Switch(checked = config.panorama, onCheckedChange = { onConfigChange(config.copy(panorama = it)) }) }
-                )
-                if (config.panorama) PanoramaStrip(imagePath!!, config.panoramaCenter, panoramaPages.first, panoramaPages.second) {
-                    onConfigChange(config.copy(panoramaCenter = it))
-                }
-            }
         }
     } else {
         SettingsPreferenceGroup(title = stringResource(R.string.settings_background_color)) {
@@ -283,16 +266,6 @@ fun BackgroundOverrideSection(
         )
     )
 
-    val slot = global.panoramaSlot
-    if (usesGlobal && global.isPanorama && slot != null) {
-        Text(
-            stringResource(R.string.panorama_part, slot.page.toInt() + 1, slot.count),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
     SettingsPreferenceGroup {
         when {
             usesGlobal -> {
@@ -405,6 +378,49 @@ private fun PanoramaStrip(path: String, center: Float, home: Int, count: Int, on
         if (bitmap.height < 1000) {
             Text(stringResource(R.string.panorama_pick_again), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(stringResource(R.string.panorama_own_pages), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * The panorama over the start pages: the picture (kept wide), the strip to place the home page's
+ * part on, how dark or light it is, and which part this page shows.
+ */
+@Composable
+internal fun PanoramaSection(config: BackgroundConfig, onChange: (BackgroundConfig) -> Unit, slot: com.bisc.flauncher.data.model.PanoramaSlot) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val key = com.bisc.flauncher.data.settings.SettingsRepository.PANORAMA_BACKGROUND_KEY
+    fun take(uri: Uri) {
+        scope.launch {
+            val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, uri, key, wide = true) }
+            if (path != null) onChange(config.copy(imagePath = path, source = BackgroundSource.IMAGE))
+        }
+    }
+    val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? -> if (uri != null) take(uri) }
+    var packPickerOpen by remember { mutableStateOf(false) }
+    if (packPickerOpen) PackPicturePicker(onPick = { file -> take(Uri.fromFile(file)) }, onDismiss = { packPickerOpen = false })
+    val path = config.imagePath
+    Text(
+        stringResource(R.string.panorama_switch_summary),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 4.dp)
+    )
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_background_image)) {
+        PackPictureRow { packPickerOpen = true }
+        SettingsPreference(
+            icon = null,
+            title = stringResource(R.string.settings_background_from_gallery),
+            summary = stringResource(R.string.settings_background_from_gallery_summary),
+            onClick = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        )
+    }
+    if (path != null) {
+        SettingsPreferenceGroup(title = stringResource(R.string.panorama_part, slot.page.toInt() + 1, slot.count)) {
+            PanoramaStrip(path, config.panoramaCenter, slot.home, slot.count) { onChange(config.copy(panoramaCenter = it)) }
+        }
+        SettingsPreferenceGroup {
+            ShadeSlider((config.shade * 100).roundToInt(), { onChange(config.copy(shade = it / 100f)) })
+        }
     }
 }

@@ -918,6 +918,21 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setGlobalBackground(config: BackgroundConfig) = setBackgroundConfigFor(GLOBAL_BACKGROUND_KEY, config)
 
+    /** The panorama over the start pages (the swipeable ones); on when its [BackgroundConfig.panorama] is set. */
+    val panoramaBackground: Flow<BackgroundConfig> = backgroundConfigFor(PANORAMA_BACKGROUND_KEY, BackgroundConfig(source = BackgroundSource.IMAGE))
+
+    suspend fun setPanoramaBackground(config: BackgroundConfig) = setBackgroundConfigFor(PANORAMA_BACKGROUND_KEY, config.copy(source = BackgroundSource.IMAGE, panoramaSlot = null))
+
+    /** Panorama used to be a switch on the background for all: it moves to its own setting once,
+     *  with its own copy of the picture. */
+    suspend fun migratePanorama() {
+        val global = globalBackground.first()
+        if (!global.panorama) return
+        val path = global.imagePath?.let { com.bisc.flauncher.util.BackgroundImageStore.copy(context, it, PANORAMA_BACKGROUND_KEY) }
+        setPanoramaBackground(global.copy(imagePath = path, panorama = path != null))
+        setGlobalBackground(global.copy(panorama = false))
+    }
+
     suspend fun hasGlobalBackground(): Boolean = dataStore.data.map { it[backgroundSourceKey(GLOBAL_BACKGROUND_KEY)] != null }.first()
 
     // ---- Gestures ----
@@ -1481,6 +1496,7 @@ class SettingsRepository @Inject constructor(
 
     companion object {
         private const val GLOBAL_BACKGROUND_KEY = "global"
+        const val PANORAMA_BACKGROUND_KEY = "panorama"
         const val SEARCH_BACKGROUND_KEY = "search_page"
         private val WELCOME_PENDING_KEY = booleanPreferencesKey("welcome_pending")
         private val DEFAULT_ACCENT_COLOR = com.bisc.flauncher.ui.theme.DEFAULT_ACCENT_COLOR
