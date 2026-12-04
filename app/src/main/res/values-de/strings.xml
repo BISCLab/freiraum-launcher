@@ -1344,4 +1344,26 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="places_like_all">Wie alle Orte</string>
     <string name="links_app_for_all">Browser für alle Links</string>
     <string name="links_like_all">Wie alle Links</string>
+    <string name="open_with_intro_browser">Ein Browser für alles: die Websuche in der Textsuche und alle Links ohne eigenen. Kann er etwas nicht öffnen, springt der von Android ein.</string>
+    <string name="open_with_intro_maps">Eine Karten-App für alles: die Kartensuche in der Textsuche und alle Orte ohne eigene. Kann sie etwas nicht öffnen, springt die von Android ein.</string>
+    <string name="open_with_for_all_browser">Browser für alles</string>
+    <string name="open_with_for_all_maps">Karten-App für alles</string>
+    <string name="open_with_system_summary">Die, die Android öffnet</string>
+    <string name="open_with_used_for">Gilt für</string>
+    <string name="open_with_web_search">Websuche</string>
+    <string name="open_with_web_search_summary">Suchmaschinen in der Textsuche</string>
+    <string name="open_with_map_search">Kartensuche</string>
+    <string name="open_with_map_search_summary">Orte suchen in der Textsuche</string>
+    <string name="open_with_links_all">Alle Links nehmen ihn</string>
+    <string name="open_with_places_all">Alle Orte nehmen sie</string>
+    <plurals name="open_with_links_own">
+        <item quantity="one">%d Link hat einen eigenen Browser</item>
+        <item quantity="other">%d Links haben einen eigenen Browser</item>
+    </plurals>
+    <plurals name="open_with_places_own">
+        <item quantity="one">%d Ort hat eine eigene App</item>
+        <item quantity="other">%d Orte haben eine eigene App</item>
+    </plurals>
+    <string name="open_with_all_links_this">Auch für diese Links diesen nehmen</string>
+    <string name="open_with_all_places_this">Auch für diese Orte diese nehmen</string>
 </resources>

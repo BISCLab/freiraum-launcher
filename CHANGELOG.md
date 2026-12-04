@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Standard apps: Browser and Map app open their own page like the AI app. It sets one app for everything (web or map search in the Text search, every link or place without its own), shows where it is used and can put the links or places with their own app back on it
 - Action buttons, places and links: "Add somewhere" under "Where it is" puts them into the Dock, the Panel, any element box, a folder or a category; where it already is shows ticked
 - Action buttons work in categories too: shown with their symbol and run when tapped
 - Places and links: the first card sets the map app or browser for all of them (the same setting as in Standard apps); each one says "Like all places" or "Like all links" until it gets its own, and only apps that can open them are offered

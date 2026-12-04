@@ -1344,4 +1344,26 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="places_like_all">Like all places</string>
     <string name="links_app_for_all">Browser for all links</string>
     <string name="links_like_all">Like all links</string>
+    <string name="open_with_intro_browser">One browser for everything: the web search in the Text search and every link without its own. If it cannot open something, the one from Android takes over.</string>
+    <string name="open_with_intro_maps">One map app for everything: the map search in the Text search and every place without its own. If it cannot open something, the one from Android takes over.</string>
+    <string name="open_with_for_all_browser">Browser for everything</string>
+    <string name="open_with_for_all_maps">Map app for everything</string>
+    <string name="open_with_system_summary">The one Android opens</string>
+    <string name="open_with_used_for">Used for</string>
+    <string name="open_with_web_search">Web search</string>
+    <string name="open_with_web_search_summary">Search engines in the Text search</string>
+    <string name="open_with_map_search">Map search</string>
+    <string name="open_with_map_search_summary">Searching places in the Text search</string>
+    <string name="open_with_links_all">All links use it</string>
+    <string name="open_with_places_all">All places use it</string>
+    <plurals name="open_with_links_own">
+        <item quantity="one">%d link has its own browser</item>
+        <item quantity="other">%d links have their own browser</item>
+    </plurals>
+    <plurals name="open_with_places_own">
+        <item quantity="one">%d place has its own app</item>
+        <item quantity="other">%d places have their own app</item>
+    </plurals>
+    <string name="open_with_all_links_this">Use this one for those links too</string>
+    <string name="open_with_all_places_this">Use this one for those places too</string>
 </resources>

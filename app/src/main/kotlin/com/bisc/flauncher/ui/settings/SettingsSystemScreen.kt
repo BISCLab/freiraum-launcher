@@ -42,8 +42,6 @@ fun SettingsSystemScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val browserPackage by viewModel.searchBrowserApp.collectAsState()
     val mapsPackage by viewModel.searchMapsApp.collectAsState()
-    var browserPickerOpen by remember { mutableStateOf(false) }
-    var mapsPickerOpen by remember { mutableStateOf(false) }
     // The AI app lives in Text search; the tile shows the first one and leads there.
     val aiApps by viewModel.searchAiApps.collectAsState()
     val defaultAppLabel = stringResource(R.string.settings_search_open_with_default)
@@ -137,9 +135,9 @@ fun SettingsSystemScreen(
             columns = 3,
             tiles = listOf(
                 SettingsTile(androidx.compose.material.icons.Icons.Filled.Public, stringResource(R.string.settings_search_browser_title),
-                    badge = appLabel(browserPackage)) { browserPickerOpen = true },
+                    badge = appLabel(browserPackage)) { navController.navigate("settings/system/browser") },
                 SettingsTile(androidx.compose.material.icons.Icons.Filled.Map, stringResource(R.string.settings_search_maps_title),
-                    badge = appLabel(mapsPackage)) { mapsPickerOpen = true },
+                    badge = appLabel(mapsPackage)) { navController.navigate("settings/system/maps") },
                 SettingsTile(androidx.compose.material.icons.Icons.Filled.AutoAwesome, stringResource(R.string.standard_ai_title),
                     badge = aiApps.firstOrNull()?.let { appLabel(it) } ?: stringResource(R.string.standard_ai_none)) { navController.navigate("settings/search/ai") }
             )
@@ -162,29 +160,6 @@ fun SettingsSystemScreen(
                     importLauncher.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
                 }
             )
-        )
-    }
-
-    if (browserPickerOpen) {
-        AppPickerDialog(
-            title = stringResource(R.string.settings_search_browser_pick),
-            clearLabel = stringResource(R.string.settings_search_open_with_clear),
-            apps = remember { appsHandling(context, "https://example.com", browsable = true) },
-            selectedPackage = browserPackage,
-            onPick = { viewModel.setSearchBrowserApp(it); browserPickerOpen = false },
-            onClear = { viewModel.setSearchBrowserApp(null); browserPickerOpen = false },
-            onDismiss = { browserPickerOpen = false }
-        )
-    }
-    if (mapsPickerOpen) {
-        AppPickerDialog(
-            title = stringResource(R.string.settings_search_maps_pick),
-            clearLabel = stringResource(R.string.settings_search_open_with_clear),
-            apps = remember { appsHandling(context, "geo:0,0?q=test", browsable = false) },
-            selectedPackage = mapsPackage,
-            onPick = { viewModel.setSearchMapsApp(it); mapsPickerOpen = false },
-            onClear = { viewModel.setSearchMapsApp(null); mapsPickerOpen = false },
-            onDismiss = { mapsPickerOpen = false }
         )
     }
 

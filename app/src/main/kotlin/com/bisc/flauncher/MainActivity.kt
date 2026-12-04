@@ -363,6 +363,12 @@ class MainActivity : ComponentActivity() {
                         settingsComposable("settings/search/ai") {
                             com.bisc.flauncher.ui.settings.SettingsSearchWebScreen(navController = navController, onBack = { navController.popBackStack() }, part = com.bisc.flauncher.ui.settings.CommandPart.AI)
                         }
+                        settingsComposable("settings/system/browser") {
+                            com.bisc.flauncher.ui.settings.SettingsOpenWithScreen(com.bisc.flauncher.ui.settings.OpenWithKind.BROWSER, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/system/maps") {
+                            com.bisc.flauncher.ui.settings.SettingsOpenWithScreen(com.bisc.flauncher.ui.settings.OpenWithKind.MAPS, navController = navController, onBack = { navController.popBackStack() })
+                        }
                         settingsComposable("settings/search/behavior") {
                             com.bisc.flauncher.ui.settings.SettingsSearchBehaviorScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
