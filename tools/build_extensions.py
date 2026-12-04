@@ -1,8 +1,8 @@
 """Builds the files people download for Freiraum.
 
     python tools/build_extensions.py
-        Packs every folder in designs/ into release/<id>.freiraum-design and every folder in
-        wallpaper-packs/ into release/<id>.freiraum-wallpapers.
+        Packs every folder in wallpaper-packs/ into release/<id>.freiraum-wallpapers. Designs come
+        with the app (app/src/main/assets/designs/) and are not packed.
 
     python tools/build_extensions.py import-pack <folder> <id> "<Name>" "<Name DE>" <light|dark>
         Turns a folder of pictures into wallpaper-packs/<id>/ (pack.json plus WebP files).
@@ -30,8 +30,7 @@ ROLES = {
 
 def build():
     RELEASE.mkdir(exist_ok=True)
-    for folder, ext, manifest in ((REPO / "designs", "freiraum-design", "design.json"),
-                                  (REPO / "wallpaper-packs", "freiraum-wallpapers", "pack.json")):
+    for folder, ext, manifest in ((REPO / "wallpaper-packs", "freiraum-wallpapers", "pack.json"),):
         if not folder.is_dir():
             continue
         for d in sorted(p for p in folder.iterdir() if (p / manifest).is_file()):

@@ -580,12 +580,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_motion_settings_slide">Settings pages glide</string>
     <string name="settings_motion_ripples">Ripples for taps and gestures</string>
     <string name="designs_title">Designs</string>
-    <string name="designs_intro">A design only changes how everything looks: colors, borders, corners and effects. It replaces the look of all parts, also the ones you styled one by one. \"Back to your look\" brings it all back. Your pages, apps, folders, notes and backgrounds stay. Freiraum does not go online, so you download designs in the browser and add them here.</string>
-    <string name="designs_find">Find designs</string>
-    <string name="designs_find_summary">Shows you the designs in the browser</string>
-    <string name="designs_add">Add design</string>
-    <string name="designs_add_summary">Pick a design you downloaded</string>
-    <string name="designs_installed">Installed</string>
+    <string name="designs_intro">A design changes how everything looks: colors, borders, corners and effects. It replaces the look of all parts, also the ones you styled one by one. \"Back to your look\" brings it all back. Your pages, apps, folders, notes and backgrounds stay. Afterwards, every part can still pick its own effect.</string>
+    <string name="designs_add">Add from a file</string>
+    <string name="designs_add_summary">For example one someone sent you</string>
+    <string name="designs_installed">Choose</string>
     <string name="designs_active">Active</string>
     <string name="designs_restore">Back to your look</string>
     <string name="designs_restore_summary">As it was before the design</string>
@@ -635,9 +633,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="welcome_quick_setup_summary">Takes everything recommended. You can change all of it later in the settings.</string>
     <string name="welcome_own_setup">Set up myself</string>
     <string name="welcome_design_title">Choose a design</string>
-    <string name="welcome_design_text">Colors, borders and effects. You see right away above how it looks. Neon and 3D are downloads.</string>
-    <string name="welcome_design_neon_light">Neon Light</string>
-    <string name="welcome_design_neon_dark">Neon Dark</string>
+    <string name="welcome_design_text">Colors, borders and effects. You see right away above how it looks. Later, every part can get its own effect.</string>
     <string name="welcome_wallpaper_title">Choose a wallpaper</string>
     <string name="welcome_wallpaper_text">A picture for every page, going with any design. More are downloads.</string>
     <string name="welcome_pack_modern_light">Modern Light</string>
@@ -784,8 +780,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="welcome_widgets_music">Controls what is playing. Needs access to notifications</string>
     <string name="welcome_widgets_weather">Needs a weather app that brings the weather. Freiraum itself does not go online</string>
     <string name="settings_menus_title">Menus</string>
-    <string name="welcome_design_3d_light">3D Light</string>
-    <string name="welcome_design_3d_dark">3D Dark</string>
     <string name="welcome_widgets_weather_note">The weather widget is already included. For now the weather comes from Breezy Weather through Gadgetbridge. More weather apps will follow.</string>
     <string name="welcome_shape_part_category_rail">Category rail (Text search)</string>
     <string name="welcome_shape_part_widget_arrows">Arrows in widgets</string>

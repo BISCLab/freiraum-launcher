@@ -97,9 +97,8 @@ class DesignsViewModel @Inject constructor(
     fun export(uri: Uri, name: String, onDone: () -> Unit) = viewModelScope.launch { repository.exportCurrent(uri, name); onDone() }
 }
 
-/** Designs: the bundled ones plus any installed from a file - preview, apply, go back to your own
- *  look, or save your look as a design. Freiraum has no internet access; designs are downloaded in
- *  the browser. Backgrounds come from wallpaper packs, not from designs. */
+/** Designs: the ones that come with the app plus any added from a file - preview, apply, go back to
+ *  your own look, or save your look as a design. Backgrounds come from wallpaper packs, not from designs. */
 @Composable
 fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, viewModel: DesignsViewModel = hiltViewModel()) {
     val context = LocalContext.current
@@ -150,13 +149,6 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
             modifier = Modifier.padding(horizontal = 4.dp)
         )
         SettingsPreferenceGroup {
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.designs_find),
-                summary = stringResource(R.string.designs_find_summary),
-                onClick = { openExtensionsPage(context, "#designs") },
-                trailing = null
-            )
             SettingsPreference(
                 icon = null,
                 title = stringResource(R.string.designs_add),

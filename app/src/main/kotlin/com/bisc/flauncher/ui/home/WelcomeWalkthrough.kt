@@ -502,40 +502,20 @@ private fun LanguageButton() {
     }
 }
 
-/** Every design side by side to swipe through: the bundled ones, the downloadable ones with a way
- *  to get them. One is always chosen - Modern in the tour's mode to begin with. */
+/** Every design side by side to swipe through; all come with the app. One is always chosen -
+ *  Modern in the tour's mode to begin with. */
 @Composable
 private fun DesignChoice(viewModel: DesignsViewModel, onboarding: OnboardingViewModel, dark: Boolean) {
-    val context = LocalContext.current
     val designs by viewModel.designs.collectAsState()
     val activeId by viewModel.activeId.collectAsState()
     val german = LocalConfiguration.current.locales.get(0).language == "de"
     LaunchedEffect(Unit) { onboarding.ensureDesign(dark) }
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) viewModel.import(uri) { name ->
-            if (name == null) android.widget.Toast.makeText(context, R.string.designs_import_failed, android.widget.Toast.LENGTH_LONG).show()
-            else viewModel.designs.value.firstOrNull { it.name == name }?.let(viewModel::apply)
-        }
-    }
-    // Neon is a download; it shows up as a real tile once added.
-    val missing = listOf(
-        "neon-light" to R.string.welcome_design_neon_light, "neon-dark" to R.string.welcome_design_neon_dark,
-        "3d-light" to R.string.welcome_design_3d_light, "3d-dark" to R.string.welcome_design_3d_dark
-    )
-        .filter { (id, _) -> designs.none { it.id == id } }
-        // The tour's own mode first.
-        .sortedBy { (id, _) -> id.endsWith("-dark") != dark }
     TileRow(buildList {
+        // The tour's own mode first.
         designs.sortedBy { (it.theme == com.bisc.flauncher.ui.theme.ThemePreference.DARK) != dark }.forEach { design ->
             add(Tile(design.displayName(german), design.id == activeId, { viewModel.apply(design) }) { DesignPreview(design, Modifier.fillMaxWidth()) })
         }
-        missing.forEach { (_, label) ->
-            add(Tile(stringResource(label), false, { com.bisc.flauncher.ui.settings.openExtensionsPage(context, "#designs") }) { DownloadPlaceholder() })
-        }
     })
-    if (missing.isNotEmpty()) {
-        TextButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.welcome_pick_file)) }
-    }
 }
 
 /** Installed packs, the official ones to download, and plain backgrounds, side by side. */

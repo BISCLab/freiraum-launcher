@@ -6,7 +6,6 @@ page, with the files to download next to it.
 Needs nothing beyond Python itself. The page is rebuilt and published by .github/workflows/pages.yml
 on every push to master, so it never has to be committed.
 """
-import base64
 import html
 import io
 import json
@@ -19,7 +18,6 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 RELEASES = "https://github.com/BISCLab/freiraum-launcher/releases/latest"
 SOURCE = "https://github.com/BISCLab/freiraum-launcher"
 # A design travels inside its "open in Freiraum" link; the launcher refuses more than this.
-MAX_LINK_BYTES = 300 * 1024
 
 
 def both(de, en):
@@ -103,18 +101,12 @@ def design_preview(d):
     )
 
 
-def design_card(d, data=None, bundled=False):
+def design_card(d):
     name = both(html.escape(d.get("name_de") or d["name"]), html.escape(d["name"]))
     mode = both("Dunkel", "Dark") if d.get("theme") == "DARK" else both("Hell", "Light")
     meta = f'{mode} · {html.escape(d.get("author", ""))} · v{html.escape(d.get("version", ""))}'
-    if bundled:
-        actions = f'<p class="included">{both("Im Launcher enthalten", "Included in the launcher")}</p>'
-    else:
-        file = f'files/{d["id"]}.freiraum-design'
-        link = "freiraum://design#" + base64.urlsafe_b64encode(data).decode().rstrip("=")
-        open_in = f'<a class="btn primary" href="{link}">{both("In Freiraum öffnen", "Open in Freiraum")}</a>' if len(data) <= MAX_LINK_BYTES else ""
-        actions = f'<div class="actions">{open_in}<a class="btn" href="{file}" download>{both("Datei", "File")}</a></div>'
-    return f'<article class="design">{design_preview(d)}<h3>{name}</h3><p class="meta">{meta}</p>{actions}</article>'
+    included = f'<p class="included">{both("Im Launcher enthalten", "Included in the launcher")}</p>'
+    return f'<article class="design">{design_preview(d)}<h3>{name}</h3><p class="meta">{meta}</p>{included}</article>'
 
 
 def pack_card(p, size):
@@ -260,14 +252,9 @@ def build(out):
         shutil.rmtree(out)
     (out / "files").mkdir(parents=True)
 
-    cards = []
-    for f in sorted((REPO / "app/src/main/assets/designs").glob("*.json")):
-        cards.append(design_card(json.loads(f.read_text(encoding="utf-8")), bundled=True))
-    for folder in sorted(p for p in (REPO / "designs").iterdir() if (p / "design.json").is_file()):
-        d = json.loads((folder / "design.json").read_text(encoding="utf-8"))
-        data = zipped(folder)
-        (out / "files" / f'{d["id"]}.freiraum-design').write_bytes(data)
-        cards.append(design_card(d, data))
+    # Every design comes with the launcher; the page only shows them. Modern first, as in the app.
+    files = sorted((REPO / "app/src/main/assets/designs").glob("*.json"), key=lambda f: (not f.name.startswith("modern"), f.name))
+    cards = [design_card(json.loads(f.read_text(encoding="utf-8"))) for f in files]
 
     packs = []
     for folder in sorted(p for p in (REPO / "wallpaper-packs").iterdir() if (p / "pack.json").is_file()):
@@ -317,8 +304,8 @@ def build(out):
 <div class="wrap jumpto">
   <p>{both("Direkt zu", "Jump to")}</p>
   <nav class="jump">
-    <a href="#designs"><span class="txt"><b>Designs</b><span class="what">{both("Farben, Rahmen, Ecken und Effekte", "Colors, borders, corners and effects")}</span><em>{count(len(cards), "Design", "Designs", "design", "designs")}</em></span><span class="go" aria-hidden="true">&darr;</span></a>
-    <a href="#wallpaper"><span class="txt"><b>Wallpaper</b><span class="what">{both("Ein Bild für jede Seite", "A picture for every page")}</span><em>{count(len(packs), "Wallpaper", "Wallpaper", "wallpaper", "wallpapers")}</em></span><span class="go" aria-hidden="true">&darr;</span></a>
+    <a href="#designs"><span class="txt"><b>Designs</b><span class="what">{both("Farben, Rahmen, Ecken und Effekte", "Colors, borders, corners and effects")}</span><em>{both(f"{len(cards)} im Launcher", f"{len(cards)} in the launcher")}</em></span><span class="go" aria-hidden="true">&darr;</span></a>
+    <a href="#wallpaper"><span class="txt"><b>{both("Wallpaper und Themes", "Wallpapers and themes")}</b><span class="what">{both("Ein Bild für jede Seite", "A picture for every page")}</span><em>{count(len(packs), "Wallpaper", "Wallpaper", "wallpaper", "wallpapers")}</em></span><span class="go" aria-hidden="true">&darr;</span></a>
     <a href="#widgets"><span class="txt"><b>Widgets</b><span class="what">{both("Uhr, Notizen, Musik, Wetter", "Clock, Notes, Music, Weather")}</span><em>{both("3 enthalten, 1 mit Quelle", "3 included, 1 with a source")}</em></span><span class="go" aria-hidden="true">&darr;</span></a>
   </nav>
 </div>
@@ -328,13 +315,13 @@ def build(out):
     <div class="head">
       <div>
         <h2>Designs</h2>
-        <p>{both("Ein Design ändert nur das Aussehen des Launchers. Deine Seiten, Apps und Hintergrundbilder bleiben, wie sie sind.", "A design changes only how the launcher looks. Your pages, apps and background pictures stay as they are.")}</p>
+        <p>{both("Ein Design ändert nur das Aussehen des Launchers. Deine Seiten, Apps und Hintergrundbilder bleiben, wie sie sind. Danach kann jedes Teil seinen eigenen Effekt wählen: keinen, 3D, Leuchtrand oder beides.", "A design changes only how the launcher looks. Your pages, apps and background pictures stay as they are. Afterwards, every part can pick its own effect: none, 3D, a glowing border or both.")}</p>
       </div>
       <div class="howto">
-        <strong>{both("So fügst du ein Design hinzu", "How to add a design")}</strong>
+        <strong>{both("Alle sind schon dabei", "All of them are already there")}</strong>
         <ol>
-          <li>{both("Diese Seite auf dem Handy mit Freiraum öffnen.", "Open this page on the phone that runs Freiraum.")}</li>
-          <li>{both("„In Freiraum öffnen“ antippen, Vorschau ansehen, anwenden.", "Tap “Open in Freiraum”, look at the preview, apply.")}</li>
+          <li>{both("Im Launcher: Einstellungen → Designs.", "In the launcher: Settings → Designs.")}</li>
+          <li>{both("Ein Design antippen, Vorschau ansehen, anwenden.", "Tap a design, look at the preview, apply.")}</li>
         </ol>
       </div>
     </div>
@@ -347,14 +334,14 @@ def build(out):
   <div class="wrap">
     <div class="head">
       <div>
-        <h2>Wallpaper</h2>
-        <p>{both("Ein Wallpaper bringt für jede Seite ein passendes Bild mit, dazu eines für den Sperrbildschirm. Es passt zu jedem Design.", "A wallpaper brings a matching picture for every page, plus one for the lock screen. It goes with any design.")}</p>
+        <h2>{both("Wallpaper und Themes", "Wallpapers and themes")}</h2>
+        <p>{both("Ein Wallpaper bringt für jede Seite ein passendes Bild mit, dazu eines für den Sperrbildschirm. Es passt zu jedem Design. Bald gibt es hier auch Themes, etwa zu Jahreszeiten.", "A wallpaper brings a matching picture for every page, plus one for the lock screen. It goes with any design. Themes, for example for the seasons, are coming here soon.")}</p>
       </div>
       <div class="howto">
         <strong>{both("So fügst du ein Wallpaper hinzu", "How to add a wallpaper")}</strong>
         <ol>
           <li>{both("Datei laden.", "Download the file.")}</li>
-          <li>{both("In der Dateien-App antippen und Freiraum wählen. Oder im Launcher: Einstellungen → Erweiterungen → Wallpaper → hinzufügen.", "Tap it in the Files app and choose Freiraum. Or in the launcher: Settings → Extensions → Wallpapers → add.")}</li>
+          <li>{both("In der Dateien-App antippen und Freiraum wählen. Oder im Launcher: Einstellungen → Wallpaper und Themes → hinzufügen.", "Tap it in the Files app and choose Freiraum. Or in the launcher: Settings → Wallpapers and themes → add.")}</li>
         </ol>
       </div>
     </div>
@@ -394,7 +381,7 @@ def build(out):
   <div class="wrap cols">
     <div>
       <p><strong>{both("Sicherheit", "Safety")}</strong></p>
-      <p>{both("Öffne nur Designs und Wallpaper aus Quellen, denen du traust. Der Launcher zeigt immer zuerst eine Vorschau und wendet nichts von selbst an. Ein Design ändert nur das Aussehen, ein Wallpaper nur die Hintergrundbilder.", "Open only designs and wallpapers from sources you trust. The launcher always shows a preview first and applies nothing by itself. A design changes only the look, a wallpaper only the background pictures.")}</p>
+      <p>{both("Öffne nur Dateien aus Quellen, denen du traust. Der Launcher zeigt immer zuerst eine Vorschau und wendet nichts von selbst an. Ein Design ändert nur das Aussehen, ein Wallpaper nur die Hintergrundbilder.", "Open only files from sources you trust. The launcher always shows a preview first and applies nothing by itself. A design changes only the look, a wallpaper only the background pictures.")}</p>
     </div>
     <div>
       <p><a href="{RELEASES}">{both("Launcher laden", "Get the launcher")}</a></p>

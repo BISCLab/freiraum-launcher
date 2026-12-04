@@ -580,12 +580,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_motion_settings_slide">Einstellungsseiten gleiten</string>
     <string name="settings_motion_ripples">Wellen bei Tippen und Gesten</string>
     <string name="designs_title">Designs</string>
-    <string name="designs_intro">Ein Design ändert nur, wie alles aussieht: Farben, Rahmen, Ecken und Effekte. Es ersetzt das Aussehen aller Teile, auch der einzeln gestalteten. Mit „Zurück zu deinem Aussehen“ holst du alles wieder. Deine Seiten, Apps, Ordner, Notizen und Hintergründe bleiben. Freiraum geht nicht ins Internet. Darum lädst du Designs im Browser herunter und fügst sie hier hinzu.</string>
-    <string name="designs_find">Designs finden</string>
-    <string name="designs_find_summary">Zeigt dir die Designs im Browser</string>
-    <string name="designs_add">Design hinzufügen</string>
-    <string name="designs_add_summary">Wähl ein heruntergeladenes Design aus</string>
-    <string name="designs_installed">Installiert</string>
+    <string name="designs_intro">Ein Design ändert, wie alles aussieht: Farben, Rahmen, Ecken und Effekte. Es ersetzt das Aussehen aller Teile, auch der einzeln gestalteten. Mit „Zurück zu deinem Aussehen“ holst du alles wieder. Deine Seiten, Apps, Ordner, Notizen und Hintergründe bleiben. Danach kann jedes Teil noch seinen eigenen Effekt wählen.</string>
+    <string name="designs_add">Aus Datei hinzufügen</string>
+    <string name="designs_add_summary">Zum Beispiel eins, das dir jemand geschickt hat</string>
+    <string name="designs_installed">Auswählen</string>
     <string name="designs_active">Aktiv</string>
     <string name="designs_restore">Zurück zu deinem Aussehen</string>
     <string name="designs_restore_summary">So wie vor dem Design</string>
@@ -635,9 +633,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_quick_setup_summary">Übernimmt alles Empfohlene. Du kannst später alles in den Einstellungen ändern.</string>
     <string name="welcome_own_setup">Selbst einrichten</string>
     <string name="welcome_design_title">Design wählen</string>
-    <string name="welcome_design_text">Farben, Rahmen und Effekte. Oben siehst du sofort, wie es aussieht. Neon und 3D kannst du herunterladen.</string>
-    <string name="welcome_design_neon_light">Neon Hell</string>
-    <string name="welcome_design_neon_dark">Neon Dunkel</string>
+    <string name="welcome_design_text">Farben, Rahmen und Effekte. Oben siehst du sofort, wie es aussieht. Später kann jedes Teil seinen eigenen Effekt bekommen.</string>
     <string name="welcome_wallpaper_title">Wallpaper wählen</string>
     <string name="welcome_wallpaper_text">Ein Bild für jede Seite, passend zu jedem Design. Weitere gibt es zum Herunterladen.</string>
     <string name="welcome_pack_modern_light">Modern Hell</string>
@@ -784,8 +780,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_widgets_music">Steuert, was gerade läuft. Braucht den Zugriff auf Benachrichtigungen</string>
     <string name="welcome_widgets_weather">Braucht eine Wetter-App, die das Wetter liefert. Freiraum selbst geht nicht ins Internet</string>
     <string name="settings_menus_title">Menüs</string>
-    <string name="welcome_design_3d_light">3D Hell</string>
-    <string name="welcome_design_3d_dark">3D Dunkel</string>
     <string name="welcome_widgets_weather_note">Das Wetter-Widget ist schon dabei. Das Wetter kommt gerade von Breezy Weather über Gadgetbridge. Weitere Wetter-Apps folgen.</string>
     <string name="welcome_shape_part_category_rail">Kategorienleiste (Textsuche)</string>
     <string name="welcome_shape_part_widget_arrows">Pfeiltasten in Widgets</string>

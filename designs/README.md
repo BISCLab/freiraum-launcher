@@ -5,34 +5,34 @@ apps, folders, notes and backgrounds stay as they are. Backgrounds come with
 [wallpapers](../wallpaper-packs/README.md), so any design goes with any pack. A design holds
 no personal data and no pictures, so it is safe to share.
 
-## Install a design
+## Designs in Freiraum
 
-1. Open the [extensions page](https://bisclab.github.io/freiraum-launcher/#designs) on your phone
-   and tap "Open in Freiraum" on a design. Or download its `.freiraum-design` file there or from
-   the [releases page](https://github.com/BISCLab/freiraum-launcher/releases).
-2. With a file: tap it in the Files app and choose Freiraum. Or in Freiraum: Settings →
-   Extensions → Designs → Add design, and pick the file.
-3. Tap the design to preview it, then Apply. "Back to my own look" returns to how it was before.
-
-Freiraum has no internet access, so designs are always downloaded in the browser.
-
-## Designs
+Every design comes with the app: Settings → Designs. Nothing to download.
 
 | Design | Look |
 |---|---|
-| Modern Light, Modern Dark | Included in the app: Freiraum's own look, light or dark |
-| [Neon Light](neon-light/design.json) | Light, with glowing borders in green, blue, violet and pink and soft light spots |
-| [Neon Dark](neon-dark/design.json) | The same glow on matte black |
-| [3D Light](3d-light/design.json) | Light surfaces that stand out from the page: a soft shadow below, a lit edge on top |
-| [3D Dark](3d-dark/design.json) | The same relief in dark gray |
+| Modern Light, Modern Dark | Freiraum's own look, light or dark |
+| [Neon Light](../app/src/main/assets/designs/neon-light.json) | Light, with glowing borders in green, blue, violet and pink and soft light spots |
+| [Neon Dark](../app/src/main/assets/designs/neon-dark.json) | The same glow on matte black |
+| [3D Light](../app/src/main/assets/designs/3d-light.json) | Light surfaces that stand out from the page: a soft shadow below, a lit edge on top |
+| [3D Dark](../app/src/main/assets/designs/3d-dark.json) | The same relief in dark gray |
+
+A design is a starting point. Every part can then pick its own effect (None, 3D, Glowing border
+or both) in its look settings.
+
+## Share a design
+
+A design made by someone else comes as a `.freiraum-design` file. Tap it in the Files app and
+choose Freiraum, or in Freiraum: Settings → Designs → Add from a file. Freiraum shows a preview
+first and applies nothing by itself.
 
 ## Make your own
 
 The easiest start: Settings → Designs → Save current look as design. That writes a
 `.freiraum-design` file with your current colors, borders and corners.
 
-A design file is a ZIP with `design.json` at the top level. `python tools/build_extensions.py`
-packs every folder here into `release/<id>.freiraum-design`.
+A design file is a ZIP with `design.json` at the top level. The designs that come with the app
+live in `app/src/main/assets/designs/` as plain `<id>.json`.
 
 `design.json` (format 1), all fields optional except `format` and `id`:
 
@@ -50,7 +50,7 @@ packs every folder here into `release/<id>.freiraum-design`.
 | `categoryColors` | List of colors for categories without their own color, given out in their order |
 | `effects` | See below |
 
-A look (`box`, `dock`, … ) is `{"style": "COLOR" or "NONE", "fill": "#…", "fill2": "#…", "fillMode": "SOLID" or "GRADIENT", "opacity": 0–1, "border": true/false, "borderColor": "#…", "borderWidth": 0.5–6, "contentColor": "#…"}`.
+A look (`box`, `dock`, … ) is `{"style": "COLOR" or "NONE", "fill": "#…", "fill2": "#…", "fillMode": "SOLID" or "GRADIENT", "opacity": 0–1, "border": true/false, "borderColor": "#…", "borderWidth": 0.5–6, "contentColor": "#…", "effect": "DESIGN", "NONE", "DEPTH", "GLOW" or "BOTH", "depth": 0.1–1}`. Without `effect`, the part does what `effects` below gives its kind.
 
 `effects`:
 
@@ -61,7 +61,8 @@ A look (`box`, `dock`, … ) is `{"style": "COLOR" or "NONE", "fill": "#…", "f
 | `motion`, `speedSeconds` | `STILL`, `ONCE` (one turn when shown) or `SLOW` (keeps running round) |
 | `glowStrength` | 0–1 |
 | `surfaceGlow` | 0–1, soft light from the border into the surface itself |
-| `targets` | Where it glows: `dock`, `panel`, `search`, `folders`, `cards`, `widgets`, `buttons`, `rail` (the A-Z rail) |
+| `targets` | Where it glows: `dock`, `panel`, `search`, `folders`, `cards`, `widgets` (also element boxes), `buttons` (also category chips), `rail`, `menus` |
+| `depth`, `depthTargets` | 3D relief, 0–1, and where: the same names as `targets` |
 | `grid`, `gridColor`, `gridSpacing` | Fine grid over the backgrounds |
 | `blobs`, `blobColors`, `blobStrength` | Soft colored light spots over the backgrounds |
 

@@ -30,7 +30,7 @@ import javax.inject.Singleton
 /**
  * Designs (bundled ones from the app's assets, installed ones in `files/designs/<id>/design.json`),
  * applying them, and going back to the user's own look. Designs are plain data files
- * (`.freiraum-design`, a ZIP); the app never downloads them itself - it has no internet access.
+ * (`.freiraum-design`, a ZIP); all of Freiraum's own come with the app, others are added from a file.
  * Backgrounds are not part of a design; they come from wallpaper packs.
  */
 @Singleton
@@ -49,13 +49,16 @@ class DesignRepository @Inject constructor(
     private val mineDir get() = File(root, MINE)
 
     suspend fun refresh() = withContext(Dispatchers.IO) {
-        val bundled = context.assets.list(BUNDLED_DIR).orEmpty().sorted().mapNotNull { file ->
+        // Freiraum's own look first, then the others by name.
+        val bundled = context.assets.list(BUNDLED_DIR).orEmpty().sortedWith(compareBy({ !it.startsWith("modern") }, { it })).mapNotNull { file ->
             runCatching {
                 DesignJson.parse(JSONObject(context.assets.open("$BUNDLED_DIR/$file").bufferedReader().use { it.readText() }), bundled = true)
             }.getOrNull()
         }
+        // A design that once had to be downloaded now comes with the app: the old copy goes.
+        root.listFiles().orEmpty().filter { it.isDirectory && bundled.any { b -> b.id == it.name } }.forEach { it.deleteRecursively() }
         val installed = root.listFiles().orEmpty()
-            .filter { it.isDirectory && it.name != MINE && bundled.none { b -> b.id == it.name } }
+            .filter { it.isDirectory && it.name != MINE }
             .mapNotNull { dir -> runCatching { load(dir) }.getOrNull() }
             .sortedBy { it.name.lowercase() }
         _designs.value = bundled + installed
