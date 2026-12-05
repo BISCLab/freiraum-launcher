@@ -622,10 +622,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="designs_export_info">Ein Design ist nur das Aussehen: Farben, Rahmen, Ecken und Effekte. Keine Bilder und nichts Persönliches. Du kannst es also ruhig teilen.</string>
     <string name="packs_title">Wallpaper und Themes</string>
     <string name="packs_intro">Ein Wallpaper bringt für jede Seite ein Bild mit, auch für den Sperrbildschirm. Es passt zu jedem Design.</string>
-    <string name="packs_find">Wallpaper finden</string>
-    <string name="packs_find_summary">Zeigt dir die Wallpaper im Browser</string>
-    <string name="packs_add">Wallpaper hinzufügen</string>
-    <string name="packs_add_summary">Wähl ein heruntergeladenes Wallpaper aus</string>
+    <string name="packs_find">Weitere Wallpaper und Themes finden</string>
+    <string name="packs_find_summary">Öffnet die Seite im Browser. Freiraum selbst geht nicht ins Internet.</string>
+    <string name="packs_add">Aus Datei hinzufügen</string>
+    <string name="packs_add_summary">Ein Wallpaper oder Theme, das du geladen oder bekommen hast</string>
     <string name="packs_installed">Auswählen</string>
     <string name="packs_plain">Ohne Bilder</string>
     <string name="packs_plain_summary">Mattes Schwarz oder Kreideweiß</string>
@@ -641,10 +641,9 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_own_setup">Selbst einrichten</string>
     <string name="welcome_design_title">Design wählen</string>
     <string name="welcome_design_text">Farben, Rahmen und Effekte. Oben siehst du sofort, wie es aussieht. Später kann jedes Teil seinen eigenen Effekt bekommen.</string>
-    <string name="welcome_wallpaper_title">Wallpaper oder Theme wählen</string>
-    <string name="welcome_wallpaper_text">Ein Bild für jede Seite, passend zu jedem Design. Ein Theme bringt dazu sein eigenes Design mit. Weitere gibt es zum Herunterladen.</string>
+    <string name="welcome_wallpaper_title">Wallpaper wählen</string>
+    <string name="welcome_wallpaper_text">Ein Bild für jede Seite, passend zu jedem Design. Weitere Wallpaper und Themes findest du später unter Aussehen.</string>
     <string name="welcome_pack_plain">Ohne Bilder</string>
-    <string name="welcome_pick_file">Heruntergeladene Datei wählen</string>
     <string name="welcome_shape_title">Form wählen</string>
     <string name="welcome_shape_text">Wie rund die Ecken sind, für alles auf einmal. Einzelne Teile kannst du später unter Aussehen → Farben &amp; Formen ändern.</string>
     <string name="welcome_shape_round">Rund</string>
@@ -756,8 +755,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_search_rail_side">Seite der Leiste</string>
     <string name="incoming_unknown">Das ist weder ein Freiraum-Design noch ein Freiraum-Wallpaper</string>
     <string name="extensions_widgets_title">Widgets</string>
-    <string name="extensions_browse">Weitere Wallpaper und Themes finden</string>
-    <string name="extensions_browse_summary">Öffnet die Seite im Browser. Freiraum selbst geht nicht ins Internet.</string>
     <string name="appearance_ready_made">Designs und Wallpaper</string>
     <string name="appearance_ready_made_info">Ein Design ändert Farben, Formen und Effekte aller Teile auf einmal. Wallpaper bringen Hintergründe. Ein Theme ist ein Wallpaper-Pack, das auch ein passendes Design mitbringen kann.</string>
     <string name="extensions_weather_info">So geht es mit Breezy Weather: App installieren, einen Ort einrichten, dort die Weitergabe für Gadgetbridge einschalten und Freiraum wählen.</string>
@@ -911,7 +908,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="pin_shortcut_add">Hinzufügen</string>
     <string name="pin_shortcut_added">„%1$s“ hinzugefügt</string>
     <string name="settings_background_from_packs">Bild aus deinen Wallpapern</string>
-    <string name="settings_background_from_packs_summary">Alle Bilder aus deinen installierten Wallpapern</string>
+    <string name="settings_background_from_packs_summary">Alle Bilder aus deinen Wallpapern</string>
     <string name="settings_background_from_packs_empty">Du hast noch keine Wallpaper. Du findest sie unter Aussehen → Wallpaper und Themes.</string>
     <string name="settings_themed_icons_label">Themensymbole</string>
     <string name="settings_themed_icons">Icons in Systemfarben</string>

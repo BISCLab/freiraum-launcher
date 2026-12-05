@@ -48,7 +48,7 @@
 <li>Fill, border, text color, corners and effect for every part, with live previews</li>
 <li>Effects per part: none, 3D, a glowing border or both, with or without a design</li>
 <li>Six designs in the app: Modern, Neon and 3D, each light and dark; when applying, you choose what to take over: colors, shapes, effects</li>
-<li>Wallpapers and themes to download, with pictures for every page and the lock screen</li>
+<li>Wallpapers with pictures for every page and the lock screen, included; more wallpapers and themes as files</li>
 <li>Keyboard bezel over the keyboard and a charging animation</li>
 <li>Seven gestures: swipe up and down, double tap, long press, two fingers up and down, pinch</li>
 <li>Tablets: held sideways, pages show their rows in two columns</li>

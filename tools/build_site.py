@@ -341,8 +341,8 @@ def build(out):
       <div class="howto">
         <strong>{both("So fügst du ein Wallpaper hinzu", "How to add a wallpaper")}</strong>
         <ol>
-          <li>{both("Datei laden.", "Download the file.")}</li>
-          <li>{both("In der Dateien-App antippen und Freiraum wählen. Oder im Launcher: Einstellungen → Aussehen → Wallpaper und Themes → hinzufügen.", "Tap it in the Files app and choose Freiraum. Or in the launcher: Settings → Appearance → Wallpapers and themes → add.")}</li>
+          <li>{both("Was als „Im Launcher enthalten“ markiert ist, hast du schon: Einstellungen → Aussehen → Wallpaper und Themes.", "Anything marked “Included in the launcher” you already have: Settings → Appearance → Wallpapers and themes.")}</li>
+          <li>{both("Alles andere: Datei laden, in der Dateien-App antippen und Freiraum wählen. Oder dort → Aus Datei hinzufügen.", "Anything else: download the file, tap it in the Files app and choose Freiraum. Or there → Add from file.")}</li>
         </ol>
       </div>
     </div>

@@ -24,8 +24,6 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.runtime.LaunchedEffect
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.width
@@ -180,7 +178,7 @@ fun WelcomeWalkthrough(
                             DesignChoice(designsViewModel, onboarding, dark)
                         }
                         WelcomeStep.WALLPAPER -> LookPage(R.string.welcome_wallpaper_title, R.string.welcome_wallpaper_text, phone) {
-                            WallpaperChoice(packsViewModel, dark)
+                            WallpaperChoice(packsViewModel, onboarding, dark)
                         }
                         WelcomeStep.SHAPE -> LookPage(R.string.welcome_shape_title, R.string.welcome_shape_text, phone) {
                             ShapeChoice(cornersViewModel)
@@ -517,20 +515,14 @@ private fun DesignChoice(viewModel: DesignsViewModel, onboarding: OnboardingView
     })
 }
 
-/** The packs and themes (a theme brings its design along), the tour's mode first, and plain
- *  backgrounds, side by side. */
+/** The wallpapers and themes (a theme brings its design along), the tour's mode first, and plain
+ *  backgrounds, side by side. One is always chosen - Modern in the tour's mode to begin with. */
 @Composable
-private fun WallpaperChoice(viewModel: WallpaperPacksViewModel, dark: Boolean) {
-    val context = LocalContext.current
+private fun WallpaperChoice(viewModel: WallpaperPacksViewModel, onboarding: OnboardingViewModel, dark: Boolean) {
     val packs by viewModel.packs.collectAsState()
     val activeId by viewModel.activeId.collectAsState()
     val german = LocalConfiguration.current.locales.get(0).language == "de"
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) viewModel.import(uri) { name ->
-            if (name == null) android.widget.Toast.makeText(context, R.string.packs_import_failed, android.widget.Toast.LENGTH_LONG).show()
-            else viewModel.packs.value.firstOrNull { it.name == name }?.let { viewModel.apply(it, lockScreen = false, withDesign = it.design != null) {} }
-        }
-    }
+    LaunchedEffect(Unit) { onboarding.ensurePack(dark) }
     val outline = MaterialTheme.colorScheme.outline
     TileRow(buildList {
         packs.sortedBy { it.dark != null && it.dark != dark }.forEach { pack ->
@@ -546,7 +538,6 @@ private fun WallpaperChoice(viewModel: WallpaperPacksViewModel, dark: Boolean) {
             )
         })
     })
-    TextButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.welcome_pick_file)) }
     Text(
         stringResource(R.string.welcome_wallpaper_own_hint),
         style = MaterialTheme.typography.bodySmall,

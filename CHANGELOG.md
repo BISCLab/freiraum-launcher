@@ -2,6 +2,8 @@
 
 ## Unreleased
 - Wallpapers: Modern Light and Modern Dark now come with the app, no download needed; they are marked as Included and stay
+- Appearance: the extra link to find wallpapers is gone; Wallpaper & Themes has it, now called Find more wallpapers and themes
+- Welcome tour: the wallpaper step starts with Modern in your mode, no more download tiles or file button; the quick setup sets the Modern wallpaper too
 
 ## 0.43.0
 - Settings: the widgets moved to System, with what each one does and needs: notification access for music, a weather app for the weather

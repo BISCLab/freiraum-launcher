@@ -622,10 +622,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="designs_export_info">A design is only the look: colors, borders, corners and effects. No pictures and nothing personal. So you can share it without worry.</string>
     <string name="packs_title">Wallpapers and themes</string>
     <string name="packs_intro">A wallpaper brings a picture for every page, and one for the lock screen. It goes with every design.</string>
-    <string name="packs_find">Find wallpapers</string>
-    <string name="packs_find_summary">Shows you the wallpapers in the browser</string>
-    <string name="packs_add">Add wallpaper</string>
-    <string name="packs_add_summary">Pick a wallpaper you downloaded</string>
+    <string name="packs_find">Find more wallpapers and themes</string>
+    <string name="packs_find_summary">Opens the page in the browser. Freiraum itself does not go online.</string>
+    <string name="packs_add">Add from file</string>
+    <string name="packs_add_summary">A wallpaper or theme you downloaded or were sent</string>
     <string name="packs_installed">Choose</string>
     <string name="packs_plain">Without pictures</string>
     <string name="packs_plain_summary">Matte black or chalk white</string>
@@ -641,10 +641,9 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="welcome_own_setup">Set up myself</string>
     <string name="welcome_design_title">Choose a design</string>
     <string name="welcome_design_text">Colors, borders and effects. You see right away above how it looks. Later, every part can get its own effect.</string>
-    <string name="welcome_wallpaper_title">Choose a wallpaper or theme</string>
-    <string name="welcome_wallpaper_text">A picture for every page, going with any design. A theme also brings its own design. More are downloads.</string>
+    <string name="welcome_wallpaper_title">Choose a wallpaper</string>
+    <string name="welcome_wallpaper_text">A picture for every page, going with any design. More wallpapers and themes are in Appearance later.</string>
     <string name="welcome_pack_plain">Without pictures</string>
-    <string name="welcome_pick_file">Pick a downloaded file</string>
     <string name="welcome_shape_title">Choose a shape</string>
     <string name="welcome_shape_text">How round the corners are, for everything at once. You can change single parts later under Appearance → Colors &amp; forms.</string>
     <string name="welcome_shape_round">Round</string>
@@ -756,8 +755,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_search_rail_side">Side of the rail</string>
     <string name="incoming_unknown">This is neither a Freiraum design nor a Freiraum wallpaper</string>
     <string name="extensions_widgets_title">Widgets</string>
-    <string name="extensions_browse">Find more wallpapers and themes</string>
-    <string name="extensions_browse_summary">Opens the page in the browser. Freiraum itself does not go online.</string>
     <string name="appearance_ready_made">Designs and wallpapers</string>
     <string name="appearance_ready_made_info">A design changes the colors, shapes and effects of all parts at once. Wallpapers bring backgrounds. A theme is a wallpaper pack that can bring a matching design too.</string>
     <string name="extensions_weather_info">With Breezy Weather: install the app, set up a place, switch on sharing for Gadgetbridge there and pick Freiraum.</string>
@@ -911,7 +908,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="pin_shortcut_add">Add</string>
     <string name="pin_shortcut_added">“%1$s” added</string>
     <string name="settings_background_from_packs">Picture from your wallpapers</string>
-    <string name="settings_background_from_packs_summary">All pictures from your installed wallpapers</string>
+    <string name="settings_background_from_packs_summary">All pictures from your wallpapers</string>
     <string name="settings_background_from_packs_empty">You don\'t have any wallpapers yet. You find them under Appearance → Wallpapers and themes.</string>
     <string name="settings_themed_icons_label">Themed icons</string>
     <string name="settings_themed_icons">Icons in system colors</string>
