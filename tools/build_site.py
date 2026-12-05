@@ -306,7 +306,7 @@ def build(out):
   <p>{both("Direkt zu", "Jump to")}</p>
   <nav class="jump">
     <a href="#designs"><span class="txt"><b>Designs</b><span class="what">{both("Farben, Rahmen, Ecken und Effekte", "Colors, borders, corners and effects")}</span><em>{both(f"{len(cards)} im Launcher", f"{len(cards)} in the launcher")}</em></span><span class="go" aria-hidden="true">&darr;</span></a>
-    <a href="#wallpaper"><span class="txt"><b>{both("Wallpaper und Themes", "Wallpapers and themes")}</b><span class="what">{both("Ein Bild für jede Seite", "A picture for every page")}</span><em>{count(len(packs), "Wallpaper", "Wallpaper", "wallpaper", "wallpapers")}</em></span><span class="go" aria-hidden="true">&darr;</span></a>
+    <a href="#wallpaper"><span class="txt"><b>{both("Wallpaper", "Wallpapers")}</b><span class="what">{both("Ein Bild für jede Seite", "A picture for every page")}</span><em>{count(len(packs), "Wallpaper", "Wallpaper", "wallpaper", "wallpapers")}</em></span><span class="go" aria-hidden="true">&darr;</span></a>
     <a href="#widgets"><span class="txt"><b>Widgets</b><span class="what">{both("Uhr, Notizen, Musik, Wetter", "Clock, Notes, Music, Weather")}</span><em>{both("3 enthalten, 1 mit Quelle", "3 included, 1 with a source")}</em></span><span class="go" aria-hidden="true">&darr;</span></a>
   </nav>
 </div>
@@ -335,13 +335,13 @@ def build(out):
   <div class="wrap">
     <div class="head">
       <div>
-        <h2>{both("Wallpaper und Themes", "Wallpapers and themes")}</h2>
-        <p>{both("Ein Wallpaper bringt für jede Seite ein passendes Bild mit, dazu eines für den Sperrbildschirm. Es passt zu jedem Design. Bald gibt es hier auch Themes, etwa zu Jahreszeiten.", "A wallpaper brings a matching picture for every page, plus one for the lock screen. It goes with any design. Themes, for example for the seasons, are coming here soon.")}</p>
+        <h2>{both("Wallpaper", "Wallpapers")}</h2>
+        <p>{both("Ein Wallpaper bringt für jede Seite ein passendes Bild mit, dazu eines für den Sperrbildschirm. Es passt zu jedem Design. Später kommen hier auch Themes dazu, etwa zu Jahreszeiten.", "A wallpaper brings a matching picture for every page, plus one for the lock screen. It goes with any design. Themes, for example for the seasons, will come here later.")}</p>
       </div>
       <div class="howto">
         <strong>{both("So fügst du ein Wallpaper hinzu", "How to add a wallpaper")}</strong>
         <ol>
-          <li>{both("Was als „Im Launcher enthalten“ markiert ist, hast du schon: Einstellungen → Aussehen → Wallpaper und Themes.", "Anything marked “Included in the launcher” you already have: Settings → Appearance → Wallpapers and themes.")}</li>
+          <li>{both("Was als „Im Launcher enthalten“ markiert ist, hast du schon: Einstellungen → Aussehen → Wallpaper.", "Anything marked “Included in the launcher” you already have: Settings → Appearance → Wallpapers.")}</li>
           <li>{both("Alles andere: Datei laden, in der Dateien-App antippen und Freiraum wählen. Oder dort → Aus Datei hinzufügen.", "Anything else: download the file, tap it in the Files app and choose Freiraum. Or there → Add from file.")}</li>
         </ol>
       </div>

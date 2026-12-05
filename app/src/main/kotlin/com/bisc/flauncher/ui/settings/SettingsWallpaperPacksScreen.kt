@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -148,13 +147,6 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
             modifier = Modifier.padding(horizontal = 4.dp)
         )
         SettingsPreferenceGroup {
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.packs_find),
-                summary = stringResource(R.string.packs_find_summary),
-                onClick = { openExtensionsPage(context, "#wallpaper") },
-                trailing = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) }
-            )
             SettingsPreference(
                 icon = null,
                 title = stringResource(R.string.packs_add),

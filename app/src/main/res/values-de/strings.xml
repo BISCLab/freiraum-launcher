@@ -563,7 +563,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_gestures_title">Gesten</string>
     <string name="welcome_gestures_text">So kommst du überall hin. Tipp auf eine Geste und wähl aus, was sie öffnet. Ändern kannst du das jederzeit unter Einstellungen → Seiten → Gesten.</string>
     <string name="welcome_settings_title">Einstellungen</string>
-    <string name="welcome_settings_text">Der Button mit den Reglern im Dock öffnet die Einstellungen. Nimmst du ihn weg, findest du sie über die Textsuche oder in der App-Info von Freiraum. Designs, Wallpaper und Themes findest du dort unter Aussehen.</string>
+    <string name="welcome_settings_text">Der Button mit den Reglern im Dock öffnet die Einstellungen. Nimmst du ihn weg, findest du sie über die Textsuche oder in der App-Info von Freiraum. Designs und Wallpaper findest du dort unter Aussehen.</string>
     <string name="welcome_permissions_title">Berechtigungen</string>
     <string name="welcome_permissions_text">Alles hier ist freiwillig. Freiraum geht nie ins Internet. Tipp auf eine Zeile, um es gleich zu erlauben, oder mach es später in den Einstellungen.</string>
     <string name="welcome_lock_title">Sperrbildschirm</string>
@@ -620,12 +620,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_backup_export_confirm">Exportieren</string>
     <string name="settings_widgets_corner_hint" formatted="false">Je höher, desto runder. Bei sehr runden Ecken kann am Rand etwas abgeschnitten werden.</string>
     <string name="designs_export_info">Ein Design ist nur das Aussehen: Farben, Rahmen, Ecken und Effekte. Keine Bilder und nichts Persönliches. Du kannst es also ruhig teilen.</string>
-    <string name="packs_title">Wallpaper und Themes</string>
+    <string name="packs_title">Wallpaper</string>
     <string name="packs_intro">Ein Wallpaper bringt für jede Seite ein Bild mit, auch für den Sperrbildschirm. Es passt zu jedem Design.</string>
-    <string name="packs_find">Weitere Wallpaper und Themes finden</string>
-    <string name="packs_find_summary">Öffnet die Seite im Browser. Freiraum selbst geht nicht ins Internet.</string>
     <string name="packs_add">Aus Datei hinzufügen</string>
-    <string name="packs_add_summary">Ein Wallpaper oder Theme, das du geladen oder bekommen hast</string>
+    <string name="packs_add_summary">Ein Wallpaper, das du bekommen hast</string>
     <string name="packs_installed">Auswählen</string>
     <string name="packs_plain">Ohne Bilder</string>
     <string name="packs_plain_summary">Mattes Schwarz oder Kreideweiß</string>
@@ -642,7 +640,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_design_title">Design wählen</string>
     <string name="welcome_design_text">Farben, Rahmen und Effekte. Oben siehst du sofort, wie es aussieht. Später kann jedes Teil seinen eigenen Effekt bekommen.</string>
     <string name="welcome_wallpaper_title">Wallpaper wählen</string>
-    <string name="welcome_wallpaper_text">Ein Bild für jede Seite, passend zu jedem Design. Weitere Wallpaper und Themes findest du später unter Aussehen.</string>
+    <string name="welcome_wallpaper_text">Ein Bild für jede Seite, passend zu jedem Design.</string>
     <string name="welcome_pack_plain">Ohne Bilder</string>
     <string name="welcome_shape_title">Form wählen</string>
     <string name="welcome_shape_text">Wie rund die Ecken sind, für alles auf einmal. Einzelne Teile kannst du später unter Aussehen → Farben &amp; Formen ändern.</string>
@@ -756,7 +754,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="incoming_unknown">Das ist weder ein Freiraum-Design noch ein Freiraum-Wallpaper</string>
     <string name="extensions_widgets_title">Widgets</string>
     <string name="appearance_ready_made">Designs und Wallpaper</string>
-    <string name="appearance_ready_made_info">Ein Design ändert Farben, Formen und Effekte aller Teile auf einmal. Wallpaper bringen Hintergründe. Ein Theme ist ein Wallpaper-Pack, das auch ein passendes Design mitbringen kann.</string>
+    <string name="appearance_ready_made_info">Ein Design ändert Farben, Formen und Effekte aller Teile auf einmal. Wallpaper bringen Hintergründe für jede Seite.</string>
     <string name="extensions_weather_info">So geht es mit Breezy Weather: App installieren, einen Ort einrichten, dort die Weitergabe für Gadgetbridge einschalten und Freiraum wählen.</string>
     <string name="extensions_weather_no_source">Noch keine Daten empfangen</string>
     <string name="extensions_weather_receiving">Empfängt Daten, zuletzt %1$s</string>
@@ -909,7 +907,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="pin_shortcut_added">„%1$s“ hinzugefügt</string>
     <string name="settings_background_from_packs">Bild aus deinen Wallpapern</string>
     <string name="settings_background_from_packs_summary">Alle Bilder aus deinen Wallpapern</string>
-    <string name="settings_background_from_packs_empty">Du hast noch keine Wallpaper. Du findest sie unter Aussehen → Wallpaper und Themes.</string>
+    <string name="settings_background_from_packs_empty">Du hast noch keine Wallpaper. Du findest sie unter Aussehen → Wallpaper.</string>
     <string name="settings_themed_icons_label">Themensymbole</string>
     <string name="settings_themed_icons">Icons in Systemfarben</string>
     <string name="settings_themed_icons_summary">Viele Apps haben ein einfarbiges Icon. Das zeigt sich dann in den Farben deines Hintergrunds. Alle anderen Apps bleiben, wie sie sind.</string>

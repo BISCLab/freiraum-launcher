@@ -5,12 +5,12 @@ every design. A theme is a wallpaper that also brings a matching design, for exa
 
 ## Install a wallpaper
 
-The packs in this folder come with the app: Settings → Appearance → Wallpapers and themes.
+The packs in this folder come with the app: Settings → Appearance → Wallpapers.
 
 1. Open the [designs and wallpapers page](https://bisclab.github.io/freiraum-launcher/#wallpaper) on your phone
    and download a wallpaper.
 2. Tap the downloaded file in the Files app and choose Freiraum. Or in Freiraum: Settings →
-   Wallpapers and themes → Add wallpaper, and pick the file.
+   Appearance → Wallpapers → Add from file, and pick the file.
 3. Tap the wallpaper to see its pictures, then Apply. It can also set the lock screen. A theme
    offers to apply its design too.
 
