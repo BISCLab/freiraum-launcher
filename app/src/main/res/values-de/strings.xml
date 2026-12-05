@@ -605,7 +605,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="designs_remove_text">Das Design wird aus Freiraum gelöscht. Du kannst es jederzeit wieder hinzufügen.</string>
     <string name="designs_remove_active_text">Du nutzt dieses Design gerade. Freiraum holt erst dein eigenes Aussehen zurück und löscht dann das Design.</string>
     <string name="settings_group_basics">Grundeinstellungen</string>
-    <string name="settings_group_extensions">Erweiterungen</string>
     <string name="settings_statusbar_summary">Ausgeblendet auf %1$d von %2$d</string>
     <string name="settings_motion_summary_on">An, %1$d von %2$d</string>
     <string name="settings_motion_summary_off">Aus</string>
@@ -751,10 +750,11 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_back">Zurück</string>
     <string name="settings_search_rail_side">Seite der Leiste</string>
     <string name="incoming_unknown">Das ist weder ein Freiraum-Design noch ein Freiraum-Wallpaper</string>
-    <string name="extensions_intro">Alle Designs sind schon in Freiraum. Wallpaper und Themes suchst du im Browser aus und öffnest die Datei dann mit Freiraum. Das Wetter-Widget bekommt seine Daten von einer Wetter-App. Freiraum selbst geht nicht ins Internet.</string>
     <string name="extensions_widgets_title">Widgets</string>
-    <string name="extensions_browse">Alle Erweiterungen ansehen</string>
-    <string name="extensions_browse_summary">Zeigt dir alles im Browser</string>
+    <string name="extensions_browse">Weitere Wallpaper und Themes finden</string>
+    <string name="extensions_browse_summary">Öffnet die Seite im Browser. Freiraum selbst geht nicht ins Internet.</string>
+    <string name="appearance_ready_made">Designs und Wallpaper</string>
+    <string name="appearance_ready_made_info">Ein Design ändert Farben, Formen und Effekte aller Teile auf einmal. Wallpaper bringen Hintergründe. Ein Theme ist ein Wallpaper-Pack, das auch ein passendes Design mitbringen kann.</string>
     <string name="extensions_weather_info">So geht es mit Breezy Weather: App installieren, einen Ort einrichten, dort die Weitergabe für Gadgetbridge einschalten und Freiraum wählen.</string>
     <string name="extensions_weather_no_source">Noch keine Daten empfangen</string>
     <string name="extensions_weather_receiving">Empfängt Daten, zuletzt %1$s</string>

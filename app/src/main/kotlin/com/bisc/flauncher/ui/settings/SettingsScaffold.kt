@@ -96,7 +96,6 @@ private fun settingsCrumbLabel(entry: NavBackStackEntry): String {
         "settings" -> stringResource(R.string.settings_title)
         "settings/find" -> stringResource(R.string.settings_find_crumb)
         "settings/appearance" -> stringResource(R.string.settings_design_title)
-        "settings/extensions" -> stringResource(R.string.settings_group_extensions)
         "settings/appearance/menus" -> stringResource(R.string.settings_menus_title)
         "settings/system/widgets" -> stringResource(R.string.extensions_widgets_title)
         "settings/about" -> stringResource(R.string.about_title)

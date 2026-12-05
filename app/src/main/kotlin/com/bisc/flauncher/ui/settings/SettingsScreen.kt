@@ -83,11 +83,7 @@ fun SettingsListScreen(navController: NavController, onBack: () -> Unit, onNavig
     val context = LocalContext.current
     val isDefault = DefaultLauncherUtil.isDefaultLauncher(context)
     val home: com.bisc.flauncher.ui.home.HomeViewModel = androidx.hilt.navigation.compose.hiltViewModel()
-    val designsViewModel: DesignsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
-    val packsViewModel: WallpaperPacksViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val allPages by home.allPages.collectAsState()
-    val designs by designsViewModel.designs.collectAsState()
-    val packs by packsViewModel.packs.collectAsState()
 
     Scaffold(
         topBar = {
@@ -123,18 +119,6 @@ fun SettingsListScreen(navController: NavController, onBack: () -> Unit, onNavig
                     )
                 )
             }
-            // What can be added to the launcher, each straight to its own page.
-                SettingsTileGrid(
-                    title = stringResource(R.string.settings_group_extensions),
-                    columns = 3,
-                    tiles = listOf(
-                        SettingsTile(Icons.Filled.AutoAwesome, stringResource(R.string.designs_title),
-                            badge = androidx.compose.ui.res.pluralStringResource(R.plurals.extensions_available, designs.size, designs.size), area = com.bisc.flauncher.ui.theme.SettingsArea.EXTENSIONS) { onNavigate("appearance/designs") },
-                        SettingsTile(Icons.Filled.Wallpaper, stringResource(R.string.packs_title),
-                            badge = androidx.compose.ui.res.pluralStringResource(R.plurals.extensions_available, packs.size, packs.size), area = com.bisc.flauncher.ui.theme.SettingsArea.EXTENSIONS) { onNavigate("wallpaper_packs") },
-                        SettingsTile(androidx.compose.material.icons.Icons.Filled.Widgets, stringResource(R.string.extensions_widgets_title), area = com.bisc.flauncher.ui.theme.SettingsArea.EXTENSIONS) { onNavigate("system/widgets") }
-                    )
-                )
         }
         }
     }
@@ -315,8 +299,7 @@ internal fun Modifier.fadeWhenMoreBelow(scroll: androidx.compose.foundation.Scro
 private fun settingsAreaLabel(route: String): String? {
     val part = route.removePrefix("settings/").substringBefore('/')
     return when (part) {
-        "appearance" -> if (route.startsWith("settings/appearance/designs")) stringResource(R.string.settings_group_extensions) else stringResource(R.string.settings_design_title)
-        "wallpaper_packs", "extensions" -> stringResource(R.string.settings_group_extensions)
+        "appearance", "wallpaper_packs" -> stringResource(R.string.settings_design_title)
         "pages", "gestures" -> stringResource(R.string.settings_section_pages)
         "search" -> stringResource(R.string.settings_section_search_full)
         "app_overview" -> stringResource(R.string.welcome_screen_app_list)
@@ -333,7 +316,6 @@ private fun settingsAreaIcon(route: String): ImageVector {
     return when (part) {
         "appearance" -> if (route.startsWith("settings/appearance/designs")) Icons.Filled.AutoAwesome else Icons.Filled.Palette
         "wallpaper_packs" -> Icons.Filled.Wallpaper
-        "extensions" -> Icons.Filled.Extension
         "pages" -> Icons.Filled.ViewCarousel
         "gestures" -> Icons.Filled.Gesture
         "search" -> Icons.Filled.Search

@@ -226,7 +226,7 @@ class MainActivity : ComponentActivity() {
                 com.bisc.flauncher.util.IncomingExtension.pending.value = found
                 navController.popBackStack("home", inclusive = false)
                 navController.navigate("settings")
-                navController.navigate("settings/extensions")
+                navController.navigate("settings/appearance")
                 navController.navigate(
                     if (found.kind == com.bisc.flauncher.util.IncomingExtension.Kind.DESIGN) "settings/appearance/designs" else "settings/wallpaper_packs"
                 )
@@ -525,9 +525,6 @@ class MainActivity : ComponentActivity() {
                             settingsComposable("settings/app_overview/$route") {
                                 com.bisc.flauncher.ui.settings.SettingsAppOverviewScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
                             }
-                        }
-                        settingsComposable("settings/extensions") {
-                            com.bisc.flauncher.ui.settings.SettingsExtensionsScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/system/widgets") {
                             com.bisc.flauncher.ui.settings.SettingsWidgetsScreen(navController = navController, onBack = { navController.popBackStack() })

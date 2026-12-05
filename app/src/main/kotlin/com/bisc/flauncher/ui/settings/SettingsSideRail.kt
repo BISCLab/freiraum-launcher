@@ -70,15 +70,14 @@ internal object SettingsLeaveGuard {
 private class SideSection(val route: String, val icon: ImageVector, val label: Int, val owns: List<String>, val area: com.bisc.flauncher.ui.theme.SettingsArea)
 
 private val SECTIONS = listOf(
-    SideSection("settings/appearance", Icons.Filled.Palette, R.string.settings_design_title, listOf("settings/appearance"), com.bisc.flauncher.ui.theme.SettingsArea.APPEARANCE),
+    SideSection("settings/appearance", Icons.Filled.Palette, R.string.settings_design_title, listOf("settings/appearance", "settings/wallpaper_packs"), com.bisc.flauncher.ui.theme.SettingsArea.APPEARANCE),
     SideSection(
         "settings/pages", Icons.Filled.ViewCarousel, R.string.settings_section_pages,
         listOf("settings/pages", "settings/search", "settings/app_overview", "settings/app_grid", "settings/categories", "settings/gestures"),
         com.bisc.flauncher.ui.theme.SettingsArea.PAGES
     ),
     SideSection("settings/elements", Icons.Filled.Apps, R.string.settings_section_elements, listOf("settings/elements", "settings/apps", "settings/folder"), com.bisc.flauncher.ui.theme.SettingsArea.ELEMENTS),
-    SideSection("settings/system", Icons.Filled.PhoneAndroid, R.string.settings_system_title, listOf("settings/system", "settings/permissions"), com.bisc.flauncher.ui.theme.SettingsArea.SYSTEM),
-    SideSection("settings/extensions", Icons.Filled.Extension, R.string.settings_group_extensions, listOf("settings/extensions", "settings/wallpaper_packs"), com.bisc.flauncher.ui.theme.SettingsArea.EXTENSIONS)
+    SideSection("settings/system", Icons.Filled.PhoneAndroid, R.string.settings_system_title, listOf("settings/system", "settings/permissions"), com.bisc.flauncher.ui.theme.SettingsArea.SYSTEM)
 )
 
 /** The sections on the left, drawn once over the settings pages so it stays put while they change. */

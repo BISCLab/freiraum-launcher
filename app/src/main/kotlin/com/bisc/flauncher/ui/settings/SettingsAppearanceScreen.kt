@@ -3,6 +3,9 @@ package com.bisc.flauncher.ui.settings
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.filled.Animation
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.StayCurrentPortrait
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Settings
@@ -52,7 +55,9 @@ fun SettingsAppearanceScreen(
     navController: NavController,
     onBack: () -> Unit,
     onNavigate: (String) -> Unit,
-    viewModel: SettingsViewModel = hiltViewModel()
+    viewModel: SettingsViewModel = hiltViewModel(),
+    designsViewModel: DesignsViewModel = hiltViewModel(),
+    packsViewModel: WallpaperPacksViewModel = hiltViewModel()
 ) {
     val theme by viewModel.theme.collectAsState()
     val settingsThemeMode by viewModel.settingsThemeMode.collectAsState()
@@ -63,6 +68,29 @@ fun SettingsAppearanceScreen(
     var accentPickerOpen by remember { mutableStateOf(false) }
 
     SettingsSubScreen(title = stringResource(R.string.settings_design_title), navController = navController, onBack = onBack) {
+        // Ready-made looks first: a design for everything, wallpapers and themes for the background.
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val designs by designsViewModel.designs.collectAsState()
+        val packs by packsViewModel.packs.collectAsState()
+        SettingsTileGrid(
+            title = stringResource(R.string.appearance_ready_made),
+            info = stringResource(R.string.appearance_ready_made_info),
+            tiles = listOf(
+                SettingsTile(androidx.compose.material.icons.Icons.Filled.AutoAwesome, stringResource(R.string.designs_title),
+                    badge = androidx.compose.ui.res.pluralStringResource(R.plurals.extensions_available, designs.size, designs.size)) { onNavigate("appearance/designs") },
+                SettingsTile(androidx.compose.material.icons.Icons.Filled.Wallpaper, stringResource(R.string.packs_title),
+                    badge = androidx.compose.ui.res.pluralStringResource(R.plurals.extensions_available, packs.size, packs.size)) { onNavigate("wallpaper_packs") }
+            )
+        )
+        SettingsPreferenceGroup {
+            SettingsPreference(
+                icon = null,
+                title = stringResource(R.string.extensions_browse),
+                summary = stringResource(R.string.extensions_browse_summary),
+                onClick = { openExtensionsPage(context) },
+                trailing = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) }
+            )
+        }
         // Quick setup: much at once, optional. Single parts are set where they are.
         SettingsPreferenceGroup(title = stringResource(R.string.appearance_colors_forms)) {
             Text(

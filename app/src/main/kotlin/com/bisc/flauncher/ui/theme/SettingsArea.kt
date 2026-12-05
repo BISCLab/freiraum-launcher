@@ -27,7 +27,6 @@ enum class SettingsArea(private val light: Long, private val dark: Long, val ico
     PAGES(0xFF1565C0, 0xFF90CAF9, androidx.compose.material.icons.Icons.Filled.ViewCarousel),
     ELEMENTS(0xFF2E7D32, 0xFFA5D6A7, androidx.compose.material.icons.Icons.Filled.Apps),
     SYSTEM(0xFF546E7A, 0xFFB0BEC5, androidx.compose.material.icons.Icons.Filled.PhoneAndroid),
-    EXTENSIONS(0xFFB84A00, 0xFFFFB74D, androidx.compose.material.icons.Icons.Filled.Extension),
     /** The start page and the search: no area of their own. */
     NEUTRAL(0xFF3C4A57, 0xFFC4CED8, null);
 
@@ -41,8 +40,7 @@ fun settingsAreaFor(route: String?): SettingsArea {
     val r = route?.removePrefix("settings")?.removePrefix("/") ?: return SettingsArea.NEUTRAL
     return when {
         r.isEmpty() || r == "find" -> SettingsArea.NEUTRAL
-        r.startsWith("appearance/designs") || r.startsWith("wallpaper_packs") || r.startsWith("extensions") -> SettingsArea.EXTENSIONS
-        r.startsWith("appearance") -> SettingsArea.APPEARANCE
+        r.startsWith("appearance") || r.startsWith("wallpaper_packs") -> SettingsArea.APPEARANCE
         r.startsWith("pages") || r.startsWith("search") || r.startsWith("app_overview") || r.startsWith("app_grid") || r.startsWith("categories") || r.startsWith("gestures") -> SettingsArea.PAGES
         r.startsWith("elements") || r.startsWith("apps") || r.startsWith("folder") -> SettingsArea.ELEMENTS
         r.startsWith("system") || r.startsWith("permissions") || r.startsWith("about") -> SettingsArea.SYSTEM

@@ -605,7 +605,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="designs_remove_text">The design file is deleted from Freiraum. You can add it again any time.</string>
     <string name="designs_remove_active_text">You are using this design right now. Freiraum first brings back your own look, then deletes the design.</string>
     <string name="settings_group_basics">Basics</string>
-    <string name="settings_group_extensions">Extensions</string>
     <string name="settings_statusbar_summary">Hidden on %1$d of %2$d</string>
     <string name="settings_motion_summary_on">On, %1$d of %2$d</string>
     <string name="settings_motion_summary_off">Off</string>
@@ -751,10 +750,11 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_back">Back</string>
     <string name="settings_search_rail_side">Side of the rail</string>
     <string name="incoming_unknown">This is neither a Freiraum design nor a Freiraum wallpaper</string>
-    <string name="extensions_intro">All designs are already in Freiraum. You pick wallpapers and themes in the browser and then open the file with Freiraum. The weather widget gets its data from a weather app. Freiraum itself does not go online.</string>
     <string name="extensions_widgets_title">Widgets</string>
-    <string name="extensions_browse">See all extensions</string>
-    <string name="extensions_browse_summary">Shows you everything in the browser</string>
+    <string name="extensions_browse">Find more wallpapers and themes</string>
+    <string name="extensions_browse_summary">Opens the page in the browser. Freiraum itself does not go online.</string>
+    <string name="appearance_ready_made">Designs and wallpapers</string>
+    <string name="appearance_ready_made_info">A design changes the colors, shapes and effects of all parts at once. Wallpapers bring backgrounds. A theme is a wallpaper pack that can bring a matching design too.</string>
     <string name="extensions_weather_info">With Breezy Weather: install the app, set up a place, switch on sharing for Gadgetbridge there and pick Freiraum.</string>
     <string name="extensions_weather_no_source">No data received yet</string>
     <string name="extensions_weather_receiving">Receiving data, last %1$s</string>
