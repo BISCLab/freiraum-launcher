@@ -92,8 +92,8 @@ app.
 ## Download
 
 Get the APK from the [releases page](https://github.com/BISCLab/freiraum-launcher/releases).
-Wallpaper packs are attached to each release and on the
-[designs and wallpapers page](https://bisclab.github.io/freiraum-launcher/); designs come with the app.
+The Modern wallpapers and all designs come with the app; more wallpaper packs go on the
+[designs and wallpapers page](https://bisclab.github.io/freiraum-launcher/).
 F-Droid is coming soon.
 
 ## Inspired by

@@ -30,7 +30,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
@@ -518,8 +517,8 @@ private fun DesignChoice(viewModel: DesignsViewModel, onboarding: OnboardingView
     })
 }
 
-/** Installed packs and themes (a theme brings its design along), the official ones to download, and
- *  plain backgrounds, side by side. */
+/** The packs and themes (a theme brings its design along), the tour's mode first, and plain
+ *  backgrounds, side by side. */
 @Composable
 private fun WallpaperChoice(viewModel: WallpaperPacksViewModel, dark: Boolean) {
     val context = LocalContext.current
@@ -532,18 +531,12 @@ private fun WallpaperChoice(viewModel: WallpaperPacksViewModel, dark: Boolean) {
             else viewModel.packs.value.firstOrNull { it.name == name }?.let { viewModel.apply(it, lockScreen = false, withDesign = it.design != null) {} }
         }
     }
-    val missing = listOf("modern-light" to R.string.welcome_pack_modern_light, "modern-dark" to R.string.welcome_pack_modern_dark)
-        .filter { (id, _) -> packs.none { it.id == id } }
-        .sortedBy { (id, _) -> (id == "modern-dark") != dark }
     val outline = MaterialTheme.colorScheme.outline
     TileRow(buildList {
-        packs.forEach { pack ->
+        packs.sortedBy { it.dark != null && it.dark != dark }.forEach { pack ->
             add(Tile(pack.displayName(german), pack.id == activeId, { viewModel.apply(pack, lockScreen = false, withDesign = pack.design != null) {} }) {
                 PictureThumb(pack.preview, Modifier.fillMaxWidth().aspectRatio(0.5f).clip(RoundedCornerShape(20.dp)))
             })
-        }
-        missing.forEach { (_, label) ->
-            add(Tile(stringResource(label), false, { com.bisc.flauncher.ui.settings.openExtensionsPage(context, "#wallpaper") }) { DownloadPlaceholder() })
         }
         add(Tile(stringResource(R.string.welcome_pack_plain), activeId == WallpaperPackRepository.PLAIN || activeId == null, { viewModel.applyPlain {} }) {
             Box(
@@ -610,21 +603,6 @@ private fun ChoiceTile(tile: Tile, modifier: Modifier) {
             maxLines = 2,
             modifier = Modifier.padding(top = 6.dp)
         )
-    }
-}
-
-@Composable
-private fun DownloadPlaceholder() {
-    Box(
-        modifier = Modifier.fillMaxWidth().aspectRatio(0.5f).clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(2.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp)),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Filled.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text(stringResource(R.string.welcome_download), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
     }
 }
 

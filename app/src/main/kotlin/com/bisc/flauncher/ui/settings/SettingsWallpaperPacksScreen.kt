@@ -184,6 +184,7 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
                     icon = null,
                     title = pack.displayName(german),
                     summary = listOfNotNull(
+                        if (pack.bundled) stringResource(R.string.designs_bundled) else null,
                         if (pack.design != null) stringResource(R.string.packs_theme_badge) else null,
                         pack.dark?.let { stringResource(if (it) R.string.settings_theme_dark else R.string.settings_theme_light) },
                         (pack.images.size - (if (pack.lock != null) 1 else 0) + pack.extras.size).let { n -> androidx.compose.ui.res.pluralStringResource(R.plurals.packs_picture_count, n, n) },
@@ -193,7 +194,7 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
                     trailing = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             PackThumb(pack.preview, 24.dp)
-                            IconButton(onClick = { removing = pack }) {
+                            if (pack.bundled) Box(Modifier.size(48.dp)) else IconButton(onClick = { removing = pack }) {
                                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.designs_remove), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }

@@ -643,11 +643,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_design_text">Farben, Rahmen und Effekte. Oben siehst du sofort, wie es aussieht. Später kann jedes Teil seinen eigenen Effekt bekommen.</string>
     <string name="welcome_wallpaper_title">Wallpaper oder Theme wählen</string>
     <string name="welcome_wallpaper_text">Ein Bild für jede Seite, passend zu jedem Design. Ein Theme bringt dazu sein eigenes Design mit. Weitere gibt es zum Herunterladen.</string>
-    <string name="welcome_pack_modern_light">Modern Hell</string>
-    <string name="welcome_pack_modern_dark">Modern Dunkel</string>
     <string name="welcome_pack_plain">Ohne Bilder</string>
     <string name="welcome_pick_file">Heruntergeladene Datei wählen</string>
-    <string name="welcome_download">Herunterladen</string>
     <string name="welcome_shape_title">Form wählen</string>
     <string name="welcome_shape_text">Wie rund die Ecken sind, für alles auf einmal. Einzelne Teile kannst du später unter Aussehen → Farben &amp; Formen ändern.</string>
     <string name="welcome_shape_round">Rund</string>

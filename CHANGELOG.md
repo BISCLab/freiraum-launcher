@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Wallpapers: Modern Light and Modern Dark now come with the app, no download needed; they are marked as Included and stay
 
 ## 0.43.0
 - Settings: the widgets moved to System, with what each one does and needs: notification access for music, a weather app for the weather

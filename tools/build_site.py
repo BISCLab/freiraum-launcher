@@ -124,7 +124,8 @@ def pack_card(p, size):
     file = f'files/{p["id"]}.freiraum-wallpapers'
     return (
         f'<article class="wallpaper"><div class="w-info"><h3>{name}</h3><p class="meta">{meta}</p><p class="meta">{facts}</p>'
-        f'<a class="btn primary" href="{file}" download>{both("Datei laden", "Download file")}</a></div>'
+        f'<p class="included">{both("Im Launcher enthalten", "Included in the launcher")}</p>'
+        f'<a class="btn" href="{file}" download>{both("Datei laden", "Download file")}</a></div>'
         f'<div class="w-strip">{strip}</div></article>'
     )
 
