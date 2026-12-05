@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.44.0
 - Wallpapers: Modern Light and Modern Dark now come with the app, no download needed; they are marked as Included and stay
 - Wallpaper & Themes is now just Wallpapers: there are no themes to get yet, so the link to find more is gone too; adding a wallpaper from a file stays
 - Welcome tour: the wallpaper step starts with Modern in your mode, no more download tiles or file button; the quick setup sets the Modern wallpaper too

@@ -1,0 +1,3 @@
+- Modern Light and Modern Dark now come with the app, no download
+- Wallpapers & Themes is now Wallpapers, until there are themes
+- Welcome tour: the wallpaper step starts with Modern, quick setup sets it too
