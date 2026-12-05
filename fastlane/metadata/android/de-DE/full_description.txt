@@ -46,7 +46,7 @@
 <li>Hell- und Dunkelmodus, Akzentfarbe, Eckenform, Icon-Packs und Themed Icons (Android 13+)</li>
 <li>Füllung, Rahmen, Textfarbe, Ecken und Effekt für jedes Teil, mit Live-Vorschau</li>
 <li>Effekte pro Teil: keiner, 3D, Leuchtrand oder beides, mit oder ohne Design</li>
-<li>Sechs Designs in der App: Modern, Neon und 3D, jeweils hell und dunkel</li>
+<li>Sechs Designs in der App: Modern, Neon und 3D, jeweils hell und dunkel; beim Anwenden wählst du, was du übernimmst: Farben, Formen, Effekte</li>
 <li>Wallpaper und Themes zum Herunterladen, mit Bildern für jede Seite und den Sperrbildschirm</li>
 <li>Tastaturblende über der Tastatur und eine Ladeanimation</li>
 <li>Sieben Gesten: nach oben und unten wischen, Doppeltippen, langes Drücken, zwei Finger nach oben und unten, Zusammenziehen</li>

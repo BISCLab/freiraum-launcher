@@ -5,7 +5,7 @@ every design. A theme is a wallpaper that also brings a matching design, for exa
 
 ## Install a wallpaper
 
-1. Open the [extensions page](https://bisclab.github.io/freiraum-launcher/#wallpaper) on your phone
+1. Open the [designs and wallpapers page](https://bisclab.github.io/freiraum-launcher/#wallpaper) on your phone
    and download a wallpaper. The files are also on the
    [releases page](https://github.com/BISCLab/freiraum-launcher/releases).
 2. Tap the downloaded file in the Files app and choose Freiraum. Or in Freiraum: Settings →

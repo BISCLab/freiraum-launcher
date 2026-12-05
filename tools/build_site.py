@@ -279,7 +279,7 @@ def build(out):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Freiraum Launcher: Extensions</title>
+<title>Freiraum Launcher: Designs, wallpapers and widgets</title>
 <meta name="description" content="Designs, wallpapers and widgets for Freiraum Launcher.">
 <link rel="icon" href="logo.svg">
 <style>{STYLE}</style>
@@ -295,7 +295,7 @@ def build(out):
       <button class="ghost lang" type="button"><span lang="de">EN</span><span lang="en">DE</span></button>
     </div>
     <div class="hero">
-      <h1>{both("Erweiterungen", "Extensions")}</h1>
+      <h1>{both("Designs, Wallpaper und Widgets", "Designs, wallpapers and widgets")}</h1>
       <p>{both("Alles, was du Freiraum hinzufügen kannst. Der Launcher selbst geht nie ins Internet, deshalb suchst du hier im Browser aus.", "Everything you can add to Freiraum. The launcher itself never goes online, so you pick things here in the browser.")}</p>
     </div>
   </div>
@@ -320,8 +320,8 @@ def build(out):
       <div class="howto">
         <strong>{both("Alle sind schon dabei", "All of them are already there")}</strong>
         <ol>
-          <li>{both("Im Launcher: Einstellungen → Designs.", "In the launcher: Settings → Designs.")}</li>
-          <li>{both("Ein Design antippen, Vorschau ansehen, anwenden.", "Tap a design, look at the preview, apply.")}</li>
+          <li>{both("Im Launcher: Einstellungen → Aussehen → Designs.", "In the launcher: Settings → Appearance → Designs.")}</li>
+          <li>{both("Ein Design antippen, Vorschau ansehen, wählen, was du übernimmst (Farben, Formen, Effekte), anwenden.", "Tap a design, look at the preview, choose what to take over (colors, shapes, effects), apply.")}</li>
         </ol>
       </div>
     </div>
@@ -341,7 +341,7 @@ def build(out):
         <strong>{both("So fügst du ein Wallpaper hinzu", "How to add a wallpaper")}</strong>
         <ol>
           <li>{both("Datei laden.", "Download the file.")}</li>
-          <li>{both("In der Dateien-App antippen und Freiraum wählen. Oder im Launcher: Einstellungen → Wallpaper und Themes → hinzufügen.", "Tap it in the Files app and choose Freiraum. Or in the launcher: Settings → Wallpapers and themes → add.")}</li>
+          <li>{both("In der Dateien-App antippen und Freiraum wählen. Oder im Launcher: Einstellungen → Aussehen → Wallpaper und Themes → hinzufügen.", "Tap it in the Files app and choose Freiraum. Or in the launcher: Settings → Appearance → Wallpapers and themes → add.")}</li>
         </ol>
       </div>
     </div>
@@ -354,7 +354,7 @@ def build(out):
     <div class="head">
       <div>
         <h2>Widgets</h2>
-        <p>{both("Widgets legst du im Launcher als Zeile auf eine Seite. Drei sind immer dabei. Das Wetter braucht eine App, die die Daten bringt.", "You place widgets on a page as a row in the launcher. Three are always included. Weather needs an app that brings the data.")}</p>
+        <p>{both("Widgets legst du im Launcher als Zeile auf eine Seite. Alle sind schon dabei. Das Wetter braucht eine App, die die Daten bringt. Was jedes braucht, steht im Launcher unter Einstellungen → System → Widgets.", "You place widgets on a page as a row in the launcher. All of them are included. Weather needs an app that brings the data. What each one needs is in the launcher under Settings → System → Widgets.")}</p>
       </div>
     </div>
     <div class="widgets">

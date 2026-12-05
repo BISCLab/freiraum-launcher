@@ -563,7 +563,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_gestures_title">Gesten</string>
     <string name="welcome_gestures_text">So kommst du überall hin. Tipp auf eine Geste und wähl aus, was sie öffnet. Ändern kannst du das jederzeit unter Einstellungen → Seiten → Gesten.</string>
     <string name="welcome_settings_title">Einstellungen</string>
-    <string name="welcome_settings_text">Der Button mit den Reglern im Dock öffnet die Einstellungen. Nimmst du ihn weg, findest du sie über die Textsuche oder in der App-Info von Freiraum. Dort findest du auch alle Designs. Weitere Wallpaper und Themes holst du dir unter Erweiterungen.</string>
+    <string name="welcome_settings_text">Der Button mit den Reglern im Dock öffnet die Einstellungen. Nimmst du ihn weg, findest du sie über die Textsuche oder in der App-Info von Freiraum. Designs, Wallpaper und Themes findest du dort unter Aussehen.</string>
     <string name="welcome_permissions_title">Berechtigungen</string>
     <string name="welcome_permissions_text">Alles hier ist freiwillig. Freiraum geht nie ins Internet. Tipp auf eine Zeile, um es gleich zu erlauben, oder mach es später in den Einstellungen.</string>
     <string name="welcome_lock_title">Sperrbildschirm</string>
@@ -775,8 +775,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="extensions_from_outside_note">Das kam von außen als Datei und ist schon hinzugefügt. Nutz es nur, wenn du der Quelle vertraust. Du kannst es jederzeit wieder löschen.</string>
     <string name="widgets_intro">Diese Widgets sind in Freiraum dabei. Du legst sie als Zeile auf eine Seite. Freiraum geht nie ins Internet. Wo Daten nötig sind, bringt sie eine andere App.</string>
     <string name="widgets_need_nothing">Sofort bereit</string>
-    <string name="widgets_clock">Uhrzeit und Datum</string>
-    <string name="widgets_notes">Kurze Notizen direkt auf der Seite</string>
     <string name="widgets_categories">Deine Kategorien als Liste, Reiter oder Kacheln</string>
     <string name="widgets_spacer">Freier Platz zwischen Zeilen</string>
     <string name="widgets_music_info">Zeigt, was gerade läuft, mit Knöpfen. Dafür braucht Freiraum Zugriff auf Benachrichtigungen.</string>
@@ -791,7 +789,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="about_made_by">Entwickelt von</string>
     <string name="about_releases">Was ist neu</string>
     <string name="welcome_widgets_title">Widgets</string>
-    <string name="welcome_widgets_text">Widgets liegen als Zeile auf einer Seite, im Panel oder in einem Ordner. Hinzufügen kannst du sie später unter Einstellungen → Seiten.</string>
+    <string name="welcome_widgets_text">Widgets liegen als Zeile auf einer Seite, im Panel oder in einem Ordner. Hinzufügen kannst du sie später unter Einstellungen → Seiten. Was jedes braucht, steht unter System → Widgets.</string>
     <string name="welcome_widgets_clock">Zeit, Datum, nächster Wecker</string>
     <string name="welcome_widgets_notes">Notizen und Listen direkt auf der Seite</string>
     <string name="welcome_widgets_music">Steuert, was gerade läuft. Braucht den Zugriff auf Benachrichtigungen</string>
@@ -917,7 +915,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="pin_shortcut_added">„%1$s“ hinzugefügt</string>
     <string name="settings_background_from_packs">Bild aus deinen Wallpapern</string>
     <string name="settings_background_from_packs_summary">Alle Bilder aus deinen installierten Wallpapern</string>
-    <string name="settings_background_from_packs_empty">Du hast noch keine Wallpaper. Du findest sie unter Erweiterungen.</string>
+    <string name="settings_background_from_packs_empty">Du hast noch keine Wallpaper. Du findest sie unter Aussehen → Wallpaper und Themes.</string>
     <string name="settings_themed_icons_label">Themensymbole</string>
     <string name="settings_themed_icons">Icons in Systemfarben</string>
     <string name="settings_themed_icons_summary">Viele Apps haben ein einfarbiges Icon. Das zeigt sich dann in den Farben deines Hintergrunds. Alle anderen Apps bleiben, wie sie sind.</string>
@@ -1323,7 +1321,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
 
 Geeignet für: Erfahrene, einen schnellen Start und einen großen Umbau.
 
-Neu hier? Wähl am besten unter Erweiterungen → Designs ein Design. Schau dir dann die einzelnen Teile in ihren Menüs an. So lernst du sie kennen und änderst sie gezielt.</string>
+Neu hier? Wähl am besten oben unter Designs ein Design. Schau dir dann die einzelnen Teile in ihren Menüs an. So lernst du sie kennen und änderst sie gezielt.</string>
     <string name="appearance_quick_colors">Alle Teile auf einmal, darunter jedes einzeln</string>
     <string name="appearance_quick_icons">Form, Größe und Rahmen aller App-Icons</string>
     <string name="appearance_quick_background">Einheitlicher Hintergrund</string>

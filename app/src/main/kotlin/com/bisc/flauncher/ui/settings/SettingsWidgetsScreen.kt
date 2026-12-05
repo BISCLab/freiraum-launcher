@@ -49,8 +49,8 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, view
             modifier = Modifier.padding(horizontal = 4.dp)
         )
         SettingsPreferenceGroup(title = stringResource(R.string.widgets_need_nothing)) {
-            SettingsPreference(icon = Icons.Filled.Schedule, title = stringResource(R.string.picker_widget_clock), summary = stringResource(R.string.widgets_clock), onClick = null, trailing = null)
-            SettingsPreference(icon = Icons.AutoMirrored.Filled.Notes, title = stringResource(R.string.picker_widget_notes), summary = stringResource(R.string.widgets_notes), onClick = null, trailing = null)
+            SettingsPreference(icon = Icons.Filled.Schedule, title = stringResource(R.string.picker_widget_clock), summary = stringResource(R.string.welcome_widgets_clock), onClick = null, trailing = null)
+            SettingsPreference(icon = Icons.AutoMirrored.Filled.Notes, title = stringResource(R.string.picker_widget_notes), summary = stringResource(R.string.welcome_widgets_notes), onClick = null, trailing = null)
             SettingsPreference(icon = Icons.AutoMirrored.Filled.Label, title = stringResource(R.string.settings_pages_categories), summary = stringResource(R.string.widgets_categories), onClick = null, trailing = null)
             SettingsPreference(icon = Icons.Filled.SpaceBar, title = stringResource(R.string.picker_widget_spacer), summary = stringResource(R.string.widgets_spacer), onClick = null, trailing = null)
         }

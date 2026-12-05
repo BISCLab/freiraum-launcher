@@ -563,7 +563,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="welcome_gestures_title">Gestures</string>
     <string name="welcome_gestures_text">This is how you get everywhere. Tap a gesture and choose what it opens. You can change it any time under Settings → Pages → Gestures.</string>
     <string name="welcome_settings_title">Settings</string>
-    <string name="welcome_settings_text">The button with the sliders in the Dock opens the settings. If you remove it, you find them through the text search or in the app info of Freiraum. All designs are there too. More wallpapers and themes are under Extensions.</string>
+    <string name="welcome_settings_text">The button with the sliders in the Dock opens the settings. If you remove it, you find them through the text search or in the app info of Freiraum. Designs, wallpapers and themes are there under Appearance.</string>
     <string name="welcome_permissions_title">Permissions</string>
     <string name="welcome_permissions_text">Everything here is optional. Freiraum never goes online. Tap a row to allow it now, or do it later in the settings.</string>
     <string name="welcome_lock_title">Lock screen</string>
@@ -775,8 +775,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="extensions_from_outside_note">This came from outside as a file and is already added. Only use it if you trust where it came from. You can delete it any time.</string>
     <string name="widgets_intro">These widgets come with Freiraum. You put them on a page as a row. Freiraum never goes online, so where data is needed, another app brings it.</string>
     <string name="widgets_need_nothing">Ready to use</string>
-    <string name="widgets_clock">Time and date</string>
-    <string name="widgets_notes">Short notes right on the page</string>
     <string name="widgets_categories">Your categories as a list, tabs or tiles</string>
     <string name="widgets_spacer">Free room between rows</string>
     <string name="widgets_music_info">Shows what is playing, with buttons. For this Freiraum needs access to notifications.</string>
@@ -791,7 +789,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="about_made_by">Made by</string>
     <string name="about_releases">What is new</string>
     <string name="welcome_widgets_title">Widgets</string>
-    <string name="welcome_widgets_text">Widgets sit as a row on a page, in the Panel or in a folder. You can add them later under Settings → Pages.</string>
+    <string name="welcome_widgets_text">Widgets sit as a row on a page, in the Panel or in a folder. You can add them later under Settings → Pages. What each one needs is under System → Widgets.</string>
     <string name="welcome_widgets_clock">Time, date, next alarm</string>
     <string name="welcome_widgets_notes">Notes and lists right on the page</string>
     <string name="welcome_widgets_music">Controls what is playing. Needs access to notifications</string>
@@ -917,7 +915,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="pin_shortcut_added">“%1$s” added</string>
     <string name="settings_background_from_packs">Picture from your wallpapers</string>
     <string name="settings_background_from_packs_summary">All pictures from your installed wallpapers</string>
-    <string name="settings_background_from_packs_empty">You don\'t have any wallpapers yet. You find them under Extensions.</string>
+    <string name="settings_background_from_packs_empty">You don\'t have any wallpapers yet. You find them under Appearance → Wallpapers and themes.</string>
     <string name="settings_themed_icons_label">Themed icons</string>
     <string name="settings_themed_icons">Icons in system colors</string>
     <string name="settings_themed_icons_summary">Many apps have a one-color icon. It then shows in the colors of your wallpaper. All other apps stay as they are.</string>
@@ -1323,7 +1321,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
 
 Good for: experienced users, a quick start and a big makeover.
 
-New here? Best pick a design under Extensions → Designs. Then look at the single parts in their menus. That way you get to know them and change them one by one.</string>
+New here? Best pick a design under Designs at the top. Then look at the single parts in their menus. That way you get to know them and change them one by one.</string>
     <string name="appearance_quick_colors">All parts at once, below each one by one</string>
     <string name="appearance_quick_icons">Shape, size and border of all app icons</string>
     <string name="appearance_quick_background">One background for all</string>
