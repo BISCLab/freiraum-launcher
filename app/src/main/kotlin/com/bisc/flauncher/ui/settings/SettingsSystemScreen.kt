@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -126,6 +127,15 @@ fun SettingsSystemScreen(
                         viewModel.setSettingsLocked(it)
                     })
                 }
+            )
+        }
+        // The widgets that come along, and what each one needs to work.
+        SettingsPreferenceGroup(title = stringResource(R.string.extensions_widgets_title)) {
+            SettingsPreference(
+                icon = androidx.compose.material.icons.Icons.Filled.Widgets,
+                title = stringResource(R.string.widgets_setup),
+                summary = stringResource(R.string.widgets_summary),
+                onClick = { navController.navigate("settings/system/widgets") }
             )
         }
         SettingsTileGrid(

@@ -66,7 +66,7 @@ private val QUICK_TARGETS = listOf(
     QuickTarget("background", Icons.Filled.Image, R.string.appearance_quick_background, "settings/appearance/background", "settings/appearance/background", "appearance/background"),
     QuickTarget("designs", Icons.Filled.AutoAwesome, R.string.designs_title, "settings/appearance/designs", "settings/appearance/designs", "designs"),
     QuickTarget("wallpapers", Icons.Filled.Wallpaper, R.string.packs_title, "settings/wallpaper_packs", "settings/wallpaper_packs", "wallpapers"),
-    QuickTarget("widgets", Icons.Filled.Widgets, R.string.extensions_widgets_title, "settings/extensions/widgets", "settings/extensions/widgets", "widgets"),
+    QuickTarget("widgets", Icons.Filled.Widgets, R.string.extensions_widgets_title, "settings/system/widgets", "settings/system/widgets", "widgets"),
     QuickTarget("colors", Icons.Filled.FormatColorFill, R.string.settings_colors_all, "settings/appearance/colors", "settings/appearance/colors", "appearance/colors"),
     QuickTarget("corners", Icons.Filled.RoundedCorner, R.string.settings_corners_all, "settings/appearance/corners", "settings/appearance/corners", "appearance/corners"),
     QuickTarget("apps", Icons.Filled.Apps, R.string.settings_section_manage_apps, "settings/apps", "settings/apps", "elements/apps"),

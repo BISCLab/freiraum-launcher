@@ -62,7 +62,7 @@ fun SettingsExtensionsScreen(
                     badge = pluralStringResource(R.plurals.extensions_available, designs.size, designs.size)) { navController.navigate("settings/appearance/designs") },
                 SettingsTile(Icons.Filled.Wallpaper, stringResource(R.string.packs_title),
                     badge = pluralStringResource(R.plurals.extensions_available, packs.size, packs.size)) { navController.navigate("settings/wallpaper_packs") },
-                SettingsTile(Icons.Filled.Widgets, stringResource(R.string.extensions_widgets_title)) { navController.navigate("settings/extensions/widgets") }
+                SettingsTile(Icons.Filled.Widgets, stringResource(R.string.extensions_widgets_title)) { navController.navigate("settings/system/widgets") }
             )
         )
         SettingsPreferenceGroup {
@@ -71,46 +71,6 @@ fun SettingsExtensionsScreen(
                 title = stringResource(R.string.extensions_browse),
                 summary = stringResource(R.string.extensions_browse_summary),
                 onClick = { openExtensionsPage(context) },
-                trailing = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) }
-            )
-        }
-    }
-}
-
-/** Widgets: Weather, which needs an app that brings the data (the launcher itself has no internet
- *  access), and whether it receives any. The others come with the launcher and need nothing. */
-@Composable
-fun SettingsExtensionWidgetsScreen(navController: NavController, onBack: () -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
-    val context = LocalContext.current
-    val weather by viewModel.weather.collectAsState()
-    SettingsSubScreen(title = stringResource(R.string.extensions_widgets_title), navController = navController, onBack = onBack) {
-        Text(
-            stringResource(R.string.extensions_widgets_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp)
-        )
-        SettingsPreferenceGroup(
-            title = stringResource(R.string.extensions_widgets_with_source),
-            info = stringResource(R.string.extensions_weather_info)
-        ) {
-            val snapshot = weather
-            SettingsPreference(
-                icon = Icons.Filled.Cloud,
-                title = stringResource(R.string.picker_widget_weather),
-                summary = if (snapshot == null) stringResource(R.string.extensions_weather_no_source)
-                else stringResource(
-                    R.string.extensions_weather_receiving,
-                    android.text.format.DateUtils.getRelativeTimeSpanString(snapshot.updatedAtMillis).toString()
-                ),
-                onClick = null,
-                trailing = null
-            )
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.extensions_weather_find),
-                summary = stringResource(R.string.extensions_weather_find_summary),
-                onClick = { openExtensionsPage(context, "#widgets") },
                 trailing = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) }
             )
         }

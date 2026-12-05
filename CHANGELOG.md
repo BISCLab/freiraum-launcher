@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Settings: the widgets moved to System, with what each one does and needs: notification access for music, a weather app for the weather
 
 ## 0.42.2
 - Colors & forms: the preview is now a cloud of every part you can change, each in its own look; tap one and the list jumps to it

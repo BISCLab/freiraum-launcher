@@ -529,8 +529,8 @@ class MainActivity : ComponentActivity() {
                         settingsComposable("settings/extensions") {
                             com.bisc.flauncher.ui.settings.SettingsExtensionsScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
-                        settingsComposable("settings/extensions/widgets") {
-                            com.bisc.flauncher.ui.settings.SettingsExtensionWidgetsScreen(navController = navController, onBack = { navController.popBackStack() })
+                        settingsComposable("settings/system/widgets") {
+                            com.bisc.flauncher.ui.settings.SettingsWidgetsScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/appearance/designs") {
                             com.bisc.flauncher.ui.settings.SettingsDesignsScreen(navController = navController, onBack = { navController.popBackStack() })

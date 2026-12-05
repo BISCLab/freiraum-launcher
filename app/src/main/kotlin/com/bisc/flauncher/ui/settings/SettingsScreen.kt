@@ -132,7 +132,7 @@ fun SettingsListScreen(navController: NavController, onBack: () -> Unit, onNavig
                             badge = androidx.compose.ui.res.pluralStringResource(R.plurals.extensions_available, designs.size, designs.size), area = com.bisc.flauncher.ui.theme.SettingsArea.EXTENSIONS) { onNavigate("appearance/designs") },
                         SettingsTile(Icons.Filled.Wallpaper, stringResource(R.string.packs_title),
                             badge = androidx.compose.ui.res.pluralStringResource(R.plurals.extensions_available, packs.size, packs.size), area = com.bisc.flauncher.ui.theme.SettingsArea.EXTENSIONS) { onNavigate("wallpaper_packs") },
-                        SettingsTile(androidx.compose.material.icons.Icons.Filled.Widgets, stringResource(R.string.extensions_widgets_title), area = com.bisc.flauncher.ui.theme.SettingsArea.EXTENSIONS) { onNavigate("extensions/widgets") }
+                        SettingsTile(androidx.compose.material.icons.Icons.Filled.Widgets, stringResource(R.string.extensions_widgets_title), area = com.bisc.flauncher.ui.theme.SettingsArea.EXTENSIONS) { onNavigate("system/widgets") }
                     )
                 )
         }

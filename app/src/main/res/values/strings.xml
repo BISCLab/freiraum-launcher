@@ -755,8 +755,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="extensions_widgets_title">Widgets</string>
     <string name="extensions_browse">See all extensions</string>
     <string name="extensions_browse_summary">Shows you everything in the browser</string>
-    <string name="extensions_widgets_intro">Clock, notes, music and categories are always there. You place them on a page as a row. Weather needs data from the internet. A weather app brings it, so Freiraum stays offline.</string>
-    <string name="extensions_widgets_with_source">With a data source of their own</string>
     <string name="extensions_weather_info">With Breezy Weather: install the app, set up a place, switch on sharing for Gadgetbridge there and pick Freiraum.</string>
     <string name="extensions_weather_no_source">No data received yet</string>
     <string name="extensions_weather_receiving">Receiving data, last %1$s</string>
@@ -767,6 +765,18 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
         <item quantity="other">%1$d available</item>
     </plurals>
     <string name="extensions_from_outside_note">This came from outside as a file and is already added. Only use it if you trust where it came from. You can delete it any time.</string>
+    <string name="widgets_intro">These widgets come with Freiraum. You put them on a page as a row. Freiraum never goes online, so where data is needed, another app brings it.</string>
+    <string name="widgets_need_nothing">Ready to use</string>
+    <string name="widgets_clock">Time and date</string>
+    <string name="widgets_notes">Short notes right on the page</string>
+    <string name="widgets_categories">Your categories as a list, tabs or tiles</string>
+    <string name="widgets_spacer">Free room between rows</string>
+    <string name="widgets_music_info">Shows what is playing, with buttons. For this Freiraum needs access to notifications.</string>
+    <string name="widgets_music_access">Notification access</string>
+    <string name="widgets_music_tap">Not granted yet, tap to allow</string>
+    <string name="widgets_weather_source">Weather app</string>
+    <string name="widgets_summary">Clock, weather, music, notes and categories</string>
+    <string name="widgets_setup">Built-in widgets</string>
     <string name="about_promise_offline">No internet</string>
     <string name="about_promise_tracking">No tracking</string>
     <string name="about_promise_ads">No ads</string>

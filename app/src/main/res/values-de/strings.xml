@@ -755,8 +755,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="extensions_widgets_title">Widgets</string>
     <string name="extensions_browse">Alle Erweiterungen ansehen</string>
     <string name="extensions_browse_summary">Zeigt dir alles im Browser</string>
-    <string name="extensions_widgets_intro">Uhr, Notizen, Musik und Kategorien sind immer dabei. Du legst sie als Zeile auf eine Seite. Das Wetter braucht Daten aus dem Internet. Die bringt eine Wetter-App, damit Freiraum offline bleibt.</string>
-    <string name="extensions_widgets_with_source">Mit eigener Datenquelle</string>
     <string name="extensions_weather_info">So geht es mit Breezy Weather: App installieren, einen Ort einrichten, dort die Weitergabe für Gadgetbridge einschalten und Freiraum wählen.</string>
     <string name="extensions_weather_no_source">Noch keine Daten empfangen</string>
     <string name="extensions_weather_receiving">Empfängt Daten, zuletzt %1$s</string>
@@ -767,6 +765,18 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
         <item quantity="other">%1$d vorhanden</item>
     </plurals>
     <string name="extensions_from_outside_note">Das kam von außen als Datei und ist schon hinzugefügt. Nutz es nur, wenn du der Quelle vertraust. Du kannst es jederzeit wieder löschen.</string>
+    <string name="widgets_intro">Diese Widgets sind in Freiraum dabei. Du legst sie als Zeile auf eine Seite. Freiraum geht nie ins Internet. Wo Daten nötig sind, bringt sie eine andere App.</string>
+    <string name="widgets_need_nothing">Sofort bereit</string>
+    <string name="widgets_clock">Uhrzeit und Datum</string>
+    <string name="widgets_notes">Kurze Notizen direkt auf der Seite</string>
+    <string name="widgets_categories">Deine Kategorien als Liste, Reiter oder Kacheln</string>
+    <string name="widgets_spacer">Freier Platz zwischen Zeilen</string>
+    <string name="widgets_music_info">Zeigt, was gerade läuft, mit Knöpfen. Dafür braucht Freiraum Zugriff auf Benachrichtigungen.</string>
+    <string name="widgets_music_access">Zugriff auf Benachrichtigungen</string>
+    <string name="widgets_music_tap">Noch nicht erlaubt, tippe zum Erlauben</string>
+    <string name="widgets_weather_source">Wetter-App</string>
+    <string name="widgets_summary">Uhr, Wetter, Musik, Notizen und Kategorien</string>
+    <string name="widgets_setup">Mitgelieferte Widgets</string>
     <string name="about_promise_offline">Kein Internet</string>
     <string name="about_promise_tracking">Kein Tracking</string>
     <string name="about_promise_ads">Keine Werbung</string>
