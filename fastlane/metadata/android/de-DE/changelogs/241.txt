@@ -1,0 +1,3 @@
+- Widgets jetzt unter System: was jedes Widget kann und braucht
+- Erweiterungen aufgelöst: Designs, Wallpaper und Themes oben in Aussehen
+- Designs und Themes in Teilen anwenden: Farben, Formen, Effekte

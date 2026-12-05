@@ -1,0 +1,3 @@
+- Widgets now under System: what each widget does and needs
+- Extensions page gone: designs, wallpapers and themes at the top of Appearance
+- Apply designs and themes in parts: colors, shapes, effects

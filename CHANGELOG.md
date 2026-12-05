@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.43.0
 - Settings: the widgets moved to System, with what each one does and needs: notification access for music, a weather app for the weather
 - Settings: the Extensions page is gone; Designs and Wallpaper & Themes are now at the top of Appearance, with a link to find more wallpapers
 - Designs and themes: when applying, choose what to take over (colors, shapes, effects), so for example a theme's colors go with your own 3D look; packs with a design are marked as Theme
