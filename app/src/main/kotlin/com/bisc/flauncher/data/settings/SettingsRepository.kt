@@ -232,6 +232,13 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { prefs -> if (id == null) prefs.remove(ACTIVE_DESIGN_KEY) else prefs[ACTIVE_DESIGN_KEY] = id }
     }
 
+    /** What of the applied design was taken over (colors, shapes, effects by name); empty = all. */
+    val activeDesignParts: Flow<Set<String>> = dataStore.data.map { it[ACTIVE_DESIGN_PARTS_KEY].orEmpty() }
+
+    suspend fun setActiveDesignParts(parts: Set<String>) {
+        dataStore.edit { prefs -> if (parts.isEmpty()) prefs.remove(ACTIVE_DESIGN_PARTS_KEY) else prefs[ACTIVE_DESIGN_PARTS_KEY] = parts }
+    }
+
     /** An element's own look by its stored name, or null while it's automatic. */
     suspend fun elementAppearanceOrNull(prefix: String): ElementAppearance? {
         val prefs = dataStore.data.first()
@@ -1591,6 +1598,7 @@ class SettingsRepository @Inject constructor(
         private val APP_GRID_FIELD_CORNER_KEY = intPreferencesKey("app_grid_field_corner_percent")
         private val DESIGN_EFFECTS_KEY = stringPreferencesKey("design_effects")
         private val ACTIVE_DESIGN_KEY = stringPreferencesKey("active_design")
+        private val ACTIVE_DESIGN_PARTS_KEY = androidx.datastore.preferences.core.stringSetPreferencesKey("active_design_parts")
         private val MOTION_LEVEL_KEY = stringPreferencesKey("motion_level")
         private val WIDGET_PAGING_MODE_KEY = stringPreferencesKey("widget_paging_mode")
         private val WIDGET_ARROW_STYLE_KEY = stringPreferencesKey("widget_arrow_style")

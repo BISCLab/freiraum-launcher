@@ -33,6 +33,10 @@ import javax.inject.Singleton
  * (`.freiraum-design`, a ZIP); all of Freiraum's own come with the app, others are added from a file.
  * Backgrounds are not part of a design; they come from wallpaper packs.
  */
+/** What of a design can be taken over on its own: colors (with light or dark, accent and font),
+ *  shapes (corners) and effects (3D, glow, grid). */
+enum class DesignPart { COLORS, SHAPES, EFFECTS }
+
 @Singleton
 class DesignRepository @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -133,14 +137,61 @@ class DesignRepository @Inject constructor(
     }
 
     /** Applies [design] on top of the launcher; the user's own look is saved first, once.
-     *  [keepAccent]: the accent color stays as it is instead of becoming the design's. */
-    suspend fun apply(design: Design, keepTheme: Boolean = false, keepAccent: Boolean = false) = withContext(Dispatchers.IO) {
+     *  [keepAccent]: the accent color stays as it is instead of becoming the design's.
+     *  [take]: what of it is taken over, the rest stays as it is; null = what was taken last time
+     *  (for the light or dark version of the same design). */
+    suspend fun apply(design: Design, keepTheme: Boolean = false, keepAccent: Boolean = false, take: Set<DesignPart>? = DesignPart.entries.toSet()) = withContext(Dispatchers.IO) {
         if (settingsRepository.activeDesignId.first() == null) {
             mineDir.deleteRecursively()
             writeDesign(captureCurrent(id = MINE, name = MINE, withRows = true), mineDir)
         }
-        write(design.let { if (keepTheme) it.copy(theme = null) else it }.let { if (keepAccent) it.copy(accent = null) else it })
+        val parts = take ?: settingsRepository.activeDesignParts.first().mapNotNull { n -> DesignPart.entries.find { it.name == n } }.toSet().ifEmpty { DesignPart.entries.toSet() }
+        val chosen = if (parts.size == DesignPart.entries.size) design else mix(captureCurrent(design.id, design.name, withRows = true), design, parts)
+        write(chosen.let { if (keepTheme) it.copy(theme = null) else it }.let { if (keepAccent) it.copy(accent = null) else it })
         settingsRepository.setActiveDesignId(design.id)
+        settingsRepository.setActiveDesignParts(if (parts.size == DesignPart.entries.size) emptySet() else parts.map { it.name }.toSet())
+    }
+
+    /** [next] taken over only in [take], the rest as it is [now] (a snapshot with every row). */
+    private suspend fun mix(now: Design, next: Design, take: Set<DesignPart>): Design {
+        val colors = DesignPart.COLORS in take
+        val shapes = DesignPart.SHAPES in take
+        val effects = DesignPart.EFFECTS in take
+        // A look's colors from one, its effect from the other.
+        fun look(a: ElementAppearance?, b: ElementAppearance?): ElementAppearance? {
+            val base = (if (colors) b else a) ?: return null
+            val from = if (effects) b else a
+            return base.copy(
+                effect = from?.effect ?: com.bisc.flauncher.data.model.ElementEffect.DESIGN,
+                depth = from?.depth ?: com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH
+            )
+        }
+        fun <T> pick(on: Boolean, a: T?, b: T?): T? = if (on) b ?: a else a
+        val rows = pageRowDao.observeAll().first()
+        val items = folderItemDao.observeAll().first()
+        return now.copy(
+            id = next.id,
+            name = next.name,
+            nameDe = next.nameDe,
+            theme = pick(colors, now.theme, next.theme),
+            accent = pick(colors, now.accent, next.accent),
+            font = pick(colors, now.font, next.font),
+            keyboardCapColor = pick(colors, now.keyboardCapColor, next.keyboardCapColor),
+            baseBorderColor = if (colors) next.baseBorderColor else now.baseBorderColor,
+            baseContentColor = if (colors) next.baseContentColor else now.baseContentColor,
+            categoryColors = if (colors) next.categoryColors else now.categoryColors,
+            cornerRadiusPercent = pick(shapes, now.cornerRadiusPercent, next.cornerRadiusPercent),
+            widgetCornerRadiusPercent = pick(shapes, now.widgetCornerRadiusPercent, next.widgetCornerRadiusPercent),
+            corners = if (shapes) now.corners + next.corners else now.corners,
+            box = look(now.box, next.box),
+            widget = look(now.widget ?: now.box, next.widget ?: next.box),
+            elements = DESIGN_ELEMENTS.mapNotNull { k -> look(now.elements[k], next.elements[k])?.let { k to it } }.toMap(),
+            effects = if (effects) next.effects else now.effects,
+            rowAppearances = rows.mapNotNull { r -> look(now.rowLook(r), next.rowLook(r))?.let { r.id to it } }.toMap(),
+            folderItemAppearances = items.mapNotNull { i -> look(now.itemLook(i), next.itemLook(i))?.let { i.id to it } }.toMap(),
+            rowCorners = rows.mapNotNull { r -> pick(shapes, now.rowCorner(r), next.rowCorner(r))?.let { r.id to it } }.toMap(),
+            folderItemCorners = items.mapNotNull { i -> pick(shapes, now.itemCorner(i), next.itemCorner(i))?.let { i.id to it } }.toMap()
+        )
     }
 
     /** The light or dark version of the active design ("…-light" / "…-dark"), if it has one. */
@@ -157,6 +208,7 @@ class DesignRepository @Inject constructor(
         val mine = runCatching { load(mineDir) }.getOrNull()
         if (mine != null) write(mine)
         settingsRepository.setActiveDesignId(null)
+        settingsRepository.setActiveDesignParts(emptySet())
     }
 
     /** Saves the current look as a design file, e.g. to share it or as the start of a new design. */
@@ -229,41 +281,53 @@ class DesignRepository @Inject constructor(
 
         val rows = pageRowDao.observeAll().first()
         val items = folderItemDao.observeAll().first()
-        val ownRows = design.rowAppearances
-        val ownItems = design.folderItemAppearances
-        // Corners follow Freiraum's own rule: widgets only slightly rounded, everything else by the
-        // general roundness - never one value for both.
-        // Snapshots from before corners were saved per widget fall back to Freiraum's widget default.
-        fun cornerFor(isWidget: Boolean): Int? = if (isWidget) {
-            corners["widgets"] ?: design.widgetCornerRadiusPercent ?: if (design.rowAppearances != null) com.bisc.flauncher.ui.theme.DEFAULT_WIDGET_CORNER_RADIUS_PERCENT else null
-        } else design.cornerRadiusPercent
         pageRowDao.updateAll(rows.map { row ->
-            val look = when {
-                ownRows != null -> ownRows[row.id]
-                row.type == PageRowType.SEARCH_BAR -> design.dock ?: design.box
-                row.type == PageRowType.PANEL -> design.panel ?: design.box
-                row.type == PageRowType.WIDGET || row.type == PageRowType.SYSTEM_WIDGET -> design.widget ?: design.box
-                else -> design.box
-            }
-            val isWidget = row.type == PageRowType.WIDGET || row.type == PageRowType.SYSTEM_WIDGET
-            val partCorner = when (row.type) {
-                PageRowType.SEARCH_BAR -> corners["dock"]
-                PageRowType.PANEL -> corners["panel"]
-                PageRowType.ELEMENT_BOX -> corners["element_boxes"]
-                else -> null
-            }
-            val corner = design.rowCorners?.get(row.id) ?: partCorner ?: cornerFor(isWidget)
+            val look = design.rowLook(row)
+            val corner = design.rowCorner(row)
             (if (look != null) row.withAppearance(look) else row).let { if (corner != null) it.copy(cornerRadiusPercent = corner) else it }
         })
         folderItemDao.updateAll(items.map { item ->
-            val isWidget = item.type == com.bisc.flauncher.data.model.GridItemType.WIDGET || item.type == com.bisc.flauncher.data.model.GridItemType.SYSTEM_WIDGET
-            val look = if (ownItems != null) ownItems[item.id] else if (isWidget) design.widget ?: design.box else design.box
-            val corner = design.folderItemCorners?.get(item.id) ?: cornerFor(isWidget)
+            val look = design.itemLook(item)
+            val corner = design.itemCorner(item)
             (if (look != null) item.withAppearance(look) else item).let { if (corner != null) it.copy(cornerRadiusPercent = corner) else it }
         })
 
         settingsRepository.setDesignEffects(design.effects)
     }
+
+    // A row's and a folder item's look and corners under a design; null = left as it is.
+    private fun Design.rowLook(row: com.bisc.flauncher.data.model.PageRow): ElementAppearance? = when {
+        rowAppearances != null -> rowAppearances[row.id]
+        row.type == PageRowType.SEARCH_BAR -> dock ?: box
+        row.type == PageRowType.PANEL -> panel ?: box
+        row.type == PageRowType.WIDGET || row.type == PageRowType.SYSTEM_WIDGET -> widget ?: box
+        else -> box
+    }
+
+    private fun Design.rowCorner(row: com.bisc.flauncher.data.model.PageRow): Int? {
+        val partCorner = when (row.type) {
+            PageRowType.SEARCH_BAR -> corners["dock"]
+            PageRowType.PANEL -> corners["panel"]
+            PageRowType.ELEMENT_BOX -> corners["element_boxes"]
+            else -> null
+        }
+        return rowCorners?.get(row.id) ?: partCorner ?: cornerFor(row.type == PageRowType.WIDGET || row.type == PageRowType.SYSTEM_WIDGET)
+    }
+
+    private fun com.bisc.flauncher.data.model.FolderItem.isWidget() =
+        type == com.bisc.flauncher.data.model.GridItemType.WIDGET || type == com.bisc.flauncher.data.model.GridItemType.SYSTEM_WIDGET
+
+    private fun Design.itemLook(item: com.bisc.flauncher.data.model.FolderItem): ElementAppearance? =
+        if (folderItemAppearances != null) folderItemAppearances[item.id] else if (item.isWidget()) widget ?: box else box
+
+    private fun Design.itemCorner(item: com.bisc.flauncher.data.model.FolderItem): Int? = folderItemCorners?.get(item.id) ?: cornerFor(item.isWidget())
+
+    // Corners follow Freiraum's own rule: widgets only slightly rounded, everything else by the
+    // general roundness - never one value for both. Snapshots from before corners were saved per
+    // widget fall back to Freiraum's widget default.
+    private fun Design.cornerFor(isWidget: Boolean): Int? = if (isWidget) {
+        corners["widgets"] ?: widgetCornerRadiusPercent ?: if (rowAppearances != null) com.bisc.flauncher.ui.theme.DEFAULT_WIDGET_CORNER_RADIUS_PERCENT else null
+    } else cornerRadiusPercent
 
     private suspend fun captureCurrent(id: String, name: String, withRows: Boolean): Design {
         val rows = pageRowDao.observeAll().first()

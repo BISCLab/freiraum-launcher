@@ -33,7 +33,7 @@ class ThemeRepository @Inject constructor(
         // instead of falling back to plain defaults; the chosen mode (System too) stays.
         designRepository.counterpartFor(isDark)?.let { design ->
             // The accent stays: it may be the user's own, kept when the design was applied.
-            designRepository.apply(design, keepTheme = true, keepAccent = true)
+            designRepository.apply(design, keepTheme = true, keepAccent = true, take = null)
             return
         }
         val boxAppearance = defaultBoxAppearanceFor(isDark)

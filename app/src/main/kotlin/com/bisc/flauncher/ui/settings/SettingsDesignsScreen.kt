@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.verticalScroll
+
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -90,7 +92,7 @@ class DesignsViewModel @Inject constructor(
     init { viewModelScope.launch { repository.refresh() } }
 
     fun import(uri: Uri, onDone: (String?) -> Unit) = viewModelScope.launch { onDone(repository.import(uri)) }
-    fun apply(design: Design, keepAccent: Boolean = false) = viewModelScope.launch { repository.apply(design, keepAccent = keepAccent) }
+    fun apply(design: Design, keepAccent: Boolean = false, take: Set<com.bisc.flauncher.data.design.DesignPart> = com.bisc.flauncher.data.design.DesignPart.entries.toSet()) = viewModelScope.launch { repository.apply(design, keepAccent = keepAccent, take = take) }
     val accent: StateFlow<Int> = settingsRepository.accentColor.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.ui.theme.DEFAULT_ACCENT_COLOR)
     fun restoreMine() = viewModelScope.launch { repository.restoreMine() }
     fun delete(design: Design) = viewModelScope.launch { repository.delete(design) }
@@ -250,14 +252,16 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
     previewing?.let { design ->
         val ownAccent by viewModel.accent.collectAsState()
         // A design with an accent of its own asks first; the user's accent stays unless chosen.
-        val asks = design.accent != null && design.accent != ownAccent
+        var take by remember(design.id) { mutableStateOf(com.bisc.flauncher.data.design.DesignPart.entries.toSet()) }
+        val asks = design.accent != null && design.accent != ownAccent && com.bisc.flauncher.data.design.DesignPart.COLORS in take
         var takeAccent by remember(design.id) { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { previewing = null },
             title = { Text(design.displayName(german)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     DesignPreview(design, Modifier.fillMaxWidth(0.6f))
+                    DesignPartChoices(take) { take = it }
                     if (asks) Row(
                         modifier = Modifier.fillMaxWidth().clickable { takeAccent = !takeAccent },
                         verticalAlignment = Alignment.CenterVertically,
@@ -282,7 +286,7 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
                 }
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.apply(design, keepAccent = asks && !takeAccent); previewing = null }) {
+                TextButton(enabled = take.isNotEmpty(), onClick = { viewModel.apply(design, keepAccent = asks && !takeAccent, take = take); previewing = null }) {
                     Text(stringResource(R.string.designs_apply))
                 }
             },
@@ -291,6 +295,42 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
     }
 }
 
+
+/** What of a design to take over: colors, shapes, effects, each on its own. */
+@Composable
+internal fun DesignPartChoices(take: Set<com.bisc.flauncher.data.design.DesignPart>, onChange: (Set<com.bisc.flauncher.data.design.DesignPart>) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.design_take_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
+        com.bisc.flauncher.data.design.DesignPart.entries.forEach { part ->
+            val on = part in take
+            Row(
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onChange(if (on) take - part else take + part) }.padding(vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                androidx.compose.material3.Checkbox(checked = on, onCheckedChange = { onChange(if (it) take + part else take - part) })
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(when (part) {
+                            com.bisc.flauncher.data.design.DesignPart.COLORS -> R.string.design_take_colors
+                            com.bisc.flauncher.data.design.DesignPart.SHAPES -> R.string.design_take_shapes
+                            com.bisc.flauncher.data.design.DesignPart.EFFECTS -> R.string.design_take_effects
+                        }),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        stringResource(when (part) {
+                            com.bisc.flauncher.data.design.DesignPart.COLORS -> R.string.design_take_colors_summary
+                            com.bisc.flauncher.data.design.DesignPart.SHAPES -> R.string.design_take_shapes_summary
+                            com.bisc.flauncher.data.design.DesignPart.EFFECTS -> R.string.design_take_effects_summary
+                        }),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
 
 /** The design's accent and dock color as two small dots. */
 @Composable

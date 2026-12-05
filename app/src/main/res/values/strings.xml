@@ -594,6 +594,14 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="designs_import_done">%1$s added</string>
     <string name="designs_import_failed">That is not a valid Freiraum design</string>
     <string name="designs_apply">Apply</string>
+    <string name="design_take_title">Take over</string>
+    <string name="design_take_colors">Colors</string>
+    <string name="design_take_colors_summary">Light or dark, accent, font, fills, borders and text</string>
+    <string name="design_take_shapes">Shapes</string>
+    <string name="design_take_shapes_summary">The corners of all parts</string>
+    <string name="design_take_effects">Effects</string>
+    <string name="design_take_effects_summary">3D, glow and patterns</string>
+    <string name="packs_theme_badge">Theme</string>
     <string name="designs_remove">Delete</string>
     <string name="designs_lock_screen_too">Also set the lock screen wallpaper</string>
     <string name="designs_effect_motion">Movement of the glow</string>
