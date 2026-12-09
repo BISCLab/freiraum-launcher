@@ -50,7 +50,8 @@ boxes, folders, categories).
 - Light and dark mode, accent color, corner shapes, icon packs and themed icons (Android 13+)
 - Fill, border, text color, corners and effect for every part, with live previews; "All parts"
   changes everything at once
-- **Effects**: none, 3D, a glowing border or both, chosen per part, with or without a design
+- **Effects**: 3D, a glowing border or both, chosen per part, with or without a design; the
+  glow in its own color or the accent, still, once or circling
 - **Designs**: Modern light and dark come with the app; Neon, 3D and more to download or from any
   other source, see [designs](designs/README.md); when applying, you choose what to take over:
   colors, shapes, effects

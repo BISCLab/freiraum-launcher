@@ -53,7 +53,7 @@ live in `app/src/main/assets/designs/` as plain `<id>.json`.
 | `categoryColors` | List of colors for categories without their own color, given out in their order |
 | `effects` | See below |
 
-A look (`box`, `dock`, … ) is `{"style": "COLOR" or "NONE", "fill": "#…", "fill2": "#…", "fillMode": "SOLID" or "GRADIENT", "opacity": 0–1, "border": true/false, "borderColor": "#…", "borderWidth": 0.5–6, "contentColor": "#…", "effect": "DESIGN", "NONE", "DEPTH", "GLOW" or "BOTH", "depth": 0.1–1}`. Without `effect`, the part does what `effects` below gives its kind.
+A look (`box`, `dock`, … ) is `{"style": "COLOR" or "NONE", "fill": "#…", "fill2": "#…", "fillMode": "SOLID" or "GRADIENT", "opacity": 0–1, "border": true/false, "borderColor": "#…", "borderWidth": 0.5–6, "contentColor": "#…", "effect": "DESIGN", "NONE", "DEPTH", "GLOW" or "BOTH", "depth": 0.1–1, "glowColor": "#…", "glowMotion": "STILL", "ONCE" or "SLOW"}`. Without `effect`, the part does what `effects` below gives its kind.
 
 `effects`:
 
