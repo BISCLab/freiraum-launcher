@@ -69,7 +69,12 @@ def design_preview(d):
         f"inset 0 1.25px 0 rgba(255,255,255,{0.55 * depth:.2f}),inset 0 -1.25px 0 rgba(0,0,0,{0.28 * depth:.2f})"
     ) if depth > 0 else ""
 
-    def surface(part, radius):
+    base_border = d.get("baseBorderColor")
+    corners = d.get("corners") or {}
+
+    def surface(part, radius, edge=None):
+        """The part's look. [edge] "top" or "bottom": the part sits flush against the screen like the
+        Dock and the Panel in the launcher, rounded and outlined only along that free edge."""
         p = d.get(part) or {}
         opacity = float(p.get("opacity", 1))
         if p.get("style", "COLOR") == "NONE":
@@ -80,23 +85,28 @@ def design_preview(d):
         else:
             fill = f"linear-gradient({css_color(p.get('fill'), opacity)},{css_color(p.get('fill'), opacity)})"
         text = css_color(p.get("contentColor")) if p.get("contentColor") else ("#e8eaf0" if dark else "#1b1c20")
+        width = max(0.75, float(p.get("borderWidth", 1.5)))
+        sides = f"border-{edge}" if edge else "border"
+        line = css_color(p.get("borderColor") or base_border) if (p.get("borderColor") or base_border) else accent
         if ring:
-            border = f"border:1.5px solid transparent;background:{fill} padding-box,{ring} border-box;background-color:{ground}"
+            border = f"{sides}:{width}px solid transparent;background:{fill} padding-box,{ring} border-box;background-color:{ground}"
         elif p.get("border"):
-            border = f"border:1.5px solid {css_color(p.get('borderColor')) if p.get('borderColor') else accent};background:{fill}"
+            border = f"{sides}:{width}px solid {line};background:{fill}"
         else:
             border = f"background:{fill}"
-        return f"{border};color:{text};border-radius:{radius}px{relief}"
+        shape = f"{radius}px" if not edge else (f"{radius}px {radius}px 0 0" if edge == "top" else f"0 0 {radius}px {radius}px")
+        return f"{border};color:{text};border-radius:{shape}{relief}"
 
-    corner = int(d.get("cornerRadiusPercent", 100)) * 0.28
+    dock_corner = int(corners.get("dock", d.get("cornerRadiusPercent", 100))) * 0.28
+    panel_corner = int(corners.get("panel", d.get("cornerRadiusPercent", 100))) * 0.28
     widget_corner = int((d.get("corners") or {}).get("widgets", d.get("widgetCornerRadiusPercent", 80))) * 0.2
     dots = "".join(f'<i style="background:{accent if i == 0 else "currentColor"};opacity:{1 if i == 0 else 0.55}"></i>' for i in range(4))
     return (
         f'<div class="phone" style="background:{background}">'
+        f'<div class="p-panel" style="{surface("panel", panel_corner, "bottom")}">{dots}</div>'
         f'<div class="p-clock" style="color:{"#f2f3f7" if dark else "#16171b"}">9:41</div>'
         f'<div class="p-card" style="{surface("box", widget_corner)}"><b></b><b></b></div>'
-        f'<div class="p-panel" style="{surface("panel", corner)}">{dots}</div>'
-        f'<div class="p-dock" style="{surface("dock", corner)}">{dots}</div>'
+        f'<div class="p-dock" style="{surface("dock", dock_corner, "top")}">{dots}</div>'
         f'</div>'
     )
 
@@ -189,8 +199,9 @@ section.band{background:var(--band)}
 .p-card{padding:13px;display:flex;flex-direction:column;gap:7px}
 .p-card b{display:block;height:7px;border-radius:4px;background:currentColor;opacity:.55}
 .p-card b+b{width:60%;opacity:.3}
-.p-panel,.p-dock{display:flex;justify-content:space-around;align-items:center;padding:9px 8px}
-.p-dock{margin-top:auto}
+.p-panel,.p-dock{display:flex;justify-content:space-around;align-items:center;padding:12px 14px}
+.p-panel{margin:-14px -14px 0}
+.p-dock{margin:auto -14px -14px;padding-bottom:18px}
 .p-panel i,.p-dock i{width:20px;height:20px;border-radius:7px;display:block}
 
 .wallpaper{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start;padding:28px 0;border-top:1px solid var(--line)}
