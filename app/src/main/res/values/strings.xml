@@ -602,7 +602,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="design_take_shapes_summary">The corners of all parts</string>
     <string name="design_take_effects">Effects</string>
     <string name="design_take_effects_summary">3D, glow and patterns</string>
-    <string name="packs_theme_badge">Theme</string>
     <string name="designs_remove">Delete</string>
     <string name="designs_lock_screen_too">Also set the lock screen wallpaper</string>
     <string name="designs_effect_motion">Movement of the glow</string>
@@ -1391,5 +1390,4 @@ New here? Best pick a design under Designs at the top. Then look at the single p
     <string name="look_effect_depth_amount">Depth</string>
     <string name="slider_flat">Flat</string>
     <string name="slider_deep">Deep</string>
-    <string name="packs_design_too">Also apply the matching design \"%1$s\"</string>
 </resources>

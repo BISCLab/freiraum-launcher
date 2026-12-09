@@ -75,8 +75,7 @@ import javax.inject.Inject
 @HiltViewModel
 class WallpaperPacksViewModel @Inject constructor(
     private val repository: WallpaperPackRepository,
-    settingsRepository: SettingsRepository,
-    private val designRepository: com.bisc.flauncher.data.design.DesignRepository
+    settingsRepository: SettingsRepository
 ) : ViewModel() {
     val packs: StateFlow<List<WallpaperPack>> = repository.packs
     val activeId: StateFlow<String?> = settingsRepository.activeWallpaperPackId.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -84,20 +83,8 @@ class WallpaperPacksViewModel @Inject constructor(
     init { viewModelScope.launch { repository.refresh() } }
 
     fun import(uri: Uri, onDone: (String?) -> Unit) = viewModelScope.launch { onDone(repository.import(uri)) }
-    /** [withDesign]: a theme's design is applied too, as the installed one under Designs. */
-    fun apply(
-        pack: WallpaperPack,
-        lockScreen: Boolean,
-        withDesign: Boolean = false,
-        take: Set<com.bisc.flauncher.data.design.DesignPart> = com.bisc.flauncher.data.design.DesignPart.entries.toSet(),
-        onDone: () -> Unit
-    ) = viewModelScope.launch {
+    fun apply(pack: WallpaperPack, lockScreen: Boolean, onDone: () -> Unit) = viewModelScope.launch {
         repository.apply(pack, lockScreen)
-        val design = pack.design
-        if (withDesign && design != null && take.isNotEmpty()) {
-            val id = designRepository.install(design)
-            designRepository.apply(designRepository.designs.value.firstOrNull { it.id == id } ?: design, take = take)
-        }
         onDone()
     }
     fun applyPlain(onDone: () -> Unit) = viewModelScope.launch { repository.applyPlain(); onDone() }
@@ -185,7 +172,6 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
                     icon = null,
                     title = pack.displayName(german),
                     summary = listOfNotNull(
-                        if (pack.design != null) stringResource(R.string.packs_theme_badge) else null,
                         pack.dark?.let { stringResource(if (it) R.string.settings_theme_dark else R.string.settings_theme_light) },
                         (pack.images.size - (if (pack.lock != null) 1 else 0) + pack.extras.size).let { n -> androidx.compose.ui.res.pluralStringResource(R.plurals.packs_picture_count, n, n) },
                         if (pack.id == activeId) stringResource(R.string.designs_active) else null
@@ -232,8 +218,6 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
 
     previewing?.let { pack ->
         var lockScreen by remember(pack.id) { mutableStateOf(false) }
-        var withDesign by remember(pack.id) { mutableStateOf(true) }
-        var take by remember(pack.id) { mutableStateOf(com.bisc.flauncher.data.design.DesignPart.entries.toSet()) }
         AlertDialog(
             onDismissRequest = { previewing = null },
             title = { Text(pack.displayName(german)) },
@@ -255,17 +239,10 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
                             Text(stringResource(R.string.designs_lock_screen_too), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
-                    pack.design?.let { design ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = withDesign, onCheckedChange = { withDesign = it })
-                            Text(stringResource(R.string.packs_design_too, design.displayName(german)), style = MaterialTheme.typography.bodyMedium)
-                        }
-                        if (withDesign) Box(Modifier.padding(start = 12.dp)) { DesignPartChoices(take) { take = it } }
-                    }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.apply(pack, lockScreen, withDesign, take, applied); previewing = null }) {
+                TextButton(onClick = { viewModel.apply(pack, lockScreen, applied); previewing = null }) {
                     Text(stringResource(R.string.designs_apply))
                 }
             },

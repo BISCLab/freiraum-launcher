@@ -37,9 +37,7 @@ data class WallpaperPack(
     /** By role: home, appList, search, appGrid, lock. */
     val images: Map<String, File> = emptyMap(),
     /** For further pages, in their order. */
-    val extras: List<File> = emptyList(),
-    /** A theme brings a design that goes with its pictures; null for a plain wallpaper pack. */
-    val design: com.bisc.flauncher.data.design.Design? = null
+    val extras: List<File> = emptyList()
 ) {
     fun displayName(german: Boolean): String = if (german && !nameDe.isNullOrBlank()) nameDe else name
     val preview: File? get() = images["home"] ?: images.values.firstOrNull()
@@ -52,15 +50,14 @@ data class WallpaperPack(
  * other source; Freiraum has no internet access.
  *
  * pack.json (format 1): id, name, name_de, author, version, dark, wallpapers { home, appList,
- * search, appGrid, lock }, extras [ ... ]. Every picture sits next to pack.json. A theme also has a
- * design.json (the design format) next to it; installing the pack installs that design too.
+ * search, appGrid, lock }, extras [ ... ]. Every picture sits next to pack.json. A design.json
+ * from older packs is left out; designs come on their own.
  */
 @Singleton
 class WallpaperPackRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settingsRepository: SettingsRepository,
-    private val pageContentRepository: PageContentRepository,
-    private val designRepository: com.bisc.flauncher.data.design.DesignRepository
+    private val pageContentRepository: PageContentRepository
 ) {
     private val _packs = MutableStateFlow<List<WallpaperPack>>(emptyList())
     val packs: StateFlow<List<WallpaperPack>> = _packs.asStateFlow()
@@ -89,8 +86,7 @@ class WallpaperPackRepository @Inject constructor(
             version = json.optString("version"),
             dark = if (json.has("dark")) json.getBoolean("dark") else null,
             images = ROLES.mapNotNull { role -> file(wallpapers?.optString(role))?.let { role to it } }.toMap(),
-            extras = json.optJSONArray("extras")?.let { a -> (0 until a.length()).mapNotNull { file(a.optString(it)) } }.orEmpty(),
-            design = File(dir, DESIGN_JSON).takeIf { it.isFile }?.let { runCatching { com.bisc.flauncher.data.design.DesignJson.parse(JSONObject(it.readText())) }.getOrNull() }
+            extras = json.optJSONArray("extras")?.let { a -> (0 until a.length()).mapNotNull { file(a.optString(it)) } }.orEmpty()
         )
     }
 
@@ -107,6 +103,8 @@ class WallpaperPackRepository @Inject constructor(
                         if (entry.isDirectory) continue
                         val name = entry.name
                         if (name.contains("..") || (name != PACK_JSON && name != DESIGN_JSON && !SAFE_IMAGE.matches(name))) return@withContext null
+                        // Packs once could carry a design; it is left out now.
+                        if (name == DESIGN_JSON) continue
                         if (++count > MAX_ENTRIES) return@withContext null
                         File(staging, name).outputStream().use { os ->
                             val buffer = ByteArray(64 * 1024)
@@ -128,8 +126,6 @@ class WallpaperPackRepository @Inject constructor(
             target.deleteRecursively()
             root.mkdirs()
             staging.copyRecursively(target, overwrite = true)
-            // A theme: its design shows up under Designs as well.
-            pack.design?.let { designRepository.install(it) }
             refresh()
             pack.name
         } finally {

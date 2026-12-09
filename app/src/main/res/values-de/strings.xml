@@ -602,7 +602,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="design_take_shapes_summary">Die Ecken aller Teile</string>
     <string name="design_take_effects">Effekte</string>
     <string name="design_take_effects_summary">3D, Leuchten und Muster</string>
-    <string name="packs_theme_badge">Theme</string>
     <string name="designs_remove">Löschen</string>
     <string name="designs_lock_screen_too">Auch den Sperrbildschirm setzen</string>
     <string name="designs_effect_motion">Bewegung des Leuchtens</string>
@@ -1391,5 +1390,4 @@ Neu hier? Wähl am besten oben unter Designs ein Design. Schau dir dann die einz
     <string name="look_effect_depth_amount">Tiefe</string>
     <string name="slider_flat">Flach</string>
     <string name="slider_deep">Tief</string>
-    <string name="packs_design_too">Auch das passende Design „%1$s“ anwenden</string>
 </resources>

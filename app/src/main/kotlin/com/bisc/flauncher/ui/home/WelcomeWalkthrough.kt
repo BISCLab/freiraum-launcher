@@ -525,7 +525,7 @@ private fun WallpaperChoice(viewModel: WallpaperPacksViewModel, onboarding: Onbo
     val outline = MaterialTheme.colorScheme.outline
     TileRow(buildList {
         packs.sortedBy { it.dark != null && it.dark != dark }.forEach { pack ->
-            add(Tile(pack.displayName(german), pack.id == activeId, { viewModel.apply(pack, lockScreen = false, withDesign = pack.design != null) {} }) {
+            add(Tile(pack.displayName(german), pack.id == activeId, { viewModel.apply(pack, lockScreen = false) {} }) {
                 PictureThumb(pack.preview, Modifier.fillMaxWidth().aspectRatio(0.5f).clip(RoundedCornerShape(20.dp)))
             })
         }

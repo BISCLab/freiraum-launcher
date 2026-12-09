@@ -344,7 +344,7 @@ def build(out):
     <div class="head">
       <div>
         <h2>{both("Wallpaper", "Wallpapers")}</h2>
-        <p>{both("Ein Wallpaper bringt für jede Seite ein passendes Bild mit, dazu eines für den Sperrbildschirm. Es passt zu jedem Design. Später kommen hier auch Themes dazu, etwa zu Jahreszeiten.", "A wallpaper brings a matching picture for every page, plus one for the lock screen. It goes with any design. Themes, for example for the seasons, will come here later.")}</p>
+        <p>{both("Ein Wallpaper bringt für jede Seite ein passendes Bild mit, dazu eines für den Sperrbildschirm. Es passt zu jedem Design.", "A wallpaper brings a matching picture for every page, plus one for the lock screen. It goes with any design.")}</p>
       </div>
       <div class="howto">
         <strong>{both("So fügst du ein Wallpaper hinzu", "How to add a wallpaper")}</strong>

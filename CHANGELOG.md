@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Wallpapers are only pictures now: a pack no longer brings a design along, the Theme badge and the design choice when applying are gone
 - Designs: only Modern light and dark come with the app; Neon and 3D are now downloads on the designs page (Appearance → Designs → Find designs)
 - Wallpapers no longer come with the app: get them from the wallpaper page or any other source, under Appearance → Wallpapers (Find wallpapers, Add from file); pictures already on your pages stay
 - Backgrounds: an own image and an own color now each keep their own darkening, so switching to a color no longer takes over the image's value
