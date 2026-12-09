@@ -202,7 +202,8 @@ fun BackgroundConfigSection(
 
 /**
  * Editor for one screen's background: an image or a color, side by side. Below, only what fits the
- * choice: the image and its shade, or the color in its own window like every color. A screen
+ * choice: the image, or the color in its own window like every color, and below either how much
+ * it is darkened or lightened. A screen
  * without one of its own shows the background for all; changing anything here makes it its own.
  */
 @Composable
@@ -273,9 +274,6 @@ fun BackgroundOverrideSection(
         if (showsImage) {
             SettingsPreference(icon = null, title = stringResource(R.string.settings_background_change_image), onClick = launchImagePicker)
             PackPictureRow { packPickerOpen = true }
-            ShadeSlider((shown.shade * 100).roundToInt(), { value ->
-                if (override != null) onCustomColor(override.copy(shade = value / 100f)) else onGlobalShadeChange(value / 100f)
-            })
         } else SettingsPreference(
             icon = null,
             title = stringResource(R.string.settings_background_change_color),
@@ -284,6 +282,10 @@ fun BackgroundOverrideSection(
             },
             onClick = { colorEditorOpen = true }
         )
+        // Lighter or darker sits right here for an image and a color alike.
+        ShadeSlider((shown.shade * 100).roundToInt(), { value ->
+            if (override != null) onCustomColor(override.copy(shade = value / 100f)) else onGlobalShadeChange(value / 100f)
+        })
     }
 
     if (colorEditorOpen) {
@@ -295,9 +297,6 @@ fun BackgroundOverrideSection(
                 onFillChange = { fill -> draft = draft.copy(fill = fill) },
                 modifier = Modifier.fillMaxWidth()
             )
-            SettingsPreferenceGroup {
-                ShadeSlider((draft.shade * 100).roundToInt(), { draft = draft.copy(shade = it / 100f) })
-            }
         }
     }
 }

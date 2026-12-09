@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Backgrounds: lighter or darker for an own color now sits right below "Change color", like for an image, instead of inside the color window
 
 ## 0.45.1
 - Animations: running text can be switched off (Settings section); long lines then stay put and you push them aside with your finger
