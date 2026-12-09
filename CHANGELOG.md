@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.45.1
 - Animations: running text can be switched off (Settings section); long lines then stay put and you push them aside with your finger
 
 ## 0.45.0

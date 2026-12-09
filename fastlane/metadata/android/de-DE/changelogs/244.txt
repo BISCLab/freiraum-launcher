@@ -1,0 +1,1 @@
+- Lauftext in den Einstellungen abschaltbar; lange Zeilen dann mit dem Finger zur Seite schieben
