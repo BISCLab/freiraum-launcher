@@ -882,6 +882,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
         <item quantity="other">Gilt für jeden Ordner ohne eigenes Aussehen · %1$d von %2$d folgen ihr</item>
     </plurals>
     <string name="settings_motion_logo_shape">Logo in den Einstellungen wechselt die Form</string>
+    <string name="settings_motion_marquee">Zu lange Texte laufen durch. Aus: mit dem Finger zur Seite schieben</string>
     <string name="settings_part_letters_short">Buchstaben</string>
     <string name="settings_corner_own_value">Eigener Wert</string>
     <plurals name="settings_page_room_left">
@@ -1260,6 +1261,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="anim_ripples">Wellen</string>
     <string name="anim_settings">Einstellungen blättern</string>
     <string name="anim_logo">Logo</string>
+    <string name="anim_marquee">Lauftext</string>
     <string name="anim_all">Alle Animationen</string>
     <string name="anim_all_summary">Aus heißt: alles wechselt sofort, ohne Bewegung. Die Ladeanimation stellst du einzeln ein.</string>
     <string name="anim_on">An</string>

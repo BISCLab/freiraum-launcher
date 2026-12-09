@@ -29,7 +29,9 @@ data class MotionPrefs(
     val settingsSlide: Boolean = true,
     val gestureRipples: Boolean = true,
     /** The logo on the settings' start page changing its shape. */
-    val logoShape: Boolean = true
+    val logoShape: Boolean = true,
+    /** Text too long for its place running through on its own; off, it is pushed along by finger. */
+    val marquee: Boolean = true
 )
 
 val LocalMotionPrefs = staticCompositionLocalOf { MotionPrefs() }

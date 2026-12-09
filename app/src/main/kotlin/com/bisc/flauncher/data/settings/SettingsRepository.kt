@@ -194,6 +194,7 @@ class SettingsRepository @Inject constructor(
             backGesture = prefs[booleanPreferencesKey("motion_back_gesture")] ?: true,
             settingsSlide = prefs[booleanPreferencesKey("motion_settings_slide")] ?: true,
             logoShape = prefs[booleanPreferencesKey("motion_logo_shape")] ?: true,
+            marquee = prefs[booleanPreferencesKey("motion_marquee")] ?: true,
             gestureRipples = prefs[booleanPreferencesKey("motion_gesture_ripples")] ?: true
         )
     }
@@ -207,6 +208,7 @@ class SettingsRepository @Inject constructor(
             it[booleanPreferencesKey("motion_back_gesture")] = p.backGesture
             it[booleanPreferencesKey("motion_settings_slide")] = p.settingsSlide
             it[booleanPreferencesKey("motion_logo_shape")] = p.logoShape
+            it[booleanPreferencesKey("motion_marquee")] = p.marquee
             it[booleanPreferencesKey("motion_gesture_ripples")] = p.gestureRipples
         }
     }

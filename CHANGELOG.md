@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Animations: running text can be switched off (Settings section); long lines then stay put and you push them aside with your finger
 
 ## 0.45.0
 - Effects: 3D and the glowing border are two switches and can both be on; the glow takes its own color or the accent and can stay still, run once or keep circling

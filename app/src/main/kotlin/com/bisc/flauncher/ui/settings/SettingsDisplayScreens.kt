@@ -86,7 +86,7 @@ internal fun motionSummary(viewModel: SettingsViewModel): String {
     val context = LocalContext.current
     if (systemAnimationsOff(context)) return stringResource(R.string.settings_motion_summary_system_off)
     if (level == MotionLevel.OFF) return stringResource(R.string.settings_motion_summary_off)
-    val each = listOf(prefs.appZoom, prefs.overlayZoom, prefs.folderZoom, prefs.pageDepth, prefs.backGesture, prefs.settingsSlide, prefs.gestureRipples, prefs.logoShape)
+    val each = listOf(prefs.appZoom, prefs.overlayZoom, prefs.folderZoom, prefs.pageDepth, prefs.backGesture, prefs.settingsSlide, prefs.gestureRipples, prefs.logoShape, prefs.marquee)
     return stringResource(R.string.settings_motion_summary_on, each.count { it }, each.size)
 }
 

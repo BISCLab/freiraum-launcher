@@ -882,6 +882,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
         <item quantity="other">Applies to every folder without a look of its own · %1$d of %2$d follow it</item>
     </plurals>
     <string name="settings_motion_logo_shape">Logo in the settings changes its shape</string>
+    <string name="settings_motion_marquee">Text too long runs through. Off: push it aside with your finger</string>
     <string name="settings_part_letters_short">Letters</string>
     <string name="settings_corner_own_value">Own value</string>
     <plurals name="settings_page_room_left">
@@ -1260,6 +1261,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="anim_ripples">Ripples</string>
     <string name="anim_settings">Moving through settings</string>
     <string name="anim_logo">Logo</string>
+    <string name="anim_marquee">Running text</string>
     <string name="anim_all">All animations</string>
     <string name="anim_all_summary">Off means: everything changes at once, without movement. The charging animation is set on its own.</string>
     <string name="anim_on">On</string>

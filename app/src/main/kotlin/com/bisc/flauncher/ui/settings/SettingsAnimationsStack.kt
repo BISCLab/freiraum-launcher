@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Interests
+import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.ViewCarousel
@@ -35,6 +36,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -56,7 +58,8 @@ private enum class Anim(val section: Int, val title: Int, val text: Int, val ico
     RIPPLES(R.string.anim_section_feedback, R.string.anim_ripples, R.string.settings_motion_ripples, Icons.Filled.TouchApp),
     CHARGING(R.string.anim_section_feedback, R.string.settings_charging_animation, R.string.settings_charging_animation_summary, Icons.Filled.BatteryChargingFull),
     SETTINGS(R.string.anim_section_settings, R.string.anim_settings, R.string.settings_motion_settings_slide, Icons.Filled.Settings),
-    LOGO(R.string.anim_section_settings, R.string.anim_logo, R.string.settings_motion_logo_shape, Icons.Filled.Interests)
+    LOGO(R.string.anim_section_settings, R.string.anim_logo, R.string.settings_motion_logo_shape, Icons.Filled.Interests),
+    MARQUEE(R.string.anim_section_settings, R.string.anim_marquee, R.string.settings_motion_marquee, Icons.Filled.TextFields)
 }
 
 private const val ALL = "all"
@@ -102,6 +105,7 @@ fun SettingsAnimationsScreen(navController: NavController, onBack: () -> Unit, v
         Anim.RIPPLES -> prefs.value.gestureRipples
         Anim.SETTINGS -> prefs.value.settingsSlide
         Anim.LOGO -> prefs.value.logoShape
+        Anim.MARQUEE -> prefs.value.marquee
         Anim.CHARGING -> charging.value
     }
     fun set(a: Anim, on: Boolean) {
@@ -115,6 +119,7 @@ fun SettingsAnimationsScreen(navController: NavController, onBack: () -> Unit, v
             Anim.RIPPLES -> prefs.value = p.copy(gestureRipples = on)
             Anim.SETTINGS -> prefs.value = p.copy(settingsSlide = on)
             Anim.LOGO -> prefs.value = p.copy(logoShape = on)
+            Anim.MARQUEE -> prefs.value = p.copy(marquee = on)
             Anim.CHARGING -> charging.value = on
         }
     }
@@ -211,7 +216,7 @@ private fun AnimationDemo(anim: Anim, playing: Boolean, ink: Color, chargeColor:
     }
     val t = time.value
     // The change runs from 0.2 to 0.7; off, it jumps at 0.45.
-    val p = if (playing) FastOutSlowInEasing.transform(((t - 0.2f) / 0.5f).coerceIn(0f, 1f)) else if (t < 0.45f) 0f else 1f
+    val p = if (playing || anim == Anim.MARQUEE) FastOutSlowInEasing.transform(((t - 0.2f) / 0.5f).coerceIn(0f, 1f)) else if (t < 0.45f) 0f else 1f
     // The other of black and white, for things drawn on top of ink.
     val paper = if (ink == Color.White) Color.Black else Color.White
     Canvas(modifier) {
@@ -317,6 +322,19 @@ private fun AnimationDemo(anim: Anim, playing: Boolean, ink: Color, chargeColor:
                 val side = size.width * 0.38f
                 val tl = Offset((size.width - side) / 2f, (size.height - side) / 2f)
                 drawRoundRect(ink.copy(alpha = 0.8f), tl, Size(side, side), CornerRadius(side * round))
+            }
+            Anim.MARQUEE -> {
+                // A row with a line too long for it: on, the line runs through by itself; off, a
+                // finger pushes it along.
+                val row = Rect(Offset(size.width * 0.1f, size.height * 0.42f), Size(size.width * 0.8f, size.height * 0.12f))
+                drawRoundRect(ink.copy(alpha = 0.08f), row.topLeft, row.size, CornerRadius(16.dp.toPx()))
+                val lineH = row.height * 0.22f
+                val inner = Rect(row.left + row.width * 0.08f, row.top, row.right - row.width * 0.08f, row.bottom)
+                val shift = inner.width * 0.7f * p
+                clipRect(inner.left, inner.top, inner.right, inner.bottom) {
+                    drawRoundRect(ink.copy(alpha = 0.7f), Offset(inner.left - shift, row.center.y - lineH / 2f), Size(inner.width * 1.7f, lineH), CornerRadius(lineH / 2f))
+                }
+                if (!playing) drawCircle(ink.copy(alpha = 0.5f), 14.dp.toPx(), Offset(inner.right - inner.width * 0.2f - shift * 0.6f, row.bottom + 22.dp.toPx()))
             }
         }
     }
