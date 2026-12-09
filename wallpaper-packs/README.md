@@ -5,8 +5,6 @@ every design. A theme is a wallpaper that also brings a matching design, for exa
 
 ## Install a wallpaper
 
-The packs in this folder come with the app: Settings → Appearance → Wallpapers.
-
 1. Open the [designs and wallpapers page](https://bisclab.github.io/freiraum-launcher/#wallpaper) on your phone
    and download a wallpaper.
 2. Tap the downloaded file in the Files app and choose Freiraum. Or in Freiraum: Settings →
@@ -51,6 +49,6 @@ Installing the pack adds the design under Designs too, and applying the pack off
 
 `python tools/build_extensions.py import-pack <folder> <id> "<Name>" "<Name DE>" <light|dark>`
 turns a folder of pictures into a pack folder here (names like `homescreen`, `applist`,
-`textsearch`, `appdrawer`, `lockscreen`, `backup_1`…), and every pack folder here is built into the app
-and onto the page. `python tools/build_extensions.py` builds `release/<id>.freiraum-wallpapers` if
-you need the file itself.
+`textsearch`, `appdrawer`, `lockscreen`, `backup_1`…), and every pack folder here goes onto the page
+as a download. `python tools/build_extensions.py` builds `release/<id>.freiraum-wallpapers` if you
+need the file itself.

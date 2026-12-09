@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Wallpapers no longer come with the app: get them from the wallpaper page or any other source, under Appearance → Wallpapers (Find wallpapers, Add from file); pictures already on your pages stay
 - Backgrounds: an own image and an own color now each keep their own darkening, so switching to a color no longer takes over the image's value
 
 ## 0.44.0

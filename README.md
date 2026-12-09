@@ -54,8 +54,8 @@ boxes, folders, categories).
 - **Designs**: six ready-made looks come with the app (Modern, Neon and 3D, each light and dark),
   more can be added as a file, see [designs](designs/README.md); when applying, you choose what to
   take over: colors, shapes, effects
-- **Wallpapers**: a picture for every page and the lock screen, Modern Light and Dark included, see
-  [wallpapers](wallpaper-packs/README.md)
+- **Wallpapers**: a picture for every page and the lock screen, to download or from any other
+  source, see [wallpapers](wallpaper-packs/README.md)
 - Keyboard bezel: a strip over the keyboard in a color of your choice
 - Charging animation
 - Seven gestures (swipe, double tap, long press, two fingers up and down, pinch), each assignable
@@ -92,8 +92,7 @@ app.
 ## Download
 
 Get the APK from the [releases page](https://github.com/BISCLab/freiraum-launcher/releases).
-The Modern wallpapers and all designs come with the app; more wallpaper packs go on the
-[designs and wallpapers page](https://bisclab.github.io/freiraum-launcher/).
+Wallpapers are on the [designs and wallpapers page](https://bisclab.github.io/freiraum-launcher/).
 F-Droid is coming soon.
 
 ## Inspired by

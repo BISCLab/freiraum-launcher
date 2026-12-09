@@ -622,8 +622,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="designs_export_info">Ein Design ist nur das Aussehen: Farben, Rahmen, Ecken und Effekte. Keine Bilder und nichts Persönliches. Du kannst es also ruhig teilen.</string>
     <string name="packs_title">Wallpaper</string>
     <string name="packs_intro">Ein Wallpaper bringt für jede Seite ein Bild mit, auch für den Sperrbildschirm. Es passt zu jedem Design.</string>
+    <string name="packs_find">Wallpaper finden</string>
+    <string name="packs_find_summary">Öffnet die Seite im Browser. Freiraum selbst geht nicht ins Internet.</string>
     <string name="packs_add">Aus Datei hinzufügen</string>
-    <string name="packs_add_summary">Ein Wallpaper, das du bekommen hast</string>
+    <string name="packs_add_summary">Eins, das du geladen oder geschickt bekommen hast</string>
     <string name="packs_installed">Auswählen</string>
     <string name="packs_plain">Ohne Bilder</string>
     <string name="packs_plain_summary">Mattes Schwarz oder Kreideweiß</string>

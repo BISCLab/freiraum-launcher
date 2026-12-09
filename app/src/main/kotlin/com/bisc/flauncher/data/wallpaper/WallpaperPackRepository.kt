@@ -39,9 +39,7 @@ data class WallpaperPack(
     /** For further pages, in their order. */
     val extras: List<File> = emptyList(),
     /** A theme brings a design that goes with its pictures; null for a plain wallpaper pack. */
-    val design: com.bisc.flauncher.data.design.Design? = null,
-    /** Comes with the app and can't be removed. */
-    val bundled: Boolean = false
+    val design: com.bisc.flauncher.data.design.Design? = null
 ) {
     fun displayName(german: Boolean): String = if (german && !nameDe.isNullOrBlank()) nameDe else name
     val preview: File? get() = images["home"] ?: images.values.firstOrNull()
@@ -49,10 +47,9 @@ data class WallpaperPack(
 }
 
 /**
- * Wallpaper packs: the bundled ones (assets/wallpaper_packs, unpacked once per app update) and the
- * installed ones (`files/wallpaper_packs/<id>/`), applying one to the pages, and the plain matte
- * backgrounds without pictures. More packs are downloaded in the browser; Freiraum has no internet
- * access.
+ * Installed wallpaper packs (`files/wallpaper_packs/<id>/`), applying one to the pages, and the
+ * plain matte backgrounds without pictures. Packs are downloaded in the browser or come from any
+ * other source; Freiraum has no internet access.
  *
  * pack.json (format 1): id, name, name_de, author, version, dark, wallpapers { home, appList,
  * search, appGrid, lock }, extras [ ... ]. Every picture sits next to pack.json. A theme also has a
@@ -69,40 +66,17 @@ class WallpaperPackRepository @Inject constructor(
     val packs: StateFlow<List<WallpaperPack>> = _packs.asStateFlow()
 
     private val root get() = File(context.filesDir, PACKS_DIR)
-    /** Not in backups: the app brings them again. */
-    private val bundledRoot get() = File(context.noBackupFilesDir, PACKS_DIR)
 
     suspend fun refresh() = withContext(Dispatchers.IO) {
-        val bundledIds = unpackBundled()
-        val bundled = bundledIds.mapNotNull { id -> runCatching { load(File(bundledRoot, id), bundled = true) }.getOrNull() }
-        // A pack that once had to be downloaded now comes with the app: the old copy goes.
-        root.listFiles().orEmpty().filter { it.isDirectory && it.name in bundledIds }.forEach { it.deleteRecursively() }
-        val installed = root.listFiles().orEmpty()
+        // Packs came with the app for a while; that copy goes.
+        File(context.noBackupFilesDir, PACKS_DIR).takeIf { it.exists() }?.deleteRecursively()
+        _packs.value = root.listFiles().orEmpty()
             .filter { it.isDirectory }
             .mapNotNull { dir -> runCatching { load(dir) }.getOrNull() }
             .sortedBy { it.name.lowercase() }
-        _packs.value = bundled + installed
     }
 
-    /** Copies the bundled packs out of the APK, once after each install or update, since pictures
-     *  are read as files. Returns their ids. */
-    private fun unpackBundled(): List<String> {
-        val ids = context.assets.list(PACKS_DIR).orEmpty().sorted()
-        val stamp = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString() }.getOrDefault("")
-        val stampFile = File(bundledRoot, STAMP)
-        if (stampFile.isFile && stampFile.readText() == stamp && ids.all { File(bundledRoot, it).isDirectory }) return ids
-        bundledRoot.deleteRecursively()
-        ids.forEach { id ->
-            val dir = File(bundledRoot, id).apply { mkdirs() }
-            context.assets.list("$PACKS_DIR/$id").orEmpty().forEach { name ->
-                context.assets.open("$PACKS_DIR/$id/$name").use { input -> File(dir, name).outputStream().use { input.copyTo(it) } }
-            }
-        }
-        stampFile.writeText(stamp)
-        return ids
-    }
-
-    private fun load(dir: File, bundled: Boolean = false): WallpaperPack {
+    private fun load(dir: File): WallpaperPack {
         val json = JSONObject(File(dir, PACK_JSON).readText())
         require(json.optInt("format", -1) == FORMAT) { "Unsupported pack format" }
         fun file(name: String?): File? = name?.takeIf { it.isNotBlank() && SAFE_IMAGE.matches(it) }?.let { File(dir, it) }?.takeIf { it.isFile }
@@ -116,8 +90,7 @@ class WallpaperPackRepository @Inject constructor(
             dark = if (json.has("dark")) json.getBoolean("dark") else null,
             images = ROLES.mapNotNull { role -> file(wallpapers?.optString(role))?.let { role to it } }.toMap(),
             extras = json.optJSONArray("extras")?.let { a -> (0 until a.length()).mapNotNull { file(a.optString(it)) } }.orEmpty(),
-            design = File(dir, DESIGN_JSON).takeIf { it.isFile }?.let { runCatching { com.bisc.flauncher.data.design.DesignJson.parse(JSONObject(it.readText())) }.getOrNull() },
-            bundled = bundled
+            design = File(dir, DESIGN_JSON).takeIf { it.isFile }?.let { runCatching { com.bisc.flauncher.data.design.DesignJson.parse(JSONObject(it.readText())) }.getOrNull() }
         )
     }
 
@@ -165,7 +138,6 @@ class WallpaperPackRepository @Inject constructor(
     }
 
     suspend fun delete(pack: WallpaperPack) = withContext(Dispatchers.IO) {
-        if (pack.bundled) return@withContext
         // The pictures in use are copies, so the pages keep them.
         File(root, pack.id).deleteRecursively()
         if (settingsRepository.activeWallpaperPackId.first() == pack.id) settingsRepository.setActiveWallpaperPackId(null)
@@ -219,7 +191,6 @@ class WallpaperPackRepository @Inject constructor(
         const val PLAIN = ""
         private const val PACK_JSON = "pack.json"
         private const val DESIGN_JSON = "design.json"
-        private const val STAMP = ".unpacked"
         private const val FORMAT = 1
         private const val MAX_ENTRIES = 32
         private const val MAX_TOTAL_BYTES = 80L * 1024 * 1024

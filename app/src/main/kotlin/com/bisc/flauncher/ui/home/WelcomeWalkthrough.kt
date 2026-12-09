@@ -522,7 +522,6 @@ private fun WallpaperChoice(viewModel: WallpaperPacksViewModel, onboarding: Onbo
     val packs by viewModel.packs.collectAsState()
     val activeId by viewModel.activeId.collectAsState()
     val german = LocalConfiguration.current.locales.get(0).language == "de"
-    LaunchedEffect(Unit) { onboarding.ensurePack(dark) }
     val outline = MaterialTheme.colorScheme.outline
     TileRow(buildList {
         packs.sortedBy { it.dark != null && it.dark != dark }.forEach { pack ->

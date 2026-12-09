@@ -1,5 +1,4 @@
 import java.util.Properties
-import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.android.application)
@@ -77,31 +76,6 @@ android {
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
-    }
-}
-
-// The wallpaper packs in wallpaper-packs/ come with the app, as assets/wallpaper_packs/<id>/.
-abstract class BundledPacks : DefaultTask() {
-    @get:InputDirectory abstract val packs: DirectoryProperty
-    @get:OutputDirectory abstract val outputDir: DirectoryProperty
-    @get:Inject abstract val fs: FileSystemOperations
-
-    @TaskAction
-    fun copy() {
-        fs.sync {
-            from(packs) { exclude("*.md"); into("wallpaper_packs") }
-            into(outputDir)
-        }
-    }
-}
-
-val bundledPacks = tasks.register<BundledPacks>("bundledPacks") {
-    packs.set(rootProject.layout.projectDirectory.dir("wallpaper-packs"))
-}
-
-androidComponents {
-    onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(bundledPacks, BundledPacks::outputDir)
     }
 }
 

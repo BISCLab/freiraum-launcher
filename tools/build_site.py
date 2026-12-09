@@ -124,8 +124,7 @@ def pack_card(p, size):
     file = f'files/{p["id"]}.freiraum-wallpapers'
     return (
         f'<article class="wallpaper"><div class="w-info"><h3>{name}</h3><p class="meta">{meta}</p><p class="meta">{facts}</p>'
-        f'<p class="included">{both("Im Launcher enthalten", "Included in the launcher")}</p>'
-        f'<a class="btn" href="{file}" download>{both("Datei laden", "Download file")}</a></div>'
+        f'<a class="btn primary" href="{file}" download>{both("Datei laden", "Download file")}</a></div>'
         f'<div class="w-strip">{strip}</div></article>'
     )
 
@@ -341,8 +340,8 @@ def build(out):
       <div class="howto">
         <strong>{both("So fügst du ein Wallpaper hinzu", "How to add a wallpaper")}</strong>
         <ol>
-          <li>{both("Was als „Im Launcher enthalten“ markiert ist, hast du schon: Einstellungen → Aussehen → Wallpaper.", "Anything marked “Included in the launcher” you already have: Settings → Appearance → Wallpapers.")}</li>
-          <li>{both("Alles andere: Datei laden, in der Dateien-App antippen und Freiraum wählen. Oder dort → Aus Datei hinzufügen.", "Anything else: download the file, tap it in the Files app and choose Freiraum. Or there → Add from file.")}</li>
+          <li>{both("Datei laden.", "Download the file.")}</li>
+          <li>{both("In der Dateien-App antippen und Freiraum wählen. Oder im Launcher: Einstellungen → Aussehen → Wallpaper → Aus Datei hinzufügen.", "Tap it in the Files app and choose Freiraum. Or in the launcher: Settings → Appearance → Wallpapers → Add from file.")}</li>
         </ol>
       </div>
     </div>

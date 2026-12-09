@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -149,6 +150,13 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
         SettingsPreferenceGroup {
             SettingsPreference(
                 icon = null,
+                title = stringResource(R.string.packs_find),
+                summary = stringResource(R.string.packs_find_summary),
+                onClick = { openExtensionsPage(context, "#wallpaper") },
+                trailing = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) }
+            )
+            SettingsPreference(
+                icon = null,
                 title = stringResource(R.string.packs_add),
                 summary = stringResource(R.string.packs_add_summary),
                 onClick = { importLauncher.launch(arrayOf("*/*")) },
@@ -177,7 +185,6 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
                     icon = null,
                     title = pack.displayName(german),
                     summary = listOfNotNull(
-                        if (pack.bundled) stringResource(R.string.designs_bundled) else null,
                         if (pack.design != null) stringResource(R.string.packs_theme_badge) else null,
                         pack.dark?.let { stringResource(if (it) R.string.settings_theme_dark else R.string.settings_theme_light) },
                         (pack.images.size - (if (pack.lock != null) 1 else 0) + pack.extras.size).let { n -> androidx.compose.ui.res.pluralStringResource(R.plurals.packs_picture_count, n, n) },
@@ -187,7 +194,7 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
                     trailing = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             PackThumb(pack.preview, 24.dp)
-                            if (pack.bundled) Box(Modifier.size(48.dp)) else IconButton(onClick = { removing = pack }) {
+                            IconButton(onClick = { removing = pack }) {
                                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.designs_remove), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }

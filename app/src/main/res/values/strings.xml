@@ -622,8 +622,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="designs_export_info">A design is only the look: colors, borders, corners and effects. No pictures and nothing personal. So you can share it without worry.</string>
     <string name="packs_title">Wallpapers</string>
     <string name="packs_intro">A wallpaper brings a picture for every page, and one for the lock screen. It goes with every design.</string>
+    <string name="packs_find">Find wallpapers</string>
+    <string name="packs_find_summary">Opens the page in the browser. Freiraum itself does not go online.</string>
     <string name="packs_add">Add from file</string>
-    <string name="packs_add_summary">A wallpaper you were sent</string>
+    <string name="packs_add_summary">One you downloaded or were sent</string>
     <string name="packs_installed">Choose</string>
     <string name="packs_plain">Without pictures</string>
     <string name="packs_plain_summary">Matte black or chalk white</string>
