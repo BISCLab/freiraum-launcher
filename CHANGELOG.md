@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New installs start small: light or dark like the phone, a clock on Home, a Dock with phone, messages, browser, camera and the settings button, the Panel off, tips on; long press opens Categories, two fingers up the App grid
 - Welcome tour is shorter: light or dark at the start, then shape (round out of the box, part of the look), gestures, elements, widgets, settings with a link to the designs and wallpapers page, permissions; no design, wallpaper or lock screen step; Modern follows the light/dark switch
 - Backgrounds: every page now just has Image or Color, two bigger tiles; "Like all pages" is gone. One background for all (Appearance) now really gives every page and the text search the same background when saved
 - Wallpapers are only pictures now: a pack no longer brings a design along, the Theme badge and the design choice when applying are gone

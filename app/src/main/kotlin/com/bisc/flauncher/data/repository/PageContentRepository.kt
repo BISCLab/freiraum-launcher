@@ -181,16 +181,12 @@ class PageContentRepository @Inject constructor(
         // touched the row themselves.
         if (entryDao.countForRow(dockRowId) == 0) {
             var order = 0
-            resolveLauncherComponentFor(Intent(android.provider.Settings.ACTION_SETTINGS))?.let { component ->
-                entryDao.insert(RowEntry(pageRowId = dockRowId, orderIndex = order++, type = GridItemType.APP, payload = component.flattenToString()))
-            }
-            resolveLauncherComponentFor(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))?.let { component ->
-                entryDao.insert(RowEntry(pageRowId = dockRowId, orderIndex = order++, type = GridItemType.APP, payload = component.flattenToString()))
-            }
-            resolveLauncherComponentFor(Intent(Intent.ACTION_VIEW, "https://".toUri()).addCategory(Intent.CATEGORY_BROWSABLE))?.let { component ->
-                entryDao.insert(RowEntry(pageRowId = dockRowId, orderIndex = order++, type = GridItemType.APP, payload = component.flattenToString()))
-            }
-            resolveLauncherComponentFor(Intent(Intent.ACTION_DIAL))?.let { component ->
+            listOf(
+                Intent(Intent.ACTION_DIAL),
+                Intent(Intent.ACTION_SENDTO, "smsto:".toUri()),
+                Intent(Intent.ACTION_VIEW, "https://".toUri()).addCategory(Intent.CATEGORY_BROWSABLE),
+                Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+            ).mapNotNull(::resolveLauncherComponentFor).distinct().forEach { component ->
                 entryDao.insert(RowEntry(pageRowId = dockRowId, orderIndex = order++, type = GridItemType.APP, payload = component.flattenToString()))
             }
             val settingsButtonId = actionButtonRepository.add(
@@ -227,23 +223,28 @@ class PageContentRepository @Inject constructor(
         return ComponentName(launcherActivity.packageName, launcherActivity.name)
     }
 
-    /** First start: plain backgrounds (pictures come with wallpaper packs), the gestures to the
-     *  utility pages, and a Dock and Panel without border lines. */
+    /** First start, kept small: plain backgrounds, a clock on Home, the gestures to the utility
+     *  pages, a Dock without border line, and the Panel switched off. */
     private suspend fun applyFreshInstallPages(homeId: Long) {
         val appList = pageDao.getAppOverviewPage()
         val search = pageDao.getByKind(LauncherPageKind.SEARCH)
         val grid = pageDao.getByKind(LauncherPageKind.APP_GRID)
+        val categories = pageDao.getByKind(LauncherPageKind.CATEGORIES)
 
         settingsRepository.setGlobalBackground(BackgroundConfig(source = BackgroundSource.COLOR, fill = ColorFill(color = backgroundColorFor(isDark()))))
 
         appList?.let { settingsRepository.setGestureAction(HomeGesture.SWIPE_UP, GestureAction(GestureActionType.PAGE, it.id.toString())) }
         search?.let { settingsRepository.setGestureAction(HomeGesture.DOUBLE_TAP, GestureAction(GestureActionType.PAGE, it.id.toString())) }
-        grid?.let { settingsRepository.setGestureAction(HomeGesture.LONG_PRESS, GestureAction(GestureActionType.PAGE, it.id.toString())) }
+        categories?.let { settingsRepository.setGestureAction(HomeGesture.LONG_PRESS, GestureAction(GestureActionType.PAGE, it.id.toString())) }
+        grid?.let { settingsRepository.setGestureAction(HomeGesture.TWO_FINGER_SWIPE_UP, GestureAction(GestureActionType.PAGE, it.id.toString())) }
+
+        val clockId = addWidgetRow(homeId, "clock", spanY = 3)
+        rowDao.getById(clockId)?.let { rowDao.update(it.copy(clockStyle = com.bisc.flauncher.data.model.ClockStyle.STACKED)) }
 
         rowDao.getForPage(homeId).forEach { row ->
             when (row.type) {
                 PageRowType.SEARCH_BAR -> rowDao.update(row.copy(borderEnabled = false))
-                PageRowType.PANEL -> rowDao.update(row.copy(borderEnabled = false, panelRowColumns = "5"))
+                PageRowType.PANEL -> rowDao.update(row.copy(borderEnabled = false, panelRowColumns = "5", enabled = false))
                 else -> Unit
             }
         }

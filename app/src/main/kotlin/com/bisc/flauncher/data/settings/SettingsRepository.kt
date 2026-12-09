@@ -1420,8 +1420,9 @@ class SettingsRepository @Inject constructor(
     private fun backgroundImagePathKey(key: String) = stringPreferencesKey("bg_${key}_image_path")
     private fun backgroundShadeKey(key: String) = floatPreferencesKey("bg_${key}_shade")
 
-    /** The look a fresh install starts with: light theme, rounded font, and the search, app list
-     *  and folder appearance the launcher was designed with. Only written on first start. */
+    /** The look a fresh install starts with: light or dark like the phone, rounded font, tips on, and
+     *  the search, app list and folder appearance the launcher was designed with. Only written on
+     *  first start. */
     suspend fun applyFreshInstallDefaults() {
         dataStore.edit {
             it[booleanPreferencesKey("app_list_own_search")] = false
@@ -1502,8 +1503,8 @@ class SettingsRepository @Inject constructor(
             it[floatPreferencesKey("search_results_opacity")] = 1.0f
             it[stringPreferencesKey("search_results_style")] = "COLOR"
             it[booleanPreferencesKey("search_show_az_index")] = true
-            it[booleanPreferencesKey("show_settings_tips")] = false
-            it[stringPreferencesKey("theme")] = "LIGHT"
+            it[booleanPreferencesKey("show_settings_tips")] = true
+            it[stringPreferencesKey("theme")] = "SYSTEM"
             it[WELCOME_PENDING_KEY] = true
         }
     }
