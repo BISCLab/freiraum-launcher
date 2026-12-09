@@ -1320,7 +1320,7 @@ Neu hier? Wähl am besten oben unter Designs ein Design. Schau dir dann die einz
     <string name="slider_thick">Dick</string>
     <string name="panorama_title">Panorama</string>
     <string name="panorama_switch_summary">Ein breites Bild läuft über alle Startseiten und wandert beim Wischen mit. Eigene Hintergründe der Startseiten ruhen so lange. App-Liste, Suche und die anderen Seiten behalten ihren Hintergrund.</string>
-    <string name="panorama_strip_hint">Zieh den Rahmen mit dem Haus dorthin, wo dein Startbildschirm sitzen soll. Die anderen Seiten schließen sich links und rechts an.</string>
+    <string name="panorama_strip_hint">Zieh den Rahmen mit dem Haus dorthin, wo dein Startbildschirm sitzen soll. Die anderen Seiten folgen links und rechts. Beim Wischen gleitet das Bild langsamer als die Seiten, so scrollst du durch das Bild.</string>
     <string name="panorama_too_narrow">Dieses Bild ist nicht breiter als dein Bildschirm. Für ein Panorama wähle ein breites Bild.</string>
     <string name="panorama_pick_again">Wähle das Bild noch einmal, damit es über alle Seiten scharf bleibt.</string>
     <string name="panorama_part">Panorama: Teil %1$d von %2$d</string>

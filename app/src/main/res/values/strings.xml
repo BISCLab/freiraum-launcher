@@ -1320,7 +1320,7 @@ New here? Best pick a design under Designs at the top. Then look at the single p
     <string name="slider_thick">Thick</string>
     <string name="panorama_title">Panorama</string>
     <string name="panorama_switch_summary">A wide picture runs across all start pages and moves along as you swipe. Their own backgrounds rest meanwhile. App list, search and the other pages keep their background.</string>
-    <string name="panorama_strip_hint">Drag the frame with the house to where your home screen should sit. The other pages follow on both sides.</string>
+    <string name="panorama_strip_hint">Drag the frame with the house to where your home screen should sit. The other pages follow left and right. When you swipe, the picture glides slower than the pages, so you scroll through it.</string>
     <string name="panorama_too_narrow">This picture is not wider than your screen. For a panorama, pick a wide picture.</string>
     <string name="panorama_pick_again">Pick the picture again so it stays sharp across all pages.</string>
     <string name="panorama_part">Panorama: part %1$d of %2$d</string>

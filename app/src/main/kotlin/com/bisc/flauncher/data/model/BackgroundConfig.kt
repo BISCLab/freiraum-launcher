@@ -36,10 +36,14 @@ data class PanoramaSlot(val page: Float, val home: Int, val count: Int)
 /** How a panorama image lies on a view: its scale and how far its left edge is pushed out. */
 class PanoramaFrame(val scale: Float, val left: Float, val top: Float, val scaledWidth: Float)
 
+/** How far the panorama moves per page, as a share of the screen width. Less than a whole page,
+ *  so the picture glides slower than the pages above it and reads as one scene behind them. */
+const val PANORAMA_DEPTH = 0.5f
+
 /**
  * The one rule for which part of a panorama a page shows. The image fills the height; the home
- * page's part sits at [BackgroundConfig.panoramaCenter], the others follow one view width apart, or
- * closer when the image is too narrow, so no page ever reaches past the image's ends.
+ * page's part sits at [BackgroundConfig.panoramaCenter], the others follow [PANORAMA_DEPTH] of a view
+ * width apart, or closer when the image is too narrow, so no page ever reaches past the image's ends.
  */
 fun panoramaFrame(imageW: Float, imageH: Float, viewW: Float, viewH: Float, center: Float, slot: PanoramaSlot?): PanoramaFrame {
     val scale = maxOf(viewW / imageW, viewH / imageH)
@@ -50,7 +54,7 @@ fun panoramaFrame(imageW: Float, imageH: Float, viewW: Float, viewH: Float, cent
     if (slot == null) return PanoramaFrame(scale, home, top, scaledW)
     val before = slot.home
     val after = slot.count - 1 - slot.home
-    var step = viewW
+    var step = viewW * PANORAMA_DEPTH
     if (before > 0) step = minOf(step, home / before)
     if (after > 0) step = minOf(step, (range - home) / after)
     return PanoramaFrame(scale, (home + (slot.page - slot.home) * step).coerceIn(0f, range), top, scaledW)

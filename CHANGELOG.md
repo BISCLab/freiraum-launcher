@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Panorama: the picture now glides at half the speed of the pages, so swiping feels like scrolling through it
+- Backgrounds stay sharp: pictures are kept at your screen's size instead of a smaller one, panoramas up to the full screen height; pick a picture again (or apply the wallpaper again) to get the sharp version
 - New installs start small: light or dark like the phone, a clock on Home, a Dock with phone, messages, browser, camera and the settings button, the Panel off, tips on; long press opens Categories, two fingers up the App grid
 - Welcome tour is shorter: light or dark at the start, then shape (round out of the box, part of the look), gestures, elements, widgets, settings with a link to the designs and wallpapers page, permissions; no design, wallpaper or lock screen step; Modern follows the light/dark switch
 - Backgrounds: every page now just has Image or Color, two bigger tiles; "Like all pages" is gone. One background for all (Appearance) now really gives every page and the text search the same background when saved
