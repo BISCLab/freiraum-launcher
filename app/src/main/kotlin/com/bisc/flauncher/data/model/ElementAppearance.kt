@@ -20,5 +20,9 @@ data class ElementAppearance(
     val borderWidth: Float = 1f,
     val contentColor: Int? = null,
     val effect: ElementEffect = ElementEffect.DESIGN,
-    val depth: Float = DEFAULT_EFFECT_DEPTH
+    val depth: Float = DEFAULT_EFFECT_DEPTH,
+    /** The glowing border's own color; null = the design's colors, or the accent. */
+    val glowColor: Int? = null,
+    /** How the glowing border moves; null = as the design says, or once on appearing. */
+    val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null
 )

@@ -96,7 +96,10 @@ private fun rememberGlowAngle(effects: DesignEffects): State<Float> {
  */
 @Composable
 fun Modifier.designGlow(shape: Shape, target: String, colors: com.bisc.flauncher.ui.home.dock.ElementColors?): Modifier =
-    designGlow(shape, target, ownEdge = colors?.showBorder == true, effect = colors?.effect ?: ElementEffect.DESIGN, depth = colors?.depth ?: DEFAULT_EFFECT_DEPTH)
+    designGlow(
+        shape, target, ownEdge = colors?.showBorder == true, effect = colors?.effect ?: ElementEffect.DESIGN, depth = colors?.depth ?: DEFAULT_EFFECT_DEPTH,
+        glowColor = colors?.glowColor, glowMotion = colors?.glowMotion
+    )
 
 @Composable
 fun Modifier.designGlow(
@@ -105,7 +108,11 @@ fun Modifier.designGlow(
     /** The part draws a border of its own: the 3D light edge is left out, so that border shows as set. */
     ownEdge: Boolean = false,
     effect: ElementEffect = ElementEffect.DESIGN,
-    depth: Float = DEFAULT_EFFECT_DEPTH
+    depth: Float = DEFAULT_EFFECT_DEPTH,
+    /** The part's own glow color; null = the design's colors, or the accent. */
+    glowColor: Int? = null,
+    /** The part's own glow motion; null = the design's, or once. */
+    glowMotion: EffectMotion? = null
 ): Modifier {
     val design = LocalDesignEffects.current
     val withDepth = when (effect) {
@@ -121,15 +128,19 @@ fun Modifier.designGlow(
     val amount = if (effect == ElementEffect.DESIGN) design?.depth ?: 0f else depth
     val relief = if (withDepth && amount > 0f) Modifier.designRelief(shape, amount, edge = !ownEdge) else Modifier
     if (!withGlow) return this.then(relief)
-    // Without a design (or one without a glow), the border glows in the accent.
+    // The part's own color, else the design's glow, else the accent.
     val accent = androidx.compose.material3.MaterialTheme.colorScheme.primary
-    val effects = remember(design, accent) {
-        design?.takeIf { it.glowBorder } ?: DesignEffects(
-            glowBorder = true,
-            glowColors = listOf(accent.toArgb(), androidx.compose.ui.graphics.lerp(accent, Color.White, 0.45f).toArgb()),
-            baseColor = accent.copy(alpha = 0.12f).toArgb(),
-            motion = design?.motion ?: EffectMotion.ONCE
-        )
+    val effects = remember(design, accent, glowColor, glowMotion) {
+        val own = glowColor?.let { Color(it) }
+        val base = design?.takeIf { it.glowBorder && own == null } ?: (own ?: accent).let { c ->
+            DesignEffects(
+                glowBorder = true,
+                glowColors = listOf(c.toArgb(), androidx.compose.ui.graphics.lerp(c, Color.White, 0.45f).toArgb()),
+                baseColor = c.copy(alpha = 0.12f).toArgb(),
+                motion = design?.motion ?: EffectMotion.ONCE
+            )
+        }
+        if (glowMotion != null) base.copy(motion = glowMotion) else base
     }
     val (colors, stops) = remember(effects) { sweepColors(effects) }
     val angle = rememberGlowAngle(effects)

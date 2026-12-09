@@ -1366,7 +1366,7 @@ New here? Best pick a design under Designs at the top. Then look at the single p
     <string name="stack_add_where_page_folder">A page or a folder</string>
     <string name="stack_add_where_page">A page</string>
     <string name="look_effect_label">Effect</string>
-    <string name="look_effect_info">3D lifts the part off the page with a soft shadow and a lit edge. The glowing border shines in the colors of the design, or in your accent color.</string>
+    <string name="look_effect_info">Switch on 3D, the glowing border or both. 3D lifts the part off the page with a soft shadow and a light edge. The glowing border shines in your accent or a color of its own and can move.</string>
     <string name="look_effect_design">Like the design</string>
     <string name="look_effect_design_summary">What the applied design gives this part</string>
     <string name="look_effect_none">None</string>
@@ -1376,6 +1376,11 @@ New here? Best pick a design under Designs at the top. Then look at the single p
     <string name="look_effect_glow_summary">A border that shines</string>
     <string name="look_effect_both">3D and glowing border</string>
     <string name="look_effect_depth_amount">Depth</string>
+    <string name="look_effect_glow_color">Glow color</string>
+    <string name="look_effect_glow_color_design">Like the design</string>
+    <string name="look_effect_glow_color_accent">Accent color</string>
+    <string name="look_effect_motion_once">Once</string>
+    <string name="look_effect_motion_slow">Circling</string>
     <string name="slider_flat">Flat</string>
     <string name="slider_deep">Deep</string>
 </resources>

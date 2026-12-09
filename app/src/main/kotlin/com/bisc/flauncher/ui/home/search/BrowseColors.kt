@@ -32,7 +32,9 @@ data class RailColors(
     val showBorder: Boolean,
     val text: Color,
     val effect: com.bisc.flauncher.data.model.ElementEffect = com.bisc.flauncher.data.model.ElementEffect.DESIGN,
-    val depth: Float = com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH
+    val depth: Float = com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH,
+    val glowColor: Int? = null,
+    val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null
 )
 
 val LocalRailColors = compositionLocalOf { automaticRailColors(false) }
@@ -58,7 +60,7 @@ fun automaticRailAppearance(surfaceIsDark: Boolean): ElementAppearance =
 /** Rail colors resolved from a custom appearance. */
 fun customRailColors(appearance: ElementAppearance, surfaceIsDark: Boolean): RailColors {
     val c = resolveElementColors(appearance, surfaceIsDark)
-    return RailColors(c.background, c.backgroundAlpha, c.borderColor, c.borderWidth, c.showBorder, c.contentColor, c.effect, c.depth)
+    return RailColors(c.background, c.backgroundAlpha, c.borderColor, c.borderWidth, c.showBorder, c.contentColor, c.effect, c.depth, c.glowColor, c.glowMotion)
 }
 
 internal fun ColorFill.averageLuminance(): Float = when (mode) {

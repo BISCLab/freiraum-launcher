@@ -1148,6 +1148,8 @@ class SettingsRepository @Inject constructor(
             prefs.remove(elementContentColorKey(prefix))
             prefs.remove(elementEffectKey(prefix))
             prefs.remove(elementDepthKey(prefix))
+            prefs.remove(elementGlowColorKey(prefix))
+            prefs.remove(elementGlowMotionKey(prefix))
         }
     }
 
@@ -1216,7 +1218,9 @@ class SettingsRepository @Inject constructor(
             borderWidth = (prefs[elementBorderWidthKey(prefix)] ?: default.borderWidth).coerceIn(0.5f, 6f),
             contentColor = prefs[elementContentColorKey(prefix)] ?: default.contentColor,
             effect = prefs[elementEffectKey(prefix)]?.let { runCatching { ElementEffect.valueOf(it) }.getOrNull() } ?: default.effect,
-            depth = (prefs[elementDepthKey(prefix)] ?: default.depth).coerceIn(0.1f, 1f)
+            depth = (prefs[elementDepthKey(prefix)] ?: default.depth).coerceIn(0.1f, 1f),
+            glowColor = prefs[elementGlowColorKey(prefix)] ?: default.glowColor,
+            glowMotion = prefs[elementGlowMotionKey(prefix)]?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } } ?: default.glowMotion
         )
 
     private fun resolveDefaultSurfaceColor(prefs: Preferences): Int {
@@ -1238,6 +1242,8 @@ class SettingsRepository @Inject constructor(
             appearance.contentColor?.let { prefs[elementContentColorKey(prefix)] = it } ?: prefs.remove(elementContentColorKey(prefix))
             prefs[elementEffectKey(prefix)] = appearance.effect.name
             prefs[elementDepthKey(prefix)] = appearance.depth.coerceIn(0.1f, 1f)
+            appearance.glowColor?.let { prefs[elementGlowColorKey(prefix)] = it } ?: prefs.remove(elementGlowColorKey(prefix))
+            appearance.glowMotion?.let { prefs[elementGlowMotionKey(prefix)] = it.name } ?: prefs.remove(elementGlowMotionKey(prefix))
         }
     }
 
@@ -1253,6 +1259,8 @@ class SettingsRepository @Inject constructor(
     private fun elementContentColorKey(prefix: String) = intPreferencesKey("${prefix}_content_color")
     private fun elementEffectKey(prefix: String) = stringPreferencesKey("${prefix}_effect")
     private fun elementDepthKey(prefix: String) = floatPreferencesKey("${prefix}_depth")
+    private fun elementGlowColorKey(prefix: String) = intPreferencesKey("${prefix}_glow_color")
+    private fun elementGlowMotionKey(prefix: String) = stringPreferencesKey("${prefix}_glow_motion")
 
     // ---- Setters: display and text search ----
 

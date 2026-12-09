@@ -221,7 +221,9 @@ object DesignJson {
         borderWidth = json.optDouble("borderWidth", 1.0).toFloat().coerceIn(0.5f, 6f),
         contentColor = color(json.optString("contentColor")),
         effect = json.optString("effect").let { v -> ElementEffect.entries.firstOrNull { it.name == v } } ?: ElementEffect.DESIGN,
-        depth = json.optDouble("depth", DEFAULT_EFFECT_DEPTH.toDouble()).toFloat().coerceIn(0.1f, 1f)
+        depth = json.optDouble("depth", DEFAULT_EFFECT_DEPTH.toDouble()).toFloat().coerceIn(0.1f, 1f),
+        glowColor = color(json.optString("glowColor")),
+        glowMotion = json.optString("glowMotion").let { v -> EffectMotion.entries.firstOrNull { it.name == v } }
     )
 
     private fun appearanceJson(a: ElementAppearance) = JSONObject().apply {
@@ -237,6 +239,8 @@ object DesignJson {
         a.contentColor?.let { put("contentColor", hex(it)) }
         if (a.effect != ElementEffect.DESIGN) put("effect", a.effect.name)
         if (a.depth != DEFAULT_EFFECT_DEPTH) put("depth", a.depth.toDouble())
+        a.glowColor?.let { put("glowColor", hex(it)) }
+        a.glowMotion?.let { put("glowMotion", it.name) }
     }
 
     private fun colors(array: JSONArray?): List<Int> =

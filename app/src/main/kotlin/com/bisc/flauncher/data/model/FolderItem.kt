@@ -42,6 +42,8 @@ data class FolderItem(
     val elementContentColor: Int? = null,
     val elementEffect: ElementEffect = ElementEffect.DESIGN,
     val elementDepth: Float = DEFAULT_EFFECT_DEPTH,
+    val elementGlowColor: Int? = null,
+    val elementGlowMotion: String? = null,
     // The clock widget's own settings, the same as PageRow's.
     val clockStyle: String = ClockStyle.DIGITAL,
     val clockDateActionType: String = GestureActionType.NONE.name,
@@ -101,7 +103,9 @@ fun FolderItem.appearance(): ElementAppearance = ElementAppearance(
     borderWidth = elementBorderWidth,
     contentColor = elementContentColor,
     effect = elementEffect,
-    depth = elementDepth
+    depth = elementDepth,
+    glowColor = elementGlowColor,
+    glowMotion = elementGlowMotion?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } }
 )
 
 /** Writes an [ElementAppearance] back into the flattened style columns. */
@@ -117,5 +121,7 @@ fun FolderItem.withAppearance(appearance: ElementAppearance): FolderItem = copy(
     elementBorderWidth = appearance.borderWidth,
     elementContentColor = appearance.contentColor,
     elementEffect = appearance.effect,
-    elementDepth = appearance.depth
+    elementDepth = appearance.depth,
+    elementGlowColor = appearance.glowColor,
+    elementGlowMotion = appearance.glowMotion?.name
 )

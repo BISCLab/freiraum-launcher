@@ -460,21 +460,64 @@ fun ElementAppearanceSection(
     if (corner != null) CornersSection(corner, onCornerChange, cornerInfo)
 }
 
-/** What a part shows over its fill: like the design, nothing, 3D, a glowing border or both, and
- *  for 3D how deep. "Like the design" is offered only while a design with effects is applied. */
+/**
+ * What a part shows over its fill, as a small table: 3D and the glowing border, each switched on its
+ * own (both on = both), each with its settings right below it - how deep the 3D is, the glow's color
+ * (own or accent) and how it moves. "Like the design" is offered only while a design with effects
+ * is applied.
+ */
 @Composable
 fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementAppearance) -> Unit) {
     val design = com.bisc.flauncher.ui.theme.LocalDesignEffects.current
     val designHasEffects = design != null && (design.depth > 0f || design.glowBorder)
     val shown = if (!designHasEffects && appearance.effect == ElementEffect.DESIGN) ElementEffect.NONE else appearance.effect
-    fun set(effect: ElementEffect) = onAppearanceChange(appearance.copy(effect = effect))
+    val likeDesign = shown == ElementEffect.DESIGN
+    val depthOn = shown == ElementEffect.DEPTH || shown == ElementEffect.BOTH
+    val glowOn = shown == ElementEffect.GLOW || shown == ElementEffect.BOTH
+    fun set(depth: Boolean, glow: Boolean) = onAppearanceChange(appearance.copy(effect = when {
+        depth && glow -> ElementEffect.BOTH
+        depth -> ElementEffect.DEPTH
+        glow -> ElementEffect.GLOW
+        else -> ElementEffect.NONE
+    }))
     SettingsPreferenceGroup(title = stringResource(R.string.look_effect_label), info = stringResource(R.string.look_effect_info)) {
-        if (designHasEffects) RadioPreference(stringResource(R.string.look_effect_design), ElementEffect.DESIGN, shown, ::set, summary = stringResource(R.string.look_effect_design_summary))
-        RadioPreference(stringResource(R.string.look_effect_none), ElementEffect.NONE, shown, ::set)
-        RadioPreference(stringResource(R.string.look_effect_depth), ElementEffect.DEPTH, shown, ::set, summary = stringResource(R.string.look_effect_depth_summary))
-        RadioPreference(stringResource(R.string.look_effect_glow), ElementEffect.GLOW, shown, ::set, summary = stringResource(R.string.look_effect_glow_summary))
-        RadioPreference(stringResource(R.string.look_effect_both), ElementEffect.BOTH, shown, ::set)
-        if (shown == ElementEffect.DEPTH || shown == ElementEffect.BOTH) DepthSlider(appearance.depth, { onAppearanceChange(appearance.copy(depth = it)) })
+        if (designHasEffects) DraftSwitchRow(
+            stringResource(R.string.look_effect_design),
+            likeDesign,
+            { onAppearanceChange(appearance.copy(effect = if (it) ElementEffect.DESIGN else ElementEffect.NONE)) },
+            summary = stringResource(R.string.look_effect_design_summary)
+        )
+        if (!likeDesign) {
+            DraftSwitchRow(stringResource(R.string.look_effect_depth), depthOn, { set(it, glowOn) }, summary = stringResource(R.string.look_effect_depth_summary))
+            if (depthOn) DepthSlider(appearance.depth, { onAppearanceChange(appearance.copy(depth = it)) })
+            DraftSwitchRow(stringResource(R.string.look_effect_glow), glowOn, { set(depthOn, it) }, summary = stringResource(R.string.look_effect_glow_summary))
+            if (glowOn) {
+                val accent = MaterialTheme.colorScheme.primary.toArgb()
+                ColorPickerRow(
+                    title = stringResource(R.string.look_effect_glow_color),
+                    summary = if (appearance.glowColor == null) stringResource(
+                        if (design?.glowBorder == true) R.string.look_effect_glow_color_design else R.string.look_effect_glow_color_accent
+                    ) else null,
+                    color = appearance.glowColor ?: design?.glowColors?.firstOrNull()?.takeIf { design.glowBorder } ?: accent,
+                    onColorChange = { onAppearanceChange(appearance.copy(glowColor = it)) },
+                    onReset = if (appearance.glowColor != null) ({ onAppearanceChange(appearance.copy(glowColor = null)) }) else null,
+                    resetLabel = stringResource(if (design?.glowBorder == true) R.string.look_effect_glow_color_design else R.string.look_effect_glow_color_accent)
+                )
+                val motion = appearance.glowMotion ?: design?.motion ?: com.bisc.flauncher.data.design.EffectMotion.ONCE
+                SettingsChoiceRow(
+                    title = stringResource(R.string.designs_effect_motion),
+                    options = listOf(
+                        com.bisc.flauncher.data.design.EffectMotion.STILL to stringResource(R.string.designs_effect_still),
+                        com.bisc.flauncher.data.design.EffectMotion.ONCE to stringResource(R.string.look_effect_motion_once),
+                        com.bisc.flauncher.data.design.EffectMotion.SLOW to stringResource(R.string.look_effect_motion_slow)
+                    ),
+                    selected = motion,
+                    onSelect = { onAppearanceChange(appearance.copy(glowMotion = it)) },
+                    info = stringResource(R.string.designs_effect_slow_summary),
+                    below = true
+                )
+            }
+        }
     }
 }
 

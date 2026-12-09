@@ -1366,7 +1366,7 @@ Neu hier? Wähl am besten oben unter Designs ein Design. Schau dir dann die einz
     <string name="stack_add_where_page_folder">Einer Seite oder einem Ordner</string>
     <string name="stack_add_where_page">Einer Seite</string>
     <string name="look_effect_label">Effekt</string>
-    <string name="look_effect_info">3D hebt das Teil mit einem weichen Schatten und einer hellen Kante von der Seite ab. Der Leuchtrand strahlt in den Farben des Designs oder in deiner Akzentfarbe.</string>
+    <string name="look_effect_info">Schalte 3D, Leuchtrand oder beides ein. 3D hebt das Teil mit einem weichen Schatten und einer hellen Kante von der Seite ab. Der Leuchtrand leuchtet in deiner Akzentfarbe oder einer eigenen Farbe und kann sich bewegen.</string>
     <string name="look_effect_design">Wie das Design</string>
     <string name="look_effect_design_summary">Was das angewendete Design für dieses Teil vorsieht</string>
     <string name="look_effect_none">Keiner</string>
@@ -1376,6 +1376,11 @@ Neu hier? Wähl am besten oben unter Designs ein Design. Schau dir dann die einz
     <string name="look_effect_glow_summary">Ein Rahmen, der leuchtet</string>
     <string name="look_effect_both">3D und Leuchtrand</string>
     <string name="look_effect_depth_amount">Tiefe</string>
+    <string name="look_effect_glow_color">Farbe des Leuchtens</string>
+    <string name="look_effect_glow_color_design">Wie das Design</string>
+    <string name="look_effect_glow_color_accent">Akzentfarbe</string>
+    <string name="look_effect_motion_once">Einmal</string>
+    <string name="look_effect_motion_slow">Umlaufend</string>
     <string name="slider_flat">Flach</string>
     <string name="slider_deep">Tief</string>
 </resources>

@@ -28,7 +28,9 @@ data class ElementColors(
     val showBorder: Boolean = false,
     /** What the part shows over its fill, see [com.bisc.flauncher.ui.theme.designGlow]. */
     val effect: com.bisc.flauncher.data.model.ElementEffect = com.bisc.flauncher.data.model.ElementEffect.DESIGN,
-    val depth: Float = com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH
+    val depth: Float = com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH,
+    val glowColor: Int? = null,
+    val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null
 )
 
 private fun ElementAppearance.fillLuminance(): Float = when (fill.mode) {
@@ -96,7 +98,9 @@ fun resolveElementColors(appearance: ElementAppearance, surfaceDark: Boolean): E
         contentColor = if (a11y) (if (isLight) Color.Black else Color.White) else look.shownContentColor()?.let { Color(it) } ?: autoContent,
         showBorder = look.borderEnabled,
         effect = look.effect,
-        depth = look.depth
+        depth = look.depth,
+        glowColor = look.glowColor,
+        glowMotion = look.glowMotion
     )
 }
 
