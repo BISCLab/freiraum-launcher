@@ -581,8 +581,9 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_motion_ripples">Ripples for taps and gestures</string>
     <string name="designs_title">Designs</string>
     <string name="designs_intro">A design changes how everything looks: colors, borders, corners and effects. It replaces the look of all parts, also the ones you styled one by one. \"Back to your look\" brings it all back. Your pages, apps, folders, notes and backgrounds stay. Afterwards, every part can still pick its own effect.</string>
+    <string name="designs_find">Find designs</string>
     <string name="designs_add">Add from a file</string>
-    <string name="designs_add_summary">For example one someone sent you</string>
+    <string name="designs_add_summary">One you downloaded or were sent</string>
     <string name="designs_installed">Choose</string>
     <string name="designs_active">Active</string>
     <string name="designs_restore">Back to your look</string>

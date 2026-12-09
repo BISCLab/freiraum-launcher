@@ -101,12 +101,15 @@ def design_preview(d):
     )
 
 
-def design_card(d):
+def design_card(d, file=None):
     name = both(html.escape(d.get("name_de") or d["name"]), html.escape(d["name"]))
     mode = both("Dunkel", "Dark") if d.get("theme") == "DARK" else both("Hell", "Light")
     meta = f'{mode} · {html.escape(d.get("author", ""))} · v{html.escape(d.get("version", ""))}'
-    included = f'<p class="included">{both("Im Launcher enthalten", "Included in the launcher")}</p>'
-    return f'<article class="design">{design_preview(d)}<h3>{name}</h3><p class="meta">{meta}</p>{included}</article>'
+    if file is None:
+        action = f'<p class="included">{both("Im Launcher enthalten", "Included in the launcher")}</p>'
+    else:
+        action = f'<a class="btn primary" href="{file}" download>{both("Datei laden", "Download file")}</a>'
+    return f'<article class="design">{design_preview(d)}<h3>{name}</h3><p class="meta">{meta}</p>{action}</article>'
 
 
 def pack_card(p, size):
@@ -252,9 +255,14 @@ def build(out):
         shutil.rmtree(out)
     (out / "files").mkdir(parents=True)
 
-    # Every design comes with the launcher; the page only shows them. Modern first, as in the app.
-    files = sorted((REPO / "app/src/main/assets/designs").glob("*.json"), key=lambda f: (not f.name.startswith("modern"), f.name))
-    cards = [design_card(json.loads(f.read_text(encoding="utf-8"))) for f in files]
+    # Modern comes with the launcher and is only shown; every folder in designs/ is a download.
+    cards = [design_card(json.loads(f.read_text(encoding="utf-8"))) for f in sorted((REPO / "app/src/main/assets/designs").glob("*.json"))]
+    bundled_designs = len(cards)
+    for folder in sorted(p for p in (REPO / "designs").iterdir() if (p / "design.json").is_file()):
+        d = json.loads((folder / "design.json").read_text(encoding="utf-8"))
+        file = f'files/{d["id"]}.freiraum-design'
+        (out / file).write_bytes(zipped(folder))
+        cards.append(design_card(d, file))
 
     packs = []
     for folder in sorted(p for p in (REPO / "wallpaper-packs").iterdir() if (p / "pack.json").is_file()):
@@ -304,7 +312,7 @@ def build(out):
 <div class="wrap jumpto">
   <p>{both("Direkt zu", "Jump to")}</p>
   <nav class="jump">
-    <a href="#designs"><span class="txt"><b>Designs</b><span class="what">{both("Farben, Rahmen, Ecken und Effekte", "Colors, borders, corners and effects")}</span><em>{both(f"{len(cards)} im Launcher", f"{len(cards)} in the launcher")}</em></span><span class="go" aria-hidden="true">&darr;</span></a>
+    <a href="#designs"><span class="txt"><b>Designs</b><span class="what">{both("Farben, Rahmen, Ecken und Effekte", "Colors, borders, corners and effects")}</span><em>{both(f"{bundled_designs} im Launcher, {len(cards) - bundled_designs} zum Laden", f"{bundled_designs} in the launcher, {len(cards) - bundled_designs} to download")}</em></span><span class="go" aria-hidden="true">&darr;</span></a>
     <a href="#wallpaper"><span class="txt"><b>{both("Wallpaper", "Wallpapers")}</b><span class="what">{both("Ein Bild für jede Seite", "A picture for every page")}</span><em>{count(len(packs), "Wallpaper", "Wallpaper", "wallpaper", "wallpapers")}</em></span><span class="go" aria-hidden="true">&darr;</span></a>
     <a href="#widgets"><span class="txt"><b>Widgets</b><span class="what">{both("Uhr, Notizen, Musik, Wetter", "Clock, Notes, Music, Weather")}</span><em>{both("3 enthalten, 1 mit Quelle", "3 included, 1 with a source")}</em></span><span class="go" aria-hidden="true">&darr;</span></a>
   </nav>
@@ -318,10 +326,11 @@ def build(out):
         <p>{both("Ein Design ändert nur das Aussehen des Launchers. Deine Seiten, Apps und Hintergrundbilder bleiben, wie sie sind. Danach kann jedes Teil seinen eigenen Effekt wählen: keinen, 3D, Leuchtrand oder beides.", "A design changes only how the launcher looks. Your pages, apps and background pictures stay as they are. Afterwards, every part can pick its own effect: none, 3D, a glowing border or both.")}</p>
       </div>
       <div class="howto">
-        <strong>{both("Alle sind schon dabei", "All of them are already there")}</strong>
+        <strong>{both("So fügst du ein Design hinzu", "How to add a design")}</strong>
         <ol>
-          <li>{both("Im Launcher: Einstellungen → Aussehen → Designs.", "In the launcher: Settings → Appearance → Designs.")}</li>
-          <li>{both("Ein Design antippen, Vorschau ansehen, wählen, was du übernimmst (Farben, Formen, Effekte), anwenden.", "Tap a design, look at the preview, choose what to take over (colors, shapes, effects), apply.")}</li>
+          <li>{both("Datei laden. Modern ist schon im Launcher.", "Download the file. Modern is already in the launcher.")}</li>
+          <li>{both("In der Dateien-App antippen und Freiraum wählen. Oder im Launcher: Einstellungen → Aussehen → Designs → Aus Datei hinzufügen.", "Tap it in the Files app and choose Freiraum. Or in the launcher: Settings → Appearance → Designs → Add from file.")}</li>
+          <li>{both("Vorschau ansehen, wählen, was du übernimmst (Farben, Formen, Effekte), anwenden.", "Look at the preview, choose what to take over (colors, shapes, effects), apply.")}</li>
         </ol>
       </div>
     </div>

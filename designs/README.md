@@ -7,15 +7,16 @@ no personal data and no pictures, so it is safe to share.
 
 ## Designs in Freiraum
 
-Every design comes with the app: Settings → Designs. Nothing to download.
+Modern Light and Modern Dark are Freiraum's own look and come with the app. Every folder here is a
+design to download from the [designs and wallpapers page](https://bisclab.github.io/freiraum-launcher/#designs).
 
 | Design | Look |
 |---|---|
-| Modern Light, Modern Dark | Freiraum's own look, light or dark |
-| [Neon Light](../app/src/main/assets/designs/neon-light.json) | Light, with glowing borders in green, blue, violet and pink and soft light spots |
-| [Neon Dark](../app/src/main/assets/designs/neon-dark.json) | The same glow on matte black |
-| [3D Light](../app/src/main/assets/designs/3d-light.json) | Light surfaces that stand out from the page: a soft shadow below, a lit edge on top |
-| [3D Dark](../app/src/main/assets/designs/3d-dark.json) | The same relief in dark gray |
+| Modern Light, Modern Dark | Freiraum's own look, light or dark, in the app |
+| [Neon Light](neon-light/design.json) | Light, with glowing borders in green, blue, violet and pink and soft light spots |
+| [Neon Dark](neon-dark/design.json) | The same glow on matte black |
+| [3D Light](3d-light/design.json) | Light surfaces that stand out from the page: a soft shadow below, a lit edge on top |
+| [3D Dark](3d-dark/design.json) | The same relief in dark gray |
 
 A design is a starting point. Every part can then pick its own effect (None, 3D, Glowing border
 or both) in its look settings.
@@ -23,12 +24,12 @@ or both) in its look settings.
 ## Share a design
 
 A design made by someone else comes as a `.freiraum-design` file. Tap it in the Files app and
-choose Freiraum, or in Freiraum: Settings → Designs → Add from a file. Freiraum shows a preview
+choose Freiraum, or in Freiraum: Settings → Appearance → Designs → Add from file. Freiraum shows a preview
 first and applies nothing by itself.
 
 ## Make your own
 
-The easiest start: Settings → Designs → Save current look as design. That writes a
+The easiest start: Settings → Appearance → Designs → Save current look as design. That writes a
 `.freiraum-design` file with your current colors, borders and corners.
 
 A design file is a ZIP with `design.json` at the top level. The designs that come with the app

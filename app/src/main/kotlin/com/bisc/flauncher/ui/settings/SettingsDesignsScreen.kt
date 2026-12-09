@@ -43,6 +43,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -151,6 +152,13 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
             modifier = Modifier.padding(horizontal = 4.dp)
         )
         SettingsPreferenceGroup {
+            SettingsPreference(
+                icon = null,
+                title = stringResource(R.string.designs_find),
+                summary = stringResource(R.string.packs_find_summary),
+                onClick = { openExtensionsPage(context, "#designs") },
+                trailing = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) }
+            )
             SettingsPreference(
                 icon = null,
                 title = stringResource(R.string.designs_add),

@@ -51,9 +51,9 @@ boxes, folders, categories).
 - Fill, border, text color, corners and effect for every part, with live previews; "All parts"
   changes everything at once
 - **Effects**: none, 3D, a glowing border or both, chosen per part, with or without a design
-- **Designs**: six ready-made looks come with the app (Modern, Neon and 3D, each light and dark),
-  more can be added as a file, see [designs](designs/README.md); when applying, you choose what to
-  take over: colors, shapes, effects
+- **Designs**: Modern light and dark come with the app; Neon, 3D and more to download or from any
+  other source, see [designs](designs/README.md); when applying, you choose what to take over:
+  colors, shapes, effects
 - **Wallpapers**: a picture for every page and the lock screen, to download or from any other
   source, see [wallpapers](wallpaper-packs/README.md)
 - Keyboard bezel: a strip over the keyboard in a color of your choice
