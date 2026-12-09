@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.45.0
 - Effects: 3D and the glowing border are two switches and can both be on; the glow takes its own color or the accent and can stay still, run once or keep circling
 - New design to download: Minimalism light and dark, plain lines without surfaces
 - Panorama: the picture now glides at half the speed of the pages, so swiping feels like scrolling through it

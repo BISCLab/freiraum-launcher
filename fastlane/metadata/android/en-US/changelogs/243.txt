@@ -1,0 +1,4 @@
+- Smaller start: clock, Dock and tips; a shorter welcome tour
+- Wallpapers and extra designs are downloads now; new design: Minimalism
+- Backgrounds: Image or Color per page, sharp pictures, slower panorama
+- Effects: 3D and glow as switches, glow with own color and motion
