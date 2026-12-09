@@ -886,6 +886,7 @@ class SettingsRepository @Inject constructor(
         ),
         imagePath = prefs[backgroundImagePathKey(key)]?.let { com.bisc.flauncher.util.BackgroundImageStore.resolve(context, it) },
         shade = (prefs[backgroundShadeKey(key)] ?: default.shade).coerceIn(-1f, 1f),
+        otherShade = (prefs[floatPreferencesKey("bg_${key}_other_shade")] ?: 0f).coerceIn(-1f, 1f),
         panorama = prefs[booleanPreferencesKey("bg_${key}_panorama")] ?: false,
         panoramaCenter = (prefs[floatPreferencesKey("bg_${key}_panorama_center")] ?: 0.5f).coerceIn(0f, 1f)
     )
@@ -910,6 +911,7 @@ class SettingsRepository @Inject constructor(
             prefs.remove(backgroundDirectionKey(key))
             prefs.remove(backgroundImagePathKey(key))
             prefs.remove(backgroundShadeKey(key))
+            prefs.remove(floatPreferencesKey("bg_${key}_other_shade"))
             prefs.remove(booleanPreferencesKey("bg_${key}_panorama"))
             prefs.remove(floatPreferencesKey("bg_${key}_panorama_center"))
         }
@@ -1390,6 +1392,7 @@ class SettingsRepository @Inject constructor(
             if (config.imagePath != null) prefs[backgroundImagePathKey(key)] = config.imagePath
             else prefs.remove(backgroundImagePathKey(key))
             prefs[backgroundShadeKey(key)] = config.shade.coerceIn(-1f, 1f)
+            prefs[floatPreferencesKey("bg_${key}_other_shade")] = config.otherShade.coerceIn(-1f, 1f)
             prefs[booleanPreferencesKey("bg_${key}_panorama")] = config.panorama
             prefs[floatPreferencesKey("bg_${key}_panorama_center")] = config.panoramaCenter.coerceIn(0f, 1f)
         }

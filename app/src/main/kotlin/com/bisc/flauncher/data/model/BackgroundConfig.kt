@@ -14,6 +14,8 @@ data class BackgroundConfig(
     val fill: ColorFill = ColorFill(),
     val imagePath: String? = null,
     val shade: Float = 0f,
+    /** The shade kept for the other source, so an image and a color each keep their own. */
+    val otherShade: Float = 0f,
     /** A wide image runs across the swipeable pages, each showing its own part of it. */
     val panorama: Boolean = false,
     /** Where the home page's part sits in the image, 0 = left edge, 1 = right edge. */
@@ -22,6 +24,10 @@ data class BackgroundConfig(
     val panoramaSlot: PanoramaSlot? = null
 ) {
     val isPanorama: Boolean get() = panorama && source == BackgroundSource.IMAGE && imagePath != null
+
+    /** Switches between image and color; each brings back its own shade. */
+    fun withSource(to: BackgroundSource): BackgroundConfig =
+        if (to == source) this else copy(source = to, shade = otherShade, otherShade = shade)
 }
 
 /** A page's place among the swipeable pages; [page] is fractional while swiping between two. */

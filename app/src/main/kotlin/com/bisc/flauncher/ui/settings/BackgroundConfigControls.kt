@@ -169,7 +169,7 @@ fun BackgroundConfigSection(
             }) { ImagePreview(imagePath) },
             BackgroundChoice(stringResource(R.string.settings_background_color), !imageShown, {
                 choosingImage = false
-                if (config.source != BackgroundSource.COLOR) onConfigChange(config.copy(source = BackgroundSource.COLOR))
+                if (config.source != BackgroundSource.COLOR) onConfigChange(config.withSource(BackgroundSource.COLOR))
             }) { Box(Modifier.fillMaxSize().background(config.fill.asBrush())) }
         )
     )
@@ -228,7 +228,7 @@ fun BackgroundOverrideSection(
     val ownImagePath = override?.imagePath
     val usesOwnImage = override?.source == BackgroundSource.IMAGE && ownImagePath != null
     var colorEditorOpen by remember { mutableStateOf(false) }
-    val openColorEditor = { onCustomColor(current.copy(source = BackgroundSource.COLOR)); colorEditorOpen = true }
+    val openColorEditor = { onCustomColor(current.withSource(BackgroundSource.COLOR)); colorEditorOpen = true }
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -261,7 +261,7 @@ fun BackgroundOverrideSection(
             },
             BackgroundChoice(stringResource(R.string.settings_background_source_custom_image), usesOwnImage, selectOwnImage) { ImagePreview(ownImagePath) },
             BackgroundChoice(stringResource(R.string.settings_background_own_color), !usesGlobal && !usesOwnImage, {
-                if (usesGlobal || usesOwnImage) onCustomColor(current.copy(source = BackgroundSource.COLOR)) else colorEditorOpen = true
+                if (usesGlobal || usesOwnImage) onCustomColor(current.withSource(BackgroundSource.COLOR)) else colorEditorOpen = true
             }) { Box(Modifier.fillMaxSize().background(current.fill.asBrush())) }
         )
     )
@@ -322,7 +322,7 @@ private fun PackPictureRow(onClick: () -> Unit) {
 }
 
 private fun BackgroundConfig.withImage(path: String) =
-    copy(source = BackgroundSource.IMAGE, imagePath = path)
+    withSource(BackgroundSource.IMAGE).copy(imagePath = path)
 
 /**
  * The whole panorama with a frame for each page, drawn by the same rule as the home screen. The

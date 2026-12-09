@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Backgrounds: an own image and an own color now each keep their own darkening, so switching to a color no longer takes over the image's value
 
 ## 0.44.0
 - Wallpapers: Modern Light and Modern Dark now come with the app, no download needed; they are marked as Included and stay
