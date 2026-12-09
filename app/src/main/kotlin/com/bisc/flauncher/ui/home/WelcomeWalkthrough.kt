@@ -34,9 +34,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.bisc.flauncher.data.wallpaper.WallpaperPackRepository
 import com.bisc.flauncher.ui.settings.ChoiceDialog
-import com.bisc.flauncher.ui.settings.DesignPreview
 import com.bisc.flauncher.ui.settings.DesignsViewModel
-import com.bisc.flauncher.ui.settings.WallpaperPacksViewModel
 import com.bisc.flauncher.ui.settings.PartCornersViewModel
 import com.bisc.flauncher.ui.settings.ShapeEditor
 import com.bisc.flauncher.ui.theme.LocalSettingsThemeMode
@@ -99,41 +97,38 @@ import com.bisc.flauncher.ui.settings.PermissionGroups
 import com.bisc.flauncher.ui.settings.SettingsViewModel
 import kotlinx.coroutines.launch
 
-private enum class WelcomeStep { HELLO, DESIGN, WALLPAPER, SHAPE, ELEMENTS, GESTURES, WIDGETS, SETTINGS, PERMISSIONS, LOCK_SCREEN }
+private enum class WelcomeStep { HELLO, SHAPE, GESTURES, ELEMENTS, WIDGETS, SETTINGS, PERMISSIONS }
 
-/** The first-start tour: welcome with a quick setup, then design, wallpaper or theme and shape to
- *  choose, elements, gestures, widgets, where the settings are, the permissions, and the lock screen
- *  when the pack has a picture for it. Skippable at any point; shown once. */
+/** The first-start tour: welcome with light or dark and a quick setup, then the shape, gestures,
+ *  elements, widgets, where the settings are and where to get designs and wallpapers, and the
+ *  permissions. Freiraum's own look (Modern) is set in the tour's mode. Skippable at any point;
+ *  shown once. */
 @Composable
 fun WelcomeWalkthrough(
     onDone: () -> Unit,
     settingsViewModel: SettingsViewModel = hiltViewModel(),
     onboarding: OnboardingViewModel = hiltViewModel(),
     designsViewModel: DesignsViewModel = hiltViewModel(),
-    packsViewModel: WallpaperPacksViewModel = hiltViewModel(),
     cornersViewModel: PartCornersViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
-    val packs by packsViewModel.packs.collectAsState()
-    val activePackId by packsViewModel.activeId.collectAsState()
-    val lockPicture = packs.firstOrNull { it.id == activePackId }?.lock
-    val steps = WelcomeStep.entries.filter { it != WelcomeStep.LOCK_SCREEN || lockPicture != null }
+    val steps = WelcomeStep.entries
     val tourPrefs = remember { context.getSharedPreferences("welcome_tour", android.content.Context.MODE_PRIVATE) }
     val pagerState = rememberPagerState(initialPage = tourPrefs.getInt("step", 0).coerceIn(0, steps.lastIndex)) { steps.size }
     LaunchedEffect(pagerState.currentPage) { tourPrefs.edit { putInt("step", pagerState.currentPage) } }
     val scope = rememberCoroutineScope()
     val dark = settingsDark(LocalSettingsThemeMode.current, isSystemInDarkTheme())
-    var lockAnswered by remember { mutableStateOf(false) }
+    // Modern in the tour's mode, also when it is switched.
+    LaunchedEffect(dark) { onboarding.followMode(dark) }
 
-    // Everything the look steps show in their phone: the design, the wallpaper and the corners in use.
+    // What the shape step shows in its phone: the design and the corners in use.
     val designs by designsViewModel.designs.collectAsState()
     val activeDesignId by designsViewModel.activeId.collectAsState()
     val activeDesign = designs.firstOrNull { it.id == activeDesignId }
-    val activePack = packs.firstOrNull { it.id == activePackId }
     val corners by cornersViewModel.corners.collectAsState()
     LaunchedEffect(activeDesignId) { cornersViewModel.loadCorners() }
     val phone: @Composable () -> Unit = {
-        LivePhone(activeDesign, activePack?.images?.get("home") ?: activePack?.preview, dark, corners)
+        LivePhone(activeDesign, dark, corners)
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -171,14 +166,18 @@ fun WelcomeWalkthrough(
                         WelcomeStep.GESTURES -> WelcomePage(R.string.welcome_gestures_title, R.string.welcome_gestures_text, illustrationWeight = 0f) {
                             com.bisc.flauncher.ui.settings.EditableGestureList(settingsViewModel)
                         }
-                        WelcomeStep.SETTINGS -> WelcomePage(R.string.welcome_settings_title, R.string.welcome_settings_text) {
+                        WelcomeStep.SETTINGS -> WelcomePage(R.string.welcome_settings_title, R.string.welcome_settings_text, extra = {
+                            Text(
+                                stringResource(R.string.welcome_looks_text),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                            OutlinedButton(onClick = { com.bisc.flauncher.ui.settings.openExtensionsPage(context) }) {
+                                Text(stringResource(R.string.welcome_looks_open))
+                            }
+                        }) {
                             PhoneFrame { HomePreview(highlightSettings = true) }
-                        }
-                        WelcomeStep.DESIGN -> LookPage(R.string.welcome_design_title, R.string.welcome_design_text, phone) {
-                            DesignChoice(designsViewModel, onboarding, dark)
-                        }
-                        WelcomeStep.WALLPAPER -> LookPage(R.string.welcome_wallpaper_title, R.string.welcome_wallpaper_text, phone) {
-                            WallpaperChoice(packsViewModel, onboarding, dark)
                         }
                         WelcomeStep.SHAPE -> LookPage(R.string.welcome_shape_title, R.string.welcome_shape_text, phone) {
                             ShapeChoice(cornersViewModel)
@@ -193,44 +192,6 @@ fun WelcomeWalkthrough(
                             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                 PermissionGroups(viewModel = settingsViewModel, purposeVisible = true)
                             }
-                        }
-                        WelcomeStep.LOCK_SCREEN -> WelcomePage(R.string.welcome_lock_title, R.string.welcome_lock_text) {
-                            PhoneFrame {
-                                PictureThumb(lockPicture, Modifier.fillMaxSize())
-                                Text(
-                                    "12:30",
-                                    style = MaterialTheme.typography.displaySmall,
-                                    color = Color.White,
-                                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 40.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-                if (step == WelcomeStep.LOCK_SCREEN && !lockAnswered) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        OutlinedButton(onClick = { lockAnswered = true; onDone() }, modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.lock_wallpaper_offer_no))
-                        }
-                        Button(onClick = {
-                            lockAnswered = true
-                            lockPicture?.let { file ->
-                                scope.launch {
-                                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                        runCatching {
-                                            file.inputStream().use {
-                                                android.app.WallpaperManager.getInstance(context).setStream(it, null, true, android.app.WallpaperManager.FLAG_LOCK)
-                                            }
-                                        }
-                                    }
-                                    onDone()
-                                }
-                            } ?: onDone()
-                        }, modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.lock_wallpaper_offer_yes))
                         }
                     }
                 }
@@ -252,7 +213,7 @@ fun WelcomeWalkthrough(
                         Button(onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) } }) {
                             Text(stringResource(R.string.welcome_next))
                         }
-                    } else if (step != WelcomeStep.LOCK_SCREEN) {
+                    } else {
                         Button(onClick = onDone) { Text(stringResource(R.string.welcome_done)) }
                     }
                 }
@@ -404,17 +365,16 @@ private fun LookPage(titleRes: Int, textRes: Int, phone: @Composable () -> Unit,
     }
 }
 
-/** A phone showing the home screen with the chosen design, wallpaper and corners, as they are now. */
+/** A phone showing the home screen with the design and corners in use, as they are now. */
 @Composable
 private fun LivePhone(
     design: com.bisc.flauncher.data.design.Design?,
-    picture: java.io.File?,
     dark: Boolean,
     corners: Map<com.bisc.flauncher.ui.settings.ShapePart, Int>
 ) {
     val frame = RoundedCornerShape(30.dp)
     // Each side of the fade draws its own state, so the old look really fades into the new one.
-    androidx.compose.animation.Crossfade(targetState = Triple(design, picture, corners), animationSpec = androidx.compose.animation.core.tween(350), label = "phone") { (design, picture, corners) ->
+    androidx.compose.animation.Crossfade(targetState = design to corners, animationSpec = androidx.compose.animation.core.tween(350), label = "phone") { (design, corners) ->
         val designDark = design?.theme?.let { it == com.bisc.flauncher.ui.theme.ThemePreference.DARK } ?: dark
         val box = design?.box ?: com.bisc.flauncher.data.model.ElementAppearance()
         val accent = Color(design?.accent ?: 0xFF0758F5.toInt())
@@ -433,10 +393,9 @@ private fun LivePhone(
                     .background(Color(com.bisc.flauncher.ui.theme.backgroundColorFor(designDark)))
                     .border(3.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f), frame)
             ) {
-                if (picture != null) PictureThumb(picture, Modifier.fillMaxSize())
                 com.bisc.flauncher.ui.theme.DesignBackgroundEffects(Modifier.fillMaxSize())
                 Column(modifier = Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val clockColor = if (designDark || picture != null) Color.White else Color(0xFF16171B)
+                    val clockColor = if (designDark) Color.White else Color(0xFF16171B)
                     Text("9:41", fontSize = 30.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Light, color = clockColor, modifier = Modifier.padding(start = 4.dp, top = 6.dp))
                     com.bisc.flauncher.ui.home.dock.DockPanelSurface(design?.widget ?: box, shape(com.bisc.flauncher.ui.settings.ShapePart.WIDGETS, 80), Modifier.fillMaxWidth().height(58.dp), effectTarget = "widgets") {
                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -499,53 +458,6 @@ private fun LanguageButton() {
     }
 }
 
-/** Every design side by side to swipe through; all come with the app. One is always chosen -
- *  Modern in the tour's mode to begin with. */
-@Composable
-private fun DesignChoice(viewModel: DesignsViewModel, onboarding: OnboardingViewModel, dark: Boolean) {
-    val designs by viewModel.designs.collectAsState()
-    val activeId by viewModel.activeId.collectAsState()
-    val german = LocalConfiguration.current.locales.get(0).language == "de"
-    LaunchedEffect(Unit) { onboarding.ensureDesign(dark) }
-    TileRow(buildList {
-        // The tour's own mode first.
-        designs.sortedBy { (it.theme == com.bisc.flauncher.ui.theme.ThemePreference.DARK) != dark }.forEach { design ->
-            add(Tile(design.displayName(german), design.id == activeId, { viewModel.apply(design) }) { DesignPreview(design, Modifier.fillMaxWidth()) })
-        }
-    })
-}
-
-/** The wallpapers and themes (a theme brings its design along), the tour's mode first, and plain
- *  backgrounds, side by side. One is always chosen - Modern in the tour's mode to begin with. */
-@Composable
-private fun WallpaperChoice(viewModel: WallpaperPacksViewModel, onboarding: OnboardingViewModel, dark: Boolean) {
-    val packs by viewModel.packs.collectAsState()
-    val activeId by viewModel.activeId.collectAsState()
-    val german = LocalConfiguration.current.locales.get(0).language == "de"
-    val outline = MaterialTheme.colorScheme.outline
-    TileRow(buildList {
-        packs.sortedBy { it.dark != null && it.dark != dark }.forEach { pack ->
-            add(Tile(pack.displayName(german), pack.id == activeId, { viewModel.apply(pack, lockScreen = false) {} }) {
-                PictureThumb(pack.preview, Modifier.fillMaxWidth().aspectRatio(0.5f).clip(RoundedCornerShape(20.dp)))
-            })
-        }
-        add(Tile(stringResource(R.string.welcome_pack_plain), activeId == WallpaperPackRepository.PLAIN || activeId == null, { viewModel.applyPlain {} }) {
-            Box(
-                Modifier.fillMaxWidth().aspectRatio(0.5f).clip(RoundedCornerShape(20.dp))
-                    .background(Color(com.bisc.flauncher.ui.theme.backgroundColorFor(dark)))
-                    .border(2.dp, outline, RoundedCornerShape(20.dp))
-            )
-        })
-    })
-    Text(
-        stringResource(R.string.welcome_wallpaper_own_hint),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth()
-    )
-}
-
 /** Small screens in a row showing every part with its corners, live; above the table one shape
  *  for all, below it each part on its own. Starts from what the chosen design brought. */
 @Composable
@@ -556,62 +468,6 @@ private fun ShapeChoice(viewModel: PartCornersViewModel) {
     ShapeEditor(corners, onAll = viewModel::applyAll, onPart = viewModel::applyPart, showScreens = false, showParts = false)
 }
 
-/** Tiles side by side; exactly three fit, like the page tiles, the rest are a swipe away. */
-/** Always three side by side; more go on in the next line. */
-@Composable
-private fun TileRow(tiles: List<Tile>) {
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TILE_GAP * 2)) {
-        tiles.chunked(3).forEach { line ->
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
-                line.forEach { tile -> ChoiceTile(tile, Modifier.weight(1f)) }
-                repeat(3 - line.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-    }
-}
-
-private val TILE_GAP = 10.dp
-
-private class Tile(val label: String, val selected: Boolean, val onClick: () -> Unit, val picture: @Composable () -> Unit)
-
-@Composable
-private fun ChoiceTile(tile: Tile, modifier: Modifier) {
-    val shape = RoundedCornerShape(22.dp)
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .border(if (tile.selected) 3.dp else 0.dp, if (tile.selected) MaterialTheme.colorScheme.primary else Color.Transparent, shape)
-            .clickable(onClick = tile.onClick)
-            .padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        tile.picture()
-        Text(
-            tile.label,
-            style = MaterialTheme.typography.labelMedium,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            modifier = Modifier.padding(top = 6.dp)
-        )
-    }
-}
-
-@Composable
-private fun PictureThumb(file: java.io.File?, modifier: Modifier) {
-    val bitmap by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, file) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            file?.takeIf { it.isFile }?.let {
-                runCatching {
-                    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }
-                    android.graphics.BitmapFactory.decodeFile(it.absolutePath, opts)?.asImageBitmap()
-                }.getOrNull()
-            }
-        }
-    }
-    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        bitmap?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
-    }
-}
 
 /** The widgets there are: those that come along, and Weather with the way to an app that brings its data. */
 @Composable
@@ -687,7 +543,14 @@ private fun ElementsOverview() {
 
 /** One step: the picture on top, a title and a short text below it. */
 @Composable
-private fun WelcomePage(titleRes: Int, textRes: Int, illustrationWeight: Float = 1f, illustration: @Composable () -> Unit) {
+private fun WelcomePage(
+    titleRes: Int,
+    textRes: Int,
+    illustrationWeight: Float = 1f,
+    /** Below the text, e.g. a button. */
+    extra: @Composable () -> Unit = {},
+    illustration: @Composable () -> Unit
+) {
     val scroll = rememberScrollState()
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
@@ -711,6 +574,7 @@ private fun WelcomePage(titleRes: Int, textRes: Int, illustrationWeight: Float =
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
+            extra()
             if (illustrationWeight == 0f) {
                 Spacer(Modifier.height(8.dp))
                 illustration()

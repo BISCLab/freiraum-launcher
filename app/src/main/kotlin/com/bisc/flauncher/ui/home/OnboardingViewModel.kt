@@ -29,9 +29,11 @@ class OnboardingViewModel @Inject constructor(
         onDone()
     }
 
-    /** A design is always chosen: Modern in the tour's mode until another one is picked. */
-    fun ensureDesign(dark: Boolean) = viewModelScope.launch {
-        if (settingsRepository.activeDesignId.first() == null) applyModern(dark)
+    /** Freiraum's own look follows the tour's light/dark switch, unless another design is in use. */
+    fun followMode(dark: Boolean) = viewModelScope.launch {
+        val active = settingsRepository.activeDesignId.first()
+        val wanted = if (dark) "modern-dark" else "modern-light"
+        if (active != wanted && (active == null || active.startsWith("modern-"))) applyModern(dark)
     }
 
     private suspend fun applyModern(dark: Boolean) {

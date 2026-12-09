@@ -537,8 +537,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_app_list_own_search_info">Der Suchknopf sucht dann nur nach Apps, direkt in der Liste.</string>
     <string name="settings_search_bar_position_label">Position</string>
     <string name="settings_pages_carousel_endless_summary">Das Wischen kann dadurch etwas ruckeln</string>
-    <string name="lock_wallpaper_offer_yes">Ja, setzen</string>
-    <string name="lock_wallpaper_offer_no">Nein danke</string>
     <string name="settings_lock_portrait">Auf Hochformat sperren</string>
     <string name="settings_lock_portrait_summary">Der Launcher dreht sich nicht mit, wenn du dein Handy drehst</string>
     <string name="widget_page_next">Weiter</string>
@@ -561,11 +559,11 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_gestures_title">Gesten</string>
     <string name="welcome_gestures_text">So kommst du überall hin. Tipp auf eine Geste und wähl aus, was sie öffnet. Ändern kannst du das jederzeit unter Einstellungen → Seiten → Gesten.</string>
     <string name="welcome_settings_title">Einstellungen</string>
-    <string name="welcome_settings_text">Der Button mit den Reglern im Dock öffnet die Einstellungen. Nimmst du ihn weg, findest du sie über die Textsuche oder in der App-Info von Freiraum. Designs und Wallpaper findest du dort unter Aussehen.</string>
+    <string name="welcome_settings_text">Der Button mit den Reglern im Dock öffnet die Einstellungen. Nimmst du ihn weg, findest du sie über die Textsuche oder in der App-Info von Freiraum. Dort zeigen dir kleine Tipps, was geht. Die kannst du unter System ausschalten.</string>
+    <string name="welcome_looks_text">Fertige Designs und Wallpaper gibt es auf unserer Seite zum Laden. Das spart dir viele Schritte. Hinzufügen kannst du sie unter Aussehen.</string>
+    <string name="welcome_looks_open">Designs und Wallpaper ansehen</string>
     <string name="welcome_permissions_title">Berechtigungen</string>
     <string name="welcome_permissions_text">Alles hier ist freiwillig. Freiraum geht nie ins Internet. Tipp auf eine Zeile, um es gleich zu erlauben, oder mach es später in den Einstellungen.</string>
-    <string name="welcome_lock_title">Sperrbildschirm</string>
-    <string name="welcome_lock_text">Zu deinem Wallpaper gehört auch ein Bild für den Sperrbildschirm. Möchtest du es dort haben? Nur der Sperrbildschirm ändert sich.</string>
     <string name="settings_motion_label">Animationen</string>
     <string name="settings_motion_info">Apps, Ordner und Seiten wachsen aus dem heraus, was du antippst. Beim Wischen treten Seiten ein wenig zurück. Und mit der Zurück-Geste schrumpft der Bildschirm unter deinem Finger. Hast du in Android „Animationen entfernen“ an, gibt es nichts davon.</string>
     <string name="settings_motion_system_off">In Android ist „Animationen entfernen“ an</string>
@@ -637,13 +635,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_quick_setup">Schnelleinrichtung</string>
     <string name="welcome_quick_setup_summary">Übernimmt alles Empfohlene. Du kannst später alles in den Einstellungen ändern.</string>
     <string name="welcome_own_setup">Selbst einrichten</string>
-    <string name="welcome_design_title">Design wählen</string>
-    <string name="welcome_design_text">Farben, Rahmen und Effekte. Oben siehst du sofort, wie es aussieht. Später kann jedes Teil seinen eigenen Effekt bekommen.</string>
-    <string name="welcome_wallpaper_title">Wallpaper wählen</string>
-    <string name="welcome_wallpaper_text">Ein Bild für jede Seite, passend zu jedem Design.</string>
-    <string name="welcome_pack_plain">Ohne Bilder</string>
     <string name="welcome_shape_title">Form wählen</string>
-    <string name="welcome_shape_text">Wie rund die Ecken sind, für alles auf einmal. Einzelne Teile kannst du später unter Aussehen → Farben &amp; Formen ändern.</string>
+    <string name="welcome_shape_text">Wie rund die Ecken sind. Ab Werk ist alles rund. Das gehört zum Aussehen, und du kannst jedes Teil später unter Aussehen → Farben &amp; Formen einzeln ändern.</string>
     <string name="welcome_shape_round">Rund</string>
     <string name="welcome_shape_soft">Weich</string>
     <string name="welcome_shape_square">Eckig</string>
@@ -653,7 +646,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_shape_part_search_button">Suchbutton (App-Liste)</string>
     <string name="welcome_shape_part_folders">Ordner</string>
     <string name="settings_widget_paging_mode_row_info">Wie dieses Widget blättert. Wie die Pfeiltasten aussehen, gilt für alle Widgets.</string>
-    <string name="welcome_wallpaper_own_hint">Eigene Bilder kannst du jederzeit später wählen: Einstellungen → Aussehen → Einheitlicher Hintergrund, oder in den Einstellungen jeder Seite. Ein breites Bild über alle Startseiten stellst du in den Einstellungen der Startseite als Panorama ein.</string>
     <string name="welcome_screen_home">Startseite</string>
     <string name="welcome_screen_panel">Panel</string>
     <string name="welcome_screen_app_list">App-Liste</string>
