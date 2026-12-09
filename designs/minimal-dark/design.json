@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "id": "minimal-dark",
+  "name": "Minimalism Dark",
+  "name_de": "Minimalismus Dunkel",
+  "author": "BISC Lab",
+  "version": "1.0",
+  "theme": "DARK",
+  "accent": "#FF475569",
+  "font": "ROUNDED",
+  "cornerRadiusPercent": 100,
+  "widgetCornerRadiusPercent": 80,
+  "box": {
+    "style": "NONE",
+    "fill": "#FF1D2760",
+    "fill2": "#FF000000",
+    "fillMode": "SOLID",
+    "direction": "TOP_TO_BOTTOM",
+    "opacity": 0.85,
+    "border": true,
+    "borderWidth": 1.0
+  },
+  "widget": {
+    "style": "NONE",
+    "fill": "#FF1D2760",
+    "fill2": "#FF000000",
+    "fillMode": "SOLID",
+    "direction": "TOP_TO_BOTTOM",
+    "opacity": 0.85,
+    "border": true,
+    "borderWidth": 1.0
+  },
+  "corners": {
+    "dock": 0,
+    "panel": 100,
+    "folders": 50,
+    "search_button": 100,
+    "alphabet_rail": 100,
+    "category_rail": 100,
+    "search_field": 100,
+    "search_results": 80,
+    "menus": 85,
+    "widget_arrows": 40,
+    "keyboard_strip": 100
+  },
+  "dock": {
+    "style": "NONE",
+    "fill": "#FF1D2760",
+    "fill2": "#FF000000",
+    "fillMode": "SOLID",
+    "direction": "TOP_TO_BOTTOM",
+    "opacity": 0.85,
+    "border": true,
+    "borderColor": "#FFFFFFFF",
+    "borderWidth": 2.0
+  },
+  "panel": {
+    "style": "NONE",
+    "fill": "#FF1D2760",
+    "fill2": "#FF000000",
+    "fillMode": "SOLID",
+    "direction": "TOP_TO_BOTTOM",
+    "opacity": 0.85,
+    "border": true,
+    "borderWidth": 1.0
+  },
+  "elements": {
+    "categories_card": {
+      "style": "NONE",
+      "fill": "#FF1D2760",
+      "fill2": "#FF000000",
+      "fillMode": "SOLID",
+      "direction": "TOP_TO_BOTTOM",
+      "opacity": 0.85,
+      "border": true,
+      "borderWidth": 1.0
+    },
+    "base_look": {
+      "style": "NONE",
+      "fill": "#FF1D2760",
+      "fill2": "#FF000000",
+      "fillMode": "SOLID",
+      "direction": "TOP_TO_BOTTOM",
+      "opacity": 0.85,
+      "border": true,
+      "borderWidth": 1.0
+    }
+  },
+  "keyboardCapColor": "#FF2F3035",
+  "baseBorderColor": "#FFC5C5C5",
+  "categoryColors": [
+    "#FF7AA2FF",
+    "#FFFF9E7A",
+    "#FF6FD6A8",
+    "#FFC3A6FF",
+    "#FFFFD27A",
+    "#FF7AD7F0"
+  ]
+}

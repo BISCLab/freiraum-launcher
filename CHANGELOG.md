@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New design to download: Minimalism light and dark, plain lines without surfaces
 - Panorama: the picture now glides at half the speed of the pages, so swiping feels like scrolling through it
 - Backgrounds stay sharp: pictures are kept at your screen's size instead of a smaller one, panoramas up to the full screen height; pick a picture again (or apply the wallpaper again) to get the sharp version
 - New installs start small: light or dark like the phone, a clock on Home, a Dock with phone, messages, browser, camera and the settings button, the Panel off, tips on; long press opens Categories, two fingers up the App grid
