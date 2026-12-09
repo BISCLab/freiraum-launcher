@@ -220,8 +220,6 @@
     <string name="settings_folder_icon_pack_loading">Lädt…</string>
     <string name="settings_folder_icon_pack_search">Symbole suchen</string>
     <string name="settings_folder_icon_pack_no_results">Keine passenden Symbole</string>
-
-    <string name="settings_background_source_custom_image">Eigenes Bild</string>
     <string name="settings_background_change_image">Hintergrundbild</string>
     <string name="settings_background_source_color">Farbe</string>
     <string name="settings_section_global_background">Hintergrund</string>
@@ -825,7 +823,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_elements_links_short">Webseiten zum Antippen</string>
     <string name="settings_elements_actions_short">Knöpfe für Seiten, Panel, Dock</string>
     <string name="settings_weather_source_label">Datenquelle</string>
-    <string name="settings_background_for_all_summary">Für jede Seite ohne eigenen Hintergrund</string>
     <string name="settings_search_first_title">So funktioniert die Tabelle</string>
     <string name="settings_search_first_text">Jede Zeile ist eine Art von Ergebnis. „Suche“ heißt: kommt sofort beim Tippen. „Leiste“ heißt: hat ein Symbol in der Leiste neben den Ergebnissen. Zum Sortieren am Griff ziehen. Tipp auf einen Namen für mehr Einstellungen.</string>
     <string name="settings_search_first_ok">Verstanden</string>
@@ -856,9 +853,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_dots_show">Punkte an App-Icons</string>
     <string name="settings_dots_no_access">Braucht den Zugriff auf Benachrichtigungen</string>
     <string name="settings_dots_grant">Zugriff erlauben</string>
-    <string name="settings_background_like_all">Wie alle Seiten</string>
     <string name="settings_background_own_color">Eigene Farbe</string>
-    <string name="settings_background_for_all_edit">Hintergrund für alle Seiten ändern</string>
     <string name="settings_background_change_color">Hintergrundfarbe</string>
     <string name="settings_entry_settings">Einstellungen</string>
     <string name="settings_quick_info">Hier stehen die Seiten, die du wahrscheinlich als Nächstes brauchst. Erst was zur aktuellen Seite passt, dann was weit weg liegt, dann was du oft öffnest. Alles bleibt auf deinem Handy.</string>
@@ -1319,7 +1314,8 @@ Neu hier? Wähl am besten oben unter Designs ein Design. Schau dir dann die einz
     <string name="appearance_quick_colors">Alle Teile auf einmal, darunter jedes einzeln</string>
     <string name="appearance_quick_icons">Form, Größe und Rahmen aller App-Icons</string>
     <string name="appearance_quick_background">Einheitlicher Hintergrund</string>
-    <string name="appearance_quick_background_summary">Ein Hintergrund für alle Seiten ohne eigenen</string>
+    <string name="appearance_quick_background_summary">Ein Hintergrund für alle Seiten auf einmal</string>
+    <string name="background_for_all_note">Speichern gibt allen Seiten und der Textsuche diesen Hintergrund. Eigene Bilder und Farben dort werden ersetzt, ein Panorama wird ausgeschaltet.</string>
     <string name="slider_shade_summary">Macht das Bild dunkler oder heller, damit Schrift gut lesbar bleibt.</string>
     <string name="slider_darker">Dunkler</string>
     <string name="slider_lighter">Heller</string>

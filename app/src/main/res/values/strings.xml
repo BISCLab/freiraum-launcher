@@ -211,8 +211,6 @@
     <string name="settings_folder_icon_pack_loading">Loading…</string>
     <string name="settings_folder_icon_pack_search">Search icons</string>
     <string name="settings_folder_icon_pack_no_results">No matching icons</string>
-
-    <string name="settings_background_source_custom_image">Custom image</string>
     <string name="settings_background_change_image">Background image</string>
     <string name="settings_background_source_color">Color</string>
     <string name="settings_section_global_background">Background</string>
@@ -825,7 +823,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_elements_links_short">Web pages to tap</string>
     <string name="settings_elements_actions_short">Buttons for pages, Panel, Dock</string>
     <string name="settings_weather_source_label">Data source</string>
-    <string name="settings_background_for_all_summary">For every page without its own background</string>
     <string name="settings_search_first_title">How the table works</string>
     <string name="settings_search_first_text">Each line is a kind of result. Search means it comes as you type. Rail means it has a symbol in the rail beside the results. Drag the handle to sort. Tap a name for more settings.</string>
     <string name="settings_search_first_ok">Got it</string>
@@ -856,9 +853,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_dots_show">Dots on app icons</string>
     <string name="settings_dots_no_access">Needs access to notifications</string>
     <string name="settings_dots_grant">Allow access</string>
-    <string name="settings_background_like_all">Like all pages</string>
     <string name="settings_background_own_color">Own color</string>
-    <string name="settings_background_for_all_edit">Change the background for all pages</string>
     <string name="settings_background_change_color">Background color</string>
     <string name="settings_entry_settings">Settings</string>
     <string name="settings_quick_info">Here are the pages you most likely need next. First what goes with this page, then what is far away, then what you open often. All of it stays on your phone.</string>
@@ -1319,7 +1314,8 @@ New here? Best pick a design under Designs at the top. Then look at the single p
     <string name="appearance_quick_colors">All parts at once, below each one by one</string>
     <string name="appearance_quick_icons">Shape, size and border of all app icons</string>
     <string name="appearance_quick_background">One background for all</string>
-    <string name="appearance_quick_background_summary">One background for every page without its own</string>
+    <string name="appearance_quick_background_summary">One background for every page at once</string>
+    <string name="background_for_all_note">Saving gives every page and the text search this background. Their own pictures and colors are replaced, a panorama is switched off.</string>
     <string name="slider_shade_summary">Makes the picture darker or lighter, so text stays easy to read.</string>
     <string name="slider_darker">Darker</string>
     <string name="slider_lighter">Lighter</string>

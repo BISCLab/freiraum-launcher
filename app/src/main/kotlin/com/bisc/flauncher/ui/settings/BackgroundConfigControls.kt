@@ -67,17 +67,15 @@ private class BackgroundChoice(
 )
 
 /**
- * The choices side by side as equal small phones, three to a line (an empty place keeps the size
- * when there are two): each shows what it would look like, the chosen one with an accent edge and a
- * check, its name in the accent.
+ * The choices side by side as equal small phones: each shows what it would look like, the chosen
+ * one with an accent edge and a check, its name in the accent. Two sit a little apart in the middle.
  */
 @Composable
 private fun BackgroundChoiceRow(title: String?, choices: List<BackgroundChoice>) {
     Column {
         if (title != null) SettingsGroupLabel(title)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            // Fewer than three sit in the middle, each as wide as one of three.
-            val free = (3 - choices.size).coerceAtLeast(0)
+            val free = if (choices.size < 3) 0.25f else 0f
             if (free > 0) androidx.compose.foundation.layout.Spacer(Modifier.weight(free / 2f))
             choices.forEach { choice ->
                 val shape = RoundedCornerShape(16.dp)
@@ -203,40 +201,42 @@ fun BackgroundConfigSection(
 }
 
 /**
- * Editor for one screen's background, three ways side by side: like all pages (the shared one),
- * an own image, an own color. Below, only what fits the choice: for the shared one how much it is
- * darkened here and the way to change it for all pages; for an own image the image and its shade;
- * for an own color the color, in its own window like every color.
+ * Editor for one screen's background: an image or a color, side by side. Below, only what fits the
+ * choice: the image and its shade, or the color in its own window like every color. A screen
+ * without one of its own shows the background for all; changing anything here makes it its own.
  */
 @Composable
 fun BackgroundOverrideSection(
     override: BackgroundConfig?,
     global: BackgroundConfig,
-    onUseGlobal: () -> Unit,
     onCustomColor: (BackgroundConfig) -> Unit,
     /** Storage key for this surface's own picked image (see [BackgroundImageStore]). */
     imageKey: String,
-    /** This surface's own shade over the global background; null = the global one's own. */
+    /** This surface's own shade over the global background while it has none of its own. */
     globalShade: Float?,
     onGlobalShadeChange: (Float) -> Unit,
-    groupTitle: String? = surfaceLabel(R.string.settings_layer_surface_screen),
-    /** Opens the background for all pages; null where there is no way there. */
-    onEditGlobal: (() -> Unit)? = null
+    groupTitle: String? = surfaceLabel(R.string.settings_layer_surface_screen)
 ) {
-    val usesGlobal = override == null
-    val current = override ?: BackgroundConfig(source = BackgroundSource.COLOR)
-    val ownImagePath = override?.imagePath
-    val usesOwnImage = override?.source == BackgroundSource.IMAGE && ownImagePath != null
-    var colorEditorOpen by remember { mutableStateOf(false) }
-    val openColorEditor = { onCustomColor(current.withSource(BackgroundSource.COLOR)); colorEditorOpen = true }
-
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    // What the screen shows now; the base for making it its own.
+    val shown = override ?: global.copy(shade = globalShade ?: global.shade, panorama = false)
+    val showsImage = shown.source == BackgroundSource.IMAGE && shown.imagePath != null
+    // The shared picture gets a copy of its own, so changing the one for all never takes it away.
+    val makeOwn: (BackgroundConfig.() -> BackgroundConfig) -> Unit = { change ->
+        if (override != null) onCustomColor(override.change())
+        else scope.launch {
+            val path = shown.imagePath?.let { withContext(Dispatchers.IO) { BackgroundImageStore.copy(context, it, imageKey) } }
+            onCustomColor(shown.copy(imagePath = path).change())
+        }
+    }
+    var colorEditorOpen by remember { mutableStateOf(false) }
+
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
         if (uri != null) {
             scope.launch {
                 val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, uri, imageKey) }
-                if (path != null) onCustomColor(current.withImage(path))
+                if (path != null) onCustomColor(shown.withImage(path))
             }
         }
     }
@@ -245,59 +245,51 @@ fun BackgroundOverrideSection(
     if (packPickerOpen) PackPicturePicker(onPick = { file ->
         scope.launch {
             val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, Uri.fromFile(file), imageKey) }
-            if (path != null) onCustomColor(current.withImage(path))
+            if (path != null) onCustomColor(shown.withImage(path))
         }
     }, onDismiss = { packPickerOpen = false })
-    // Picking it again keeps an image picked before; only the first time opens the system picker.
-    val selectOwnImage = {
-        if (ownImagePath != null) onCustomColor(current.withImage(ownImagePath)) else launchImagePicker()
+    // An image picked before comes back; only the first time opens the system picker.
+    val keptImage = override?.imagePath
+    val selectImage = {
+        if (!showsImage) {
+            val again = override?.let { o -> o.imagePath?.let { o.withImage(it) } }
+            if (again != null) onCustomColor(again) else launchImagePicker()
+        }
     }
 
     BackgroundChoiceRow(
         title = groupTitle,
         choices = listOf(
-            BackgroundChoice(stringResource(R.string.settings_background_like_all), usesGlobal, onUseGlobal) {
-                com.bisc.flauncher.ui.home.dock.BackgroundFill(global, Modifier.fillMaxSize())
+            BackgroundChoice(stringResource(R.string.settings_background_image), showsImage, selectImage) {
+                ImagePreview(if (showsImage) shown.imagePath else keptImage)
             },
-            BackgroundChoice(stringResource(R.string.settings_background_source_custom_image), usesOwnImage, selectOwnImage) { ImagePreview(ownImagePath) },
-            BackgroundChoice(stringResource(R.string.settings_background_own_color), !usesGlobal && !usesOwnImage, {
-                if (usesGlobal || usesOwnImage) onCustomColor(current.withSource(BackgroundSource.COLOR)) else colorEditorOpen = true
-            }) { Box(Modifier.fillMaxSize().background(current.fill.asBrush())) }
+            BackgroundChoice(stringResource(R.string.settings_background_color), !showsImage, {
+                if (showsImage) makeOwn { withSource(BackgroundSource.COLOR) } else colorEditorOpen = true
+            }) { Box(Modifier.fillMaxSize().background(shown.fill.asBrush())) }
         )
     )
 
     SettingsPreferenceGroup {
-        when {
-            usesGlobal -> {
-                ShadeSlider(((globalShade ?: global.shade) * 100).roundToInt(), { onGlobalShadeChange(it / 100f) })
-                if (onEditGlobal != null) {
-                    SettingsPreference(
-                        icon = null,
-                        title = stringResource(R.string.settings_background_for_all_edit),
-                        summary = stringResource(R.string.settings_background_for_all_summary),
-                        onClick = onEditGlobal
-                    )
-                }
-            }
-            usesOwnImage -> {
-                SettingsPreference(icon = null, title = stringResource(R.string.settings_background_change_image), onClick = launchImagePicker)
-                PackPictureRow { packPickerOpen = true }
-                ShadeSlider((current.shade * 100).roundToInt(), { onCustomColor(current.copy(shade = it / 100f)) })
-            }
-            else -> SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.settings_background_change_color),
-                leading = {
-                    Box(Modifier.size(24.dp).clip(CircleShape).background(current.fill.asBrush()).border(1.dp, MaterialTheme.colorScheme.outline, CircleShape))
-                },
-                onClick = openColorEditor
-            )
-        }
+        if (showsImage) {
+            SettingsPreference(icon = null, title = stringResource(R.string.settings_background_change_image), onClick = launchImagePicker)
+            PackPictureRow { packPickerOpen = true }
+            ShadeSlider((shown.shade * 100).roundToInt(), { value ->
+                if (override != null) onCustomColor(override.copy(shade = value / 100f)) else onGlobalShadeChange(value / 100f)
+            })
+        } else SettingsPreference(
+            icon = null,
+            title = stringResource(R.string.settings_background_change_color),
+            leading = {
+                Box(Modifier.size(24.dp).clip(CircleShape).background(shown.fill.asBrush()).border(1.dp, MaterialTheme.colorScheme.outline, CircleShape))
+            },
+            onClick = { colorEditorOpen = true }
+        )
     }
 
     if (colorEditorOpen) {
-        var draft by rememberDraft(current)
-        SettingsEditPage(title = stringResource(R.string.settings_background_own_color), onDismiss = { colorEditorOpen = false }, onSave = { onCustomColor(draft) }, dirty = draft != current) {
+        val start = override ?: shown.copy(imagePath = null)
+        var draft by rememberDraft(start)
+        SettingsEditPage(title = stringResource(R.string.settings_background_own_color), onDismiss = { colorEditorOpen = false }, onSave = { onCustomColor(draft) }, dirty = draft != start) {
             ColorFillPickerContent(
                 fill = draft.fill,
                 onFillChange = { fill -> draft = draft.copy(fill = fill) },

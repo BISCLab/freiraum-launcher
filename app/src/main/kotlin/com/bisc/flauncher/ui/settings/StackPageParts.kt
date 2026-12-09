@@ -108,13 +108,11 @@ internal fun ColumnScope.PageStackOptions(
     } else BackgroundOverrideSection(
         override = page.background.value,
         global = page.global,
-        onUseGlobal = { page.background.value = null },
         onCustomColor = { page.background.value = it },
         imageKey = page.imageKey,
         globalShade = page.shade.value,
         onGlobalShadeChange = { page.shade.value = it },
-        groupTitle = stringResource(R.string.settings_section_global_background),
-        onEditGlobal = { navController.navigate("settings/appearance/background") }
+        groupTitle = stringResource(R.string.settings_section_global_background)
     )
     SettingsPreferenceGroup(title = stringResource(R.string.settings_statusbar_label)) {
         DraftSwitchRow(stringResource(R.string.settings_statusbar_hide_page), page.hideStatus.value, { page.hideStatus.value = it })

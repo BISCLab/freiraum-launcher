@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Backgrounds: every page now just has Image or Color, two bigger tiles; "Like all pages" is gone. One background for all (Appearance) now really gives every page and the text search the same background when saved
 - Wallpapers are only pictures now: a pack no longer brings a design along, the Theme badge and the design choice when applying are gone
 - Designs: only Modern light and dark come with the app; Neon and 3D are now downloads on the designs page (Appearance → Designs → Find designs)
 - Wallpapers no longer come with the app: get them from the wallpaper page or any other source, under Appearance → Wallpapers (Find wallpapers, Add from file); pictures already on your pages stay

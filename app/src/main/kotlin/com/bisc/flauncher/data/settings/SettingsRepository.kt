@@ -928,6 +928,20 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setGlobalBackground(config: BackgroundConfig) = setBackgroundConfigFor(GLOBAL_BACKGROUND_KEY, config)
 
+    /** One background for every screen: each page and the text search drop their own and show this
+     *  one, and the panorama is switched off (its picture stays). */
+    suspend fun setBackgroundForAll(config: BackgroundConfig, pageIds: List<Long>) {
+        setGlobalBackground(config)
+        val keys = pageIds.map(::pageKey) + SEARCH_BACKGROUND_KEY
+        keys.forEach { key ->
+            clearBackgroundConfigFor(key)
+            dataStore.edit { it.remove(globalShadeKey(key)) }
+            com.bisc.flauncher.util.BackgroundImageStore.delete(context, key)
+        }
+        val panorama = panoramaBackground.first()
+        if (panorama.panorama) setPanoramaBackground(panorama.copy(panorama = false))
+    }
+
     /** The panorama over the start pages (the swipeable ones); on when its [BackgroundConfig.panorama] is set. */
     val panoramaBackground: Flow<BackgroundConfig> = backgroundConfigFor(PANORAMA_BACKGROUND_KEY, BackgroundConfig(source = BackgroundSource.IMAGE))
 

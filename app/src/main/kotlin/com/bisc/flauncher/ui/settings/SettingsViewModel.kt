@@ -913,6 +913,12 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setGlobalBackground(config) }
     }
 
+    fun setBackgroundForAll(config: BackgroundConfig) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
+            repository.setBackgroundForAll(config, pageContentRepository.allPages.first().map { it.id })
+        }
+    }
+
     fun setSearchAppearance(appearance: ElementAppearance) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchAppearance(appearance) }
     }
