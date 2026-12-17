@@ -29,7 +29,7 @@ data class Category(
     val manualOrder: Boolean = false,
     // How it looks as a tile, see [TileFace]; null = read from iconKey and color, see [face].
     val tileFace: String? = null,
-    // How its label looks, a [TileFace] (older ones a [CategoryNameStyle]); see [labelFace].
+    // How its label looked; no longer shown anywhere, kept so old rows still read.
     val nameStyle: String? = null
 ) {
     val smartRule: CategoryRule? get() = rule?.let { runCatching { CategoryRule.valueOf(it) }.getOrNull() }
@@ -59,38 +59,26 @@ data class CategoryMember(
 /** A category with the elements it holds right now, smart ones worked out. */
 data class ResolvedCategory(val category: Category, val members: List<CategoryMember>)
 
-/** How a Categories widget shows: one category ([SINGLE]), several with tabs ([TABS]), or the
- *  categories themselves as small tiles that open the Categories page ([TILES]). */
-enum class CategoryWidgetMode { SINGLE, TABS, ROWS, TILES }
+/** How the chips under a Categories widget show each category. */
+enum class CategoryChipStyle { NAME, SYMBOL_AND_NAME, SYMBOL }
 
 /** One Categories widget's own choice. [ids] empty means every category. */
 data class CategoryWidgetConfig(
-    val mode: CategoryWidgetMode = CategoryWidgetMode.TABS,
     val ids: List<Long> = emptyList(),
-    val chips: Boolean = true,
-    /** Symbols in front of the names in chips and heads; the tiles show each category's face anyway. */
-    val symbols: Boolean = false,
-    /** How much is in a category, beside its name or under its tile. */
-    val counts: Boolean = true
+    val chipStyle: CategoryChipStyle = CategoryChipStyle.SYMBOL_AND_NAME
 ) {
     fun toJson(): org.json.JSONObject = org.json.JSONObject()
-        .put("mode", mode.name)
         .put("ids", org.json.JSONArray(ids))
-        .put("chips", chips)
-        .put("symbols", symbols)
-        .put("counts", counts)
+        .put("chip_style", chipStyle.name)
 
     companion object {
         fun fromJson(json: org.json.JSONObject?): CategoryWidgetConfig {
             if (json == null) return CategoryWidgetConfig()
             val ids = json.optJSONArray("ids")?.let { array -> (0 until array.length()).map { array.getLong(it) } }.orEmpty()
-            return CategoryWidgetConfig(
-                mode = runCatching { CategoryWidgetMode.valueOf(json.optString("mode")) }.getOrDefault(CategoryWidgetMode.TABS),
-                ids = ids,
-                chips = json.optBoolean("chips", true),
-                symbols = json.optBoolean("symbols", false),
-                counts = json.optBoolean("counts", true)
-            )
+            // Widgets from before the chip choice: symbols in front if they were switched on.
+            val style = runCatching { CategoryChipStyle.valueOf(json.optString("chip_style")) }.getOrNull()
+                ?: if (json.optBoolean("symbols", false)) CategoryChipStyle.SYMBOL_AND_NAME else CategoryChipStyle.NAME
+            return CategoryWidgetConfig(ids = ids, chipStyle = style)
         }
 
         /** The key a widget's choice is kept under: page rows and folder widgets number apart. */
@@ -115,13 +103,4 @@ fun Category.face(): TileFace = TileFace.fromJson(tileFace) ?: run {
             }
         )
     }
-}
-
-/** How the category's label (its name in a pill) looks, with the same fill, opacity, border and
- *  corners as everything else. Older ones read from their style, or from the color (0 = outline). */
-fun Category.labelFace(): TileFace {
-    nameStyle?.takeIf { it.startsWith("{") }?.let { TileFace.fromJson(it) }?.let { return it }
-    val style = nameStyle?.let { runCatching { CategoryNameStyle.valueOf(it) }.getOrNull() }
-        ?: if (color == 0) CategoryNameStyle.OUTLINE else CategoryNameStyle.PILL
-    return TileFace(kind = TileKind.LETTER, surface = if (style.hasFill) TileSurface.AUTO else TileSurface.NONE, border = style.hasBorder)
 }

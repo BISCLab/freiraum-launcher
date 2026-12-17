@@ -22,7 +22,7 @@
 <li>Sort apps and other elements; one app can be in several</li>
 <li>Ready-made from what Android knows about an app: games, music, photos and more</li>
 <li>Smart categories that fill themselves: newly installed, not used in a while, used often, without category, or your own rule</li>
-<li>Their own page with cards, tabs or a list, filters in the App list, results in the text search, and a widget</li>
+<li>Their own page, one category at a time with a bar of symbols, results in the text search, and a widget with chips to switch</li>
 <li>Folders can follow a category and fill themselves</li>
 </ul>
 

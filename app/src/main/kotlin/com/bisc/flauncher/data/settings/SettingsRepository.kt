@@ -370,18 +370,28 @@ class SettingsRepository @Inject constructor(
         }
     }
 
-    /** The Categories page: below each other as cards, or as tabs; its search field, and how many
-     *  rows of a card show before "Show all" (0 = all). The list from before is cards showing all. */
-    val categoriesView: Flow<String> = dataStore.data.map { (it[CATEGORIES_VIEW_KEY] ?: "CARDS").let { v -> if (v == "LIST") "CARDS" else v } }
+    /** The Categories page's bar of categories: "SIDE" (a rail, the default) or "BOTTOM". */
+    val categoriesBar: Flow<String> = dataStore.data.map { if (it[CATEGORIES_BAR_KEY] == "BOTTOM") "BOTTOM" else "SIDE" }
 
-    suspend fun setCategoriesView(view: String) {
-        dataStore.edit {
-            if (it[CATEGORIES_VIEW_KEY] == "LIST") it[CATEGORIES_CARD_ROWS_KEY] = 0
-            it[CATEGORIES_VIEW_KEY] = view
-        }
+    suspend fun setCategoriesBar(bar: String) {
+        dataStore.edit { it[CATEGORIES_BAR_KEY] = bar }
     }
 
-    /** Whether a place that shows categories by name ("page", "search", "app_list") puts their
+    /** The rail on the left instead of the right. */
+    val categoriesBarLeft: Flow<Boolean> = dataStore.data.map { it[CATEGORIES_BAR_LEFT_KEY] ?: false }
+
+    suspend fun setCategoriesBarLeft(left: Boolean) {
+        dataStore.edit { it[CATEGORIES_BAR_LEFT_KEY] = left }
+    }
+
+    /** The search button searches right on the page; off, it opens the Text search. */
+    val categoriesOwnSearch: Flow<Boolean> = dataStore.data.map { it[CATEGORIES_OWN_SEARCH_KEY] ?: true }
+
+    suspend fun setCategoriesOwnSearch(own: Boolean) {
+        dataStore.edit { it[CATEGORIES_OWN_SEARCH_KEY] = own }
+    }
+
+    /** Whether a place that shows categories by name (now only "page") puts their
      *  symbols in front. Off by default: a symbol is a category's face as a tile. */
     fun categorySymbolsIn(place: String): Flow<Boolean> = dataStore.data.map { it[booleanPreferencesKey("category_symbols_$place")] ?: false }
 
@@ -431,15 +441,6 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setCategoriesShowSearch(show: Boolean) {
         dataStore.edit { it[CATEGORIES_SHOW_SEARCH_KEY] = show }
-    }
-
-    val categoriesCardRows: Flow<Int> = dataStore.data.map { if (it[CATEGORIES_VIEW_KEY] == "LIST") 0 else (it[CATEGORIES_CARD_ROWS_KEY] ?: 2).coerceIn(0, 3) }
-
-    suspend fun setCategoriesCardRows(rows: Int) {
-        dataStore.edit {
-            it[CATEGORIES_CARD_ROWS_KEY] = rows.coerceIn(0, 3)
-            if (it[CATEGORIES_VIEW_KEY] == "LIST") it[CATEGORIES_VIEW_KEY] = "CARDS"
-        }
     }
 
     /** Colors a design gives to categories without one of their own; empty = the accent. */
@@ -1291,12 +1292,6 @@ class SettingsRepository @Inject constructor(
 
     /** Whether the app list's search button opens its own app-only search instead of Text search. */
     /** Category chips above the App list, to show only one category's apps. */
-    val appListCategoryChips: Flow<Boolean> = dataStore.data.map { it[APP_LIST_CATEGORY_CHIPS_KEY] ?: false }
-
-    suspend fun setAppListCategoryChips(show: Boolean) {
-        dataStore.edit { it[APP_LIST_CATEGORY_CHIPS_KEY] = show }
-    }
-
     val appListOwnSearch: Flow<Boolean> = dataStore.data.map { it[APP_LIST_OWN_SEARCH_KEY] ?: false }
 
     suspend fun setAppListOwnSearch(own: Boolean) {
@@ -1595,8 +1590,9 @@ class SettingsRepository @Inject constructor(
         private val SEARCH_FAVORITES_MODE_KEY = stringPreferencesKey("search_favorites_mode")
         private val APP_LAUNCH_COUNTS_KEY = stringPreferencesKey("app_launch_counts")
         private val APP_LAST_LAUNCH_KEY = stringPreferencesKey("app_last_launch")
-        private val CATEGORIES_VIEW_KEY = stringPreferencesKey("categories_view")
-        private val APP_LIST_CATEGORY_CHIPS_KEY = booleanPreferencesKey("app_list_category_chips")
+        private val CATEGORIES_BAR_KEY = stringPreferencesKey("categories_bar")
+        private val CATEGORIES_BAR_LEFT_KEY = booleanPreferencesKey("categories_bar_left")
+        private val CATEGORIES_OWN_SEARCH_KEY = booleanPreferencesKey("categories_own_search")
         private val CATEGORY_WIDGETS_KEY = stringPreferencesKey("category_widgets")
         private val CATEGORY_PALETTE_KEY = stringPreferencesKey("category_palette")
         private val CATEGORIES_SHOW_SEARCH_KEY = booleanPreferencesKey("categories_show_search")
@@ -1610,7 +1606,6 @@ class SettingsRepository @Inject constructor(
         private val BASE_BORDER_COLOR_KEY = intPreferencesKey("base_border_color")
         private const val BASE_LOOK = "base_look"
         private val BASE_CONTENT_COLOR_KEY = intPreferencesKey("base_content_color")
-        private val CATEGORIES_CARD_ROWS_KEY = intPreferencesKey("categories_card_rows")
         private val LAUNCH_TRACKING_SINCE_KEY = longPreferencesKey("launch_tracking_since")
         private val LOCK_PORTRAIT_KEY = booleanPreferencesKey("lock_portrait")
         private val SETTINGS_THEME_KEY = stringPreferencesKey("settings_theme")

@@ -111,8 +111,10 @@ internal fun ColumnScope.PanelContent(pageId: Long, navController: NavController
     val look = lookOverride ?: row.appearance()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         RowLiveStage(look, cornerOverride ?: row.cornerRadiusPercent) { fit ->
+            val scale = fit(rowShape.maxOrNull() ?: 5)
+            PillIconSizes(scale) {
             com.bisc.flauncher.ui.home.GridEntries(
-                iconSizeScale = fit(rowShape.maxOrNull() ?: 5),
+                iconSizeScale = scale,
                 entries = entries,
                 columns = 1,
                 rowColumns = rowShape,
@@ -139,6 +141,7 @@ internal fun ColumnScope.PanelContent(pageId: Long, navController: NavController
                 onEditEntry = { entry -> pick(entry) },
                 selectedEntryId = picked?.id
             )
+            }
         }
         picked?.let { entry ->
             RowEntrySelectionBar(

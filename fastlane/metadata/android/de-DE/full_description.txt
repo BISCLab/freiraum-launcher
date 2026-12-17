@@ -22,7 +22,7 @@
 <li>Apps und andere Elemente sortieren; eine App kann in mehreren sein</li>
 <li>Fertig von Android, je nachdem, was eine App über sich sagt: Spiele, Musik, Fotos und mehr</li>
 <li>Kluge Kategorien, die sich selbst füllen: neu installiert, lange nicht benutzt, oft benutzt, ohne Kategorie, oder deine eigene Regel</li>
-<li>Eine eigene Seite mit Karten, Reitern oder Liste, Filter in der App-Liste, Treffer in der Textsuche und ein Widget</li>
+<li>Eine eigene Seite, eine Kategorie nach der anderen mit einer Leiste aus Symbolen, Treffer in der Textsuche und ein Widget mit Chips zum Wechseln</li>
 <li>Ordner können einer Kategorie folgen und füllen sich selbst</li>
 </ul>
 

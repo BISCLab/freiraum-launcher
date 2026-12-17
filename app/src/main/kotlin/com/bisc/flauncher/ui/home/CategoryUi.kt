@@ -44,7 +44,6 @@ import com.bisc.flauncher.data.model.ResolvedCategory
 import com.bisc.flauncher.data.model.TileFace
 import com.bisc.flauncher.data.model.TileKind
 import com.bisc.flauncher.data.model.face
-import com.bisc.flauncher.data.model.labelFace
 import com.bisc.flauncher.data.repository.CategoryRepository
 import com.bisc.flauncher.ui.forAppName
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -59,15 +58,11 @@ object LauncherCategories {
     /** A design's colors for categories without their own, see [categoryColor]. */
     var palette by mutableStateOf<List<Int>>(emptyList())
 
-    /** Whether the places that show categories by name put the symbol in front (off by default). */
+    /** Whether the Categories page puts the symbol in front of the name (off by default). */
     var symbolsOnPage by mutableStateOf(false)
-    var symbolsInSearch by mutableStateOf(false)
-    var symbolsInAppList by mutableStateOf(false)
 
-    /** Whether those places show how much is in a category. */
+    /** Whether the Categories page shows how much is in a category. */
     var countsOnPage by mutableStateOf(true)
-    var countsInSearch by mutableStateOf(true)
-    var countsInAppList by mutableStateOf(true)
 
     private val requests = MutableSharedFlow<Long>(extraBufferCapacity = 4)
     val openRequests: SharedFlow<Long> = requests.asSharedFlow()
@@ -192,41 +187,3 @@ fun CategoryMark(
         contentDescription = contentDescription
     )
 }
-
-/** A category's label as it is set under "Label": its name on a fill, in a border, with its own
- *  corners; its symbol in front only where [showSymbol] asks for it and it has one. */
-@Composable
-fun CategoryNamePill(
-    category: Category,
-    textStyle: TextStyle,
-    modifier: Modifier = Modifier,
-    ink: Color = LocalContentColor.current,
-    iconSize: Dp = 18.dp,
-    showSymbol: Boolean = false
-) {
-    val face = category.labelFace()
-    val accent = categoryColor(category)
-    val fill = face.surfaceFill(accent)
-    val tint = face.symbolColor?.let { Color(it) } ?: fill?.let { inkOn(it) } ?: ink
-    val shape = com.bisc.flauncher.ui.theme.PartCornerShape(face.ownCornerPercent ?: 100)
-    Row(
-        modifier = modifier
-            .clip(shape)
-            .tileSurface(face, accent)
-            .then(
-                if (face.hasBorder) Modifier.border((face.borderWidth ?: 1.5f).dp, face.borderColor?.let { Color(it) } ?: if (fill != null) ink.copy(alpha = 0.6f) else accent, shape)
-                else Modifier
-            )
-            .padding(horizontal = PILL_PADDING, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (showSymbol && category.hasSymbol) {
-            CategorySymbol(category, iconSize, if (fill != null || face.symbolColor != null) tint else accent)
-            Spacer(Modifier.size(8.dp))
-        }
-        Text(category.name, style = textStyle, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-/** Inner start padding of [CategoryNamePill]; pull it back by this to line its content up. */
-val PILL_PADDING = 10.dp

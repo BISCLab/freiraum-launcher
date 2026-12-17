@@ -57,6 +57,17 @@ internal fun RowLiveStage(appearance: ElementAppearance, cornerPercent: Int, con
     }
 }
 
+/** Apps in the Dock's or Panel's live editor at the editor's [scale], each with its own size
+ *  relative to the size for all apps and never past its place, as the real Dock draws them. */
+@Composable
+internal fun PillIconSizes(scale: Float, content: @Composable () -> Unit) {
+    val resolver = com.bisc.flauncher.ui.home.LocalIconSizeResolver.current
+    val relative = androidx.compose.runtime.remember(resolver, scale) {
+        resolver?.let { r -> { payload: String -> scale * (r(payload) / r("").coerceAtLeast(0.01f)).coerceAtMost(1f) } }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalIconSizeResolver provides relative, content = content)
+}
+
 /** Which entry of a live editor is picked; forgets it when the entry is gone. */
 @Composable
 internal fun rememberPickedEntry(entries: List<RowEntry>): Pair<RowEntry?, (RowEntry?) -> Unit> {

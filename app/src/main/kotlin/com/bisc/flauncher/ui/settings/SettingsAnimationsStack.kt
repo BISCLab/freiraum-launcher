@@ -177,6 +177,7 @@ fun SettingsAnimationsScreen(navController: NavController, onBack: () -> Unit, v
 
     val dark = androidx.compose.foundation.isSystemInDarkTheme()
     SettingsCardStackScreen(
+        collection = true,
         title = stringResource(R.string.settings_motion_label),
         navController = navController,
         onBack = onBack,
@@ -185,16 +186,15 @@ fun SettingsAnimationsScreen(navController: NavController, onBack: () -> Unit, v
         firstCard = StackCard.ELEMENTS,
         listName = stringResource(R.string.settings_motion_label),
         zoomable = false,
-        backdrops = listOf(ReplicaBackdrop.LIGHT, ReplicaBackdrop.DARK)
+        backdrops = ElementBackdrops
     ) { _, _ ->
         val selected = LocalStackSelected.current
         val anim = Anim.entries.find { it.key() == selected } ?: Anim.APP
-        val lightBackdrop = stack.backdrop == ReplicaBackdrop.LIGHT || (stack.backdrop != ReplicaBackdrop.DARK && !dark)
+        val lightBackdrop = stack.backdrop == ReplicaBackdrop.LIGHT
         val ink = if (lightBackdrop) Color.Black else Color.White
         Box(Modifier.fillMaxSize()) {
             com.bisc.flauncher.ui.home.dock.BackgroundFill(stack.shownBackground(com.bisc.flauncher.data.model.BackgroundConfig()), Modifier.fillMaxSize())
             AnimationDemo(anim, plays(anim), ink, Color(chargingColor.value ?: accent), Modifier.fillMaxSize().padding(top = replicaStatusHeight()))
-            StatusBarSketch(replicaStatusHeight(), ink)
         }
     }
 }

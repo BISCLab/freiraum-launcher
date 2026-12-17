@@ -156,6 +156,7 @@ fun SettingsGesturesScreen(navController: NavController, onBack: () -> Unit, sta
     val dark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(com.bisc.flauncher.data.model.ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE), stack.shownBackground(background))
     androidx.compose.runtime.CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides dark) {
         SettingsCardStackScreen(
+            collection = true,
             title = stringResource(R.string.settings_section_gestures),
             navController = navController,
             onBack = onBack,
@@ -166,7 +167,7 @@ fun SettingsGesturesScreen(navController: NavController, onBack: () -> Unit, sta
             listName = stringResource(R.string.settings_section_gestures),
             zoomable = false,
             // Plain light or dark: the hand is easiest to see there.
-            backdrops = listOf(ReplicaBackdrop.LIGHT, ReplicaBackdrop.DARK),
+            backdrops = ElementBackdrops,
             listHeader = {
                 Text(
                     stringResource(R.string.gestures_intro),
@@ -187,7 +188,6 @@ fun SettingsGesturesScreen(navController: NavController, onBack: () -> Unit, sta
                     gesture, zoneIcon(gesture), summaries.getValue(gesture), ink,
                     Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp).fillMaxWidth(0.7f)
                 )
-                StatusBarSketch(statusTop, ink)
             }
         }
     }

@@ -1,7 +1,9 @@
 package com.bisc.flauncher.ui.home
 
 import com.bisc.flauncher.ui.stackElement
-import com.bisc.flauncher.ui.stackElement
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,6 +40,12 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,7 +64,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
-import com.bisc.flauncher.data.model.labelFace
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -176,74 +183,36 @@ internal fun CategoryMemberGrid(
     }
 }
 
-/** One chip: the category's symbol and name, filled with its color while chosen. [category] null
- *  is "All". */
+/** One chip: the category's symbol and name, filled with its color while chosen, outlined in the
+ *  [look] otherwise. */
 @Composable
 internal fun CategoryChip(
-    category: com.bisc.flauncher.data.model.Category?,
-    label: String,
-    count: Int?,
+    category: com.bisc.flauncher.data.model.Category,
     selected: Boolean,
     look: ElementAppearance,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    showSymbol: Boolean = false,
-    /** Corners of a chip without a label of its own; 100 = round. */
-    cornerPercent: Int = 100
+    showSymbol: Boolean = true,
+    showName: Boolean = true
 ) {
     val colors = resolveElementColors(look)
     val accent = categoryColor(category)
-    // A category shows as its label, as set under "Label"; not chosen ones a little faded. "All" has
-    // no label of its own and keeps the look of the elements around it.
-    val face = category?.labelFace()
-    val labelFill = face?.surfaceFill(accent)
-    val shape = when {
-        face != null -> com.bisc.flauncher.ui.theme.PartCornerShape(face.ownCornerPercent ?: 100)
-        cornerPercent >= 100 -> androidx.compose.foundation.shape.CircleShape
-        else -> com.bisc.flauncher.ui.theme.PartCornerShape(cornerPercent)
-    }
-    val ink = when {
-        face != null -> face.symbolColor?.let { Color(it) } ?: labelFill?.let { inkOn(it) } ?: colors.contentColor
-        selected -> inkOn(accent)
-        else -> colors.contentColor
-    }
+    val shape = androidx.compose.foundation.shape.CircleShape
+    val ink = if (selected) inkOn(accent) else colors.contentColor
     Row(
         modifier = modifier
-            .heightIn(min = 40.dp)
-            .then(if (face != null && !selected) Modifier.alpha(0.55f) else Modifier)
-            // A label of its own brings its own look; the others show the chips' effect.
-            .then(if (face == null) Modifier.designGlow(shape, "buttons", colors) else Modifier)
+            .heightIn(min = 36.dp)
+            .designGlow(shape, "buttons", colors)
             .clip(shape)
-            .then(
-                when {
-                    face != null -> Modifier.tileSurface(face, accent)
-                    selected -> Modifier.background(accent)
-                    else -> Modifier.background(colors.background, alpha = colors.backgroundAlpha)
-                }
-            )
-            .then(
-                when {
-                    face != null -> if (face.hasBorder) Modifier.border((face.borderWidth ?: 1.5f).dp, face.borderColor?.let { Color(it) } ?: if (labelFill != null) ink.copy(alpha = 0.6f) else accent, shape) else Modifier
-                    colors.showBorder && !selected -> Modifier.border(colors.borderWidth, colors.borderColor, shape)
-                    else -> Modifier
-                }
-            )
+            .then(if (selected) Modifier.background(accent) else Modifier.background(colors.background, alpha = colors.backgroundAlpha))
+            .then(if (colors.showBorder && !selected) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
             .clickable(onClick = onClick)
-            .padding(start = 12.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = if (showName) 12.dp else 10.dp, end = if (showName) 14.dp else 10.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        if (showSymbol) {
-            if (category == null) {
-                Icon(androidx.compose.material.icons.Icons.Filled.Apps, contentDescription = null, tint = ink, modifier = Modifier.size(18.dp))
-            } else if (category.hasSymbol) {
-                CategorySymbol(category, 18.dp, if (labelFill != null || face?.symbolColor != null) ink else accent)
-            }
-        }
-        Text(label, color = ink, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-        if (count != null) {
-            Text(count.toString(), color = ink.copy(alpha = if (com.bisc.flauncher.ui.AccessibilityMode.on) 1f else 0.7f), style = MaterialTheme.typography.labelMedium)
-        }
+        if (showSymbol || !showName) CategoryBarSymbol(category, if (selected) ink else accent, 18.dp)
+        if (showName) Text(category.name, color = ink, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
 
@@ -274,45 +243,189 @@ internal fun CategoryCard(
     }
 }
 
-/** The head of a category card: symbol, name, count, and the button that opens or closes it. */
+/** A category's symbol in the bar: its own, or the first letter of its name. */
 @Composable
-private fun CategoryCardHead(resolved: ResolvedCategory, expandable: Boolean, expanded: Boolean, onToggle: () -> Unit, symbols: Boolean, counts: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-        Box(modifier = Modifier.weight(1f)) {
-            CategoryNamePill(resolved.category, MaterialTheme.typography.titleMedium, showSymbol = symbols)
-        }
-        if (counts) {
+internal fun CategoryBarSymbol(category: com.bisc.flauncher.data.model.Category, tint: Color, size: Dp) {
+    if (category.hasSymbol) {
+        CategorySymbol(category, size, tint, contentDescription = category.name)
+    } else {
+        Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
             Text(
-                resolved.members.size.toString(),
-                style = MaterialTheme.typography.labelLarge,
-                color = LocalContentColor.current.copy(alpha = 0.7f),
-                modifier = Modifier.padding(start = 12.dp, end = if (expandable) 0.dp else 8.dp)
+                category.name.trim().take(1).uppercase(),
+                color = tint,
+                fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (size * 0.8f).toSp() },
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                maxLines = 1
             )
-        }
-        if (expandable) {
-            TextButton(onClick = onToggle) {
-                Text(stringResource(if (expanded) R.string.categories_show_less else R.string.categories_show_all), color = LocalContentColor.current)
-            }
         }
     }
 }
 
 /** The page's settings as the settings replica shows them, instead of the stored ones. */
 class CategoriesPagePreview(
-    val view: String,
+    val bar: String,
+    val barLeft: Boolean,
     val showSearch: Boolean,
-    val cardRows: Int,
     val symbols: Boolean,
     val counts: Boolean,
     /** Room for the status bar on top. */
-    val top: androidx.compose.ui.unit.Dp,
-    val look: com.bisc.flauncher.data.model.CategoriesPageLook? = null
+    val top: Dp,
+    val look: com.bisc.flauncher.data.model.CategoriesPageLook? = null,
+    /** The category to show; null = the first. */
+    val selected: Long? = null,
+    /** Categories as edited but not saved yet. */
+    val shown: ((com.bisc.flauncher.data.model.Category) -> com.bisc.flauncher.data.model.Category)? = null,
+    /** A stack key for the title, so the replica can point at it. */
+    val titleKey: String? = null
 )
 
+/** The head of the page: the shown category's name, the search button and the menu, or the field
+ *  while searching. */
+@Composable
+private fun CategoriesHeader(
+    category: com.bisc.flauncher.data.model.Category?,
+    count: Int?,
+    symbols: Boolean,
+    ink: Color,
+    showSearch: Boolean,
+    searching: Boolean,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    fieldLook: ElementAppearance,
+    fieldCorner: Int,
+    onSearch: () -> Unit,
+    onCloseSearch: () -> Unit,
+    onMenu: (@Composable () -> Unit)?,
+    titleKey: String?
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 20.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (searching) {
+            com.bisc.flauncher.ui.home.search.AppSearchField(
+                query = query,
+                onQueryChange = onQueryChange,
+                onSubmit = {},
+                appearance = fieldLook,
+                cornerRadiusPercent = fieldCorner,
+                autoOpen = true,
+                modifier = Modifier.weight(1f)
+            )
+            androidx.compose.material3.IconButton(onClick = onCloseSearch) {
+                Icon(androidx.compose.material.icons.Icons.Filled.Close, contentDescription = stringResource(R.string.categories_search_close), tint = ink)
+            }
+            return@Row
+        }
+        androidx.compose.animation.AnimatedContent(
+            targetState = category,
+            modifier = Modifier.weight(1f).stackElement("header"),
+            contentKey = { it?.id },
+            transitionSpec = { androidx.compose.animation.fadeIn() togetherWith androidx.compose.animation.fadeOut() },
+            label = "categoryTitle"
+        ) { shown ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.then(if (titleKey != null) Modifier.stackElement(titleKey) else Modifier)) {
+                if (shown != null && symbols) {
+                    CategoryBarSymbol(shown, categoryColor(shown), 28.dp)
+                    Spacer(Modifier.size(12.dp))
+                }
+                Text(
+                    shown?.name.orEmpty(),
+                    color = ink,
+                    style = MaterialTheme.typography.headlineMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (count != null) {
+                    Text(
+                        count.toString(),
+                        color = ink.copy(alpha = if (com.bisc.flauncher.ui.AccessibilityMode.on) 1f else 0.6f),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(start = 10.dp)
+                    )
+                }
+            }
+        }
+        if (showSearch) {
+            androidx.compose.material3.IconButton(onClick = onSearch, modifier = Modifier.stackElement("search_field")) {
+                Icon(androidx.compose.material.icons.Icons.Filled.Search, contentDescription = stringResource(R.string.dock_search_hint), tint = ink)
+            }
+        }
+        onMenu?.invoke()
+    }
+}
+
+/** The categories as symbols in a bar under the page, the shown one marked with a line. Spread over
+ *  the whole width while they fit, scrolling otherwise. */
+@Composable
+private fun CategoryBottomBar(
+    categories: List<ResolvedCategory>,
+    current: Int,
+    look: ElementAppearance,
+    cornerPercent: Int,
+    onPick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = resolveElementColors(look)
+    val shape = PartCornerShape(cornerPercent)
+    val big = com.bisc.flauncher.ui.AccessibilityMode.on
+    val slot = if (big) 64.dp else 56.dp
+    @Composable
+    fun Slot(index: Int, itemModifier: Modifier) {
+        val r = categories[index]
+        val chosen = index == current
+        val accent = categoryColor(r.category)
+        Column(
+            modifier = itemModifier
+                .fillMaxHeight()
+                .clickable(
+                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    indication = androidx.compose.material3.ripple(bounded = false, radius = slot / 2),
+                    onClick = { onPick(index) }
+                ),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            CategoryBarSymbol(r.category, if (chosen) accent else colors.contentColor.copy(alpha = 0.85f), if (big) 28.dp else 24.dp)
+            Spacer(Modifier.height(5.dp))
+            val line by androidx.compose.animation.core.animateFloatAsState(if (chosen) 1f else 0f, label = "barLine")
+            Box(
+                modifier = Modifier
+                    .size(width = 18.dp * line, height = 3.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(accent)
+            )
+        }
+    }
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .stackElement("chips")
+            .height(if (big) 68.dp else 60.dp)
+            .designGlow(shape, "rail", colors)
+            .clip(shape)
+            .background(colors.background, alpha = colors.backgroundAlpha)
+            .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
+    ) {
+        val inner = maxWidth - 16.dp
+        if (slot * categories.size <= inner) {
+            Row(modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
+                categories.indices.forEach { Slot(it, Modifier.weight(1f)) }
+            }
+        } else {
+            val listState = rememberLazyListState()
+            LaunchedEffect(current) { listState.animateScrollToItem((current - 2).coerceAtLeast(0)) }
+            LazyRow(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 8.dp)) {
+                items(categories.size, key = { categories[it].category.id }) { Slot(it, Modifier.width(slot)) }
+            }
+        }
+    }
+}
+
 /**
- * The Categories page: all categories as chips on top (several can be chosen, their contents show
- * together), below them every category as a card, as tabs or as a list, and a search field that
- * searches what is shown.
+ * The Categories page: one category at a time, swiped through sideways or picked in a bar of their
+ * symbols beside or under it. The head names the shown category and holds the search and a menu.
  */
 @Composable
 fun HomeCategoriesPage(
@@ -320,19 +433,22 @@ fun HomeCategoriesPage(
     hideStatusBar: Boolean,
     surfaceDark: Boolean,
     iconSizeScale: Float,
-    onManage: () -> Unit,
+    onNavigate: (String) -> Unit,
     preview: CategoriesPagePreview? = null
 ) {
-    val resolved by viewModel.resolvedCategories.collectAsState()
-    val rawFilter by viewModel.categoryFilter.collectAsState()
-    // A category deleted meanwhile no longer counts as chosen.
-    val filter = if (preview != null) emptySet() else remember(rawFilter, resolved) { rawFilter.filter { id -> resolved.any { it.category.id == id } }.toSet() }
-    val storedView by viewModel.categoriesView.collectAsState()
+    val storedResolved by viewModel.resolvedCategories.collectAsState()
+    val resolved = if (preview?.shown == null) storedResolved else remember(storedResolved, preview.shown) {
+        storedResolved.map { it.copy(category = preview.shown.invoke(it.category)) }
+    }
+    val storedShown by viewModel.shownCategory.collectAsState()
+    val shownId = if (preview != null) preview.selected else storedShown
+    val storedBar by viewModel.categoriesBar.collectAsState()
+    val storedBarLeft by viewModel.categoriesBarLeft.collectAsState()
     val storedShowSearch by viewModel.categoriesShowSearch.collectAsState()
-    val storedCardRows by viewModel.categoriesCardRows.collectAsState()
-    val view = preview?.view ?: storedView
+    val ownSearch by viewModel.categoriesOwnSearch.collectAsState()
+    val bottom = (preview?.bar ?: storedBar) == "BOTTOM"
+    val barLeft = preview?.barLeft ?: storedBarLeft
     val showSearch = preview?.showSearch ?: storedShowSearch
-    val cardRows = preview?.cardRows ?: storedCardRows
     val symbols = preview?.symbols ?: LauncherCategories.symbolsOnPage
     val counts = preview?.counts ?: LauncherCategories.countsOnPage
     val boxLook by viewModel.categoryBoxLook.collectAsState()
@@ -343,18 +459,20 @@ fun HomeCategoriesPage(
     // Each part its own look, or the element boxes' while on automatic.
     val fieldLook = com.bisc.flauncher.ui.home.dock.followBase(pageLook.field, boxAppearance)
     val fieldCorner = pageLook.fieldCorner ?: textFieldCorner ?: boxCorner
-    val chipLook = com.bisc.flauncher.ui.home.dock.followBase(pageLook.chip, boxAppearance)
-    val chipCorner = pageLook.chipCorner ?: 100
+    val barLook = com.bisc.flauncher.ui.home.dock.followBase(pageLook.chip, boxAppearance)
+    val barCorner = pageLook.chipCorner ?: 100
     val look = com.bisc.flauncher.ui.home.dock.followBase(pageLook.card, boxAppearance)
     val corner = pageLook.cardCorner ?: boxCorner
     val labeler = rememberMemberLabeler(viewModel)
+    var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     val labelColor = resolveElementColors(look).contentColor
     val pageInk = if (surfaceDark) Color.White else Color.Black
     // Leaving for an app closes the page, like the app grid does after a start.
-    if (preview == null) androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { viewModel.closeCategories() }
-
-    fun matches(member: CategoryMember): Boolean = query.isBlank() || labeler(member).contains(query.trim(), ignoreCase = true)
+    if (preview == null) {
+        androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { viewModel.closeCategories() }
+        androidx.activity.compose.BackHandler(enabled = searching) { searching = false; query = "" }
+    }
 
     Column(
         modifier = Modifier
@@ -368,7 +486,7 @@ fun HomeCategoriesPage(
             )
             // Above the keyboard while searching, above the navigation bar otherwise.
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
-            .padding(top = 12.dp),
+            .padding(top = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(modifier = Modifier.fillMaxSize().widthIn(max = com.bisc.flauncher.ui.MaxContentWidth)) {
@@ -380,138 +498,146 @@ fun HomeCategoriesPage(
                 ) {
                     Text(stringResource(R.string.categories_page_empty), color = pageInk, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(16.dp))
-                    androidx.compose.material3.FilledTonalButton(onClick = onManage) { Text(stringResource(R.string.categories_page_make)) }
+                    androidx.compose.material3.FilledTonalButton(onClick = { onNavigate("settings/elements/categories") }) { Text(stringResource(R.string.categories_page_make)) }
                 }
                 return@Column
             }
-            if (showSearch) {
-                com.bisc.flauncher.ui.home.search.AppSearchField(
-                    query = query,
-                    onQueryChange = { query = it },
-                    onSubmit = {},
-                    appearance = fieldLook,
-                    cornerRadiusPercent = fieldCorner,
-                    autoOpen = false,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 10.dp)
-                )
-            }
-            // Tabs: a single chosen category (opened from an element, a gesture or the search) is its tab.
-            val tabs = view == "TABS" && filter.size <= 1
-            val pagerState = rememberPagerState(pageCount = { resolved.size })
-            LaunchedEffect(tabs, filter) {
-                val index = filter.singleOrNull()?.let { id -> resolved.indexOfFirst { it.category.id == id } } ?: -1
-                if (tabs && index >= 0) pagerState.scrollToPage(index)
-            }
+            val startIndex = resolved.indexOfFirst { it.category.id == shownId }.coerceAtLeast(0)
+            val pagerState = rememberPagerState(initialPage = startIndex) { resolved.size }
             val scope = rememberCoroutineScope()
-            val chipsState = rememberLazyListState()
-            // The chips: "All" and every category. In tabs they pick the tab; otherwise each tap
-            // adds or takes away a category from what is shown.
-            LazyRow(
-                state = chipsState,
-                modifier = Modifier.fillMaxWidth().stackElement("chips"),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // In tabs every chip is a tab; "All" only makes sense where several show at once.
-                if (!tabs) item(key = "all") {
-                    CategoryChip(
-                        category = null,
-                        label = stringResource(R.string.categories_all),
-                        count = null,
-                        selected = filter.isEmpty() && !tabs,
-                        look = chipLook,
-                        onClick = { viewModel.toggleCategoryFilter(LauncherCategories.ALL) },
-                        showSymbol = symbols,
-                        cornerPercent = chipCorner
-                    )
-                }
-                items(resolved, key = { it.category.id }) { r ->
-                    val index = resolved.indexOf(r)
-                    CategoryChip(
-                        category = r.category,
-                        label = r.category.name,
-                        count = r.members.size.takeIf { counts },
-                        selected = if (tabs) pagerState.currentPage == index else r.category.id in filter,
-                        look = chipLook,
-                        onClick = {
-                            if (tabs) scope.launch { pagerState.animateScrollToPage(index) }
-                            else viewModel.toggleCategoryFilter(r.category.id)
-                        },
-                        showSymbol = symbols,
-                        cornerPercent = chipCorner
-                    )
-                }
+            // Opened for one category (an element, a gesture, the search): go there.
+            LaunchedEffect(shownId) {
+                val index = resolved.indexOfFirst { it.category.id == shownId }
+                if (index >= 0 && index != pagerState.currentPage) pagerState.scrollToPage(index)
             }
-            if (tabs) {
+            if (preview == null) {
                 LaunchedEffect(pagerState) {
-                    snapshotFlow { pagerState.currentPage }.collect { page -> chipsState.animateScrollToItem(page.coerceIn(0, (resolved.size - 1).coerceAtLeast(0))) }
+                    snapshotFlow { pagerState.currentPage }.collect { page -> resolved.getOrNull(page)?.let { viewModel.showCategory(it.category.id) } }
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f).stackElement("cards")) {
-                val columns = categoryColumns(maxWidth - 56.dp)
-                val chosen = if (tabs) emptyList() else resolved.filter { it.category.id in filter }
-                when {
-                    chosen.isNotEmpty() -> {
-                        val members = unionMembers(chosen).filter(::matches)
-                        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+            val current = pagerState.currentPage.coerceIn(0, resolved.lastIndex)
+            val currentCategory = resolved[current]
+            fun pick(index: Int, animate: Boolean) {
+                searching = false
+                query = ""
+                scope.launch { if (animate) pagerState.animateScrollToPage(index) else pagerState.scrollToPage(index) }
+            }
+
+            var menuOpen by remember { mutableStateOf(false) }
+            CategoriesHeader(
+                category = currentCategory.category,
+                count = currentCategory.members.size.takeIf { counts },
+                symbols = symbols,
+                ink = pageInk,
+                showSearch = showSearch,
+                searching = searching,
+                query = query,
+                onQueryChange = { query = it },
+                fieldLook = fieldLook,
+                fieldCorner = fieldCorner,
+                onSearch = { if (preview == null) { if (ownSearch) searching = true else viewModel.openSearch() } },
+                onCloseSearch = { searching = false; query = "" },
+                onMenu = {
+                    Box {
+                        androidx.compose.material3.IconButton(onClick = { if (preview == null) menuOpen = true }) {
+                            Icon(androidx.compose.material.icons.Icons.Filled.MoreVert, contentDescription = stringResource(R.string.categories_menu), tint = pageInk)
+                        }
+                        PieceMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            PieceMenuItem(
+                                text = { Text(stringResource(R.string.categories_menu_edit, currentCategory.category.name)) },
+                                leadingIcon = { Icon(androidx.compose.material.icons.Icons.Filled.Edit, contentDescription = null) },
+                                onClick = { menuOpen = false; onNavigate("settings/elements/categories/${currentCategory.category.id}") }
+                            )
+                            PieceMenuItem(
+                                text = { Text(stringResource(R.string.settings_categories_manage)) },
+                                leadingIcon = { Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.Label, contentDescription = null) },
+                                onClick = { menuOpen = false; onNavigate("settings/elements/categories") }
+                            )
+                            PieceMenuItem(
+                                text = { Text(stringResource(R.string.categories_menu_page)) },
+                                leadingIcon = { Icon(androidx.compose.material.icons.Icons.Filled.Settings, contentDescription = null) },
+                                onClick = { menuOpen = false; onNavigate("settings/categories") }
+                            )
+                        }
+                    }
+                },
+                titleKey = preview?.titleKey
+            )
+            Spacer(Modifier.height(8.dp))
+
+            Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                @Composable
+                fun Rail() {
+                    val railColors = resolved.associate { it.category.id to categoryColor(it.category) }
+                    com.bisc.flauncher.ui.home.search.SymbolRail(
+                        items = resolved,
+                        baseColor = { railColors[it.category.id] ?: pageInk },
+                        symbol = { r, tint, size -> CategoryBarSymbol(r.category, tint, size) },
+                        label = { it.category.name },
+                        focus = currentCategory.takeIf { !searching },
+                        left = barLeft,
+                        appearance = barLook,
+                        cornerRadiusPercent = barCorner,
+                        onTap = { r -> resolved.indexOf(r).takeIf { it >= 0 }?.let { pick(it, animate = true) } },
+                        onScrub = { r -> resolved.indexOf(r).takeIf { it >= 0 }?.let { pick(it, animate = false) } },
+                        bubbleAppearance = look,
+                        stackId = "chips",
+                        edgeGap = 8.dp,
+                        modifier = Modifier.padding(
+                            start = if (barLeft) com.bisc.flauncher.ui.home.dock.DockDimens.horizontalMargin else 0.dp,
+                            end = if (barLeft) 0.dp else com.bisc.flauncher.ui.home.dock.DockDimens.horizontalMargin
+                        )
+                    )
+                }
+                val side = !bottom
+                if (side && barLeft) Rail()
+                val padStart = if (side && barLeft) com.bisc.flauncher.ui.home.search.SEARCH_RAIL_GAP else 16.dp
+                val padEnd = if (side && !barLeft) com.bisc.flauncher.ui.home.search.SEARCH_RAIL_GAP else 16.dp
+                BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxHeight().stackElement("cards")) {
+                    val columns = categoryColumns(maxWidth - padStart - padEnd - 24.dp)
+                    val padding = PaddingValues(start = padStart, end = padEnd, bottom = 24.dp)
+                    if (searching && query.isNotBlank()) {
+                        // Searches every category, each element once.
+                        val found = remember(query, resolved) { unionMembers(resolved).filter { labeler(it).contains(query.trim(), ignoreCase = true) } }
+                        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = padding) {
                             item {
                                 CategoryCard(look, corner) {
-                                    if (members.isEmpty()) {
-                                        Text(stringResource(R.string.categories_nothing), modifier = Modifier.padding(12.dp), color = labelColor)
-                                    } else {
-                                        CategoryMemberGrid(members, columns, labelColor, iconSizeScale, showLabels = pageLook.labels, viewModel = viewModel)
-                                    }
+                                    if (found.isEmpty()) Text(stringResource(R.string.categories_nothing), modifier = Modifier.padding(12.dp), color = labelColor)
+                                    else CategoryMemberGrid(found, columns, labelColor, iconSizeScale, showLabels = pageLook.labels, viewModel = viewModel)
                                 }
                             }
                         }
-                    }
-                    // Each tab from the top, not in the middle of the page.
-                    tabs -> HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.Top) { page ->
-                        val r = resolved[page]
-                        val members = r.members.filter(::matches)
-                        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
-                            item {
-                                CategoryCard(look, corner) {
-                                    CategoryCardHead(r, expandable = false, expanded = true, onToggle = {}, symbols = symbols, counts = counts)
-                                    if (members.isEmpty()) {
-                                        Text(stringResource(R.string.categories_nothing), modifier = Modifier.padding(12.dp), color = labelColor)
-                                    } else {
-                                        CategoryMemberGrid(members, columns, labelColor, iconSizeScale, showLabels = pageLook.labels, viewModel = viewModel)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    else -> {
-                        // 0 rows per card: every card shows all it holds.
-                        val list = cardRows == 0
-                        val searching = query.isNotBlank()
-                        LazyColumn(
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            if (searching && resolved.none { r -> r.members.any(::matches) }) {
-                                item { Text(stringResource(R.string.categories_nothing), color = pageInk, modifier = Modifier.padding(12.dp)) }
-                            }
-                            items(resolved, key = { it.category.id }) { r ->
-                                val members = r.members.filter(::matches)
-                                if (searching && members.isEmpty()) return@items
-                                var expanded by remember(r.category.id) { mutableStateOf(false) }
-                                val limit = columns * cardRows
-                                val open = list || searching || expanded
-                                CategoryCard(look, corner, animateSize = true) {
-                                    CategoryCardHead(r, expandable = !list && !searching && members.size > limit, expanded = expanded, onToggle = { expanded = !expanded }, symbols = symbols, counts = counts)
-                                    if (members.isEmpty()) {
-                                        Text(stringResource(R.string.categories_nothing), modifier = Modifier.padding(12.dp), color = labelColor)
-                                    } else {
-                                        CategoryMemberGrid(if (open) members else members.take(limit), columns, labelColor, iconSizeScale, showLabels = pageLook.labels, viewModel = viewModel)
+                    } else {
+                        // Each category from the top, not in the middle of the page.
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.fillMaxSize(),
+                            verticalAlignment = Alignment.Top,
+                            key = { resolved[it].category.id }
+                        ) { page ->
+                            val r = resolved[page]
+                            LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = padding) {
+                                item {
+                                    CategoryCard(look, corner) {
+                                        if (r.members.isEmpty()) Text(stringResource(R.string.categories_nothing), modifier = Modifier.padding(12.dp), color = labelColor)
+                                        else CategoryMemberGrid(r.members, columns, labelColor, iconSizeScale, showLabels = pageLook.labels, viewModel = viewModel)
                                     }
                                 }
                             }
                         }
                     }
                 }
+                if (side && !barLeft) Rail()
+            }
+            if (bottom) {
+                CategoryBottomBar(
+                    categories = resolved,
+                    current = current.takeIf { !searching } ?: -1,
+                    look = barLook,
+                    cornerPercent = barCorner,
+                    onPick = { pick(it, animate = true) },
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)
+                )
             }
         }
     }
@@ -526,7 +652,7 @@ fun HomeCategoriesLayer(
     background: com.bisc.flauncher.data.model.BackgroundConfig,
     motion: com.bisc.flauncher.ui.MotionLevel,
     iconSizeScale: Float,
-    onManage: () -> Unit,
+    onNavigate: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val origin = com.bisc.flauncher.ui.rememberOpenOrigin(visible)
@@ -543,48 +669,7 @@ fun HomeCategoriesLayer(
                 .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) {}
         ) {
             com.bisc.flauncher.ui.home.dock.BackgroundFill(background, Modifier.fillMaxSize())
-            HomeCategoriesPage(viewModel, hideStatusBar, surfaceDark, iconSizeScale, onManage)
-        }
-    }
-}
-
-/** The apps of one category, out of [apps] (the App list's own), in their order there. */
-internal fun categoryApps(categoryId: Long?, apps: List<com.bisc.flauncher.data.model.AppInfo>): List<com.bisc.flauncher.data.model.AppInfo> {
-    val members = LauncherCategories.find(categoryId)?.members.orEmpty()
-        .filter { it.type == GridItemType.APP }.map { it.payload }.toSet()
-    return apps.filter { it.componentName.flattenToString() in members }
-}
-
-/** Category chips over the App list: one picked shows only its apps, "All" shows them all again. */
-@Composable
-internal fun AppListCategoryChips(
-    selected: Long?,
-    onSelect: (Long?) -> Unit,
-    surfaceDark: Boolean,
-    modifier: Modifier = Modifier,
-    showSymbols: Boolean = LauncherCategories.symbolsInAppList,
-    showCounts: Boolean = LauncherCategories.countsInAppList
-) {
-    val look = ElementAppearance(
-        fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE,
-        borderEnabled = true,
-        contentColor = if (surfaceDark) android.graphics.Color.WHITE else android.graphics.Color.BLACK
-    )
-    val withApps = LauncherCategories.resolved.filter { r -> r.members.any { it.type == GridItemType.APP } }
-    LazyRow(
-        modifier = modifier.fillMaxWidth().then(Modifier.stackElement("category_labels")),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        item(key = "all") {
-            CategoryChip(null, stringResource(R.string.categories_all), null, selected == null, look, onClick = { onSelect(null) }, showSymbol = showSymbols)
-        }
-        items(withApps, key = { it.category.id }) { r ->
-            CategoryChip(
-                r.category, r.category.name, r.members.count { it.type == GridItemType.APP }.takeIf { showCounts }, selected == r.category.id, look,
-                onClick = { onSelect(if (selected == r.category.id) null else r.category.id) },
-                showSymbol = showSymbols
-            )
+            HomeCategoriesPage(viewModel, hideStatusBar, surfaceDark, iconSizeScale, onNavigate)
         }
     }
 }

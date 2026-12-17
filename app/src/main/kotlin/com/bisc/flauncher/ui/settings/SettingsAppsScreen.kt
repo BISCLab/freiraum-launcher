@@ -138,6 +138,8 @@ fun SettingsAppsScreen(
     val dark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(com.bisc.flauncher.data.model.ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE), stack.shownBackground(background))
     CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalAppIconLoader provides viewModel.iconLoader, com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides dark) {
         SettingsCardStackScreen(
+            collection = true,
+            backdrops = ElementBackdrops,
             title = stringResource(R.string.settings_section_manage_apps),
             // The list is named after what it holds.
             listName = stringResource(R.string.settings_section_manage_apps),
@@ -151,29 +153,19 @@ fun SettingsAppsScreen(
         ) { _, _ ->
             val selected = LocalStackSelected.current
             val ink = if (dark) Color.White else Color.Black
-            val statusTop = replicaStatusHeight()
+            val iconScale by home.iconSizeScale.collectAsState()
             Box(Modifier.fillMaxSize()) {
                 com.bisc.flauncher.ui.home.dock.BackgroundFill(stack.shownBackground(background), Modifier.fillMaxSize())
-                val app = apps.find { appKey(it) == selected }
-                Column(
-                    modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    if (app == null) {
-                        // All apps: a row of real ones in the drafted shape, size and pack.
-                        Box(Modifier.fillMaxWidth().stackElement("all")) { AllAppsSample(all, viewModel) }
-                    } else {
-                        val key = app.componentName.flattenToString()
-                        val d = DraftField(stack, appKey(app), (overrides[key] ?: AppOverride(key)).draft()).value
-                        val iconScale by home.iconSizeScale.collectAsState()
+                // The apps as in a grid, each in its drafted shape, size, pack and name.
+                ElementGrid(apps, { appKey(it) == selected }, 56.dp * iconScale) { app ->
+                    val key = app.componentName.flattenToString()
+                    val d = DraftField(stack, appKey(app), (overrides[key] ?: AppOverride(key)).draft()).value
+                    ElementCell(d.label.ifBlank { app.label }, ink) {
                         Box(Modifier.stackElement(appKey(app))) {
                             AppShapeIcon(app, d.shape ?: all.shape.value, overrides[key]?.iconPackDrawable != null, all.pack.value, viewModel, Modifier.size(56.dp * iconScale * ((d.size ?: all.size.value) / 100f)), all.style.value)
                         }
-                        Spacer(Modifier.height(8.dp))
-                        Text(d.label.ifBlank { app.label }, color = ink, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                     }
                 }
-                StatusBarSketch(statusTop, ink)
             }
         }
     }
@@ -235,7 +227,7 @@ private fun ColumnScope.AppEditor(
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.APP, app.componentName.flattenToString(), home)
     val ownIcon = override.iconPackDrawable != null
     StackTabs(listOf(
-        stringResource(R.string.stack_el_app) to {
+        StackTab(stringResource(R.string.stack_el_app), TabIcons.App) {
             OutlinedTextField(
                 value = e.label,
                 onValueChange = { field.value = e.copy(label = it) },
@@ -287,7 +279,7 @@ private fun ColumnScope.AppEditor(
             }
             UsagesGroup(usages, navController, com.bisc.flauncher.data.model.GridItemType.APP, app.componentName.flattenToString(), home)
         },
-        stringResource(R.string.stack_el_app_symbol) to {
+        StackTab(stringResource(R.string.stack_el_app_symbol), TabIcons.Symbol) {
             SettingsPreferenceGroup {
                 val preview = com.bisc.flauncher.ui.home.rememberAppIcon(app.componentName, viewModel::loadIcon)
                 SettingsPreference(

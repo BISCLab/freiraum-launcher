@@ -182,12 +182,12 @@ fun SettingsHomeStackScreen(
         }
         if (saved.type == PageRowType.ELEMENT_BOX) {
             StackTabs(listOf(
-                stringResource(R.string.section_content) to { ElementBoxContent(row, navController, home) },
-                stringResource(R.string.row_tab_form) to { ElementBoxForm(row) { field.value = it } },
-                stringResource(R.string.icons_tab_look) to {
+                StackTab(stringResource(R.string.section_content), TabIcons.Content) { ElementBoxContent(row, navController, home) },
+                StackTab(stringResource(R.string.row_tab_form), TabIcons.Form) { ElementBoxForm(row) { field.value = it } },
+                StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
                     ElementAppearanceSection(row.appearance(), { field.value = row.withAppearance(it) }, corner = row.cornerRadiusPercent, onCornerChange = { field.value = row.copy(cornerRadiusPercent = it) })
                 },
-                stringResource(R.string.row_tab_row) to place
+                StackTab(stringResource(R.string.row_tab_row), TabIcons.Row, place)
             ), start = tabFor("row_${saved.id}"))
         } else {
             val limits = rememberWidgetLimits(pageId, row, home)
@@ -199,10 +199,10 @@ fun SettingsHomeStackScreen(
                 WidgetParts(p, row, { field.value = it }, cover.value, { cover.value = it }, config.value, { config.value = it }, limits.minSpan, limits.maxSpan, limits.heightPxRange, limits.gridUnit, true, navController, home)
             }
             StackTabs(listOfNotNull(
-                stringResource(R.string.row_tab_size) to part(WidgetPart.SIZE),
-                if (row.widgetHasLook()) stringResource(R.string.icons_tab_look) to part(WidgetPart.LOOK) else null,
-                if (row.widgetHasOwn()) stringResource(R.string.row_tab_widget) to part(WidgetPart.OWN) else null,
-                stringResource(R.string.row_tab_row) to place
+                StackTab(stringResource(R.string.row_tab_size), TabIcons.Size, part(WidgetPart.SIZE)),
+                if (row.widgetHasLook()) StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look, part(WidgetPart.LOOK)) else null,
+                if (row.widgetHasOwn()) StackTab(stringResource(R.string.row_tab_widget), TabIcons.Widget, part(WidgetPart.OWN)) else null,
+                StackTab(stringResource(R.string.row_tab_row), TabIcons.Row, place)
             ), start = tabFor("row_${saved.id}"))
         }
         if (removing) {
@@ -273,8 +273,8 @@ fun SettingsHomeStackScreen(
                 StackShowSwitch(stringResource(R.string.stack_show), row.enabled, { panelEdit.value = row.copy(enabled = it).edit() })
                 StackDimmed(!row.enabled) {
                     StackTabs(listOf(
-                        stringResource(R.string.section_content) to { PanelContent(homeId, navController, home, row.appearance(), row.cornerRadiusPercent) },
-                        stringResource(R.string.icons_tab_look) to { RowLook(row) { panelEdit.value = it.edit() } }
+                        StackTab(stringResource(R.string.section_content), TabIcons.Content) { PanelContent(homeId, navController, home, row.appearance(), row.cornerRadiusPercent) },
+                        StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) { RowLook(row) { panelEdit.value = it.edit() } }
                     ), start = tabFor("panel"))
                 }
             })
@@ -330,9 +330,9 @@ fun SettingsHomeStackScreen(
                 if (!(row.enabled && here)) DockStandInChoice(standIn.value) { standIn.value = it }
                 StackDimmed(!row.enabled) {
                     StackTabs(listOf(
-                        stringResource(R.string.section_content) to { DockContent(homeId, navController, home, row.appearance(), row.cornerRadiusPercent) },
-                        stringResource(R.string.icons_tab_look) to { RowLook(row) { dockEdit.value = it.edit() } },
-                        stringResource(R.string.settings_dock_visibility_label) to {
+                        StackTab(stringResource(R.string.section_content), TabIcons.Content) { DockContent(homeId, navController, home, row.appearance(), row.cornerRadiusPercent) },
+                        StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) { RowLook(row) { dockEdit.value = it.edit() } },
+                        StackTab(stringResource(R.string.settings_dock_visibility_label), TabIcons.Visibility) {
                             SettingsPreferenceGroup {
                                 DockVisibilityMode.entries.forEach { mode ->
                                     RadioPreference(dockVisibilityModeLabel(mode), mode, row.dockVisibilityMode, onSelect = { dockEdit.value = row.copy(dockVisibilityMode = it).edit() })

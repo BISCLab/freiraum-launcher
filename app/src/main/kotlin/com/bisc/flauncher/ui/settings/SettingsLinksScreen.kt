@@ -117,7 +117,7 @@ private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navC
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.WEBSITE, saved.id.toString(), home)
 
     StackTabs(listOf(
-        stringResource(R.string.stack_el_link) to {
+        StackTab(stringResource(R.string.stack_el_link), TabIcons.Link) {
             SettingsPreferenceGroup {
                 OutlinedTextField(
                     value = website.label,
@@ -148,7 +148,7 @@ private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navC
                 SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_elements_delete_link), onClick = { confirmingDelete = true }, trailing = null)
             }
         },
-        stringResource(R.string.stack_el_symbol) to {
+        StackTab(stringResource(R.string.stack_el_symbol), TabIcons.Symbol) {
             PartIntro(stringResource(R.string.element_tile_info))
             TileFaceEditor(
                 face = website.face(),

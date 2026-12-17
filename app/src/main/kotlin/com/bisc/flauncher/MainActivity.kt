@@ -143,20 +143,12 @@ class MainActivity : ComponentActivity() {
             val resolvedCategories by settingsVm.resolvedCategories.collectAsState()
             val categoryPalette by settingsVm.categoryPalette.collectAsState()
             val symbolsPage by settingsVm.categorySymbolsPage.collectAsState()
-            val symbolsSearch by settingsVm.categorySymbolsSearch.collectAsState()
-            val symbolsAppList by settingsVm.categorySymbolsAppList.collectAsState()
             val countsPage by settingsVm.categoryCountsPage.collectAsState()
-            val countsSearch by settingsVm.categoryCountsSearch.collectAsState()
-            val countsAppList by settingsVm.categoryCountsAppList.collectAsState()
             androidx.compose.runtime.SideEffect {
                 com.bisc.flauncher.ui.home.LauncherCategories.resolved = resolvedCategories
                 com.bisc.flauncher.ui.home.LauncherCategories.palette = categoryPalette
                 com.bisc.flauncher.ui.home.LauncherCategories.symbolsOnPage = symbolsPage
-                com.bisc.flauncher.ui.home.LauncherCategories.symbolsInSearch = symbolsSearch
-                com.bisc.flauncher.ui.home.LauncherCategories.symbolsInAppList = symbolsAppList
                 com.bisc.flauncher.ui.home.LauncherCategories.countsOnPage = countsPage
-                com.bisc.flauncher.ui.home.LauncherCategories.countsInSearch = countsSearch
-                com.bisc.flauncher.ui.home.LauncherCategories.countsInAppList = countsAppList
             }
             val dotsOn by settingsVm.showNotificationDots.collectAsState()
             val dotPackages by notificationDots.packages.collectAsState()
@@ -676,7 +668,6 @@ class MainActivity : ComponentActivity() {
                             // The old pages of a category: its stack, opened on that part.
                             val element = when (backStackEntry.arguments?.getString("part")?.lowercase()) {
                                 "tile" -> "icon"
-                                "label" -> "label"
                                 "content" -> "card"
                                 else -> "category"
                             }
@@ -689,7 +680,7 @@ class MainActivity : ComponentActivity() {
                             com.bisc.flauncher.ui.settings.SettingsCategoriesPageScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "page")
                         }
                         // Ways in to one part, e.g. from Colors & corners.
-                        listOf("chips", "search_field", "cards").forEach { element ->
+                        listOf("header", "chips", "search_field", "cards").forEach { element ->
                             settingsComposable("settings/categories/$element") {
                                 com.bisc.flauncher.ui.settings.SettingsCategoriesPageScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
                             }

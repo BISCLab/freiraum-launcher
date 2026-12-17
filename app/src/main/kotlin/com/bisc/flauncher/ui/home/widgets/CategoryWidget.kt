@@ -45,7 +45,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.bisc.flauncher.R
 import com.bisc.flauncher.data.model.CategoryWidgetConfig
-import com.bisc.flauncher.data.model.CategoryWidgetMode
+import com.bisc.flauncher.data.model.CategoryChipStyle
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
 import com.bisc.flauncher.data.model.ElementAppearance
 import com.bisc.flauncher.data.model.PageRow
 import com.bisc.flauncher.data.model.ResolvedCategory
@@ -68,11 +74,9 @@ internal fun widgetCategories(config: CategoryWidgetConfig, all: List<ResolvedCa
     if (config.ids.isEmpty()) all else config.ids.mapNotNull { id -> all.find { it.category.id == id } }
 
 /**
- * Categories as a widget: one category's apps ([CategoryWidgetMode.SINGLE]), several with tabs to
- * switch between them right in the widget ([CategoryWidgetMode.TABS]), or the categories as small
- * tiles that open the Categories page ([CategoryWidgetMode.TILES]), or several one below the other
- * ([CategoryWidgetMode.ROWS]). Tabs switch with the chips, by
- * swiping, or with the paging buttons, as the widget is set.
+ * Categories as a widget: the apps of one category in a grid that scrolls up and down, and under it
+ * a row of chips to switch to another. The chips scroll sideways; when they do not all fit, an arrow
+ * folds them out into several lines.
  */
 @Composable
 fun CategoryWidget(
@@ -82,8 +86,8 @@ fun CategoryWidget(
 ) {
     val all by viewModel.resolvedCategories.collectAsState()
     val configs by viewModel.categoryWidgetConfigs.collectAsState()
-    val paging by viewModel.widgetPaging.collectAsState()
-    val config = LocalCategoryWidgetDraft.current ?: configs[CategoryWidgetConfig.keyFor(row)] ?: CategoryWidgetConfig()
+    val key = CategoryWidgetConfig.keyFor(row)
+    val config = LocalCategoryWidgetDraft.current ?: configs[key] ?: CategoryWidgetConfig()
     val shown = widgetCategories(config, all)
     val appearance = row.appearance()
     val ink = com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).contentColor
@@ -95,81 +99,21 @@ fun CategoryWidget(
             }
             return@WidgetCard
         }
-        when (config.mode) {
-            CategoryWidgetMode.TILES -> CategoryTiles(shown, ink, config.counts)
-            CategoryWidgetMode.ROWS -> CategoryRows(shown, ink, Modifier.weight(1f), viewModel, config.symbols, config.counts)
-            CategoryWidgetMode.SINGLE -> {
-                val r = shown.first()
-                CategoryHead(r, ink, config.symbols)
-                MembersArea(r, ink, Modifier.weight(1f), viewModel)
-            }
-            CategoryWidgetMode.TABS -> {
-                val pagerState = rememberPagerState(pageCount = { shown.size })
-                val scope = rememberCoroutineScope()
-                val chipsState = rememberLazyListState()
-                val slide = androidx.compose.animation.core.tween<Float>(280, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    if (config.chips) {
-                        LazyRow(
-                            state = chipsState,
-                            modifier = Modifier.weight(1f),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            items(shown, key = { it.category.id }) { r ->
-                                val index = shown.indexOf(r)
-                                CategoryChip(
-                                    category = r.category,
-                                    label = r.category.name,
-                                    count = null,
-                                    selected = pagerState.currentPage == index,
-                                    look = ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE, contentColor = ink.toArgb()),
-                                    onClick = { scope.launch { pagerState.animateScrollToPage(index, animationSpec = slide) } },
-                                    showSymbol = config.symbols
-                                )
-                            }
-                        }
-                        LaunchedEffect(pagerState) {
-                            snapshotFlow { pagerState.currentPage }.collect { chipsState.animateScrollToItem(it) }
-                        }
-                    } else {
-                        Box(modifier = Modifier.weight(1f)) { CategoryHead(shown[pagerState.currentPage.coerceIn(0, shown.lastIndex)], ink, config.symbols) }
-                    }
-                    if (row.pagingButtons && shown.size > 1) {
-                        PagingButton(
-                            forward = false, width = 28.dp, height = 28.dp, style = paging,
-                            enabled = pagerState.currentPage > 0,
-                            onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1, animationSpec = slide) } },
-                            modifier = Modifier.padding(start = 6.dp)
-                        )
-                        PagingButton(
-                            forward = true, width = 28.dp, height = 28.dp, style = paging,
-                            enabled = pagerState.currentPage < shown.size - 1,
-                            onClick = { scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1, animationSpec = slide) } },
-                            modifier = Modifier.padding(start = 4.dp)
-                        )
-                    }
-                }
-                Spacer(Modifier.size(6.dp))
-                HorizontalPager(state = pagerState, userScrollEnabled = !row.pagingButtons, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
-                    MembersArea(shown[page], ink, Modifier.fillMaxSize(), viewModel)
-                }
-            }
+        var selectedId by androidx.compose.runtime.saveable.rememberSaveable(key) { mutableStateOf<Long?>(null) }
+        // A category gone meanwhile: the first one instead.
+        val current = shown.find { it.category.id == selectedId } ?: shown.first()
+        androidx.compose.animation.AnimatedContent(
+            targetState = current,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentKey = { it.category.id },
+            transitionSpec = { androidx.compose.animation.fadeIn() togetherWith androidx.compose.animation.fadeOut() },
+            label = "categoryWidget"
+        ) { r ->
+            MembersArea(r, ink, Modifier.fillMaxSize(), viewModel)
         }
-    }
-}
-
-/** A category's symbol and name; a tap opens it on the Categories page. */
-@Composable
-private fun CategoryHead(r: ResolvedCategory, ink: androidx.compose.ui.graphics.Color, symbols: Boolean) {
-    Box(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        com.bisc.flauncher.ui.home.CategoryNamePill(
-            r.category,
-            MaterialTheme.typography.labelLarge,
-            modifier = Modifier.clickable { LauncherCategories.open(r.category.id) },
-            ink = ink,
-            iconSize = 16.dp,
-                                showSymbol = symbols
-        )
+        if (shown.size > 1) {
+            CategoryChipRow(shown, current.category.id, config.chipStyle, ink, onSelect = { selectedId = it })
+        }
     }
 }
 
@@ -188,93 +132,55 @@ private fun MembersArea(r: ResolvedCategory, ink: androidx.compose.ui.graphics.C
     }
 }
 
-/** Several categories one below the other, each with its name and its grid. A fling stops at the
- *  start of a category, so none is left cut in half at the top. */
+/** The chips under the grid, one per category, the shown one filled with its color. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun CategoryRows(shown: List<ResolvedCategory>, ink: androidx.compose.ui.graphics.Color, modifier: Modifier, viewModel: HomeViewModel, symbols: Boolean, counts: Boolean) {
-    val listState = rememberLazyListState()
-    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val columns = categoryColumns(maxWidth)
-        LazyColumn(
-            state = listState,
-            flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(listState),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            items(shown, key = { it.category.id }) { r ->
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Box(modifier = Modifier.weight(1f)) {
-                            com.bisc.flauncher.ui.home.CategoryNamePill(
-                                r.category,
-                                MaterialTheme.typography.labelLarge,
-                                modifier = Modifier.clickable { LauncherCategories.open(r.category.id) },
-                                ink = ink,
-                                iconSize = 16.dp,
-                                showSymbol = symbols
-                            )
-                        }
-                        if (counts) {
-                            Text(
-                                r.members.size.toString(),
-                                color = ink.copy(alpha = 0.7f),
-                                style = MaterialTheme.typography.labelMedium,
-                                modifier = Modifier.padding(start = 12.dp, end = 8.dp)
-                            )
-                        }
-                    }
-                    Spacer(Modifier.size(4.dp))
-                    if (r.members.isEmpty()) {
-                        Text(stringResource(R.string.categories_nothing), color = ink, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
-                    } else {
-                        CategoryMemberGrid(r.members, columns, ink, viewModel = viewModel)
-                    }
-                }
-            }
-        }
+private fun CategoryChipRow(
+    shown: List<ResolvedCategory>,
+    selectedId: Long,
+    style: CategoryChipStyle,
+    ink: androidx.compose.ui.graphics.Color,
+    onSelect: (Long) -> Unit
+) {
+    var expanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val look = ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE, borderEnabled = true, contentColor = ink.toArgb())
+    val scroll = rememberScrollState()
+    @Composable
+    fun Chip(r: ResolvedCategory) {
+        CategoryChip(
+            category = r.category,
+            selected = r.category.id == selectedId,
+            look = look,
+            onClick = { onSelect(r.category.id) },
+            showSymbol = style != CategoryChipStyle.NAME,
+            showName = style != CategoryChipStyle.SYMBOL
+        )
     }
-}
-
-/** The categories as small tiles with symbol, name and count. */
-@Composable
-private fun CategoryTiles(shown: List<ResolvedCategory>, ink: androidx.compose.ui.graphics.Color, counts: Boolean) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val columns = (maxWidth / 96.dp).toInt().coerceIn(2, 6)
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            shown.chunked(columns).forEach { line ->
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                    line.forEach { r ->
-                        val accent = categoryColor(r.category)
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
-                                .background(accent.copy(alpha = if (com.bisc.flauncher.ui.AccessibilityMode.on) 1f else 0.18f))
-                                .clickable { LauncherCategories.open(r.category.id) }
-                                .padding(vertical = 10.dp, horizontal = 6.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            com.bisc.flauncher.ui.home.CategoryMark(r.category, modifier = Modifier.size(32.dp), ink = ink)
-                            Spacer(Modifier.size(6.dp))
-                            Text(
-                                r.category.name,
-                                color = if (com.bisc.flauncher.ui.AccessibilityMode.on) inkOn(accent) else ink,
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = TextAlign.Center
-                            )
-                            if (counts) {
-                                Text(
-                                    r.members.size.toString(),
-                                    color = (if (com.bisc.flauncher.ui.AccessibilityMode.on) inkOn(accent) else ink).copy(alpha = 0.7f),
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                            }
-                        }
-                    }
-                    repeat(columns - line.size) { Spacer(Modifier.weight(1f)) }
-                }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalAlignment = if (expanded) Alignment.Bottom else Alignment.CenterVertically
+    ) {
+        if (expanded) {
+            androidx.compose.foundation.layout.FlowRow(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) { shown.forEach { Chip(it) } }
+        } else {
+            Row(
+                modifier = Modifier.weight(1f).horizontalScroll(scroll),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) { shown.forEach { Chip(it) } }
+        }
+        if (expanded || scroll.canScrollForward || scroll.canScrollBackward) {
+            val turn by androidx.compose.animation.core.animateFloatAsState(if (expanded) 180f else 0f, label = "chipsArrow")
+            androidx.compose.material3.IconButton(onClick = { expanded = !expanded }, modifier = Modifier.size(36.dp)) {
+                Icon(
+                    androidx.compose.material.icons.Icons.Filled.ArrowDropDown,
+                    contentDescription = stringResource(if (expanded) R.string.widget_categories_chips_less else R.string.widget_categories_chips_more),
+                    tint = ink,
+                    modifier = Modifier.graphicsLayer { rotationZ = turn }
+                )
             }
         }
     }

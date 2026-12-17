@@ -119,7 +119,7 @@ fun SettingsFolderScreen(
         ) {
             PartIntro(stringResource(R.string.settings_folder_global_intro))
             StackTabs(listOf(
-                stringResource(R.string.stack_el_folder_window) to {
+                StackTab(stringResource(R.string.stack_el_folder_window), TabIcons.Window) {
                     ElementAppearanceSection(appearance = all.look.value, onAppearanceChange = { all.look.value = it }, corner = all.corner.value, onCornerChange = { all.corner.value = it })
                     CaptionsSection(
                         showLabels = all.labels.value,
@@ -129,7 +129,7 @@ fun SettingsFolderScreen(
                         title = stringResource(R.string.settings_captions_label)
                     )
                 },
-                stringResource(R.string.settings_folder_while_open) to {
+                StackTab(stringResource(R.string.settings_folder_while_open), TabIcons.FolderOpen) {
                     SettingsPreferenceGroup {
                         DraftSwitchRow(stringResource(R.string.settings_folder_hide_status_bar), all.hideStatus.value, { all.hideStatus.value = it })
                         DraftSwitchRow(stringResource(R.string.settings_folder_hide_dock), all.hideDock.value, { all.hideDock.value = it }, info = stringResource(R.string.settings_folder_hide_dock_summary))
@@ -159,6 +159,8 @@ fun SettingsFolderScreen(
     val dark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), stack.shownBackground(global))
     CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides dark) {
         SettingsCardStackScreen(
+            collection = true,
+            backdrops = ElementBackdrops,
             title = stringResource(R.string.settings_folder_title),
             // The list is named after what it holds.
             listName = stringResource(R.string.settings_folder_title),
@@ -172,7 +174,6 @@ fun SettingsFolderScreen(
             listAdd = StackListAdd(stringResource(R.string.settings_folder_create)) { creating = true }
         ) { state, _ ->
             val ink = if (dark) Color.White else Color.Black
-            val statusTop = replicaStatusHeight()
             val selected = folders.find { folderKey(it.id) == LocalStackSelected.current }
             CompositionLocalProvider(
                 com.bisc.flauncher.ui.home.LocalAppIconLoader provides home.iconLoader,
@@ -182,10 +183,8 @@ fun SettingsFolderScreen(
                     com.bisc.flauncher.ui.home.dock.BackgroundFill(stack.shownBackground(global), Modifier.fillMaxSize())
                     @Composable
                     fun Closed(f: Folder) {
-                        Column(Modifier.width(96.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        ElementCell(name(f), ink) {
                             FolderIcon(folder = f, previewItems = itemsByFolder[f.id].orEmpty(), modifier = Modifier.size(56.dp * iconScale).stackElement(folderKey(f.id)), face = face(f), around = ink)
-                            Spacer(Modifier.height(8.dp))
-                            Text(name(f), color = ink, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut())
                         }
                     }
                     // Opened: the chosen folder, or for all folders the first, in their look.
@@ -213,18 +212,11 @@ fun SettingsFolderScreen(
                             cardAppearance = if (own) w.look else all.look.value,
                             handlesBack = false
                         )
-                    } else if (selected != null) {
-                        Box(Modifier.align(Alignment.Center)) { Closed(selected) }
                     } else {
-                        // All folders, as they would lie on a page.
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth().padding(top = statusTop + 48.dp, start = 12.dp, end = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                            verticalArrangement = Arrangement.spacedBy(24.dp),
-                            maxItemsInEachRow = 4
-                        ) { folders.filter { it.id !in nested }.take(16).forEach { Closed(it) } }
+                        // All folders as they would lie on a page; one chosen is seen up close.
+                        val onPage = folders.filter { it.id !in nested || it.id == selected?.id }
+                        ElementGrid(onPage, { it.id == selected?.id }, 56.dp * iconScale) { Closed(it) }
                     }
-                    if (!(state == OPEN && all.hideStatus.value)) StatusBarSketch(statusTop, ink)
                 }
             }
         }

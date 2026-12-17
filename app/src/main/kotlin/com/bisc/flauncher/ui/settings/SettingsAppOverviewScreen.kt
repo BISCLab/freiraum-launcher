@@ -2,7 +2,6 @@ package com.bisc.flauncher.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,9 +75,6 @@ fun SettingsAppOverviewScreen(
     val showAz = draft.field("az", viewModel.appListShowAzIndex.collectAsState().value, viewModel::setAppListShowAzIndex)
     val showButton = draft.field("button", viewModel.appListShowSearchButton.collectAsState().value, viewModel::setAppListShowSearchButton)
     val ownSearch = draft.field("own_search", viewModel.appListOwnSearch.collectAsState().value, viewModel::setAppListOwnSearch)
-    val chips = draft.field("chips", viewModel.appListCategoryChips.collectAsState().value, viewModel::setAppListCategoryChips)
-    val chipSymbols = draft.field("chip_symbols", viewModel.categorySymbolsAppList.collectAsState().value) { viewModel.setCategorySymbols("app_list", it) }
-    val chipCounts = draft.field("chip_counts", viewModel.categoryCountsAppList.collectAsState().value) { viewModel.setCategoryCounts("app_list", it) }
     val letterLook = draft.field("letter_look", viewModel.appListHeaderLetterAppearance.collectAsState().value, viewModel::setAppListHeaderLetterAppearance)
     val defaultCorner by viewModel.defaultCornerRadiusPercent.collectAsState()
     val railLook = draft.field<ElementAppearance?>("rail_look", viewModel.appListRailAppearance.collectAsState().value) {
@@ -128,32 +124,7 @@ fun SettingsAppOverviewScreen(
             }
         },
         StackElement(
-            id = "category_labels", number = 1,
-            title = stringResource(R.string.stack_el_category_labels),
-            summary = if (chips.value) null else off,
-            shown = chips.value,
-            draftKeys = listOf("chips", "chip_symbols", "chip_counts"),
-            anchor = Offset(0.5f, 0.5f)
-        ) {
-            StackShowSwitch(stringResource(R.string.stack_show), chips.value, { chips.value = it }, summary = stringResource(R.string.settings_app_list_category_chips_info))
-            StackDimmed(!chips.value) {
-                SettingsPreferenceGroup {
-                    DraftSwitchRow(stringResource(R.string.settings_categories_symbols), chipSymbols.value, { chipSymbols.value = it })
-                    DraftSwitchRow(stringResource(R.string.settings_categories_counts), chipCounts.value, { chipCounts.value = it })
-                }
-                SettingsPreferenceGroup {
-                    SettingsPreference(
-                        icon = null,
-                        title = stringResource(R.string.stack_chips_look_link),
-                        summary = stringResource(R.string.stack_chips_look_note),
-                        onClick = { navController.navigate("settings/elements/categories") },
-                        trailing = { androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
-                    )
-                }
-            }
-        },
-        StackElement(
-            id = "letters", number = 2,
+            id = "letters", number = 1,
             title = stringResource(R.string.settings_part_letters_short),
             draftKeys = listOf("letter_look"),
             anchor = if (left) Offset(-0.7f, 0.5f) else Offset(1.7f, 0.5f),
@@ -162,7 +133,7 @@ fun SettingsAppOverviewScreen(
             ElementAppearanceSection(letterLook.value, { letterLook.value = it })
         },
         StackElement(
-            id = "az_index", number = 3,
+            id = "az_index", number = 2,
             title = stringResource(R.string.settings_app_overview_az_index_label),
             summary = lookSummary(showAz.value, railLook.value),
             shown = showAz.value,
@@ -178,7 +149,7 @@ fun SettingsAppOverviewScreen(
             }
         },
         StackElement(
-            id = "search_button", number = 4,
+            id = "search_button", number = 3,
             title = stringResource(R.string.settings_app_list_search_button),
             summary = lookSummary(showButton.value, buttonLook.value),
             shown = showButton.value,
@@ -197,7 +168,7 @@ fun SettingsAppOverviewScreen(
             }
         },
         StackElement(
-            id = "search_field", number = 5,
+            id = "search_field", number = 4,
             title = stringResource(R.string.settings_app_grid_search_field),
             summary = if (fieldShown) stringResource(R.string.stack_summary_only_searching) else off,
             shown = fieldShown,
@@ -218,7 +189,7 @@ fun SettingsAppOverviewScreen(
             }
         },
         StackElement(
-            id = "scroll_bubble", number = 6,
+            id = "scroll_bubble", number = 5,
             title = stringResource(R.string.app_list_scroll_bubble),
             summary = if (bubbleLook.value != null) own else stringResource(R.string.app_list_scroll_bubble_accent),
             shown = showAz.value,
@@ -252,8 +223,6 @@ fun SettingsAppOverviewScreen(
                     dark = dark,
                     hideStatus = page.hideStatus.value,
                     handedness = handedness.value,
-                    chipSymbols = chipSymbols.value,
-                    chipCounts = chipCounts.value,
                     letterLook = letterLook.value,
                     railLook = railLook.value,
                     railCorner = railCorner.value,
@@ -273,7 +242,7 @@ private const val SEARCHING = "search"
 
 /**
  * The App list as on the home screen, from its own parts, at full screen size: the status bar, the
- * category labels, the list with its letters and rail, and the search button; while searching the
+ * list with its letters and rail, and the search button; while searching the
  * field and a keyboard instead. Every part is drawn, also the ones switched off (they come out faint).
  */
 @Composable
@@ -284,8 +253,6 @@ private fun AppListReplica(
     dark: Boolean,
     hideStatus: Boolean,
     handedness: Handedness,
-    chipSymbols: Boolean,
-    chipCounts: Boolean,
     letterLook: ElementAppearance,
     railLook: ElementAppearance?,
     railCorner: Int,
@@ -300,21 +267,10 @@ private fun AppListReplica(
     // What the real list keeps free on top: the camera's cutout when the status bar is hidden.
     val top = replicaTopInset(hideStatus)
     val ink = resolveElementColors(ElementAppearance(fillMode = ElementFillMode.NONE), dark).contentColor
-    val hasCategories = com.bisc.flauncher.ui.home.LauncherCategories.resolved.isNotEmpty()
     Box(Modifier.fillMaxSize()) {
         BackgroundFill(background, Modifier.fillMaxSize())
         CompositionLocalProvider(LocalContentColor provides ink) {
             Column(Modifier.fillMaxSize()) {
-                if (!searching && hasCategories) {
-                    com.bisc.flauncher.ui.home.AppListCategoryChips(
-                        selected = null,
-                        onSelect = {},
-                        surfaceDark = dark,
-                        showSymbols = chipSymbols,
-                        showCounts = chipCounts,
-                        modifier = Modifier.padding(top = top + 12.dp)
-                    )
-                }
                 com.bisc.flauncher.ui.home.search.AppOverviewContent(
                     showSearchButton = !searching,
                     allApps = apps,
@@ -330,7 +286,7 @@ private fun AppListReplica(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .padding(top = if (!searching && hasCategories) 4.dp else top + 16.dp)
+                        .padding(top = top + 16.dp)
                 )
                 if (searching) {
                     com.bisc.flauncher.ui.home.search.AppSearchField(

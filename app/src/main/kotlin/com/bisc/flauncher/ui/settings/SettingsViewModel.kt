@@ -596,8 +596,6 @@ class SettingsViewModel @Inject constructor(
     }
 
     val appListOwnSearch: StateFlow<Boolean> = repository.appListOwnSearch.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    val appListCategoryChips: StateFlow<Boolean> = repository.appListCategoryChips.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    fun setAppListCategoryChips(show: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListCategoryChips(show) } }
     fun setAppListOwnSearch(own: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListOwnSearch(own) } }
 
     // ---- App grid page ----
@@ -716,8 +714,6 @@ class SettingsViewModel @Inject constructor(
     // ---- Categories ----
 
     val categorySymbolsPage: StateFlow<Boolean> = repository.categorySymbolsIn("page").stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    val categorySymbolsSearch: StateFlow<Boolean> = repository.categorySymbolsIn("search").stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    val categorySymbolsAppList: StateFlow<Boolean> = repository.categorySymbolsIn("app_list").stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val folderIconsInSearch: StateFlow<Boolean> = repository.folderIconsInSearch.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
@@ -730,8 +726,6 @@ class SettingsViewModel @Inject constructor(
     }
 
     val categoryCountsPage: StateFlow<Boolean> = repository.categoryCountsIn("page").stateIn(viewModelScope, SharingStarted.Eagerly, true)
-    val categoryCountsSearch: StateFlow<Boolean> = repository.categoryCountsIn("search").stateIn(viewModelScope, SharingStarted.Eagerly, true)
-    val categoryCountsAppList: StateFlow<Boolean> = repository.categoryCountsIn("app_list").stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     fun setCategoryCounts(place: String, show: Boolean) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setCategoryCountsIn(place, show) }

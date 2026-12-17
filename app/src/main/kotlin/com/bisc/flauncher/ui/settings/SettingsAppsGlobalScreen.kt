@@ -110,7 +110,7 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
     val context = LocalContext.current
     val style = all.style.value
     StackTabs(listOf(
-        stringResource(R.string.icons_tab_shape) to {
+        StackTab(stringResource(R.string.icons_tab_shape), TabIcons.Shape) {
             SettingsPreferenceGroup(title = stringResource(R.string.settings_icon_shape_label)) {
                 Column(
                     modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp),
@@ -143,7 +143,7 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
                 IconSizeSlider(all.size.value, { all.size.value = it ?: 100 })
             }
         },
-        stringResource(R.string.settings_section_icon_pack) to {
+        StackTab(stringResource(R.string.settings_section_icon_pack), TabIcons.IconPack) {
             SettingsPreferenceGroup {
                 val cards = listOf<IconPackInfo?>(null) + iconPacks
                 Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -165,7 +165,7 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
                 }
             }
         },
-        stringResource(R.string.icons_tab_extras) to {
+        StackTab(stringResource(R.string.icons_tab_extras), TabIcons.Extras) {
             SettingsPreferenceGroup(title = stringResource(R.string.icons_fill_title)) {
                 DraftSwitchRow(stringResource(R.string.icons_fill_small), style.fillSmall, { all.style.value = style.copy(fillSmall = it) }, summary = stringResource(R.string.icons_fill_small_summary))
             }

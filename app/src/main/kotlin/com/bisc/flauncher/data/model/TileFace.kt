@@ -116,12 +116,3 @@ data class TileFace(
         }
     }
 }
-
-/** How a category's label looked before it was stored as a [TileFace]: in a pill of its color, in
- *  an outline, as plain text, or both. */
-enum class CategoryNameStyle {
-    PILL, OUTLINE, TEXT, PILL_OUTLINE;
-
-    val hasFill: Boolean get() = this == PILL || this == PILL_OUTLINE
-    val hasBorder: Boolean get() = this == OUTLINE || this == PILL_OUTLINE
-}

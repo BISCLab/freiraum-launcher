@@ -117,7 +117,7 @@ private fun ColumnScope.PlaceEditor(saved: SavedMapTarget, stack: StackDraft, na
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.MAP_TARGET, saved.id.toString(), home)
 
     StackTabs(listOf(
-        stringResource(R.string.stack_el_address) to {
+        StackTab(stringResource(R.string.stack_el_address), TabIcons.Place) {
             SettingsPreferenceGroup {
                 OutlinedTextField(
                     value = target.label,
@@ -145,7 +145,7 @@ private fun ColumnScope.PlaceEditor(saved: SavedMapTarget, stack: StackDraft, na
                 SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_elements_delete_address), onClick = { confirmingDelete = true }, trailing = null)
             }
         },
-        stringResource(R.string.stack_el_symbol) to {
+        StackTab(stringResource(R.string.stack_el_symbol), TabIcons.Symbol) {
             PartIntro(stringResource(R.string.element_tile_info))
             TileFaceEditor(
                 face = target.face(),

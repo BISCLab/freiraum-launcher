@@ -209,7 +209,7 @@ internal fun ColumnScope.FolderEditor(
     val usages = rememberUsages(GridItemType.FOLDER, folderId.toString(), homeViewModel)
 
     StackTabs(listOf(
-        stringResource(R.string.stack_el_folder) to {
+        StackTab(stringResource(R.string.stack_el_folder), TabIcons.Folder) {
             OutlinedTextField(
                 value = name.value,
                 onValueChange = { name.value = it },
@@ -223,7 +223,7 @@ internal fun ColumnScope.FolderEditor(
                 SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_folder_delete), onClick = { confirmingDelete = true }, trailing = null)
             }
         },
-        stringResource(R.string.stack_el_folder_icon) to {
+        StackTab(stringResource(R.string.stack_el_folder_icon), TabIcons.Symbol) {
             PartIntro(stringResource(R.string.settings_folder_tile_info))
             TileFaceEditor(
                 face = face.value,
@@ -235,7 +235,7 @@ internal fun ColumnScope.FolderEditor(
                 viewModel = viewModel
             )
         },
-        stringResource(R.string.stack_el_folder_window) to {
+        StackTab(stringResource(R.string.stack_el_folder_window), TabIcons.Window) {
             // Like all folders or its own, with the way back.
             SettingsPreferenceGroup {
                 SettingsPreference(
@@ -255,7 +255,7 @@ internal fun ColumnScope.FolderEditor(
                 title = stringResource(R.string.settings_captions_label)
             )
         },
-        stringResource(R.string.section_content) to {
+        StackTab(stringResource(R.string.section_content), TabIcons.Content) {
             PartIntro(stringResource(R.string.section_folder_content_where))
             // The folder itself, live: tap a part to work on it, the empty tile adds something.
             FolderLivePreview(

@@ -4,12 +4,32 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.WebAsset
+import androidx.compose.material.icons.automirrored.filled.Label
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Style
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -17,7 +37,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +52,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -94,7 +116,11 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** What the replica stands on: the page's own background, light, dark, or as the phone is set. */
-enum class ReplicaBackdrop { PAGE, LIGHT, DARK, SYSTEM }
+enum class ReplicaBackdrop { PAGE, LIGHT, DARK }
+
+/** What elements (apps, folders, places) are shown on: they turn up on all kinds of pages, so a
+ *  plain light or dark one is enough to judge them. */
+val ElementBackdrops = listOf(ReplicaBackdrop.LIGHT, ReplicaBackdrop.DARK)
 
 /** The three cards of a page's settings. */
 enum class StackCard { SCREEN, ELEMENTS, ADJUST }
@@ -200,7 +226,6 @@ fun StackDraft.shownBackground(real: com.bisc.flauncher.data.model.BackgroundCon
         ReplicaBackdrop.PAGE -> return real
         ReplicaBackdrop.LIGHT -> false
         ReplicaBackdrop.DARK -> true
-        ReplicaBackdrop.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
     }
     return com.bisc.flauncher.data.model.BackgroundConfig(
         fill = com.bisc.flauncher.data.model.ColorFill(color = if (dark) 0xFF1C1B1F.toInt() else 0xFFF3F1F5.toInt())
@@ -282,9 +307,25 @@ fun SettingsCardStackScreen(
     zoomable: Boolean = true,
     /** What the replica can stand on; the first is used when the chosen one is not among them. */
     backdrops: List<ReplicaBackdrop> = ReplicaBackdrop.entries,
+    /** A stack of elements of one kind (apps, folders, gestures) instead of a page's parts: the list
+     *  level is called "Liste", the preview is named after the chosen element, and choosing one
+     *  zooms the preview in on it. */
+    collection: Boolean = false,
     replica: @Composable (state: String?, markers: StackMarkers) -> Unit
 ) {
-    androidx.compose.runtime.LaunchedEffect(backdrops) { if (draft.backdrop !in backdrops) draft.backdrop = backdrops.first() }
+    // Light or dark as the phone is, when the page itself is not offered.
+    val phoneDark = androidx.compose.foundation.isSystemInDarkTheme()
+    androidx.compose.runtime.LaunchedEffect(backdrops) {
+        if (draft.backdrop !in backdrops) draft.backdrop = when {
+            phoneDark && ReplicaBackdrop.DARK in backdrops -> ReplicaBackdrop.DARK
+            !phoneDark && ReplicaBackdrop.LIGHT in backdrops -> ReplicaBackdrop.LIGHT
+            else -> backdrops.first()
+        }
+    }
+    // One element opened from outside: seen up close from the start.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (collection && zoomable && startElement != null && elements.find { it.id == startElement }?.number != 0) draft.zoom = 3
+    }
     var card by rememberSaveable { mutableStateOf(if (startElement != null) StackCard.ADJUST else firstCard) }
     var selectedId by rememberSaveable { mutableStateOf(startElement ?: elements.first().id) }
     var stateId by rememberSaveable { mutableStateOf(elements.find { it.id == startElement }?.state) }
@@ -292,6 +333,18 @@ fun SettingsCardStackScreen(
     val host = remember { StackSubPageHost() }
     val markers = remember { StackMarkers() }
     markers.ghosted = elements.filter { !it.shown }.map { it.id }.toSet()
+    // The levels gone through, for Back; opening one already on the way goes back to it.
+    var historyText by rememberSaveable { mutableStateOf("") }
+    val history = historyText.split(',').filter { it.isNotEmpty() }.map { StackCard.valueOf(it) }
+    // The Adjust level is offered in the bar once a part was chosen.
+    var adjustSeen by rememberSaveable { mutableStateOf(startElement != null) }
+    val open: (StackCard) -> Unit = { target ->
+        if (target != card) {
+            historyText = (if (target in history) history.takeWhile { it != target } else history + card).joinToString(",") { it.name }
+        }
+        if (target == StackCard.ADJUST) adjustSeen = true
+        card = target
+    }
 
     val choose: (StackElement) -> Unit = choose@{ element ->
         element.link?.let { it(); return@choose }
@@ -304,23 +357,25 @@ fun SettingsCardStackScreen(
             else -> null
         }
         if (state != stateId) stateId = state
+        // An element up close, all of them at once.
+        if (collection && zoomable) draft.zoom = if (element.number == 0) 1 else 3
         host.pages.toList().forEach { it.onBack() }
-        card = StackCard.ADJUST
+        open(StackCard.ADJUST)
     }
 
     SettingsSubScreen(title = title, navController = navController, onBack = onBack, onSave = draft::save, dirty = draft.dirty, scrollable = false) {
-        androidx.compose.runtime.CompositionLocalProvider(LocalListName provides listName) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalListName provides listName, LocalCollection provides collection) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val columns = when {
                 maxWidth >= 840.dp -> 3
                 maxWidth >= 600.dp -> 2
                 else -> 1
             }
-            BackHandler(enabled = host.top != null || (columns == 1 && card != StackCard.SCREEN) || (columns == 2 && card == StackCard.ADJUST)) {
-                when {
-                    host.top != null -> host.top?.onBack?.invoke()
-                    columns == 2 -> card = StackCard.ELEMENTS
-                    else -> card = StackCard.SCREEN
+            BackHandler(enabled = host.top != null || (columns < 3 && history.isNotEmpty())) {
+                if (host.top != null) host.top?.onBack?.invoke()
+                else {
+                    card = history.last()
+                    historyText = history.dropLast(1).joinToString(",") { it.name }
                 }
             }
             val screen = @Composable {
@@ -342,41 +397,42 @@ fun SettingsCardStackScreen(
             androidx.compose.runtime.LaunchedEffect(markers.listFocus) {
                 if (markers.listFocus != null) {
                     host.pages.toList().forEach { it.onBack() }
-                    if (card == StackCard.SCREEN || (card == StackCard.ADJUST && columns < 3)) card = StackCard.ELEMENTS
+                    if (card == StackCard.SCREEN || (card == StackCard.ADJUST && columns < 3)) open(StackCard.ELEMENTS)
                 }
             }
             val list = @Composable { ElementsCard(elements, selected, draft, listHeader, listAdd, markers.listFocus, { markers.listFocus = null }, onChoose = choose) }
             val adjust = @Composable {
                 androidx.compose.runtime.CompositionLocalProvider(LocalStackSubPageHost provides host) {
-                    AdjustCard(selected, changed = draft.changed(selected.draftKeys), host = host)
+                    AdjustCard(selected, changed = draft.changed(selected.draftKeys), host = host, showTitle = columns == 3)
                 }
             }
             val gap = 8.dp
-            when (columns) {
-                3 -> Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    Box(Modifier.weight(1f)) { screen() }
-                    Box(Modifier.weight(0.8f)) { list() }
-                    Box(Modifier.weight(1.2f)) { adjust() }
-                }
-                2 -> Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    Box(Modifier.weight(1f)) { screen() }
-                    CardRow(
-                        cards = listOf(StackCard.ELEMENTS, StackCard.ADJUST),
-                        current = if (card == StackCard.SCREEN) StackCard.ELEMENTS else card,
+            if (columns < 3) {
+                val levels = @Composable { cards: List<StackCard>, modifier: Modifier ->
+                    LevelStack(
+                        cards = cards,
+                        current = cards.firstOrNull { it.ordinal >= card.ordinal } ?: cards.last(),
+                        screenTitle = title,
                         selected = selected,
-                        onOpen = { card = it },
-                        modifier = Modifier.weight(1f),
-                        content = { if (it == StackCard.ELEMENTS) list() else adjust() }
+                        changed = draft.changed(selected.draftKeys),
+                        showAdjust = adjustSeen,
+                        onOpen = open,
+                        modifier = modifier,
+                        content = { when (it) { StackCard.SCREEN -> screen(); StackCard.ELEMENTS -> list(); StackCard.ADJUST -> adjust() } }
                     )
                 }
-                else -> CardRow(
-                    cards = StackCard.entries,
-                    current = card,
-                    selected = selected,
-                    onOpen = { card = it },
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
-                    content = { when (it) { StackCard.SCREEN -> screen(); StackCard.ELEMENTS -> list(); StackCard.ADJUST -> adjust() } }
+                if (columns == 2) Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    Box(Modifier.weight(1f)) { screen() }
+                    levels(if (elements.size == 1) listOf(StackCard.ADJUST) else listOf(StackCard.ELEMENTS, StackCard.ADJUST), Modifier.weight(1f))
+                } else levels(
+                    // One part only (a single look): no list to choose from.
+                    if (elements.size == 1) listOf(StackCard.SCREEN, StackCard.ADJUST) else StackCard.entries,
+                    Modifier.fillMaxSize().padding(horizontal = 8.dp)
                 )
+            } else Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                Box(Modifier.weight(1f)) { screen() }
+                Box(Modifier.weight(0.8f)) { list() }
+                Box(Modifier.weight(1.2f)) { adjust() }
             }
         }
         }
@@ -384,6 +440,7 @@ fun SettingsCardStackScreen(
 }
 
 private val LocalListName = androidx.compose.runtime.compositionLocalOf<String?> { null }
+private val LocalCollection = androidx.compose.runtime.compositionLocalOf { false }
 
 /** Whether the system asks for no animations. */
 @Composable
@@ -394,13 +451,34 @@ private fun animationsOff(): Boolean {
     }
 }
 
-/** The open card full width, the others as strips; every card stays composed, so an open color
- *  editor or a scroll position is still there when its card comes back. */
+// ---- Levels one below the other ----
+
 @Composable
-private fun CardRow(
+private fun levelName(card: StackCard): String = when (card) {
+    StackCard.SCREEN -> stringResource(R.string.stack_level_preview)
+    StackCard.ELEMENTS -> stringResource(if (LocalCollection.current) R.string.stack_level_list else R.string.stack_level_parts)
+    StackCard.ADJUST -> stringResource(R.string.stack_level_adjust)
+}
+
+private fun levelIcon(card: StackCard): androidx.compose.ui.graphics.vector.ImageVector = when (card) {
+    StackCard.SCREEN -> Icons.Filled.PhoneAndroid
+    StackCard.ELEMENTS -> Icons.AutoMirrored.Filled.List
+    StackCard.ADJUST -> Icons.Filled.Tune
+}
+
+/**
+ * The open level full size under a head naming it ("Vorschau: Startbildschirm", "Anpassung: Dock"),
+ * the other levels as buttons below. Going deeper slides up, going back slides down. Every level
+ * stays composed, so a scroll position or an open color editor is still there when it comes back.
+ */
+@Composable
+private fun LevelStack(
     cards: List<StackCard>,
     current: StackCard,
+    screenTitle: String,
     selected: StackElement,
+    changed: Boolean,
+    showAdjust: Boolean,
     onOpen: (StackCard) -> Unit,
     modifier: Modifier,
     content: @Composable (StackCard) -> Unit
@@ -409,36 +487,11 @@ private fun CardRow(
     val position by animateFloatAsState(
         targetValue = index.toFloat(),
         animationSpec = if (animationsOff()) snap() else tween(250),
-        label = "stackCard"
+        label = "stackLevel"
     )
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        cards.take(index).forEach { CardStrip(it, selected, onOpen) }
-        // Horizontal swipes away from the edges (the edges belong to the system's back gesture).
-        var dragged by remember { mutableStateOf(0f) }
-        val edge = with(LocalDensity.current) { 24.dp.toPx() }
-        val threshold = with(LocalDensity.current) { 72.dp.toPx() }
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(20.dp))
-                .pointerInput(index, cards) {
-                    var startX = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { startX = it.x; dragged = 0f },
-                        onDragEnd = {
-                            val fromEdge = startX < edge || startX > size.width - edge
-                            if (!fromEdge && abs(dragged) > threshold) {
-                                val next = (index + if (dragged < 0) 1 else -1).coerceIn(0, cards.lastIndex)
-                                if (next != index) onOpen(cards[next])
-                            }
-                            dragged = 0f
-                        },
-                        onDragCancel = { dragged = 0f },
-                        onHorizontalDrag = { _, amount -> dragged += amount }
-                    )
-                }
-        ) {
+    Column(modifier = modifier) {
+        LevelHead(current, screenTitle, selected, changed)
+        Box(modifier = Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(20.dp))) {
             cards.forEachIndexed { i, c ->
                 val offset = i - position
                 Box(
@@ -447,53 +500,158 @@ private fun CardRow(
                         .layout { measurable, constraints ->
                             val placeable = measurable.measure(constraints)
                             layout(placeable.width, placeable.height) {
-                                // Only the open card and, while sliding, its neighbour are placed.
-                                if (abs(offset) < 1f) placeable.place(IntOffset((offset * placeable.width).roundToInt(), 0))
+                                // Only the open level and, while sliding, its neighbour are placed.
+                                if (abs(offset) < 1f) placeable.place(IntOffset(0, (offset * placeable.height).roundToInt()))
                             }
                         }
                 ) { content(c) }
             }
         }
-        cards.drop(index + 1).forEach { CardStrip(it, selected, onOpen) }
+        LevelBar(cards, current, showAdjust, selected, onOpen)
     }
 }
 
+/** Which level is open and on what: the screen's name, or the chosen part with its number. */
 @Composable
-private fun cardName(card: StackCard): String = when (card) {
-    StackCard.SCREEN -> stringResource(R.string.stack_card_screen)
-    StackCard.ELEMENTS -> LocalListName.current ?: stringResource(R.string.stack_card_elements)
-    StackCard.ADJUST -> stringResource(R.string.stack_card_adjust)
+private fun LevelHead(card: StackCard, screenTitle: String, selected: StackElement, changed: Boolean) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 2.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Icon(levelIcon(card), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Text("${levelName(card)}:", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        if (card == StackCard.ADJUST) {
+            val lead = selected.leading
+            if (lead != null) Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) { lead() } else NumberBadge(selected.number, 26.dp, dot = changed)
+        }
+        val collection = LocalCollection.current
+        Text(
+            when (card) {
+                StackCard.ADJUST -> selected.title
+                StackCard.ELEMENTS -> LocalListName.current ?: screenTitle
+                StackCard.SCREEN -> if (collection) selected.title else screenTitle
+            },
+            style = MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
+            modifier = Modifier.weight(1f).marqueeWhenCut()
+        )
+    }
 }
 
-/** A closed card: a strip with its name turned on its side. */
+/** The levels not open, as equal buttons side by side; Adjust only once a part was chosen. */
 @Composable
-private fun CardStrip(card: StackCard, selected: StackElement, onOpen: (StackCard) -> Unit) {
-    val name = cardName(card)
-    val label = if (card == StackCard.ADJUST) "$name · ${selected.title}" else name
-    val fontScale = LocalDensity.current.fontScale
-    val description = stringResource(R.string.stack_open_card, label)
-    Box(
-        modifier = Modifier
-            .width((32 * fontScale.coerceIn(1f, 1.25f)).dp)
-            .fillMaxHeight()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .clickable(onClick = { onOpen(card) })
-            .semantics { role = Role.Button; contentDescription = description }
-            .padding(vertical = 14.dp),
-        contentAlignment = Alignment.TopCenter
+private fun LevelBar(cards: List<StackCard>, current: StackCard, showAdjust: Boolean, selected: StackElement, onOpen: (StackCard) -> Unit) {
+    val others = cards.filter { it != current && (it != StackCard.ADJUST || showAdjust) }
+    if (others.isEmpty()) return
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        others.forEach { c ->
+            val label = if (c == StackCard.ADJUST) "${levelName(c)}: ${selected.title}" else levelName(c)
+            val description = stringResource(R.string.stack_open_card, label)
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 56.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .clickable(onClick = { onOpen(c) })
+                    .semantics { role = Role.Button; contentDescription = description }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(levelIcon(c), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, modifier = Modifier.weight(1f).marqueeWhenCut())
+            }
+        }
+    }
+}
+
+/** "Ansicht:" and the views of the replica in a track, the shown one marked by a pill that slides
+ *  over to the one tapped. */
+@Composable
+private fun ViewSwitch(labels: List<String>, current: Int, onPick: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (card == StackCard.ADJUST) NumberBadge(selected.number, size = 22.dp)
-            Text(
-                label,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier.sideways().marqueeWhenCut()
+        Text("${stringResource(R.string.stack_view_label)}:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        BoxWithConstraints(
+            Modifier
+                .weight(1f)
+                .height(40.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .padding(3.dp)
+        ) {
+            val segment = maxWidth / labels.size
+            val x by androidx.compose.animation.core.animateDpAsState(
+                targetValue = segment * current,
+                animationSpec = if (animationsOff()) snap() else tween(250),
+                label = "viewSwitch"
             )
+            Box(Modifier.offset { IntOffset(x.roundToPx(), 0) }.width(segment).fillMaxHeight().clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+            Row(Modifier.fillMaxSize()) {
+                labels.forEachIndexed { i, label ->
+                    val on = i == current
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clip(CircleShape)
+                            .clickable(onClick = { onPick(i) })
+                            .semantics { role = Role.Tab; selected = on },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Clip,
+                            modifier = Modifier.padding(horizontal = 6.dp).marqueeWhenCut()
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Small buttons for what the replica stands on: the page, light, dark. */
+@Composable
+private fun BackdropSwitch(current: ReplicaBackdrop, offered: List<ReplicaBackdrop>, onChange: (ReplicaBackdrop) -> Unit) {
+    Row(
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        listOf(
+            ReplicaBackdrop.PAGE to (Icons.Filled.Wallpaper to R.string.backdrop_page),
+            ReplicaBackdrop.LIGHT to (Icons.Filled.LightMode to R.string.backdrop_light),
+            ReplicaBackdrop.DARK to (Icons.Filled.DarkMode to R.string.backdrop_dark)
+        ).filter { it.first in offered }.forEach { (value, iconAndLabel) ->
+            val chosen = value == current
+            val label = stringResource(iconAndLabel.second)
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                    .clickable(onClick = { onChange(value) })
+                    .semantics { contentDescription = label; role = Role.RadioButton; selected = chosen },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    iconAndLabel.first,
+                    contentDescription = null,
+                    tint = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }
@@ -525,49 +683,6 @@ private fun ZoomSwitch(current: Int, onChange: (Int) -> Unit) {
                 )
             }
         }
-    }
-}
-
-/** Four small buttons for what the replica stands on: the page, light, dark, the phone's mode. */
-@Composable
-private fun BackdropSwitch(current: ReplicaBackdrop, offered: List<ReplicaBackdrop>, onChange: (ReplicaBackdrop) -> Unit) {
-    Row(
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(2.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        listOf(
-            ReplicaBackdrop.PAGE to (Icons.Filled.Wallpaper to R.string.backdrop_page),
-            ReplicaBackdrop.LIGHT to (Icons.Filled.LightMode to R.string.backdrop_light),
-            ReplicaBackdrop.DARK to (Icons.Filled.DarkMode to R.string.backdrop_dark),
-            ReplicaBackdrop.SYSTEM to (Icons.Filled.BrightnessMedium to R.string.backdrop_system)
-        ).filter { it.first in offered }.forEach { (value, iconAndLabel) ->
-            val chosen = value == current
-            val label = stringResource(iconAndLabel.second)
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-                    .clickable(onClick = { onChange(value) })
-                    .semantics { contentDescription = label; role = Role.RadioButton; selected = chosen },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    iconAndLabel.first,
-                    contentDescription = null,
-                    tint = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-        }
-    }
-}
-
-/** Text turned a quarter to the right, reading from top to bottom. */
-private fun Modifier.sideways(): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(Constraints(maxWidth = if (constraints.hasBoundedHeight) constraints.maxHeight else Constraints.Infinity))
-    layout(placeable.height, placeable.width) {
-        placeable.placeWithLayer((placeable.height - placeable.width) / 2, (placeable.width - placeable.height) / 2) { rotationZ = 90f }
     }
 }
 
@@ -618,12 +733,8 @@ private fun ScreenCard(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (states.size > 1) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                states.forEachIndexed { i, (id, label) ->
-                    val value = if (i == 0) null else id
-                    FilterChip(selected = stateId == value, onClick = { onState(value) }, label = { Text(label, maxLines = 1) })
-                }
-            }
+            val current = states.indexOfFirst { it.first == stateId }.takeIf { it > 0 } ?: 0
+            ViewSwitch(states.map { it.second }, current) { i -> onState(if (i == 0) null else states[i].first) }
         }
         Replica(
             // Without parts to show, no numbers and no taps.
@@ -762,7 +873,10 @@ private fun Replica(
             val half = with(density) { (badge / 2).toPx() }
             val step = with(density) { (badge + 4.dp).toPx() }
             val placed = mutableListOf<Offset>()
+            // Elements of one kind go without numbers: the chosen one is framed, a tap picks one.
+            val numbered = !LocalCollection.current
             elements.forEach { e ->
+                if (!numbered) return@forEach
                 val at = if (e === page) Offset(with(density) { w.toPx() } - half, half)
                 else markers.bounds[e.id]?.let { r -> Offset(r.left + r.width * e.anchor.x, r.top + r.height * e.anchor.y) } ?: return@forEach
                 // Enlarged, a part out of view has no number.
@@ -925,20 +1039,88 @@ class StackListAdd(val label: String, val after: String? = null, val blockedBy: 
 /** The part shown in the replica right now, for replicas that draw only the chosen one. */
 val LocalStackSelected = staticCompositionLocalOf { "" }
 
-/** Tabs inside one part's options, for parts with several sides (a folder: folder, icon, window,
- *  contents). [start] picks the first one shown. */
+/** One section of a part's options: its name, its symbol on the button, what it holds. */
+class StackTab(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector?, val content: @Composable ColumnScope.() -> Unit)
+
+/** The symbols of the sections, the same for the same kind of section everywhere. */
+object TabIcons {
+    val Symbol get() = Icons.Filled.Image
+    val Content get() = Icons.Filled.GridView
+    val Look get() = Icons.Filled.Palette
+    val Visibility get() = Icons.Filled.Visibility
+    val Form get() = Icons.Filled.AspectRatio
+    val Size get() = Icons.Filled.OpenInFull
+    val Widget get() = Icons.Filled.Widgets
+    val Row get() = Icons.Filled.ViewAgenda
+    val App get() = Icons.Filled.Apps
+    val Folder get() = Icons.Filled.Folder
+    val FolderOpen get() = Icons.Filled.FolderOpen
+    val Window get() = Icons.Filled.WebAsset
+    val Category get() = Icons.AutoMirrored.Filled.Label
+    val Place get() = Icons.Filled.Place
+    val Link get() = Icons.Filled.Language
+    val Action get() = Icons.Filled.Bolt
+    val Shape get() = Icons.Filled.Category
+    val IconPack get() = Icons.Filled.Style
+    val Extras get() = Icons.Filled.Tune
+}
+
+/** Where a stack's Adjust card draws the section buttons: above the options, so they stay in view
+ *  while the options scroll. */
+class StackTabsSlot {
+    var owner: Any? = null
+    var content by mutableStateOf<(@Composable () -> Unit)?>(null)
+}
+
+val LocalStackTabsSlot = staticCompositionLocalOf<StackTabsSlot?> { null }
+
+/** Sections inside one part's options, for parts with several sides (a folder: folder, icon,
+ *  window, contents). [start] picks the first one shown. */
 @Composable
-internal fun ColumnScope.StackTabs(tabs: List<Pair<String, @Composable ColumnScope.() -> Unit>>, start: Int = 0) {
+internal fun ColumnScope.StackTabs(tabs: List<StackTab>, start: Int = 0) = StackSections(tabs, start)
+
+@Composable
+private fun ColumnScope.StackSections(tabs: List<StackTab>, start: Int) {
     var tab by rememberSaveable { mutableStateOf(start.coerceIn(0, tabs.lastIndex)) }
-    Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        tabs.forEachIndexed { i, (label, _) ->
-            FilterChip(selected = tab == i, onClick = { tab = i }, label = { Text(label, maxLines = 1) })
+    val current = tab.coerceIn(0, tabs.lastIndex)
+    val buttons: @Composable () -> Unit = { SectionButtons(tabs, current) { tab = it } }
+    val slot = LocalStackTabsSlot.current
+    if (slot != null) {
+        val latest = androidx.compose.runtime.rememberUpdatedState(buttons)
+        val token = remember { Any() }
+        DisposableEffect(slot) {
+            slot.owner = token
+            slot.content = { latest.value() }
+            onDispose { if (slot.owner === token) { slot.owner = null; slot.content = null } }
+        }
+    } else buttons()
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) { tabs[current].content(this) }
+}
+
+/** The sections as big buttons of one size, the open one filled in the area's color. */
+@Composable
+private fun SectionButtons(tabs: List<StackTab>, current: Int, onPick: (Int) -> Unit) {
+    com.bisc.flauncher.ui.EqualGrid(count = tabs.size, columns = if (tabs.size <= 3) tabs.size else 2, gap = 8.dp) { i ->
+        val t = tabs[i]
+        val on = i == current
+        val ink = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+        val shape = RoundedCornerShape(16.dp)
+        Column(
+            modifier = Modifier
+                .clip(shape)
+                .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer)
+                .then(if (on) Modifier else Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape))
+                .clickable(onClick = { onPick(i) })
+                .semantics { role = Role.Tab; selected = on }
+                .heightIn(min = 64.dp)
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
+        ) {
+            t.icon?.let { Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(24.dp)) }
+            WholeWordsText(t.label, MaterialTheme.typography.labelLarge.copy(color = ink), androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) { tabs[tab].second(this) }
 }
 
 /** A search field on top of a long list. */
@@ -982,7 +1164,7 @@ internal fun StackAddRow(label: String, onClick: () -> Unit, blockedBy: String? 
 // ---- Card 3: the chosen part's options ----
 
 @Composable
-private fun AdjustCard(element: StackElement, changed: Boolean, host: StackSubPageHost) {
+private fun AdjustCard(element: StackElement, changed: Boolean, host: StackSubPageHost, showTitle: Boolean = true) {
     val sub = host.top
     Box(
         modifier = Modifier
@@ -992,8 +1174,11 @@ private fun AdjustCard(element: StackElement, changed: Boolean, host: StackSubPa
     ) {
         // The options stay composed under an open detail page, which lives inside them.
         androidx.compose.runtime.key(element.id) {
+            val tabsSlot = remember { StackTabsSlot() }
             Column(Modifier.fillMaxSize().hideIf(sub != null)) {
-                AdjustHead(element, changed)
+                AdjustHead(element, changed, showTitle)
+                tabsSlot.content?.let { Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp)) { it() } }
+                androidx.compose.runtime.CompositionLocalProvider(LocalStackTabsSlot provides tabsSlot) {
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -1003,6 +1188,7 @@ private fun AdjustCard(element: StackElement, changed: Boolean, host: StackSubPa
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                     content = element.options
                 )
+                }
             }
         }
         if (sub != null) {
@@ -1034,9 +1220,10 @@ private fun AdjustCard(element: StackElement, changed: Boolean, host: StackSubPa
 
 /** Number, name and, where there is one, the part in small with "Automatic" or "Own look". */
 @Composable
-private fun AdjustHead(element: StackElement, changed: Boolean) {
+private fun AdjustHead(element: StackElement, changed: Boolean, showTitle: Boolean = true) {
+    if (!showTitle && element.sample == null && element.ownLook == null) return
     Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (showTitle) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val lead = element.leading
             if (lead != null) Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) { lead() } else NumberBadge(element.number, 28.dp, dot = changed)
             Text(element.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.weight(1f).marqueeWhenCut())

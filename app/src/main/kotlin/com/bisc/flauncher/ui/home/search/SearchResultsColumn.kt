@@ -293,7 +293,7 @@ fun SearchResultsColumn(
                         add(category.name) {
                             ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus) {
                                 shownCategoryResults.forEach { hit ->
-                                    CategoryHitRow(hit, onClick = { onCategoryClick(hit.category) })
+                                    CategoryHitRow(hit, categoryColor(category), onClick = { onCategoryClick(hit.category) })
                                     if (hit.apps.isNotEmpty()) {
                                         AppTileGrid(
                                             apps = hit.apps,
@@ -590,22 +590,20 @@ private fun CommandRow(icon: ImageVector, color: Color, text: String, prominent:
 /** A category found by name: the category and its apps, the apps shown as tiles. */
 data class CategoryHit(val category: com.bisc.flauncher.data.model.Category, val count: Int, val apps: List<AppInfo>)
 
-/** A found category: its symbol, name and count; a tap opens it on the Categories page. */
+/** A found category like a found folder: its symbol in the color of the Categories results, its
+ *  name and how much is in it; a tap opens it on the Categories page. */
 @Composable
-private fun CategoryHitRow(hit: CategoryHit, onClick: () -> Unit) {
+private fun CategoryHitRow(hit: CategoryHit, color: Color, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .noRippleClickable(onClick = onClick)
-            .padding(start = 16.dp - com.bisc.flauncher.ui.home.PILL_PADDING, end = 24.dp, top = 6.dp, bottom = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.weight(1f)) {
-            com.bisc.flauncher.ui.home.CategoryNamePill(hit.category, MaterialTheme.typography.titleMedium, showSymbol = com.bisc.flauncher.ui.home.LauncherCategories.symbolsInSearch)
-        }
-        if (com.bisc.flauncher.ui.home.LauncherCategories.countsInSearch) {
-            Text(hit.count.toString(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 12.dp))
-        }
+        com.bisc.flauncher.ui.home.CategorySymbol(hit.category, 28.dp, color)
+        Text(hit.category.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 16.dp))
+        Text(hit.count.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 12.dp, end = 8.dp))
     }
 }
 

@@ -50,8 +50,8 @@ fun SettingsPartPageScreen(
     ) {
         PartIntro(stringResource(part.where()))
         if (part == ShapePart.WIDGET_ARROWS) StackTabs(listOf(
-            stringResource(R.string.icons_tab_look) to { ElementAppearanceSection(look.value, { look.value = it }, corner = corner.value, onCornerChange = { corner.value = it }) },
-            stringResource(R.string.looks_tab_symbol) to { ArrowsTab(arrowStyle, arrowAlpha, look.value, corner.value) }
+            StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) { ElementAppearanceSection(look.value, { look.value = it }, corner = corner.value, onCornerChange = { corner.value = it }) },
+            StackTab(stringResource(R.string.looks_tab_symbol), TabIcons.Symbol) { ArrowsTab(arrowStyle, arrowAlpha, look.value, corner.value) }
         ))
         else ElementAppearanceSection(look.value, { look.value = it }, corner = corner.value, onCornerChange = { corner.value = it })
     }
@@ -61,6 +61,7 @@ fun SettingsPartPageScreen(
     val global by home.globalBackground.collectAsState()
     val background by androidx.compose.runtime.remember(homeId) { home.pageBackgroundConfig(homeId) }.collectAsState(initial = global)
     SettingsCardStackScreen(
+        collection = true,
         title = stringResource(part.label()),
         navController = navController,
         onBack = onBack,

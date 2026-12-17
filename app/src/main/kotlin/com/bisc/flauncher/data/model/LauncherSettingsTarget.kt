@@ -63,7 +63,7 @@ object LauncherSettingsTargets {
         LauncherSettingsTarget(R.string.settings_categories_page, "settings/categories",
             listOf("kategorien seite", "categories page")),
         LauncherSettingsTarget(R.string.settings_categories_behavior_search, "settings/categories",
-            listOf("kategorien anordnung", "karten", "reiter", "darstellung", "untereinander", "categories layout", "cards", "tabs", "view")),
+            listOf("kategorieleiste", "leiste", "seitlich", "unten", "lupe", "eigene suche", "category bar", "bar", "side", "bottom", "own search")),
         LauncherSettingsTarget(R.string.settings_keyboard_no_learning, "settings/search",
             listOf("lernen", "lernt", "privat", "privatsphäre", "vorschläge", "learning", "learn", "private", "privacy", "suggestions")),
         LauncherSettingsTarget(R.string.settings_app_list_search_button, "settings/app_overview/search_button",

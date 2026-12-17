@@ -30,7 +30,7 @@ boxes, folders, categories).
   - ready-made from what Android knows about an app (games, music, photos and more)
   - smart categories that fill themselves: newly installed, not used in a while, used often,
     without category, or your own rule (name contains, kind by Android, work and private apps)
-  - their own page with chips, cards, tabs or a list; as filters in the App list; in the text search
+  - their own page, one category at a time with a bar of symbols beside or under it; in the text search; a widget with chips to switch
   - folders can follow a category and fill themselves
 
 ### Widgets

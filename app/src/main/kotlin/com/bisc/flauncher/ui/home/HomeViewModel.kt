@@ -468,17 +468,18 @@ class HomeViewModel @Inject constructor(
     private val _categoriesOpen = MutableStateFlow(false)
     val categoriesOpen: StateFlow<Boolean> = _categoriesOpen.asStateFlow()
 
-    /** The chosen chips on the Categories page; empty shows every category as a card. */
-    private val _categoryFilter = MutableStateFlow<Set<Long>>(emptySet())
-    val categoryFilter: StateFlow<Set<Long>> = _categoryFilter.asStateFlow()
+    /** The category the Categories page shows; null = the first. Kept while the launcher runs. */
+    private val _shownCategory = MutableStateFlow<Long?>(null)
+    val shownCategory: StateFlow<Long?> = _shownCategory.asStateFlow()
 
+    /** Opens the Categories page; [categoryId] [LauncherCategories.ALL] keeps the one shown last. */
     fun openCategories(categoryId: Long = com.bisc.flauncher.ui.home.LauncherCategories.ALL) {
         _isPanelOpen.value = false
         _appListOpen.value = false
         _appGridOpen.value = false
         _searchOpen.value = false
         _appQuery.value = ""
-        _categoryFilter.value = if (categoryId == com.bisc.flauncher.ui.home.LauncherCategories.ALL) emptySet() else setOf(categoryId)
+        if (categoryId != com.bisc.flauncher.ui.home.LauncherCategories.ALL) _shownCategory.value = categoryId
         _categoriesOpen.value = true
     }
 
@@ -487,10 +488,7 @@ class HomeViewModel @Inject constructor(
         _appQuery.value = ""
     }
 
-    fun toggleCategoryFilter(categoryId: Long) {
-        _categoryFilter.value = if (categoryId == com.bisc.flauncher.ui.home.LauncherCategories.ALL) emptySet()
-            else _categoryFilter.value.let { if (categoryId in it) it - categoryId else it + categoryId }
-    }
+    fun showCategory(categoryId: Long) { _shownCategory.value = categoryId }
 
     val categoriesPageId: StateFlow<Long?> =
         pageContentRepository.allPages.map { list -> list.firstOrNull { it.kind == LauncherPageKind.CATEGORIES }?.id }
@@ -510,9 +508,10 @@ class HomeViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, true to BackgroundConfig())
 
-    val categoriesView: StateFlow<String> = settingsRepository.categoriesView.stateIn(viewModelScope, SharingStarted.Eagerly, "CARDS")
+    val categoriesBar: StateFlow<String> = settingsRepository.categoriesBar.stateIn(viewModelScope, SharingStarted.Eagerly, "SIDE")
+    val categoriesBarLeft: StateFlow<Boolean> = settingsRepository.categoriesBarLeft.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val categoriesShowSearch: StateFlow<Boolean> = settingsRepository.categoriesShowSearch.stateIn(viewModelScope, SharingStarted.Eagerly, true)
-    val categoriesCardRows: StateFlow<Int> = settingsRepository.categoriesCardRows.stateIn(viewModelScope, SharingStarted.Eagerly, 2)
+    val categoriesOwnSearch: StateFlow<Boolean> = settingsRepository.categoriesOwnSearch.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     val categoryBoxLook: StateFlow<Pair<ElementAppearance, Int>> = settingsRepository.boxLook
         .stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.ui.theme.defaultBoxAppearanceFor(false) to com.bisc.flauncher.ui.theme.DEFAULT_CORNER_RADIUS_PERCENT)
@@ -524,7 +523,9 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoryWidgetConfig(key, config) }
     }
 
-    fun setCategoriesView(view: String) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesView(view) } }
+    fun setCategoriesBar(bar: String) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesBar(bar) } }
+    fun setCategoriesBarLeft(left: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesBarLeft(left) } }
+    fun setCategoriesOwnSearch(own: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesOwnSearch(own) } }
     val categoriesPartsLook: StateFlow<com.bisc.flauncher.data.model.CategoriesPageLook> =
         settingsRepository.categoriesPageLook.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.CategoriesPageLook())
 
@@ -534,7 +535,6 @@ class HomeViewModel @Inject constructor(
     }
 
     fun setCategoriesShowSearch(show: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesShowSearch(show) } }
-    fun setCategoriesCardRows(rows: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesCardRows(rows) } }
 
     fun setCategoryMember(categoryId: Long, type: GridItemType, payload: String, inCategory: Boolean) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { categoryRepository.setMember(categoryId, type, payload, inCategory) }
@@ -564,7 +564,6 @@ class HomeViewModel @Inject constructor(
     val appGridHideFolderApps: StateFlow<Boolean> =
         settingsRepository.appGridHideFolderApps.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val appListOwnSearch: StateFlow<Boolean> = settingsRepository.appListOwnSearch.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    val appListCategoryChips: StateFlow<Boolean> = settingsRepository.appListCategoryChips.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     // The app-only search of the App grid and the app list.
     private val _appQuery = MutableStateFlow("")

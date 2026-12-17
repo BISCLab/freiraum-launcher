@@ -873,7 +873,7 @@ private val COMPACT_TILE_HEIGHT = 96.dp
  * width ("Startbildschirm" in a small tile), the text gets a little smaller until it fits.
  */
 @Composable
-private fun WholeWordsText(
+internal fun WholeWordsText(
     text: String,
     style: androidx.compose.ui.text.TextStyle,
     textAlign: androidx.compose.ui.text.style.TextAlign?,

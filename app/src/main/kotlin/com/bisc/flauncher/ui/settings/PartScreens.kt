@@ -413,14 +413,17 @@ internal fun MockScreen(
                     Box(Modifier.fillMaxWidth().height(54.dp).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)))
                 }
             }
+            // The page while searching: the field on top, a category's apps, the bar beside them.
             ShapeScreen.CATEGORIES -> Column(Modifier.fillMaxSize().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Part(ShapePart.CATEGORY_FIELD, Modifier.fillMaxWidth().height(20.dp), stringResource(R.string.welcome_mock_search))
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    repeat(3) { Part(ShapePart.CATEGORY_CHIPS, Modifier.width(30.dp).height(12.dp)) }
-                }
-                repeat(2) {
-                    Part(ShapePart.CATEGORY_CARDS, Modifier.fillMaxWidth().height(62.dp)) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) { Dots(4); Dots(4) }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Part(ShapePart.CATEGORY_CARDS, Modifier.weight(1f).height(130.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) { Dots(4); Dots(4); Dots(4) }
+                    }
+                    Part(ShapePart.CATEGORY_CHIPS, Modifier.width(12.dp).height(110.dp).align(Alignment.CenterVertically)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            repeat(4) { Box(Modifier.size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f))) }
+                        }
                     }
                 }
             }
@@ -460,7 +463,7 @@ internal fun ShapePart.effectTarget(): String = when (this) {
     ShapePart.FOLDERS -> "folders"
     ShapePart.SEARCH_BAR, ShapePart.CATEGORY_FIELD -> "search"
     ShapePart.SEARCH_RESULTS -> "cards"
-    ShapePart.ALPHABET_RAIL, ShapePart.CATEGORY_RAIL -> "rail"
+    ShapePart.ALPHABET_RAIL, ShapePart.CATEGORY_RAIL, ShapePart.CATEGORY_CHIPS -> "rail"
     ShapePart.MENUS -> "menus"
-    ShapePart.WIDGET_ARROWS, ShapePart.SEARCH_BUTTON, ShapePart.HEADER_LETTERS, ShapePart.RAIL_BUBBLES, ShapePart.CATEGORY_CHIPS, ShapePart.KEYBOARD_STRIP -> "buttons"
+    ShapePart.WIDGET_ARROWS, ShapePart.SEARCH_BUTTON, ShapePart.HEADER_LETTERS, ShapePart.RAIL_BUBBLES, ShapePart.KEYBOARD_STRIP -> "buttons"
 }

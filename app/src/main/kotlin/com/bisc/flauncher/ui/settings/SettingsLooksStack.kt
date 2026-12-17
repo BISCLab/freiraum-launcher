@@ -338,6 +338,7 @@ fun SettingsLooksStackScreen(
     val surfaceDark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE), stack.shownBackground(background))
     androidx.compose.runtime.CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides surfaceDark) {
         SettingsCardStackScreen(
+            collection = true,
             title = stringResource(R.string.settings_colors_all),
             navController = navController,
             onBack = onBack,
@@ -345,7 +346,6 @@ fun SettingsLooksStackScreen(
             elements = elements,
             startElement = startElement,
             firstCard = StackCard.ELEMENTS,
-            listName = stringResource(R.string.looks_list_name),
             zoomable = false
         ) { _, markers ->
             Box(Modifier.fillMaxSize()) {

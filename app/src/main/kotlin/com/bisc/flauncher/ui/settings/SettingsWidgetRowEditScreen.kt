@@ -200,9 +200,7 @@ internal fun ColumnScope.WidgetParts(
         if (isBuiltIn && row.payload == WidgetKind.CATEGORIES) {
             CategoryWidgetSettings(config = categoryConfig, onChange = { onCategoryConfig(it) }, navController = navController, viewModel = viewModel)
         }
-        // Only tabs switch pages; the other ways of the Categories widget have nothing to page.
-        val categoriesPage = isCategories && categoryConfig.mode == com.bisc.flauncher.data.model.CategoryWidgetMode.TABS
-        if (isBuiltIn && (row.payload == WidgetKind.WEATHER || row.payload == WidgetKind.NOTES || categoriesPage)) {
+        if (isBuiltIn && (row.payload == WidgetKind.WEATHER || row.payload == WidgetKind.NOTES)) {
             SettingsPreferenceGroup(
                 title = stringResource(R.string.settings_widget_paging_mode),
                 info = stringResource(R.string.settings_widget_paging_mode_row_info)
@@ -420,9 +418,9 @@ internal fun WidgetEditor(
             WidgetParts(p, row, { row = it }, coverRounded, { coverRounded = it }, categoryConfig, { categoryConfig = it }, minSpan, maxSpan, heightPxRange, gridUnit, showEdgeToEdge, navController, viewModel)
         }
         StackTabs(listOfNotNull(
-            stringResource(R.string.row_tab_size) to part(WidgetPart.SIZE),
-            if (row.widgetHasLook()) stringResource(R.string.icons_tab_look) to part(WidgetPart.LOOK) else null,
-            if (row.widgetHasOwn()) stringResource(R.string.row_tab_widget) to part(WidgetPart.OWN) else null
+            StackTab(stringResource(R.string.row_tab_size), TabIcons.Size, part(WidgetPart.SIZE)),
+            if (row.widgetHasLook()) StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look, part(WidgetPart.LOOK)) else null,
+            if (row.widgetHasOwn()) StackTab(stringResource(R.string.row_tab_widget), TabIcons.Widget, part(WidgetPart.OWN)) else null
         ))
         SettingsPreferenceGroup {
             SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_rows_remove), onClick = { confirmingRemove = true }, trailing = null)

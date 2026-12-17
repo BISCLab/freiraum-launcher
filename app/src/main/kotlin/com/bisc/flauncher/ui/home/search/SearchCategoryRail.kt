@@ -65,12 +65,7 @@ private val BUBBLE_LIFT = 72.dp
 private const val MAGNIFY = 0.45f
 
 /**
- * The categories of the Text search as a vertical rail beside the results, like the App list's
- * A-Z rail. A tap jumps to that category; dragging along the rail runs through the categories like
- * a magnifier: the symbol under the finger and its neighbours grow in place on a ground in the
- * bubble's look, a ring in the category's color follows the finger, and a bubble above the thumb
- * names the category. Categories
- * without results right now are faint.
+ * The categories of the Text search as a vertical rail beside the results, see [SymbolRail].
  * [focus] is the one tapped last; the others are greyed out until the results are scrolled.
  */
 @Composable
@@ -85,13 +80,61 @@ fun SearchCategoryRail(
     onTap: (SearchCategory) -> Unit,
     onScrub: (SearchCategory) -> Unit,
     modifier: Modifier = Modifier,
+    edgeGap: androidx.compose.ui.unit.Dp = 0.dp,
+    room: KeyboardRoom? = null,
+    bubbleAppearance: ElementAppearance = ElementAppearance()
+) {
+    SymbolRail(
+        items = categories,
+        baseColor = { categoryColors[it]?.let { c -> Color(c) } ?: it.defaultColor },
+        symbol = { category, tint, size -> Icon(category.shownIcon(), contentDescription = stringResource(category.filterLabelRes), tint = tint, modifier = Modifier.size(size)) },
+        label = { stringResource(it.filterLabelRes) },
+        present = { it in present },
+        focus = focus,
+        fadeOthers = true,
+        left = left,
+        appearance = appearance,
+        cornerRadiusPercent = cornerRadiusPercent,
+        onTap = onTap,
+        onScrub = onScrub,
+        modifier = modifier,
+        edgeGap = edgeGap,
+        room = room,
+        bubbleAppearance = bubbleAppearance
+    )
+}
+
+/**
+ * A slim vertical rail of symbols, like the App list's A-Z rail. A tap picks one; dragging along
+ * the rail runs through them like a magnifier: the symbol under the finger and its neighbours grow
+ * in place on a ground in the bubble's look, a ring in the item's color follows the finger, and a
+ * bubble above the thumb names it. Items not [present] are faint. With [fadeOthers] every item but
+ * [focus] is faint too; otherwise [focus] is just marked.
+ */
+@Composable
+fun <T> SymbolRail(
+    items: List<T>,
+    baseColor: (T) -> Color,
+    symbol: @Composable (item: T, tint: Color, size: androidx.compose.ui.unit.Dp) -> Unit,
+    label: @Composable (T) -> String,
+    focus: T?,
+    left: Boolean,
+    appearance: ElementAppearance,
+    cornerRadiusPercent: Int,
+    onTap: (T) -> Unit,
+    onScrub: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    present: (T) -> Boolean = { true },
+    fadeOthers: Boolean = false,
     /** Between the rail and the field above, and the keyboard below. */
     edgeGap: androidx.compose.ui.unit.Dp = 0.dp,
     /** Where the keyboard will end, shared with the strip over it; null = no keyboard to mind. */
     room: KeyboardRoom? = null,
     /** The bubble and the ground under magnified symbols. */
-    bubbleAppearance: ElementAppearance = ElementAppearance()
+    bubbleAppearance: ElementAppearance = ElementAppearance(),
+    stackId: String = "rail"
 ) {
+    val categories = items
     if (categories.isEmpty()) return
     // The gesture below lives as long as the categories do; it must always call the current
     // actions, which know what is picked right now.
@@ -104,13 +147,13 @@ fun SearchCategoryRail(
     // On a dark rail the category colors are lifted towards white, so darker ones (blue, violet)
     // still stand out; on a light rail they stay as they are.
     val darkRail = colors.contentColor.luminance() > 0.5f
-    fun colorOf(category: SearchCategory): Color {
-        val base = categoryColors[category]?.let { Color(it) } ?: category.defaultColor
+    fun colorOf(category: T): Color {
+        val base = baseColor(category)
         // Accessibility mode: the same hue, pulled far toward the rail's contrast color.
         if (com.bisc.flauncher.ui.AccessibilityMode.on) return androidx.compose.ui.graphics.lerp(base, if (darkRail) Color.White else Color.Black, 0.5f)
         return if (darkRail) androidx.compose.ui.graphics.lerp(base, Color.White, 0.35f) else base
     }
-    var scrubbing by remember { mutableStateOf<SearchCategory?>(null) }
+    var scrubbing by remember { mutableStateOf<T?>(null) }
     var scrubY by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     // Fades the magnifier in and out instead of switching it.
     val lens by androidx.compose.animation.core.animateFloatAsState(
@@ -123,7 +166,7 @@ fun SearchCategoryRail(
     val centers = remember(categories) { FloatArray(categories.size) }
 
     val density = LocalDensity.current
-    BoxWithConstraints(modifier = modifier.fillMaxHeight().width(SEARCH_RAIL_WIDTH).stackElement("rail"), contentAlignment = Alignment.TopCenter) {
+    BoxWithConstraints(modifier = modifier.fillMaxHeight().width(SEARCH_RAIL_WIDTH).stackElement(stackId), contentAlignment = Alignment.TopCenter) {
         val areaPx = constraints.maxHeight.toFloat()
         val gapPx = with(density) { edgeGap.toPx() }
         val keyboardMode = room?.keyboardMode == true
@@ -194,10 +237,13 @@ fun SearchCategoryRail(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             val slotPx = with(LocalDensity.current) { RAIL_SLOT.toPx() }
+            // Many items on a short rail: smaller symbols instead of overlapping ones.
+            val fitDp = with(density) { ((followHeight ?: height.value) / categories.size).toDp() }
+            val dot = minOf(26.dp, fitDp - 2.dp).coerceAtLeast(14.dp)
             categories.forEachIndexed { index, category ->
                 val color = colorOf(category)
                 val chosen = category == (scrubbing ?: focus)
-                val faded = (focus != null && !chosen) || category !in present
+                val faded = (fadeOthers && focus != null && !chosen) || !present(category)
                 Box(
                     modifier = Modifier
                         .onGloballyPositioned { centers[index] = shownTop() + it.positionInParent().y + it.size.height / 2f }
@@ -211,7 +257,7 @@ fun SearchCategoryRail(
                             // Faint ones stay readable; the magnifier brings them to full.
                             alpha = if (faded) 0.55f + 0.45f * eased else 1f
                         }
-                        .size(26.dp)
+                        .size(dot)
                         // A solid ground in the bubble's look, so a magnified symbol never floats.
                         .drawBehind {
                             val eased = magnified(scrubY, centers[index], slotPx, lens)
@@ -222,12 +268,7 @@ fun SearchCategoryRail(
                         .then(if (chosen && scrubbing != null) Modifier.border(1.5.dp, color.copy(alpha = 0.7f), CircleShape) else Modifier),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        category.shownIcon(),
-                        contentDescription = stringResource(category.filterLabelRes),
-                        tint = color,
-                        modifier = Modifier.size(17.dp)
-                    )
+                    symbol(category, color, dot * (17f / 26f))
                 }
             }
         }
@@ -255,9 +296,9 @@ fun SearchCategoryRail(
                 Box(
                     modifier = Modifier.size(36.dp).clip(CircleShape).background(color.copy(alpha = 0.2f)),
                     contentAlignment = Alignment.Center
-                ) { Icon(category.shownIcon(), contentDescription = null, tint = color, modifier = Modifier.size(if (com.bisc.flauncher.ui.AccessibilityMode.on) 26.dp else 22.dp)) }
+                ) { symbol(category, color, if (com.bisc.flauncher.ui.AccessibilityMode.on) 26.dp else 22.dp) }
                 Text(
-                    stringResource(category.filterLabelRes),
+                    label(category),
                     style = MaterialTheme.typography.titleSmall,
                     color = bubbleColors.contentColor,
                     maxLines = 1,

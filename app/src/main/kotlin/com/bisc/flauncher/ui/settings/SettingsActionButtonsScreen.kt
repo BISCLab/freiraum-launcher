@@ -154,7 +154,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
     fun set(change: (ActionButton) -> ActionButton) { item.value = change(item.value) }
 
     StackTabs(listOf(
-        stringResource(R.string.stack_el_action_button) to {
+        StackTab(stringResource(R.string.stack_el_action_button), TabIcons.Action) {
             SettingsPreferenceGroup {
                 OutlinedTextField(
                     value = button.label,
@@ -194,7 +194,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
                 SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_elements_delete_actionbutton), onClick = { confirmingDelete = true }, trailing = null)
             }
         },
-        stringResource(R.string.stack_el_symbol) to {
+        StackTab(stringResource(R.string.stack_el_symbol), TabIcons.Symbol) {
             PartIntro(stringResource(R.string.element_tile_info))
             TileFaceEditor(
                 face = button.face(),

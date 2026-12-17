@@ -67,6 +67,8 @@ internal fun ElementCollectionScreen(
     val dark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), draft.shownBackground(background))
     CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides dark) {
         SettingsCardStackScreen(
+            collection = true,
+            backdrops = ElementBackdrops,
             title = title,
             navController = navController,
             onBack = onBack,
@@ -80,32 +82,14 @@ internal fun ElementCollectionScreen(
             listHeader = listHeader
         ) { _, _ ->
             val ink = if (dark) Color.White else Color.Black
-            val statusTop = replicaStatusHeight()
             val selected = LocalStackSelected.current
-            val chosen = items.find { it.id == selected }
             CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalAppIconLoader provides home.iconLoader) {
                 Box(Modifier.fillMaxSize()) {
                     com.bisc.flauncher.ui.home.dock.BackgroundFill(draft.shownBackground(background), Modifier.fillMaxSize())
-                    @Composable
-                    fun Cell(item: CollectionItem) {
-                        Column(Modifier.width(96.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.stackElement(item.id)) { item.symbol(56.dp * iconScale, ink) }
-                            Spacer(Modifier.height(8.dp))
-                            Text(item.name, color = ink, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut())
-                        }
+                    // All of them as they would lie on a page; one chosen is seen up close.
+                    ElementGrid(items, { it.id == selected }, 56.dp * iconScale) { item ->
+                        ElementCell(item.name, ink) { Box(Modifier.stackElement(item.id)) { item.symbol(56.dp * iconScale, ink) } }
                     }
-                    if (chosen != null) {
-                        Box(Modifier.align(Alignment.Center)) { Cell(chosen) }
-                    } else {
-                        // All of them, as they would lie on a page.
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth().padding(top = statusTop + 48.dp, start = 12.dp, end = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                            verticalArrangement = Arrangement.spacedBy(24.dp),
-                            maxItemsInEachRow = 4
-                        ) { items.take(16).forEach { Cell(it) } }
-                    }
-                    StatusBarSketch(statusTop, ink)
                 }
             }
         }

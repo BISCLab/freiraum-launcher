@@ -673,24 +673,7 @@ fun HomeScreen(
                       .fillMaxSize()
                       .then(if (appListSearching) Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)) else Modifier)
               ) {
-                val categoryChips by viewModel.appListCategoryChips.collectAsState()
-                var listCategory by remember { mutableStateOf<Long?>(null) }
-                val chipsShown = categoryChips && !appListSearching && LauncherCategories.resolved.isNotEmpty()
-                if (chipsShown) {
-                    AppListCategoryChips(
-                        selected = listCategory,
-                        onSelect = { listCategory = it },
-                        surfaceDark = overviewSurfaceDark,
-                        modifier = Modifier
-                            .then(
-                                if (immersiveSearch) Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
-                                else Modifier.statusBarsPadding()
-                            )
-                            .padding(top = 12.dp)
-                    )
-                }
                 val listApps = if (appListSearching && appQuery.isNotBlank()) appQueryResults.sortedBy { it.label.lowercase() }
-                    else if (chipsShown && listCategory != null) categoryApps(listCategory, browsableApps)
                     else browsableApps
                 AppOverviewContent(
                     showSearchButton = appListShowSearchButton && !appListSearching,
@@ -715,8 +698,7 @@ fun HomeScreen(
                         .weight(1f)
                         .fillMaxWidth()
                         .then(
-                            if (chipsShown) Modifier.padding(top = 4.dp)
-                            else if (immersiveSearch) Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top)).padding(top = 16.dp)
+                            if (immersiveSearch) Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top)).padding(top = 16.dp)
                             else Modifier.statusBarsPadding().padding(top = 16.dp)
                         )
                 )
@@ -801,7 +783,7 @@ fun HomeScreen(
         background = categoriesPageLook.second,
         motion = overlayMotion,
         iconSizeScale = iconSizeScale,
-        onManage = { onNavigateToSettings("settings/elements/categories") },
+        onNavigate = onNavigateToSettings,
         modifier = backGestureModifier
     )
 

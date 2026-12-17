@@ -5,7 +5,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.bisc.flauncher.ui.stackElement
 import androidx.compose.foundation.layout.fillMaxSize
-import com.bisc.flauncher.data.model.labelFace
 import com.bisc.flauncher.data.model.face
 import android.content.ComponentName
 import androidx.compose.foundation.Image
@@ -134,8 +133,7 @@ fun SettingsCategoriesScreen(
         return base.copy(
             name = DraftField(stack, "$k:name", base.name).value,
             color = DraftField(stack, "$k:color", base.color).value,
-            tileFace = DraftField(stack, "$k:tile", base.tileFace).value,
-            nameStyle = DraftField(stack, "$k:label", base.nameStyle).value
+            tileFace = DraftField(stack, "$k:tile", base.tileFace).value
         )
     }
 
@@ -172,7 +170,7 @@ fun SettingsCategoriesScreen(
                 id = categoryKey(c.id), number = i + 1,
                 title = d.name.ifBlank { c.name },
                 summary = if (c.smartRule != null) stringResource(R.string.settings_categories_tile_smart, count) else pluralStringResource(R.plurals.hub_content_count, count, count),
-                draftKeys = listOf("name", "color", "tile", "label", "rule_param", "manual", "members").map { "${categoryKey(c.id)}:$it" },
+                draftKeys = listOf("name", "color", "tile", "rule_param", "manual", "members").map { "${categoryKey(c.id)}:$it" },
                 anchor = androidx.compose.ui.geometry.Offset(1f, 0f),
                 leading = { CategoryBadge(d, 32.dp) }
             ) { CategoryEditor(c, stack, if (categoryKey(c.id) == startElement) startTab else 0, navController, viewModel, home) })
@@ -186,6 +184,8 @@ fun SettingsCategoriesScreen(
     val iconScale by home.iconSizeScale.collectAsState()
     androidx.compose.runtime.CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides dark) {
         SettingsCardStackScreen(
+            collection = true,
+            backdrops = ElementBackdrops,
             title = stringResource(R.string.settings_pages_categories),
             // The list is named after what it holds.
             listName = stringResource(R.string.settings_pages_categories),
@@ -195,80 +195,47 @@ fun SettingsCategoriesScreen(
             elements = elements,
             startElement = startElement,
             firstCard = StackCard.ELEMENTS,
+            states = listOf("symbols" to stringResource(R.string.stack_state_symbols), PAGE_VIEW to stringResource(R.string.stack_state_page)),
             listAdd = StackListAdd(stringResource(R.string.stack_new_category_title)) { choosingNew = true }
-        ) { _, _ ->
+        ) { state, _ ->
             val ink = if (dark) Color.White else Color.Black
-            val statusTop = replicaStatusHeight()
+            val statusTop = replicaTopInset(hidesStatus = true)
             val (look, corner) = boxLook
             val chosen = categories.find { categoryKey(it.id) == LocalStackSelected.current }
             val symbols = com.bisc.flauncher.ui.home.LauncherCategories.symbolsOnPage
             androidx.compose.runtime.CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalAppIconLoader provides home.iconLoader) {
                 Box(Modifier.fillMaxSize()) {
                     com.bisc.flauncher.ui.home.dock.BackgroundFill(stack.shownBackground(background), Modifier.fillMaxSize())
-                    Column(Modifier.fillMaxSize().padding(top = statusTop + 12.dp)) {
-                        // The labels on top, the chosen one filled.
-                        Row(
-                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            com.bisc.flauncher.ui.home.CategoryChip(
-                                category = null, label = stringResource(R.string.categories_all), count = null, selected = chosen == null,
-                                look = look, onClick = {}, showSymbol = symbols
+                    val onPage = chosen ?: categories.firstOrNull()
+                    if (state == PAGE_VIEW && onPage != null) {
+                        // The Categories page as it is set, on the chosen category.
+                        com.bisc.flauncher.ui.home.HomeCategoriesPage(
+                            viewModel = home,
+                            hideStatusBar = true,
+                            surfaceDark = dark,
+                            iconSizeScale = iconScale,
+                            onNavigate = {},
+                            preview = com.bisc.flauncher.ui.home.CategoriesPagePreview(
+                                bar = home.categoriesBar.collectAsState().value,
+                                barLeft = home.categoriesBarLeft.collectAsState().value,
+                                showSearch = home.categoriesShowSearch.collectAsState().value,
+                                symbols = symbols,
+                                counts = com.bisc.flauncher.ui.home.LauncherCategories.countsOnPage,
+                                top = statusTop,
+                                selected = onPage.id,
+                                shown = ::shown,
+                                titleKey = categoryKey(onPage.id)
                             )
-                            categories.forEach { c ->
-                                val d = shown(c)
-                                com.bisc.flauncher.ui.home.CategoryChip(
-                                    category = d, label = d.name, count = (counts[c.id] ?: 0).takeIf { com.bisc.flauncher.ui.home.LauncherCategories.countsOnPage },
-                                    selected = c == chosen, look = look, onClick = {}, showSymbol = symbols,
-                                    modifier = if (c == chosen) Modifier.stackElement(categoryKey(c.id)) else Modifier
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        if (chosen != null) {
-                            val d = shown(chosen)
-                            val members = resolved.find { it.category.id == chosen.id }?.members.orEmpty()
-                            BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                                val columns = com.bisc.flauncher.ui.home.categoryColumns(maxWidth - 24.dp)
-                                com.bisc.flauncher.ui.home.CategoryCard(look, corner) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-                                        Box(Modifier.weight(1f)) { com.bisc.flauncher.ui.home.CategoryNamePill(d, MaterialTheme.typography.titleMedium, showSymbol = symbols) }
-                                    }
-                                    val labelColor = com.bisc.flauncher.ui.home.dock.resolveElementColors(look).contentColor
-                                    if (members.isEmpty()) Text(stringResource(R.string.categories_nothing), modifier = Modifier.padding(12.dp), color = labelColor)
-                                    else com.bisc.flauncher.ui.home.CategoryMemberGrid(members.take(columns * 3), columns, labelColor, iconScale, viewModel = home)
-                                }
-                            }
-                            Spacer(Modifier.weight(1f))
-                            // As it lies in a Dock or a box: the icon at its real size with its name.
-                            Column(
-                                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 48.dp).width(96.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                com.bisc.flauncher.ui.home.CategoryMark(d, modifier = Modifier.size(56.dp * iconScale), shape = RoundedCornerShape(16.dp), ink = ink)
-                                Spacer(Modifier.height(8.dp))
-                                Text(d.name, color = ink, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut())
-                            }
-                        } else {
-                            // All of them as icons, as they would lie in a Dock or a box.
-                            androidx.compose.foundation.layout.FlowRow(
-                                modifier = Modifier.fillMaxWidth().padding(top = 36.dp, start = 12.dp, end = 12.dp),
-                                horizontalArrangement = Arrangement.SpaceEvenly,
-                                verticalArrangement = Arrangement.spacedBy(24.dp),
-                                maxItemsInEachRow = 4
-                            ) {
-                                categories.take(16).forEach { c ->
-                                    val d = shown(c)
-                                    Column(Modifier.width(96.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        com.bisc.flauncher.ui.home.CategoryMark(d, modifier = Modifier.size(56.dp * iconScale).stackElement(categoryKey(c.id)), shape = RoundedCornerShape(16.dp), ink = ink)
-                                        Spacer(Modifier.height(8.dp))
-                                        Text(d.name, color = ink, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut())
-                                    }
-                                }
+                        )
+                    } else {
+                        // All of them as icons, as they would lie in a Dock or a box; one chosen up close.
+                        ElementGrid(categories, { it.id == chosen?.id }, 56.dp * iconScale) { c ->
+                            val d = shown(c)
+                            ElementCell(d.name, ink) {
+                                com.bisc.flauncher.ui.home.CategoryMark(d, modifier = Modifier.size(56.dp * iconScale).stackElement(categoryKey(c.id)), shape = RoundedCornerShape(16.dp), ink = ink)
                             }
                         }
                     }
-                    StatusBarSketch(statusTop, ink)
                 }
             }
         }
@@ -288,8 +255,7 @@ fun SettingsCategoriesScreen(
 fun SettingsCategoryDetailScreen(categoryId: Long, navController: NavController, onBack: () -> Unit, startElement: String? = null) {
     val tab = when (startElement) {
         "icon" -> 1
-        "label" -> 2
-        "card" -> 3
+        "card" -> 2
         else -> 0
     }
     SettingsCategoriesScreen(navController, onBack, startElement = categoryKey(categoryId), startTab = tab)
@@ -412,7 +378,7 @@ private fun CategoryLiveCard(
         val columns = com.bisc.flauncher.ui.home.categoryColumns(maxWidth - 56.dp)
         com.bisc.flauncher.ui.home.CategoryCard(look, corner) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-                Box(modifier = Modifier.weight(1f)) { com.bisc.flauncher.ui.home.CategoryNamePill(category, MaterialTheme.typography.titleMedium) }
+                Text(category.name, style = MaterialTheme.typography.titleMedium, color = labelColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 4.dp))
                 Text(members.size.toString(), style = MaterialTheme.typography.labelLarge, color = labelColor.copy(alpha = 0.7f), modifier = Modifier.padding(horizontal = 8.dp))
             }
             Box {
@@ -576,8 +542,8 @@ internal fun NewCategoryDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit
 internal fun categoryKey(id: Long) = "cat:$id"
 
 /**
- * One category's options in a stack, in four tabs: the category (name, color, where it is used),
- * its icon, its label and its card with what it holds. Stored together as one category at Save.
+ * One category's options in a stack, in three tabs: the category (name, color, where it is used),
+ * its icon and its card with what it holds. Stored together as one category at Save.
  */
 @Composable
 internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
@@ -601,11 +567,10 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
     val name = stack.field("$key:name", base.name) {}
     val color = stack.field("$key:color", base.color) {}
     val tile = stack.field("$key:tile", base.tileFace) {}
-    val label = stack.field("$key:label", base.nameStyle) {}
     val ruleParam = stack.field("$key:rule_param", base.ruleParam) {}
     val manual = stack.field("$key:manual", base.manualOrder) {}
     val draftMembers = stack.field("$key:members", savedMembers) {}
-    val draft = base.copy(name = name.value, color = color.value, tileFace = tile.value, nameStyle = label.value, ruleParam = ruleParam.value, manualOrder = manual.value)
+    val draft = base.copy(name = name.value, color = color.value, tileFace = tile.value, ruleParam = ruleParam.value, manualOrder = manual.value)
 
     val apps by viewModel.labeledApps.collectAsState()
     val websites by viewModel.pinnedWebsites.collectAsState()
@@ -634,7 +599,6 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
             name = pick(name, now.name),
             color = pick(color, now.color),
             tileFace = pick(tile, now.tileFace),
-            nameStyle = pick(label, now.nameStyle),
             ruleParam = pick(ruleParam, now.ruleParam),
             manualOrder = pick(manual, now.manualOrder)
         )
@@ -644,13 +608,9 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
 
     val countText = if (rule != null) stringResource(R.string.hub_content_smart, pluralStringResource(R.plurals.hub_content_count, shownMembers.size, shownMembers.size))
         else pluralStringResource(R.plurals.hub_content_count, shownMembers.size, shownMembers.size)
-    val chipsInAppList by viewModel.appListCategoryChips.collectAsState()
     val usages = rememberUsages(
         GridItemType.CATEGORY, categoryId.toString(), homeViewModel,
-        extra = listOfNotNull(
-            Usage(stringResource(R.string.stack_category_page_place), "settings/categories"),
-            if (chipsInAppList) Usage(stringResource(R.string.stack_app_list_place), "settings/app_overview") else null
-        )
+        extra = listOf(Usage(stringResource(R.string.stack_category_page_place), "settings/categories"))
     )
 
     /** Moves the picked member by [delta]; the order becomes the own one, as it is shown now. */
@@ -665,7 +625,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
     }
 
     StackTabs(listOf(
-        stringResource(R.string.stack_el_category) to {
+        StackTab(stringResource(R.string.stack_el_category), TabIcons.Category) {
             SettingsPreferenceGroup {
                 Box(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp)) {
                     OutlinedTextField(
@@ -692,7 +652,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
                 SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_category_delete), onClick = { confirmingDelete = true }, trailing = null)
             }
         },
-        stringResource(R.string.stack_el_category_icon) to {
+        StackTab(stringResource(R.string.stack_el_category_icon), TabIcons.Symbol) {
             PartIntro(stringResource(R.string.settings_category_tile_info))
             TileFaceEditor(
                 face = draft.face(),
@@ -707,17 +667,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
                 viewModel = viewModel
             )
         },
-        stringResource(R.string.stack_el_category_label) to {
-            PartIntro(stringResource(R.string.category_name_look_info))
-            SurfaceLookSection(
-                face = draft.labelFace(),
-                onChange = { label.value = it.toJson() },
-                autoSurface = categoryColor(draft),
-                inkLabel = stringResource(R.string.settings_element_text_color_label),
-                cornersFollowApps = false
-            )
-        },
-        stringResource(R.string.stack_el_category_card) to {
+        StackTab(stringResource(R.string.stack_el_category_card), TabIcons.Content) {
             PartIntro(stringResource(if (rule != null) R.string.section_content_smart else R.string.section_content_own))
             CategoryLiveCard(
                 draft, shownMembers, homeViewModel,
@@ -1047,7 +997,7 @@ fun ElementCategoriesDialog(
     }
 }
 
-/** A Categories widget's own choice: how it shows, which categories, and the chips. Part of the
+/** A Categories widget's own choice: which categories, and how its chips show them. Part of the
  *  widget screen's draft, written with its Save. */
 @Composable
 internal fun CategoryWidgetSettings(
@@ -1058,72 +1008,32 @@ internal fun CategoryWidgetSettings(
 ) {
     val resolved by viewModel.resolvedCategories.collectAsState()
     fun set(new: com.bisc.flauncher.data.model.CategoryWidgetConfig) = onChange(new)
-    val single = config.mode == com.bisc.flauncher.data.model.CategoryWidgetMode.SINGLE
 
-    SettingsPreferenceGroup(title = stringResource(R.string.widget_categories_mode)) {
-        RadioPreference(stringResource(R.string.widget_categories_mode_tabs), com.bisc.flauncher.data.model.CategoryWidgetMode.TABS, config.mode, { set(config.copy(mode = it)) }, summary = stringResource(R.string.widget_categories_mode_tabs_summary))
-        RadioPreference(stringResource(R.string.widget_categories_mode_rows), com.bisc.flauncher.data.model.CategoryWidgetMode.ROWS, config.mode, { set(config.copy(mode = it)) }, summary = stringResource(R.string.widget_categories_mode_rows_summary))
-        RadioPreference(stringResource(R.string.widget_categories_mode_single), com.bisc.flauncher.data.model.CategoryWidgetMode.SINGLE, config.mode, { set(config.copy(mode = it, ids = config.ids.take(1))) }, summary = stringResource(R.string.widget_categories_mode_single_summary))
-        RadioPreference(stringResource(R.string.widget_categories_mode_tiles), com.bisc.flauncher.data.model.CategoryWidgetMode.TILES, config.mode, { set(config.copy(mode = it)) }, summary = stringResource(R.string.widget_categories_mode_tiles_summary))
-        if (config.mode != com.bisc.flauncher.data.model.CategoryWidgetMode.TILES) {
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.settings_categories_symbols),
-                summary = stringResource(R.string.settings_category_symbols_widget_summary),
-                onClick = { set(config.copy(symbols = !config.symbols)) },
-                trailing = { androidx.compose.material3.Switch(checked = config.symbols, onCheckedChange = { set(config.copy(symbols = it)) }) }
-            )
-        }
-        // Stacked and compact show how much is in a category.
-        if (config.mode == com.bisc.flauncher.data.model.CategoryWidgetMode.ROWS || config.mode == com.bisc.flauncher.data.model.CategoryWidgetMode.TILES) {
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.settings_categories_counts),
-                onClick = { set(config.copy(counts = !config.counts)) },
-                trailing = { androidx.compose.material3.Switch(checked = config.counts, onCheckedChange = { set(config.copy(counts = it)) }) }
-            )
-        }
-        if (config.mode == com.bisc.flauncher.data.model.CategoryWidgetMode.TABS) {
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.widget_categories_chips),
-                summary = stringResource(R.string.widget_categories_chips_summary),
-                onClick = { set(config.copy(chips = !config.chips)) },
-                trailing = { androidx.compose.material3.Switch(checked = config.chips, onCheckedChange = { set(config.copy(chips = it)) }) }
-            )
-        }
+    SettingsPreferenceGroup(title = stringResource(R.string.widget_categories_chip_style), info = stringResource(R.string.widget_categories_chip_style_info)) {
+        RadioPreference(stringResource(R.string.widget_categories_chip_both), com.bisc.flauncher.data.model.CategoryChipStyle.SYMBOL_AND_NAME, config.chipStyle, { set(config.copy(chipStyle = it)) })
+        RadioPreference(stringResource(R.string.widget_categories_chip_name), com.bisc.flauncher.data.model.CategoryChipStyle.NAME, config.chipStyle, { set(config.copy(chipStyle = it)) })
+        RadioPreference(stringResource(R.string.widget_categories_chip_symbol), com.bisc.flauncher.data.model.CategoryChipStyle.SYMBOL, config.chipStyle, { set(config.copy(chipStyle = it)) })
     }
-    SettingsPreferenceGroup(
-        title = stringResource(if (single) R.string.widget_categories_which_one else R.string.widget_categories_which),
-        info = if (single) null else stringResource(R.string.widget_categories_which_info)
-    ) {
+    SettingsPreferenceGroup(title = stringResource(R.string.widget_categories_which), info = stringResource(R.string.widget_categories_which_info)) {
         if (resolved.isEmpty()) {
             SettingsPreference(icon = null, title = stringResource(R.string.settings_categories_empty), onClick = { navController.navigate("settings/elements/categories") })
         }
-        if (!single) {
-            RadioPreference(stringResource(R.string.widget_categories_all), true, config.ids.isEmpty(), { if (it) set(config.copy(ids = emptyList())) })
-        }
+        RadioPreference(stringResource(R.string.widget_categories_all), true, config.ids.isEmpty(), { if (it) set(config.copy(ids = emptyList())) })
         resolved.forEach { r ->
             val id = r.category.id
-            val checked = if (single) (config.ids.firstOrNull() ?: resolved.first().category.id) == id else config.ids.isEmpty() || id in config.ids
+            val checked = config.ids.isEmpty() || id in config.ids
             SettingsPreference(
                 icon = null,
                 leading = { CategoryBadge(r.category, 32.dp) },
                 title = r.category.name,
                 onClick = {
-                    if (single) set(config.copy(ids = listOf(id)))
-                    else {
-                        // Leaving "all" starts from all of them, so unticking one keeps the rest.
-                        val current = config.ids.ifEmpty { resolved.map { it.category.id } }
-                        val next = if (id in current) current - id else resolved.map { it.category.id }.filter { it in current || it == id }
-                        // At least one stays chosen.
-                        if (next.isNotEmpty()) set(config.copy(ids = if (next.size == resolved.size) emptyList() else next))
-                    }
+                    // Leaving "all" starts from all of them, so unticking one keeps the rest.
+                    val current = config.ids.ifEmpty { resolved.map { it.category.id } }
+                    val next = if (id in current) current - id else resolved.map { it.category.id }.filter { it in current || it == id }
+                    // At least one stays chosen.
+                    if (next.isNotEmpty()) set(config.copy(ids = if (next.size == resolved.size) emptyList() else next))
                 },
-                trailing = {
-                    if (single) androidx.compose.material3.RadioButton(selected = checked, onClick = null)
-                    else Checkbox(checked = checked, onCheckedChange = null)
-                }
+                trailing = { Checkbox(checked = checked, onCheckedChange = null) }
             )
         }
     }
@@ -1174,9 +1084,11 @@ internal fun AppCategoryChips(app: AppInfo, viewModel: SettingsViewModel) {
 /** This category with its look in the fields made for it: older ones kept it in the symbol and the
  *  color (0 = an outline). Shown the same, so nothing changes until something is chosen. */
 private fun Category.withLookFields(): Category =
-    if (tileFace != null && nameStyle?.startsWith("{") == true && color != CATEGORY_NO_COLOR) this
+    if (tileFace != null && color != CATEGORY_NO_COLOR) this
     else copy(
         tileFace = face().toJson(),
-        nameStyle = labelFace().toJson(),
         color = color.takeIf { it != CATEGORY_NO_COLOR }
     )
+
+/** The replica's view of the Categories page itself, beside the symbols. */
+private const val PAGE_VIEW = "page"
