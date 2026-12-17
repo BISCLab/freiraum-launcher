@@ -1,0 +1,4 @@
+- Settings redone: preview, list and options on top of each other, big section buttons
+- Previews show apps, folders and more as a grid, zoomed in on the chosen one
+- Categories page redone: one category at a time, a bar on the side or at the bottom, own search
+- Categories widget with chips, like a favorites bar

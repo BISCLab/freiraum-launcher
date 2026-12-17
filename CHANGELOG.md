@@ -1,6 +1,22 @@
 # Changelog
 
 ## Unreleased
+
+## 0.46.0
+- Settings of apps, folders, categories, places, links, action buttons, gestures, animations and Colors & shapes: the same levels on top of each other, starting at the list: "Preview: <element>", "List: Apps", "Adjust: <element>". Choosing an element zooms the preview in three times on it
+- Previews of apps, folders, categories, places, links and action buttons show as many of them as fit on the screen, in a grid like on a page, with every change at once; the chosen one is framed instead of numbered
+- Categories settings: the preview switches between "Symbols" and "Page" (the Categories page on the chosen category)
+- Previews: "Like the phone" is gone; elements, gestures and animations are shown on light or dark (at first as the phone is set) and without a status bar
+- Previews with several views now say "View:" with a sliding switch: Start / Panel, Start / Search, Start / Keyboard, Closed / Open
+- Page settings (Home, App grid, App list, Search, Categories): the three cards now sit on top of each other instead of side by side. You start at "Preview: <page>", tap a part to go straight to "Adjust: <part>", and the buttons at the bottom take you to the other levels. Back goes one level back
+- Settings: sections inside a part (for example Content, Look, Visibility) are big buttons with a symbol now, and they stay on top while the options scroll
+- Dock and Panel settings: an app icon no longer sits lower and larger than the other elements in the preview (for example after removing one and adding a new one)
+- Categories page redone: one category at a time with its name on top, swipe sideways to the next; a bar of category symbols picks one, as a slim rail on the side (default, slide along it like the A-Z bar) or as a bar at the bottom. Categories without a symbol show their first letter
+- Categories page: the search button opens a field right on the page that searches all categories, or the Text search (choose under the page's search settings); a menu edits the shown category, manages categories or opens the page settings
+- Categories page: the labels on top, cards below each other, "Rows per card" and picking several categories at once are gone
+- Categories widget works like a favorites widget now: the apps of one category scroll up and down, chips below switch the category (symbol and name, name only or symbol only); when the chips don't fit, an arrow folds them out. The ways List, Tabs, Single and Tiles are gone
+- Text search: a found category shows like a found folder, its symbol in the color of the Categories results, with its name and count
+- Categories no longer have a label look of their own, and the App list no longer has category chips
 - Backgrounds: lighter or darker for an own color now sits right below "Change color", like for an image, instead of inside the color window
 
 ## 0.45.1

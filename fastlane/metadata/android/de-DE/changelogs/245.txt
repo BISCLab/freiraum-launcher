@@ -1,0 +1,4 @@
+- Einstellungen neu: Vorschau, Liste und Anpassung übereinander, große Bereichsknöpfe
+- Vorschauen zeigen Apps, Ordner und mehr als Raster, mit Zoom auf das Gewählte
+- Kategorieseite neu: eine Kategorie je Seite, Leiste an der Seite oder unten, eigene Suche
+- Kategorien-Widget mit Chips, wie eine Favoritenleiste
