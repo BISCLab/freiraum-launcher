@@ -16,6 +16,8 @@ import com.bisc.flauncher.data.model.BackgroundConfig
 import com.bisc.flauncher.data.model.BackgroundSource
 import com.bisc.flauncher.data.model.ColorFill
 import com.bisc.flauncher.data.model.ElementAppearance
+import com.bisc.flauncher.data.model.SearchBarLook
+import com.bisc.flauncher.data.model.SearchBars
 import com.bisc.flauncher.data.model.ElementFillMode
 import com.bisc.flauncher.data.model.ElementEffect
 import com.bisc.flauncher.data.model.FillMode
@@ -34,6 +36,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import javax.inject.Inject
 
 /** Which edge a left/right-dependent layout favors - currently only the app overview's own
@@ -614,6 +617,68 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[SEARCH_FIELD_CORNER_RADIUS_KEY] = percent }
     }
 
+    // ---- Search bars: per place the field and the bar around it, see SearchBars ----
+
+    /** Where a place's field look is stored; the Text search and the App grid keep their old names. */
+    fun searchFieldName(place: String) = when (place) {
+        SearchBars.TEXT -> "search_field"
+        SearchBars.GRID -> "app_grid_search_bar"
+        else -> "${place}_search_field"
+    }
+
+    fun searchPanelName(place: String) = "${place}_search_panel"
+
+    private fun searchFieldCornerKey(place: String) = when (place) {
+        SearchBars.TEXT -> SEARCH_FIELD_CORNER_RADIUS_KEY
+        SearchBars.GRID -> APP_GRID_FIELD_CORNER_KEY
+        else -> intPreferencesKey("${place}_search_field_corner")
+    }
+
+    private fun searchPanelCornerKey(place: String) = intPreferencesKey("${place}_search_panel_corner")
+    private fun searchPanelShownKey(place: String) = booleanPreferencesKey("${place}_search_panel_shown")
+
+    fun searchBarLook(place: String): Flow<SearchBarLook> = dataStore.data.map { prefs ->
+        fun look(name: String) = if (prefs[elementFillModeKeyEnum(name)] == null) null
+            else readElementAppearance(prefs, name, ElementAppearance(borderEnabled = true), null)
+        SearchBarLook(
+            field = look(searchFieldName(place)),
+            fieldCorner = prefs[searchFieldCornerKey(place)],
+            panelShown = prefs[searchPanelShownKey(place)] ?: true,
+            panel = look(searchPanelName(place)),
+            panelCorner = prefs[searchPanelCornerKey(place)]
+        )
+    }.distinctUntilChanged()
+
+    suspend fun setSearchBarLook(place: String, look: SearchBarLook) {
+        setElementAppearanceByName(searchFieldName(place), look.field)
+        setElementAppearanceByName(searchPanelName(place), look.panel)
+        dataStore.edit { prefs ->
+            look.fieldCorner?.let { prefs[searchFieldCornerKey(place)] = it.coerceIn(0, 100) } ?: prefs.remove(searchFieldCornerKey(place))
+            look.panelCorner?.let { prefs[searchPanelCornerKey(place)] = it.coerceIn(0, 100) } ?: prefs.remove(searchPanelCornerKey(place))
+            prefs[searchPanelShownKey(place)] = look.panelShown
+        }
+    }
+
+    /** The field in place of the Dock used to follow the Text search's; it keeps that look as its own. */
+    suspend fun migrateDockSearchField() {
+        val marker = booleanPreferencesKey("dock_search_field_migrated")
+        if (dataStore.data.first()[marker] == true) return
+        val text = searchBarLook(SearchBars.TEXT).first()
+        val dock = searchBarLook(SearchBars.DOCK).first()
+        if (dock.field == null && dock.fieldCorner == null) setSearchBarLook(SearchBars.DOCK, dock.copy(field = text.field, fieldCorner = text.fieldCorner))
+        dataStore.edit { it[marker] = true }
+    }
+
+    /** One corner for every place's field or bar, from "All parts". */
+    suspend fun setSearchCornersEverywhere(field: Int?, panel: Int?) {
+        dataStore.edit { prefs ->
+            SearchBars.PLACES.forEach { place ->
+                field?.let { prefs[searchFieldCornerKey(place)] = it.coerceIn(0, 100) }
+                panel?.let { prefs[searchPanelCornerKey(place)] = it.coerceIn(0, 100) }
+            }
+        }
+    }
+
     /** The app list's own search field; null = same look as its search button. */
     val appListSearchFieldAppearance: Flow<ElementAppearance?> =
         customElementAppearanceFor("app_list_search_field", ElementAppearance(borderEnabled = true))
@@ -1163,6 +1228,9 @@ class SettingsRepository @Inject constructor(
             prefs.remove(elementDepthKey(prefix))
             prefs.remove(elementGlowColorKey(prefix))
             prefs.remove(elementGlowMotionKey(prefix))
+            prefs.remove(elementImageKey(prefix))
+            prefs.remove(elementImageLuminanceKey(prefix))
+            prefs.remove(elementImageShadeKey(prefix))
         }
     }
 
@@ -1233,7 +1301,10 @@ class SettingsRepository @Inject constructor(
             effect = prefs[elementEffectKey(prefix)]?.let { runCatching { ElementEffect.valueOf(it) }.getOrNull() } ?: default.effect,
             depth = (prefs[elementDepthKey(prefix)] ?: default.depth).coerceIn(0.1f, 1f),
             glowColor = prefs[elementGlowColorKey(prefix)] ?: default.glowColor,
-            glowMotion = prefs[elementGlowMotionKey(prefix)]?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } } ?: default.glowMotion
+            glowMotion = prefs[elementGlowMotionKey(prefix)]?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } } ?: default.glowMotion,
+            image = prefs[elementImageKey(prefix)],
+            imageLuminance = prefs[elementImageLuminanceKey(prefix)] ?: 0.5f,
+            imageShade = prefs[elementImageShadeKey(prefix)] ?: 0f
         )
 
     private fun resolveDefaultSurfaceColor(prefs: Preferences): Int {
@@ -1257,10 +1328,20 @@ class SettingsRepository @Inject constructor(
             prefs[elementDepthKey(prefix)] = appearance.depth.coerceIn(0.1f, 1f)
             appearance.glowColor?.let { prefs[elementGlowColorKey(prefix)] = it } ?: prefs.remove(elementGlowColorKey(prefix))
             appearance.glowMotion?.let { prefs[elementGlowMotionKey(prefix)] = it.name } ?: prefs.remove(elementGlowMotionKey(prefix))
+            appearance.image?.let { prefs[elementImageKey(prefix)] = it } ?: prefs.remove(elementImageKey(prefix))
+            prefs[elementImageLuminanceKey(prefix)] = appearance.imageLuminance
+            prefs[elementImageShadeKey(prefix)] = appearance.imageShade
         }
     }
 
     private fun elementFillModeKeyEnum(prefix: String) = stringPreferencesKey("${prefix}_style")
+    /** Every picture a part stored here is filled with. */
+    suspend fun partPicturePaths(): List<String> = dataStore.data.first().asMap()
+        .filterKeys { it.name.endsWith("_image") }.values.filterIsInstance<String>()
+
+    private fun elementImageKey(prefix: String) = stringPreferencesKey("${prefix}_image")
+    private fun elementImageLuminanceKey(prefix: String) = floatPreferencesKey("${prefix}_image_luminance")
+    private fun elementImageShadeKey(prefix: String) = floatPreferencesKey("${prefix}_image_shade")
     private fun elementFillColorKey(prefix: String) = intPreferencesKey("${prefix}_fill_color")
     private fun elementFillSecondaryColorKey(prefix: String) = intPreferencesKey("${prefix}_fill_color2")
     private fun elementFillModeKey(prefix: String) = stringPreferencesKey("${prefix}_fill_mode")

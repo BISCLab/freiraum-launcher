@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home.search
 
+import com.bisc.flauncher.ui.home.dock.elementFill
 import com.bisc.flauncher.ui.stackElement
 import com.bisc.flauncher.ui.theme.designGlow
 import androidx.compose.foundation.background
@@ -52,7 +53,7 @@ fun AppOverviewSearchButton(
                 .size(AppOverviewDimens.buttonSize)
                 .then(Modifier.designGlow(shape, "buttons", colors))
                 .clip(shape)
-                .background(colors.background, alpha = colors.backgroundAlpha)
+                .elementFill(colors)
                 .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center

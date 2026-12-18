@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import com.bisc.flauncher.ui.home.dock.elementFill
 import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -115,7 +116,7 @@ internal fun FolderLivePreview(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .background(colors.background, alpha = colors.backgroundAlpha.coerceAtLeast(0.25f))
+                .elementFill(colors, minAlpha = 0.25f)
                 .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)

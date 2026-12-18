@@ -160,6 +160,12 @@ class HomeViewModel @Inject constructor(
     }
 
     /** What each page shows in place of the Dock; missing = nothing. */
+    private val searchBarFlows = mutableMapOf<String, StateFlow<com.bisc.flauncher.data.model.SearchBarLook>>()
+    /** One place's search field and the bar around it, read where it is drawn. */
+    fun searchBarLook(place: String): StateFlow<com.bisc.flauncher.data.model.SearchBarLook> = searchBarFlows.getOrPut(place) {
+        settingsRepository.searchBarLook(place).stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.SearchBarLook())
+    }
+
     val pageDockStandIns: StateFlow<Map<Long, com.bisc.flauncher.data.model.DockStandIn>> =
         settingsRepository.pageDockStandIns.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 

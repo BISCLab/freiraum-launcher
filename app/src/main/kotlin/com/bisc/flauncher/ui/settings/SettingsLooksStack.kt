@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import com.bisc.flauncher.ui.home.dock.elementFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -104,6 +105,7 @@ internal fun ShapePart.where() = when (this) {
     ShapePart.ELEMENT_BOXES -> R.string.looks_where_element_boxes
     ShapePart.FOLDERS -> R.string.looks_where_folders
     ShapePart.SEARCH_BAR -> R.string.looks_where_search_bar
+    ShapePart.SEARCH_PANEL -> R.string.looks_where_search_panel
     ShapePart.SEARCH_BUTTON -> R.string.looks_where_search_button
     ShapePart.ALPHABET_RAIL -> R.string.looks_where_alphabet_rail
     ShapePart.HEADER_LETTERS -> R.string.looks_where_header_letters
@@ -132,6 +134,7 @@ private fun ShapePart.home(homeId: Long): String? = when (this) {
     ShapePart.CATEGORY_CHIPS -> "settings/categories/chips"
     ShapePart.CATEGORY_CARDS -> "settings/categories/cards"
     ShapePart.SEARCH_BAR -> "settings/search/field"
+    ShapePart.SEARCH_PANEL -> "settings/search/fields"
     ShapePart.KEYBOARD_STRIP -> "settings/search/keyboard"
     ShapePart.MENUS -> "settings/appearance/menus"
     ShapePart.WIDGET_ARROWS -> "settings/appearance/widget_paging"
@@ -199,6 +202,7 @@ fun SettingsLooksStackScreen(
     val panelFolderId by androidx.compose.runtime.produceState<Long?>(null) { value = home.panelWidgetFolderId() }
     val folderCard by home.folderCardAppearance.collectAsState()
     val appGridBar by home.appGridBarAppearance.collectAsState()
+    val dockField by home.searchBarLook(com.bisc.flauncher.data.model.SearchBars.DOCK).collectAsState()
     val scrollBubble by home.appListScrollBubbleAppearance.collectAsState()
     val homeId = allPages.find { it.isHome }?.id ?: -1L
     val pageNames = allPages.associate { it.id to com.bisc.flauncher.ui.pageLabel(it, allPages) }
@@ -249,6 +253,7 @@ fun SettingsLooksStackScreen(
     }
     // Search and lists: Text search, then the app list and the app grid.
     shapePart(ShapePart.SEARCH_BAR, sSearch, textSearch)
+    shapePart(ShapePart.SEARCH_PANEL, sSearch, stringResource(R.string.looks_where_search_panel))
     shapePart(ShapePart.SEARCH_RESULTS, sSearch, textSearch)
     shapePart(ShapePart.CATEGORY_RAIL, sSearch, textSearch)
     shapePart(ShapePart.RAIL_BUBBLES, sSearch, textSearch)
@@ -259,6 +264,7 @@ fun SettingsLooksStackScreen(
     list += LookEntry("scroll_bubble", stringResource(R.string.app_list_scroll_bubble), appList, sSearch,
         edited(com.bisc.flauncher.ui.home.dock.followBase(scrollBubble, ElementAppearance(fill = ColorFill(color = accent), opacity = 0.92f))), 100, "settings/app_overview/scroll_bubble")
     list += LookEntry("app_grid_bar", stringResource(R.string.settings_app_grid_search_field), stringResource(R.string.looks_where_app_grid), sSearch, edited(com.bisc.flauncher.ui.home.dock.followBase(appGridBar, rail)), draftCorners[ShapePart.SEARCH_BAR], "settings/app_grid/search_field")
+    list += LookEntry("dock_field", stringResource(R.string.settings_app_grid_search_field), stringResource(R.string.search_place_dock), sSearch, edited(com.bisc.flauncher.ui.home.dock.followBase(dockField.field, rail)), draftCorners[ShapePart.SEARCH_BAR], "settings/search/fields/dock")
     // The Categories page and the menus.
     shapePart(ShapePart.CATEGORY_FIELD, sCategories, categoriesPage)
     shapePart(ShapePart.CATEGORY_CHIPS, sCategories, categoriesPage)
@@ -316,19 +322,15 @@ fun SettingsLooksStackScreen(
         }
     }
 
-    // The cloud: every part in its own look, the big ones bigger, mixed in a fixed order.
+    // The overview: "All parts" on top, then every part in its own look, by where it is.
     val titles = elements.associate { it.id to it.title }
     val twice = list.groupingBy { titles[it.id] }.eachCount().filterValues { it > 1 }.keys
-    val words = remember(list.map { it.id }) {
-        list.map { it.id }.shuffled(kotlin.random.Random(7))
-    }.let { order ->
-        val byId = list.associateBy { it.id }
-        val parts = order.mapNotNull { byId[it] }.map { e ->
+    val allWord = CloudWord(ALL, titles.getValue(ALL), all, allCorner.value ?: commonCorner, "buttons", 3)
+    val groups = list.groupBy { it.section }.map { (section, entries) ->
+        section to entries.map { e ->
             val title = titles[e.id].orEmpty()
             CloudWord(e.id, if (title in twice) "$title · ${e.summary}" else title, e.look, e.corner, e.effectTarget(), e.weight())
         }
-        val middle = parts.size / 2
-        parts.take(middle) + CloudWord(ALL, titles.getValue(ALL), all, allCorner.value ?: commonCorner, "buttons", 3) + parts.drop(middle)
     }
 
     val global by home.globalBackground.collectAsState()
@@ -344,11 +346,13 @@ fun SettingsLooksStackScreen(
             elements = elements,
             startElement = startElement,
             firstCard = StackCard.ELEMENTS,
-            zoomable = false
+            zoomable = false,
+            replicaTouchable = true,
+            previewName = stringResource(R.string.looks_overview)
         ) { _, markers ->
             Box(Modifier.fillMaxSize()) {
                 com.bisc.flauncher.ui.home.dock.BackgroundFill(stack.shownBackground(background), Modifier.fillMaxSize())
-                LookCloud(words) { markers.listFocus = it }
+                LookCloud(allWord, groups) { markers.chooseRequest = it }
             }
         }
     }
@@ -372,56 +376,58 @@ private fun LookEntry.weight(): Int = when {
 
 private class CloudWord(val id: String, val title: String, val look: ElementAppearance?, val corner: Int?, val target: String, val weight: Int)
 
-/** Every part as a word in its own look, gently floating; a tap finds it in the list. */
+/** Every part as a word in its own look, gently floating, grouped by where it is; a tap opens it. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun LookCloud(words: List<CloudWord>, onTap: (String) -> Unit) {
+private fun LookCloud(allWord: CloudWord, groups: List<Pair<String, List<CloudWord>>>, onTap: (String) -> Unit) {
     val wave = androidx.compose.animation.core.rememberInfiniteTransition(label = "cloud")
     val t = wave.animateFloat(
         0f, (2 * Math.PI).toFloat(),
         androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(7000, easing = androidx.compose.animation.core.LinearEasing)),
         label = "wave"
     )
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val boxHeight = maxHeight
-        androidx.compose.foundation.layout.Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(androidx.compose.foundation.rememberScrollState())
-                .heightIn(min = boxHeight)
-                .padding(horizontal = 10.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            androidx.compose.foundation.layout.FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                words.forEach { w ->
-                    val random = kotlin.random.Random(w.id.hashCode())
-                    val phase = random.nextFloat() * 6.28f
-                    val tilt = if (w.weight == 3) 0f else random.nextFloat() * 6f - 3f
-                    CloudChip(
-                        w,
-                        Modifier
-                            .align(Alignment.CenterVertically)
-                            .graphicsLayer {
-                                translationY = kotlin.math.sin(t.value + phase) * 3.dp.toPx()
-                                rotationZ = tilt
-                            },
-                        onTap
-                    )
+    @Composable
+    fun Floating(w: CloudWord, modifier: Modifier = Modifier) {
+        val phase = kotlin.random.Random(w.id.hashCode()).nextFloat() * 6.28f
+        CloudChip(w, modifier.graphicsLayer { translationY = kotlin.math.sin(t.value + phase) * 2.dp.toPx() }, onTap)
+    }
+    androidx.compose.foundation.layout.Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(androidx.compose.foundation.rememberScrollState())
+            .padding(horizontal = 14.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Floating(allWord)
+        Text(
+            stringResource(R.string.looks_cloud_hint),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f))
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+        )
+        groups.forEach { (section, words) ->
+            androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    section,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f))
+                        .padding(horizontal = 10.dp, vertical = 3.dp)
+                )
+                androidx.compose.foundation.layout.FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    words.forEach { w -> Floating(w, Modifier.align(Alignment.CenterVertically)) }
                 }
             }
-            Text(
-                stringResource(R.string.looks_cloud_hint),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f))
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
-            )
         }
     }
 }
@@ -441,7 +447,7 @@ private fun CloudChip(w: CloudWord, modifier: Modifier, onTap: (String) -> Unit)
             .then(if (colors != null) Modifier.designGlow(shape, w.target, colors) else Modifier)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .then(if (colors != null) Modifier.background(colors.background, alpha = colors.backgroundAlpha) else Modifier)
+            .then(if (colors != null) Modifier.elementFill(colors) else Modifier)
             .then(if (border != null) Modifier.border(border.borderWidth, border.borderColor, shape) else Modifier)
             .clickable { onTap(w.id) }
             .padding(horizontal = padX.dp, vertical = padY.dp),
@@ -467,7 +473,7 @@ private fun Sample(look: ElementAppearance?, corner: Int?) {
             .size(32.dp)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .then(if (colors != null) Modifier.background(colors.background, alpha = colors.backgroundAlpha) else Modifier)
+            .then(if (colors != null) Modifier.elementFill(colors) else Modifier)
             .border(1.dp, colors?.takeIf { look.borderEnabled }?.borderColor ?: MaterialTheme.colorScheme.outlineVariant, shape),
         contentAlignment = Alignment.Center
     ) { Text("Aa", style = MaterialTheme.typography.labelSmall, color = colors?.contentColor ?: MaterialTheme.colorScheme.onSurfaceVariant) }

@@ -341,11 +341,17 @@ class MainActivity : ComponentActivity() {
                         settingsComposable("settings/search/look") {
                             SettingsSearchFullScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
+                        settingsComposable("settings/search/fields") {
+                            com.bisc.flauncher.ui.settings.SettingsSearchFieldsScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/search/fields/dock") {
+                            com.bisc.flauncher.ui.settings.SettingsSearchFieldsScreen(navController = navController, onBack = { navController.popBackStack() }, open = com.bisc.flauncher.data.model.SearchBars.DOCK)
+                        }
                         settingsComposable("settings/search/entries") {
                             com.bisc.flauncher.ui.settings.SettingsSearchEntriesScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         // Ways in from the settings search and shortcuts: the stack, opened on that part.
-                        listOf("page" to "page", "field" to "search_field", "rail" to "rail", "results" to "results", "bubble" to "bubble", "keyboard" to "keyboard").forEach { (route, element) ->
+                        listOf("page" to "page", "field" to "search_field", "panel" to "search_panel", "rail" to "rail", "results" to "results", "bubble" to "bubble", "keyboard" to "keyboard").forEach { (route, element) ->
                             settingsComposable("settings/search/$route") {
                                 SettingsSearchFullScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
                             }
@@ -534,7 +540,7 @@ class MainActivity : ComponentActivity() {
                         settingsComposable("settings/app_grid") {
                             com.bisc.flauncher.ui.settings.SettingsAppGridScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
-                        listOf("page", "grid", "search_field").forEach { element ->
+                        listOf("page", "grid", "search_field", "search_panel").forEach { element ->
                             settingsComposable("settings/app_grid/$element") {
                                 com.bisc.flauncher.ui.settings.SettingsAppGridScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
                             }
@@ -580,6 +586,12 @@ class MainActivity : ComponentActivity() {
                         }
                         settingsComposable("settings/appearance/colors") {
                             com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        // Colors & shapes opened on one part, e.g. from the search fields.
+                        listOf("part_SEARCH_BAR", "part_SEARCH_PANEL").forEach { element ->
+                            settingsComposable("settings/appearance/colors/$element") {
+                                com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
+                            }
                         }
                         settingsComposable("settings/appearance/menus") {
                             com.bisc.flauncher.ui.settings.SettingsPartPageScreen(com.bisc.flauncher.ui.settings.ShapePart.MENUS, navController = navController, onBack = { navController.popBackStack() })

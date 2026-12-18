@@ -16,6 +16,8 @@ object AppOverviewDimens {
     val horizontalMargin = 20.dp
     val bottomMargin = 48.dp
     val contentGap = 8.dp
+    /** Between the status bar and the top of the list and its A-Z rail. */
+    val listTopGap = 16.dp
     val innerVerticalPadding = 16.dp
     val buttonSize = 64.dp
 

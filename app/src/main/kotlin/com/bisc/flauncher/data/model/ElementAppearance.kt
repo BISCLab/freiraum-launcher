@@ -1,7 +1,7 @@
 package com.bisc.flauncher.data.model
 
-/** Fill type of a layer 2/3 surface: no fill, or a color or gradient. */
-enum class ElementFillMode { NONE, COLOR }
+/** Fill type of a layer 2/3 surface: no fill, a color or gradient, or a picture. */
+enum class ElementFillMode { NONE, COLOR, IMAGE }
 
 /** What a surface shows over its fill: what the design gives it, nothing, relief (3D), a glowing
  *  border, or both. */
@@ -24,5 +24,18 @@ data class ElementAppearance(
     /** The glowing border's own color; null = the design's colors, or the accent. */
     val glowColor: Int? = null,
     /** How the glowing border moves; null = as the design says, or once on appearing. */
-    val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null
+    val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null,
+    /** The picture of [ElementFillMode.IMAGE], stored in the app's own files; the fill's color
+     *  shows while it loads or when it is missing. */
+    val image: String? = null,
+    /** The picture's average brightness, 0..1, for text and borders on it. */
+    val imageLuminance: Float = 0.5f,
+    /** Darkens (below 0) or lightens (above 0) the picture, -1..1. */
+    val imageShade: Float = 0f
 )
+
+/** The brightness a picture fill shows, its shade taken in. */
+fun ElementAppearance.shadedImageLuminance(): Float {
+    val s = imageShade.coerceIn(-1f, 1f)
+    return if (s < 0f) imageLuminance * (1f + s) else imageLuminance + (1f - imageLuminance) * s
+}

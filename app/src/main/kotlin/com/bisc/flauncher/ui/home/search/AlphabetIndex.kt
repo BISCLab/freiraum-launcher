@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home.search
 
+import com.bisc.flauncher.ui.home.dock.elementFill
 import com.bisc.flauncher.ui.stackElement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -107,7 +108,7 @@ fun AlphabetIndex(
                     .stackElement("az_index")
                     .then(Modifier.designGlow(RoundedCornerShape(railBarCorner), "rail", ownEdge = railColors.showBorder, effect = railColors.effect, depth = railColors.depth, glowColor = railColors.glowColor, glowMotion = railColors.glowMotion))
                     .clip(RoundedCornerShape(railBarCorner))
-                    .background(railColors.box, alpha = railColors.boxAlpha)
+                    .then(Modifier.elementFill(railColors.box, railColors.boxAlpha, railColors.image, railColors.imageShade))
                     .then(
                         if (railColors.showBorder) Modifier.border(railColors.borderWidth, railColors.border, RoundedCornerShape(railBarCorner))
                         else Modifier

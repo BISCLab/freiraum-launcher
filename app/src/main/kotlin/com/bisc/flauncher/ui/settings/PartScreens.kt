@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import com.bisc.flauncher.ui.home.dock.elementFill
 import com.bisc.flauncher.ui.theme.designGlow
 import com.bisc.flauncher.ui.home.dock.freeEdgeBorder
 import androidx.compose.material3.Icon
@@ -68,7 +69,7 @@ enum class ShapePreset(val elements: Int, val widgets: Int) {
 /** Every part that can get its own corners and colors; where they are stored is in [PartLookStore].
  *  [hasCorner] and [hasLook] say which of the two a part has. */
 enum class ShapePart(val isWidget: Boolean = false, val hasCorner: Boolean = true, val hasLook: Boolean = true) {
-    DOCK, PANEL, WIDGETS(isWidget = true), WIDGET_ARROWS, ELEMENT_BOXES, FOLDERS, SEARCH_BAR, SEARCH_BUTTON, ALPHABET_RAIL,
+    DOCK, PANEL, WIDGETS(isWidget = true), WIDGET_ARROWS, ELEMENT_BOXES, FOLDERS, SEARCH_BAR, SEARCH_PANEL, SEARCH_BUTTON, ALPHABET_RAIL,
     HEADER_LETTERS(hasCorner = false), SEARCH_RESULTS, CATEGORY_RAIL, RAIL_BUBBLES(hasCorner = false), KEYBOARD_STRIP(hasLook = false), MENUS,
     CATEGORY_FIELD, CATEGORY_CHIPS, CATEGORY_CARDS;
 
@@ -250,6 +251,7 @@ internal fun ShapePart.label() = when (this) {
     ShapePart.SEARCH_BUTTON -> R.string.welcome_shape_part_search_button
     ShapePart.ALPHABET_RAIL -> R.string.welcome_shape_part_alphabet_rail
     ShapePart.SEARCH_BAR -> R.string.welcome_shape_part_search_bar
+    ShapePart.SEARCH_PANEL -> R.string.search_panel_title
     ShapePart.SEARCH_RESULTS -> R.string.welcome_shape_part_search_results
     ShapePart.CATEGORY_RAIL -> R.string.welcome_shape_part_category_rail
     ShapePart.WIDGET_ARROWS -> R.string.welcome_shape_part_widget_arrows
@@ -268,7 +270,7 @@ internal fun ShapePart.screen(): ShapeScreen = when (this) {
     ShapePart.PANEL -> ShapeScreen.PANEL
     ShapePart.FOLDERS -> ShapeScreen.FOLDER
     ShapePart.SEARCH_BUTTON, ShapePart.ALPHABET_RAIL, ShapePart.HEADER_LETTERS -> ShapeScreen.APP_LIST
-    ShapePart.SEARCH_BAR, ShapePart.SEARCH_RESULTS, ShapePart.CATEGORY_RAIL, ShapePart.RAIL_BUBBLES, ShapePart.KEYBOARD_STRIP -> ShapeScreen.SEARCH
+    ShapePart.SEARCH_BAR, ShapePart.SEARCH_PANEL, ShapePart.SEARCH_RESULTS, ShapePart.CATEGORY_RAIL, ShapePart.RAIL_BUBBLES, ShapePart.KEYBOARD_STRIP -> ShapeScreen.SEARCH
     ShapePart.MENUS -> ShapeScreen.MENU
     ShapePart.CATEGORY_FIELD, ShapePart.CATEGORY_CHIPS, ShapePart.CATEGORY_CARDS -> ShapeScreen.CATEGORIES
 }
@@ -315,7 +317,7 @@ internal fun MockScreen(
                 .then(if (border != null && free != null) Modifier.freeEdgeBorder(border.borderWidth * k, border.borderColor, radius, free) else Modifier)
                 .clip(shape)
                 .then(
-                    if (colors != null) Modifier.background(colors.background, alpha = colors.backgroundAlpha)
+                    if (colors != null) Modifier.elementFill(colors)
                     else Modifier.background(if (focus == part) accent.copy(alpha = 0.55f) else neutral)
                 )
                 .then(if (border != null && free == null) Modifier.border(border.borderWidth * k, border.borderColor, shape) else Modifier)
@@ -406,7 +408,10 @@ internal fun MockScreen(
                 }
                 }
                 Spacer(Modifier.weight(1f))
-                Part(ShapePart.SEARCH_BAR, Modifier.fillMaxWidth().height(26.dp), stringResource(R.string.welcome_mock_search))
+                // The field in its bar, which reaches to the screen's sides.
+                Part(ShapePart.SEARCH_PANEL, Modifier.fillMaxWidth().height(36.dp), free = com.bisc.flauncher.ui.home.dock.FreeEdge.TOP) {
+                    Part(ShapePart.SEARCH_BAR, Modifier.fillMaxWidth().padding(horizontal = 4.dp).height(24.dp), stringResource(R.string.welcome_mock_search))
+                }
                 // The keyboard, with the strip above it.
                 Column(Modifier.fillMaxWidth()) {
                     Part(ShapePart.KEYBOARD_STRIP, Modifier.fillMaxWidth().height(10.dp))
@@ -458,7 +463,7 @@ internal fun MockScreen(
 /** The kind of surface a part is for a design's effects, as the real one is drawn. */
 internal fun ShapePart.effectTarget(): String = when (this) {
     ShapePart.DOCK -> "dock"
-    ShapePart.PANEL -> "panel"
+    ShapePart.PANEL, ShapePart.SEARCH_PANEL -> "panel"
     ShapePart.WIDGETS, ShapePart.ELEMENT_BOXES, ShapePart.CATEGORY_CARDS -> "widgets"
     ShapePart.FOLDERS -> "folders"
     ShapePart.SEARCH_BAR, ShapePart.CATEGORY_FIELD -> "search"

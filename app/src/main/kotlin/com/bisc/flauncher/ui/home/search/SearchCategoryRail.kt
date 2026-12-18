@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home.search
 
+import com.bisc.flauncher.ui.home.dock.elementFill
 import com.bisc.flauncher.ui.stackElement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -204,7 +205,7 @@ fun <T> SymbolRail(
                 .requiredHeight(with(density) { (followHeight ?: height.value).toDp() })
                 .designGlow(shape, "rail", colors)
                 // No clipping: the magnified symbols may reach out of the rail.
-                .background(colors.background, shape, colors.backgroundAlpha)
+                .elementFill(colors, shape)
                 .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
                 .pointerInput(categories) {
                     fun at(y: Float) = categories[((y / size.height) * categories.size).toInt().coerceIn(0, categories.lastIndex)]
@@ -288,7 +289,7 @@ fun <T> SymbolRail(
                     .shadow(8.dp, CircleShape)
                     .designGlow(CircleShape, "buttons", bubbleColors)
                     .clip(CircleShape)
-                    .background(bubbleColors.background, CircleShape, bubbleColors.backgroundAlpha)
+                    .elementFill(bubbleColors, CircleShape)
                     .then(if (bubbleColors.showBorder) Modifier.border(bubbleColors.borderWidth, bubbleColors.borderColor, CircleShape) else Modifier)
                     .padding(start = 8.dp, end = 18.dp),
                 verticalAlignment = Alignment.CenterVertically

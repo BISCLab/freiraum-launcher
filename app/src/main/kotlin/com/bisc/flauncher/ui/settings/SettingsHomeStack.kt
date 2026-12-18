@@ -307,6 +307,9 @@ fun SettingsHomeStackScreen(
             ) {
                 StackShowSwitch(stringResource(R.string.stack_on_this_page), showsDock.value, { showsDock.value = it }, summary = stringResource(R.string.stack_from_start_page))
                 if (!(row.enabled && here)) DockStandInChoice(standIn.value) { standIn.value = it }
+                if (!(row.enabled && here) && standIn.value == DockStandIn.SEARCH) SettingsPreferenceGroup {
+                    LinkRow(stringResource(R.string.search_place_dock_edit), null, "settings/search/fields/dock")
+                }
                 SettingsPreferenceGroup {
                     LinkRow(stringResource(R.string.stack_set_up_dock), null, "settings/pages/$homeId/home/layout/dock")
                 }
@@ -324,6 +327,9 @@ fun SettingsHomeStackScreen(
                     if (on && !row.enabled) dockEdit.value = row.copy(enabled = true).edit()
                 })
                 if (!(row.enabled && here)) DockStandInChoice(standIn.value) { standIn.value = it }
+                if (!(row.enabled && here) && standIn.value == DockStandIn.SEARCH) SettingsPreferenceGroup {
+                    LinkRow(stringResource(R.string.search_place_dock_edit), null, "settings/search/fields/dock")
+                }
                 StackDimmed(!row.enabled) {
                     StackTabs(listOf(
                         StackTab(stringResource(R.string.section_content), TabIcons.Content) { DockContent(homeId, navController, home, row.appearance(), row.cornerRadiusPercent) },
@@ -490,20 +496,17 @@ private fun HomeReplica(
                 )
             }
             if (dock != null && inPlace != DockStandIn.NONE) {
-                Box(
-                    modifier = Modifier.fillMaxSize().padding(bottom = com.bisc.flauncher.ui.home.dockStandInBottom(dock, navBottom)),
-                    contentAlignment = Alignment.BottomCenter
-                ) {
-                    com.bisc.flauncher.ui.home.DockStandInBar(
-                        standIn = inPlace,
-                        viewModel = home,
-                        onSearch = {},
-                        modifier = Modifier
-                            .widthIn(max = com.bisc.flauncher.ui.MaxContentWidth)
-                            .padding(horizontal = DockDimens.horizontalMargin)
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides ink) {
+                        com.bisc.flauncher.ui.home.DockStandInBar(
+                            standIn = inPlace,
+                            viewModel = home,
+                            onSearch = {},
+                            bottomSpace = com.bisc.flauncher.ui.home.dockStandInBottom(dock, navBottom),
                             // An empty row is shown faintly here, so it can be found.
-                            .then(if (inPlace == DockStandIn.BLANK) Modifier.border(1.5.dp, ink.copy(alpha = 0.35f), RoundedCornerShape(16.dp)) else Modifier)
-                    )
+                            markBlank = true
+                        )
+                    }
                 }
             } else if (dock != null) {
                 val look = dock.appearance()

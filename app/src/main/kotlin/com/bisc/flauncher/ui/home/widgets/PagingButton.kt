@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home.widgets
 
+import com.bisc.flauncher.ui.home.dock.elementFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -54,7 +55,7 @@ fun PagingButton(
             .then(Modifier.designGlow(shape, "buttons", colors))
             .clip(shape)
             .then(
-                if (colors != null) Modifier.background(colors.background, alpha = colors.backgroundAlpha)
+                if (colors != null) Modifier.elementFill(colors)
                 else Modifier.background(SolidColor(LocalContentColor.current.copy(alpha = 0.10f)))
             )
             .then(if (own?.borderEnabled == true) Modifier.border(colors!!.borderWidth, colors.borderColor, shape) else Modifier)

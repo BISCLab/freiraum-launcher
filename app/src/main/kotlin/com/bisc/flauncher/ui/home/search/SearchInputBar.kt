@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -48,12 +49,10 @@ import com.bisc.flauncher.ui.home.dock.resolveElementColors
 import com.bisc.flauncher.ui.theme.designGlow
 import com.bisc.flauncher.ui.theme.noRippleClickable
 
-private val FIELD_HEIGHT = 52.dp
-
 /**
- * The Text search's input field, sitting on the page itself near the top, or on the keyboard
- * ([atBottom]). The categories are not part of it any more; they run down the rail beside the
- * results (see [SearchCategoryRail]).
+ * The Text search's input field, near the top or on the keyboard ([atBottom]), drawn by the shared
+ * [SearchBar] like every search field. The categories run down the rail beside the results (see
+ * [SearchCategoryRail]).
  */
 @Composable
 fun SearchInputBar(
@@ -62,19 +61,13 @@ fun SearchInputBar(
     onQueryChange: (String) -> Unit,
     onSubmit: () -> Unit,
     autoOpen: Boolean,
-    /** Roundness when the field has none of its own. */
-    cornerRadiusPercent: Int,
+    look: com.bisc.flauncher.data.model.SearchBarLook,
     modifier: Modifier = Modifier,
-    /** Space kept above the field, e.g. below the status bar or the camera. */
+    /** The status bar or camera above a field on top; its bar reaches up behind it. */
     topInset: Dp = 0.dp,
     atBottom: Boolean = false,
-    /** The field's own look; null = automatic against the page. */
-    fieldAppearance: ElementAppearance? = null,
-    fieldCornerRadiusPercent: Int? = null,
-    /** Kept below the field, e.g. the navigation bar when it sits at the bottom. */
-    bottomInsets: WindowInsets? = null,
-    /** Distance to the screen's side edges. */
-    sideMargin: Dp = 20.dp
+    /** Below a field at the bottom, e.g. the navigation bar; its bar reaches down behind it. */
+    bottomInsets: WindowInsets? = null
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -89,39 +82,16 @@ fun SearchInputBar(
             keyboard?.show()
         }
     }
-
-    // Until customized, white and round like the App grid's search field.
-    val ownAppearance = com.bisc.flauncher.ui.home.dock.followBase(fieldAppearance, automaticRailAppearance(false))
-    val fieldColors = resolveElementColors(ownAppearance)
-    val content = fieldColors.contentColor
-    val fieldShape = com.bisc.flauncher.ui.theme.PartCornerShape(fieldCornerRadiusPercent ?: cornerRadiusPercent)
-
-    Column(
+    val below = bottomInsets?.asPaddingValues()?.calculateBottomPadding() ?: 0.dp
+    SearchBar(
+        look = look,
+        atBottom = atBottom,
+        edgeSpace = if (atBottom) below + SearchBarDimens.BottomGap else topInset + SearchBarDimens.TopGap,
         modifier = modifier
-            .fillMaxWidth()
-            .padding(top = topInset)
-            .then(if (bottomInsets != null) Modifier.windowInsetsPadding(bottomInsets) else Modifier)
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(start = sideMargin, end = sideMargin, top = if (atBottom) 0.dp else 8.dp, bottom = if (atBottom) 16.dp else 0.dp)
-                .stackElement("search_field")
-                .fillMaxWidth()
-                .height(FIELD_HEIGHT)
-                .designGlow(fieldShape, "search", fieldColors)
-                .clip(fieldShape)
-                .background(fieldColors.background, alpha = fieldColors.backgroundAlpha)
-                .then(if (fieldColors.showBorder) Modifier.border(fieldColors.borderWidth, fieldColors.borderColor, fieldShape) else Modifier)
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Icon(Icons.Filled.Search, contentDescription = null, tint = content)
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                if (value.text.isEmpty()) {
-                    Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = content.copy(alpha = 0.6f))
-                }
-                NoLearningKeyboard {
+    ) { content ->
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (value.text.isEmpty()) SearchFieldHint(placeholder, content)
+            NoLearningKeyboard {
                 BasicTextField(
                     value = value,
                     onValueChange = {
@@ -135,16 +105,15 @@ fun SearchInputBar(
                     keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester)
                 )
-                }
             }
-            if (value.text.isNotEmpty()) {
-                Icon(
-                    Icons.Filled.Close,
-                    contentDescription = null,
-                    tint = content,
-                    modifier = Modifier.size(20.dp).noRippleClickable { onQueryChange("") }
-                )
-            }
+        }
+        if (value.text.isNotEmpty()) {
+            Icon(
+                Icons.Filled.Close,
+                contentDescription = null,
+                tint = content,
+                modifier = Modifier.size(20.dp).noRippleClickable { onQueryChange("") }
+            )
         }
     }
 }

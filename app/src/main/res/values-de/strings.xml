@@ -1205,7 +1205,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_chips_look_link">Zu den Kategorien</string>
     <string name="stack_name_label">Name und Symbol</string>
     <string name="stack_page_full">Diese Seite ist voll</string>
-    <string name="looks_cloud_hint">Tippe auf ein Teil, um es in der Liste zu finden</string>
+    <string name="looks_cloud_hint">Tippe auf ein Teil, um es zu ändern</string>
     <string name="looks_all">Alle Teile</string>
     <string name="looks_all_summary">Ändert alles auf einmal</string>
     <string name="looks_tab_corners">Ecken</string>
@@ -1415,4 +1415,23 @@ Neu hier? Wähl am besten oben unter Designs ein Design. Schau dir dann die einz
     <string name="settings_categories_auto_setup">Automatisch einrichten</string>
     <string name="settings_categories_auto_setup_summary">%1$d Kategorien nach Android-Art, die sich selbst füllen</string>
     <string name="settings_pages_categories_count">%1$d Kategorien</string>
+    <string name="looks_overview">Übersicht</string>
+    <string name="appearance_quick_closed_summary">Farben, Symbole und Hintergrund für alle auf einmal</string>
+    <string name="search_panel_title">Suchleiste</string>
+    <string name="search_panel_info">Die Fläche um das Suchfeld, von Rand zu Rand. Oben reicht sie bis unter die Statusleiste, unten bis zum Bildschirmrand.</string>
+    <string name="search_panel_corner_info">Nur die zwei Ecken zur Seite hin werden rund.</string>
+    <string name="looks_where_search_panel">Um jedes Suchfeld</string>
+    <string name="search_place_dock">Statt Dock</string>
+    <string name="search_place_dock_edit">Suchfeld gestalten</string>
+    <string name="search_fields_title">Suchfelder</string>
+    <string name="search_fields_hub_summary">Aussehen und Suchleiste an jedem Ort</string>
+    <string name="search_fields_intro">Alle Suchfelder sind gleich groß und sitzen an derselben Stelle. Aussehen und Suchleiste stellst du für jeden Ort einzeln ein.</string>
+    <string name="search_fields_places">Orte</string>
+    <string name="search_fields_all">Für alle auf einmal</string>
+    <string name="search_fields_all_fields">Alle Suchfelder</string>
+    <string name="search_fields_all_bars">Alle Suchleisten</string>
+    <string name="search_fields_with_bar">mit Suchleiste</string>
+    <string name="search_fields_without_bar">ohne Suchleiste</string>
+    <string name="search_fields_reset_summary">Das eigene Aussehen fällt weg.</string>
+    <string name="element_fill_mode_image">Bild</string>
 </resources>

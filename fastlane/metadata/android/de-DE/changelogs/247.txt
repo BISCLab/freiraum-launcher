@@ -1,0 +1,6 @@
+- Suchleiste wieder da: das Suchfeld sitzt in einer Leiste von Rand zu Rand, abschaltbar
+- Alle Suchfelder gleich groß und an derselben Stelle, Aussehen pro Ort
+- Bild als Füllung: jedes Kästchen kann ein eigenes Bild haben
+- Einstellungen: Ebenen klappen weich auf und zu, Vorschaustreifen entfernt
+- Übersicht der Teile: Tippen öffnet das Teil direkt
+- Hex-Feld bleibt über der Tastatur, A-Z-Leiste mit gleichem Abstand oben und unten

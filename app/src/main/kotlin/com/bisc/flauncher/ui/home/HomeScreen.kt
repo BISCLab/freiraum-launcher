@@ -676,8 +676,8 @@ fun HomeScreen(
                         .weight(1f)
                         .fillMaxWidth()
                         .then(
-                            if (immersiveSearch) Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top)).padding(top = 16.dp)
-                            else Modifier.statusBarsPadding().padding(top = 16.dp)
+                            if (immersiveSearch) Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top)).padding(top = com.bisc.flauncher.ui.home.search.AppOverviewDimens.listTopGap)
+                            else Modifier.statusBarsPadding().padding(top = com.bisc.flauncher.ui.home.search.AppOverviewDimens.listTopGap)
                         )
                 )
               }
@@ -918,14 +918,12 @@ private fun HomeSearchOverlay(
     val calculatorResult by viewModel.calculatorResult.collectAsState()
     val contactResults by viewModel.contactResults.collectAsState()
     val contactsPermissionGranted by viewModel.contactsPermissionGranted.collectAsState()
-    val searchBarCornerRadiusPercent by viewModel.searchBarCornerRadiusPercent.collectAsState()
     val searchResultsAppearance by viewModel.searchResultsAppearance.collectAsState()
     val searchResultsCornerRadiusPercent by viewModel.searchResultsCornerRadiusPercent.collectAsState()
     val searchResultsEdgeToEdge by viewModel.searchResultsEdgeToEdge.collectAsState()
     val searchBarAtBottom by viewModel.searchBarAtBottom.collectAsState()
     val searchBarShowCategories by viewModel.searchBarShowCategories.collectAsState()
-    val searchFieldAppearance by viewModel.searchFieldAppearance.collectAsState()
-    val searchFieldCornerRadiusPercent by viewModel.searchFieldCornerRadiusPercent.collectAsState()
+    val searchBarLook by viewModel.searchBarLook(com.bisc.flauncher.data.model.SearchBars.TEXT).collectAsState()
     val searchRailAppearance by viewModel.searchRailAppearance.collectAsState()
     val searchRailCornerRadiusPercent by viewModel.searchRailCornerRadiusPercent.collectAsState()
     val searchKeyboardAutoOpen by viewModel.searchKeyboardAutoOpen.collectAsState()
@@ -975,14 +973,12 @@ private fun HomeSearchOverlay(
         appearance = searchAppearance,
         cornerRadiusPercent = cornerRadiusPercent,
         background = searchBackground,
-        barCornerRadiusPercent = searchBarCornerRadiusPercent,
         resultsAppearance = searchResultsAppearance,
         resultsCornerRadiusPercent = searchResultsCornerRadiusPercent,
         resultsEdgeToEdge = searchResultsEdgeToEdge,
         barAtBottom = searchBarAtBottom,
         showCategoryRail = searchBarShowCategories,
-        fieldAppearance = searchFieldAppearance,
-        fieldCornerRadiusPercent = searchFieldCornerRadiusPercent,
+        barLook = searchBarLook,
         railAppearance = searchRailAppearance,
         railCornerRadiusPercent = searchRailCornerRadiusPercent,
         keyboardCapColor = if (searchKeyboardCapEnabled) searchKeyboardCapColor else null,
@@ -1054,10 +1050,9 @@ private fun HomeAppGrid(
     val appGridIconSizePercent by viewModel.appGridIconSizePercent.collectAsState()
     val appGridShowLabels by viewModel.appGridShowLabels.collectAsState()
     val appGridBarPosition by viewModel.appGridBarPosition.collectAsState()
-    val appGridFieldCorner by viewModel.appGridFieldCornerPercent.collectAsState()
-    val gridTextSearchFieldCorner by viewModel.searchFieldCornerRadiusPercent.collectAsState()
-    val appGridBarAppearance by viewModel.appGridBarAppearance.collectAsState()
+    val gridBarLook by viewModel.searchBarLook(com.bisc.flauncher.data.model.SearchBars.GRID).collectAsState()
     val appGridFoldersAlphabetical by viewModel.appGridFoldersAlphabetical.collectAsState()
+    androidx.compose.runtime.CompositionLocalProvider(LocalSurfaceIsDark provides gridSurfaceDark) {
     com.bisc.flauncher.ui.home.search.AppGridContent(
         apps = gridApps,
         folders = gridFolders,
@@ -1074,8 +1069,8 @@ private fun HomeAppGrid(
             ElementAppearance(fillMode = ElementFillMode.NONE), gridSurfaceDark
         ).contentColor,
         barPosition = appGridBarPosition,
-        barAppearance = com.bisc.flauncher.ui.home.dock.followBase(appGridBarAppearance, automaticRailAppearance(gridSurfaceDark)),
-        cornerRadiusPercent = appGridFieldCorner ?: gridTextSearchFieldCorner ?: cornerRadiusPercent,
+        barLook = gridBarLook,
+        topInset = (if (hideStatusBar) WindowInsets.displayCutout.only(WindowInsetsSides.Top) else WindowInsets.statusBars).asPaddingValues().calculateTopPadding(),
         loadIcon = viewModel::loadIcon,
         loadPackIcon = viewModel::loadPackIcon,
         onAppClick = { app ->
@@ -1083,14 +1078,9 @@ private fun HomeAppGrid(
             viewModel.closeAppGrid()
         },
         onFolderClick = viewModel::openFolder,
-        onOpenTextSearch = { viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.APP_GRID) },
-        modifier = Modifier
-            .then(
-                if (hideStatusBar) Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
-                else Modifier.statusBarsPadding()
-            )
-            .padding(top = 16.dp)
+        onOpenTextSearch = { viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.APP_GRID) }
     )
+    }
 }
 
     // The dock is a bottom-anchored, full-width panel flush with the screen's own bottom edge - 
@@ -1652,11 +1642,9 @@ private fun androidx.compose.foundation.layout.BoxScope.HomeDockStandInLayer(
         standIn = standIn,
         viewModel = viewModel,
         onSearch = { viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.HOME) },
+        bottomSpace = dockStandInBottom(dock, navigationBar),
         modifier = Modifier
             .align(Alignment.BottomCenter)
-            .padding(bottom = dockStandInBottom(dock, navigationBar))
-            .widthIn(max = com.bisc.flauncher.ui.MaxContentWidth)
-            .padding(horizontal = DockDimens.horizontalMargin)
             .graphicsLayer { alpha = pageContentAlpha() }
     )
 }

@@ -20,6 +20,8 @@ class StackMarkers {
     var ghosted by mutableStateOf<Set<String>>(emptySet())
     /** A part tapped in the replica that the list should scroll to and light up. */
     var listFocus by mutableStateOf<String?>(null)
+    /** A part the replica chose itself (a tap on it): the stack opens it like a tap in the list. */
+    var chooseRequest by mutableStateOf<String?>(null)
 
     /** The replica's frame; the bounds are measured from it. Parts may report before it is known. */
     var container: LayoutCoordinates? = null

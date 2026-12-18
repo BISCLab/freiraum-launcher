@@ -322,7 +322,7 @@ fun BackgroundOverrideSection(
 
 /** Opens the pictures of the installed wallpapers, the extra ones for further pages included. */
 @Composable
-private fun PackPictureRow(onClick: () -> Unit) {
+internal fun PackPictureRow(onClick: () -> Unit) {
     SettingsPreference(
         icon = null,
         title = stringResource(R.string.settings_background_from_packs),

@@ -1205,7 +1205,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="stack_chips_look_link">Go to categories</string>
     <string name="stack_name_label">Name and symbol</string>
     <string name="stack_page_full">This page is full</string>
-    <string name="looks_cloud_hint">Tap a part to find it in the list</string>
+    <string name="looks_cloud_hint">Tap a part to change it</string>
     <string name="looks_all">All parts</string>
     <string name="looks_all_summary">Changes everything at once</string>
     <string name="looks_tab_corners">Corners</string>
@@ -1415,4 +1415,23 @@ New here? Best pick a design under Designs at the top. Then look at the single p
     <string name="settings_categories_auto_setup">Set up automatically</string>
     <string name="settings_categories_auto_setup_summary">%1$d categories by Android kind that fill themselves</string>
     <string name="settings_pages_categories_count">%1$d categories</string>
+    <string name="looks_overview">Overview</string>
+    <string name="appearance_quick_closed_summary">Colors, icons and background for all at once</string>
+    <string name="search_panel_title">Search bar</string>
+    <string name="search_panel_info">The area around the search field, from edge to edge. On top it reaches behind the status bar, at the bottom down to the screen edge.</string>
+    <string name="search_panel_corner_info">Only the two corners facing the page are rounded.</string>
+    <string name="looks_where_search_panel">Around every search field</string>
+    <string name="search_place_dock">In place of the Dock</string>
+    <string name="search_place_dock_edit">Style the search field</string>
+    <string name="search_fields_title">Search fields</string>
+    <string name="search_fields_hub_summary">Look and search bar in every place</string>
+    <string name="search_fields_intro">All search fields are the same size and sit in the same spot. You set the look and the search bar for each place on its own.</string>
+    <string name="search_fields_places">Places</string>
+    <string name="search_fields_all">For all at once</string>
+    <string name="search_fields_all_fields">All search fields</string>
+    <string name="search_fields_all_bars">All search bars</string>
+    <string name="search_fields_with_bar">with search bar</string>
+    <string name="search_fields_without_bar">without search bar</string>
+    <string name="search_fields_reset_summary">Its own look goes away.</string>
+    <string name="element_fill_mode_image">Picture</string>
 </resources>

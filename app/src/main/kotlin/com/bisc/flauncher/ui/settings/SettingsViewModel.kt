@@ -602,6 +602,15 @@ class SettingsViewModel @Inject constructor(
     }
     fun setSearchScope(entry: String, scope: Set<SearchCategory>?) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchScope(entry, scope) } }
 
+    private val searchBarFlows = mutableMapOf<String, StateFlow<com.bisc.flauncher.data.model.SearchBarLook>>()
+    /** One place's search field and the bar around it, see SearchBars. */
+    fun searchBarLook(place: String): StateFlow<com.bisc.flauncher.data.model.SearchBarLook> = searchBarFlows.getOrPut(place) {
+        repository.searchBarLook(place).stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.SearchBarLook())
+    }
+    fun setSearchBarLook(place: String, look: com.bisc.flauncher.data.model.SearchBarLook) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchBarLook(place, look) }
+    }
+
     // ---- App grid page ----
 
     val appGridColumns: StateFlow<Int> = repository.appGridColumns.stateIn(viewModelScope, SharingStarted.Eagerly, 4)

@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.home.search
 
+import com.bisc.flauncher.data.model.shadedImageLuminance
+import com.bisc.flauncher.ui.home.dock.picture
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -34,7 +36,9 @@ data class RailColors(
     val effect: com.bisc.flauncher.data.model.ElementEffect = com.bisc.flauncher.data.model.ElementEffect.DESIGN,
     val depth: Float = com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH,
     val glowColor: Int? = null,
-    val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null
+    val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null,
+    val image: String? = null,
+    val imageShade: Float = 0f
 )
 
 val LocalRailColors = compositionLocalOf { automaticRailColors(false) }
@@ -60,8 +64,12 @@ fun automaticRailAppearance(surfaceIsDark: Boolean): ElementAppearance =
 /** Rail colors resolved from a custom appearance. */
 fun customRailColors(appearance: ElementAppearance, surfaceIsDark: Boolean): RailColors {
     val c = resolveElementColors(appearance, surfaceIsDark)
-    return RailColors(c.background, c.backgroundAlpha, c.borderColor, c.borderWidth, c.showBorder, c.contentColor, c.effect, c.depth, c.glowColor, c.glowMotion)
+    return RailColors(c.background, c.backgroundAlpha, c.borderColor, c.borderWidth, c.showBorder, c.contentColor, c.effect, c.depth, c.glowColor, c.glowMotion, c.image, c.imageShade)
 }
+
+/** How bright a part's own fill is: its picture with the shade, else its colors. */
+fun ElementAppearance.ownFillLuminance(): Float =
+    if (picture() != null) shadedImageLuminance() else fill.averageLuminance()
 
 internal fun ColorFill.averageLuminance(): Float = when (mode) {
     FillMode.SOLID -> Color(color).luminance()
@@ -75,8 +83,8 @@ fun rememberSurfaceIsDark(fill: ElementAppearance, page: BackgroundConfig): Bool
     val systemDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     // Decoded once (off the main thread) and cached, see BackgroundImageStore.
     val imageLum = rememberBackgroundLuminance(if (page.source == BackgroundSource.IMAGE) page.imagePath else null)
-    if (fill.fillMode == ElementFillMode.COLOR && fill.opacity >= 0.5f) {
-        return fill.fill.averageLuminance() < 0.5f
+    if (fill.fillMode != ElementFillMode.NONE && fill.opacity >= 0.5f) {
+        return fill.ownFillLuminance() < 0.5f
     }
     val pageLum = when (page.source) {
         BackgroundSource.COLOR -> page.fill.averageLuminance()

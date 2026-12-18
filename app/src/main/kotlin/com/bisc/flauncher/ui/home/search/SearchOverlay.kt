@@ -98,8 +98,6 @@ fun SearchOverlay(
     cornerRadiusPercent: Int,
     /** Backdrop under [appearance]'s fill; null = none (whatever is behind shows through). */
     background: BackgroundConfig? = null,
-    /** Roundness of the field when it has none of its own; null = [cornerRadiusPercent]. */
-    barCornerRadiusPercent: Int? = null,
     /** The result cards' own look; null = same as [appearance], fully rounded. */
     resultsAppearance: ElementAppearance? = null,
     resultsCornerRadiusPercent: Int? = null,
@@ -116,8 +114,8 @@ fun SearchOverlay(
     showCategoryRail: Boolean = true,
     /** Categories that are searched but have no place in the rail. */
     railHidden: Set<SearchCategory> = emptySet(),
-    fieldAppearance: ElementAppearance? = null,
-    fieldCornerRadiusPercent: Int? = null,
+    /** The search field and the bar around it. */
+    barLook: com.bisc.flauncher.data.model.SearchBarLook = com.bisc.flauncher.data.model.SearchBarLook(),
     statusBarHidden: Boolean,
     categoryOrder: List<SearchCategory>,
     activeCategories: Set<SearchCategory>,
@@ -300,13 +298,9 @@ fun SearchOverlay(
                         onQueryChange = onQueryChange,
                         onSubmit = { appResults.firstOrNull()?.let(onAppClick) ?: onWebCommand(null) },
                         autoOpen = keyboardAutoOpen,
-                        cornerRadiusPercent = barCornerRadiusPercent ?: 100,
+                        look = barLook,
                         topInset = if (barAtBottom) 0.dp else topInset,
-                        // Flush with the cards on one side and the rail on the other.
-                        sideMargin = com.bisc.flauncher.ui.home.dock.DockDimens.horizontalMargin,
                         atBottom = barAtBottom,
-                        fieldAppearance = fieldAppearance,
-                        fieldCornerRadiusPercent = fieldCornerRadiusPercent,
                         // At the bottom it keeps clear of the navigation bar; with the keyboard open
                         // it sits right on the keyboard.
                         bottomInsets = if (barAtBottom) WindowInsets.navigationBars.exclude(WindowInsets.ime) else null

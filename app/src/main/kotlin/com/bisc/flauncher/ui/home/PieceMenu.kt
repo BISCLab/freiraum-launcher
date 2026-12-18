@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home
 
+import com.bisc.flauncher.ui.home.dock.elementFill
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.alpha
 import android.os.Build
@@ -148,7 +149,7 @@ fun PieceMenuItem(text: @Composable () -> Unit, onClick: () -> Unit, leadingIcon
         modifier = Modifier
             .fillMaxWidth()
             .then(
-                if (colors != null) Modifier.background(colors.background, alpha = colors.backgroundAlpha.coerceAtLeast(0.85f))
+                if (colors != null) Modifier.elementFill(colors, minAlpha = 0.85f)
                 else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
             )
             .clickable(enabled = enabled, onClick = onClick)

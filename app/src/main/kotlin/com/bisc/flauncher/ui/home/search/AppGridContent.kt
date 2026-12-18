@@ -1,5 +1,8 @@
 package com.bisc.flauncher.ui.home.search
 
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.asPaddingValues
 import com.bisc.flauncher.ui.forAppName
 import com.bisc.flauncher.ui.stackElement
 import com.bisc.flauncher.ui.home.notificationDot
@@ -87,8 +90,10 @@ fun AppGridContent(
     showLabels: Boolean,
     labelColor: Color,
     barPosition: AppGridBarPosition,
-    barAppearance: ElementAppearance,
-    cornerRadiusPercent: Int,
+    /** The search field and its bar. */
+    barLook: com.bisc.flauncher.data.model.SearchBarLook,
+    /** The status bar or camera above the page; a bar on top reaches up behind it. */
+    topInset: androidx.compose.ui.unit.Dp,
     loadIcon: (ComponentName) -> ImageBitmap?,
     loadPackIcon: (String, String) -> ImageBitmap?,
     onAppClick: (AppInfo) -> Unit,
@@ -104,13 +109,14 @@ fun AppGridContent(
         else folderEntries + appEntries
     }
 
-    @Composable
-    fun Bar(modifier: Modifier) {
-        AppSearchField(appearance = barAppearance, cornerRadiusPercent = cornerRadiusPercent, onClick = onOpenTextSearch, modifier = modifier)
-    }
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val hint = androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.app_search_hint)
 
-    Column(modifier = modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
-        if (barPosition == AppGridBarPosition.TOP) Bar(Modifier.align(Alignment.CenterHorizontally).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).padding(horizontal = 20.dp, vertical = 8.dp))
+    Column(modifier = modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))) {
+        if (barPosition == AppGridBarPosition.TOP) {
+            SearchBar(barLook, atBottom = false, edgeSpace = topInset + SearchBarDimens.TopGap, onClick = onOpenTextSearch) { ink -> SearchFieldHint(hint, ink) }
+            Spacer(Modifier.height(GRID_BAR_GAP))
+        } else Spacer(Modifier.height(topInset + 16.dp))
         @Composable
         fun Cell(entry: GridEntry) {
             when (entry) {
@@ -206,11 +212,16 @@ fun AppGridContent(
             }
             }
         }
-        if (barPosition == AppGridBarPosition.BOTTOM) Bar(Modifier.align(Alignment.CenterHorizontally).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp))
+        if (barPosition == AppGridBarPosition.BOTTOM) {
+            Spacer(Modifier.height(GRID_BAR_GAP))
+            SearchBar(barLook, atBottom = true, edgeSpace = navBottom + SearchBarDimens.BottomGap, onClick = onOpenTextSearch) { ink -> SearchFieldHint(hint, ink) }
+        } else Spacer(Modifier.height(navBottom))
     }
 }
 
 private val APP_ICON_SIZE = 56.dp
+/** Between the search bar and the grid. */
+private val GRID_BAR_GAP = 8.dp
 private val ROW_GAP = 12.dp
 private val PAGE_DOTS_SPACE = 24.dp
 

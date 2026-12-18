@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home.widgets
 
+import com.bisc.flauncher.ui.home.dock.elementFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +41,7 @@ fun WidgetCard(
                 .padding(horizontal = horizontalMargin)
                 .then(Modifier.designGlow(shape, "widgets", colors))
                 .clip(shape)
-                .background(colors.background, alpha = colors.backgroundAlpha)
+                .elementFill(colors)
                 .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
                 .padding(contentPadding),
             verticalArrangement = verticalArrangement,

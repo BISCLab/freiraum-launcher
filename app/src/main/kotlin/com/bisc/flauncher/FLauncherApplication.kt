@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 @HiltAndroidApp
 class FLauncherApplication : Application() {
     @Inject lateinit var settings: SettingsRepository
+    @Inject lateinit var partPictures: com.bisc.flauncher.util.PartPictureCleanup
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
@@ -26,6 +27,10 @@ class FLauncherApplication : Application() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         scope.launch { settings.pinColorModes() }
         scope.launch { settings.migratePanorama() }
+        scope.launch {
+            settings.migrateDockSearchField()
+            runCatching { partPictures.run() }
+        }
         scope.launch { settings.searchBrowserApp.collect { ExternalApps.browser = it } }
         scope.launch { settings.searchMapsApp.collect { ExternalApps.maps = it } }
     }

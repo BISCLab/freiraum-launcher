@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home.search
 
+import com.bisc.flauncher.ui.home.dock.elementFill
 import com.bisc.flauncher.ui.home.dock.shownContentColor
 import com.bisc.flauncher.ui.home.dock.shownBorderColor
 import com.bisc.flauncher.ui.stackElement
@@ -351,7 +352,7 @@ private val HEADER_CIRCLE_SIZE = 32.dp
 private fun LetterCircle(letter: Char, appearance: ElementAppearance) {
     val colors = resolveElementColors(appearance)
     val listContent = LocalContentColor.current
-    val ownFill = appearance.fillMode == ElementFillMode.COLOR
+    val ownFill = appearance.fillMode != ElementFillMode.NONE
     val letterTextColor = if (ownFill || appearance.shownContentColor() != null) colors.contentColor else listContent
     val letterBorderColor = if (ownFill || appearance.shownBorderColor() != null) colors.borderColor else listContent.copy(alpha = 0.3f)
     Box(
@@ -360,7 +361,7 @@ private fun LetterCircle(letter: Char, appearance: ElementAppearance) {
             .size(HEADER_CIRCLE_SIZE)
             .then(Modifier.designGlow(CircleShape, "buttons", colors))
             .clip(CircleShape)
-            .background(colors.background, alpha = colors.backgroundAlpha)
+            .elementFill(colors)
             .then(if (colors.showBorder) Modifier.border(colors.borderWidth, letterBorderColor, CircleShape) else Modifier),
         contentAlignment = Alignment.Center
     ) {
@@ -451,7 +452,7 @@ private fun ScrubMagnifier(label: String, verticalFraction: Float, pull: Float, 
                 .then(Modifier.designGlow(CircleShape, "buttons", own))
                 .clip(CircleShape)
                 .then(
-                    if (own != null) Modifier.background(own.background, alpha = own.backgroundAlpha)
+                    if (own != null) Modifier.elementFill(own)
                         .then(if (own.showBorder) Modifier.border(own.borderWidth, own.borderColor, CircleShape) else Modifier)
                     else Modifier.background(bubbleColor.copy(alpha = 0.92f))
                 ),

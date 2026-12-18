@@ -28,6 +28,7 @@ import com.bisc.flauncher.data.model.ElementAppearance
 import com.bisc.flauncher.data.model.ElementFillMode
 import com.bisc.flauncher.data.model.LauncherPageKind
 import com.bisc.flauncher.data.model.SearchCategory
+import com.bisc.flauncher.data.model.SearchBars
 import com.bisc.flauncher.data.settings.SettingsRepository
 import com.bisc.flauncher.ui.home.HomeViewModel
 import com.bisc.flauncher.ui.home.LocalAppIconLoader
@@ -76,9 +77,7 @@ fun SettingsSearchFullScreen(
     val edgeToEdge = draft.field("edge", viewModel.searchResultsEdgeToEdge.collectAsState().value, viewModel::setSearchResultsEdgeToEdge)
     val folderIcons = draft.field("folder_icons", viewModel.folderIconsInSearch.collectAsState().value) { viewModel.setFolderIconsInSearch(it) }
 
-    val fieldLook = draft.field<ElementAppearance?>("field_look", viewModel.searchFieldAppearance.collectAsState().value) {
-        if (it == null) viewModel.resetSearchFieldAppearance() else viewModel.setSearchFieldAppearance(it)
-    }
+    val barLook = draft.field("bar", viewModel.searchBarLook(SearchBars.TEXT).collectAsState().value) { viewModel.setSearchBarLook(SearchBars.TEXT, it) }
     val railLook = draft.field<ElementAppearance?>("rail_look", viewModel.searchRailAppearance.collectAsState().value) {
         if (it == null) viewModel.resetSearchRailAppearance() else viewModel.setSearchRailAppearance(it)
     }
@@ -88,17 +87,14 @@ fun SettingsSearchFullScreen(
     val bubbleLook = draft.field<ElementAppearance?>("bubble_look", viewModel.searchRailBubbleAppearance.collectAsState().value) {
         if (it == null) viewModel.resetSearchRailBubbleAppearance() else viewModel.setSearchRailBubbleAppearance(it)
     }
-    // Unset corners: the field follows the bar (else fully round), the rail the general roundness, the cards start round.
-    val barCorner by viewModel.searchBarCornerRadiusPercent.collectAsState()
+    // Unset corners: the rail the general roundness, the cards start round.
     val defaultCorner by viewModel.defaultCornerRadiusPercent.collectAsState()
-    val fieldCorner = draft.field("field_corner", viewModel.searchFieldCornerRadiusPercent.collectAsState().value ?: barCorner ?: 100, viewModel::setSearchFieldCornerRadiusPercent)
     val railCorner = draft.field("rail_corner", viewModel.searchRailCornerRadiusPercent.collectAsState().value ?: defaultCorner, viewModel::setSearchRailCornerRadiusPercent)
     val resultsCorner = draft.field("results_corner", viewModel.searchResultsCornerRadiusPercent.collectAsState().value ?: 100, viewModel::setSearchResultsCornerRadiusPercent)
 
     // ---- What follows from it ----
     val dark = rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), draft.shownBackground(page.shown))
     val defaultBox = com.bisc.flauncher.ui.theme.defaultBoxAppearanceFor(MaterialTheme.colorScheme.background.luminance() < 0.5f)
-    val field = com.bisc.flauncher.ui.home.dock.followBase(fieldLook.value, automaticRailAppearance(false))
     val rail = com.bisc.flauncher.ui.home.dock.followBase(railLook.value, automaticRailAppearance(dark))
     val results = com.bisc.flauncher.ui.home.dock.followBase(resultsLook.value, defaultBox)
     val bubble = bubbleLook.value ?: com.bisc.flauncher.ui.home.dock.followBase(resultsLook.value, defaultBox)
@@ -145,11 +141,11 @@ fun SettingsSearchFullScreen(
         StackElement(
             id = "search_field", number = 1,
             title = stringResource(R.string.settings_app_grid_search_field),
-            summary = lookSummary(fieldLook.value),
-            draftKeys = listOf("at_bottom", "field_look", "field_corner"),
+            summary = lookSummary(barLook.value.field),
+            draftKeys = listOf("at_bottom", "bar"),
             anchor = Offset(0.08f, 0f),
-            ownLook = fieldLook.value != null,
-            onResetLook = { fieldLook.value = null },
+            ownLook = barLook.value.field != null,
+            onResetLook = { barLook.value = barLook.value.copy(field = null) },
         ) {
             SettingsPreferenceGroup {
                 SettingsChoiceRow(
@@ -160,10 +156,22 @@ fun SettingsSearchFullScreen(
                     info = stringResource(R.string.settings_search_field_position_info)
                 )
             }
-            ElementAppearanceSection(field, { fieldLook.value = it }, corner = fieldCorner.value, onCornerChange = { fieldCorner.value = it })
+            SearchFieldLookOptions(barLook.value) { barLook.value = it }
         },
         StackElement(
-            id = "rail", number = 2,
+            id = "search_panel", number = 2,
+            title = stringResource(R.string.search_panel_title),
+            summary = if (!barLook.value.panelShown) off else lookSummary(barLook.value.panel),
+            shown = barLook.value.panelShown,
+            draftKeys = listOf("bar"),
+            anchor = Offset(0.5f, 0f),
+            ownLook = barLook.value.panel != null,
+            onResetLook = { barLook.value = barLook.value.copy(panel = null) },
+        ) {
+            SearchPanelOptions(barLook.value) { barLook.value = it }
+        },
+        StackElement(
+            id = "rail", number = 3,
             title = stringResource(R.string.settings_search_rail_label),
             summary = if (!railShown.value) off else lookSummary(railLook.value),
             shown = railShown.value,
@@ -189,7 +197,7 @@ fun SettingsSearchFullScreen(
             }
         },
         StackElement(
-            id = "results", number = 3,
+            id = "results", number = 4,
             title = stringResource(R.string.settings_search_results_label),
             summary = lookSummary(resultsLook.value),
             draftKeys = listOf("edge", "folder_icons", "results_look", "results_corner"),
@@ -207,7 +215,7 @@ fun SettingsSearchFullScreen(
             ElementAppearanceSection(results, { resultsLook.value = it }, corner = resultsCorner.value, onCornerChange = { resultsCorner.value = it })
         },
         StackElement(
-            id = "bubble", number = 4,
+            id = "bubble", number = 5,
             title = stringResource(R.string.settings_search_bubble_label),
             summary = if (!railShown.value) off else lookSummary(bubbleLook.value),
             shown = railShown.value,
@@ -225,7 +233,7 @@ fun SettingsSearchFullScreen(
             }
         },
         StackElement(
-            id = "keyboard", number = 5,
+            id = "keyboard", number = 6,
             title = stringResource(R.string.settings_search_keyboard_label),
             summary = stringResource(R.string.stack_summary_only_keyboard),
             state = KEYBOARD,
@@ -288,7 +296,6 @@ fun SettingsSearchFullScreen(
                                 appearance = pageLook.copy(contentColor = textColor.value),
                                 cornerRadiusPercent = defaultCorner,
                                 background = draft.shownBackground(page.shown),
-                                barCornerRadiusPercent = barCorner,
                                 resultsAppearance = resultsLook.value,
                                 resultsCornerRadiusPercent = resultsCorner.value,
                                 resultsEdgeToEdge = edgeToEdge.value,
@@ -296,8 +303,7 @@ fun SettingsSearchFullScreen(
                                 // Always drawn; switched off it comes out faint.
                                 showCategoryRail = true,
                                 railHidden = railHidden,
-                                fieldAppearance = fieldLook.value,
-                                fieldCornerRadiusPercent = fieldCorner.value,
+                                barLook = barLook.value,
                                 statusBarHidden = page.hideStatus.value,
                                 categoryOrder = order,
                                 activeCategories = active + SearchCategory.FAVORITES,

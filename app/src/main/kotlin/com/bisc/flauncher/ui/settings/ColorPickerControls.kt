@@ -39,6 +39,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.foundation.layout.ime
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -156,7 +159,7 @@ fun ColorPickerControls(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                 shape = SettingsTextFieldShape,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).keepAboveKeyboard()
             )
             androidx.compose.material3.IconButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(hexText)) }) {
                 Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.color_copy))
@@ -406,4 +409,22 @@ fun AutoResetLine(onClick: () -> Unit, label: String = stringResource(R.string.s
             .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.CenterEnd
     ) { AutoResetChip(onClick, label) }
+}
+
+/** While focused, the field is scrolled back into view once the keyboard has come up (and again as it grows). */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+internal fun Modifier.keepAboveKeyboard(): Modifier {
+    val requester = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    var focused by remember { mutableStateOf(false) }
+    val keyboard = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current)
+    androidx.compose.runtime.LaunchedEffect(focused, keyboard) {
+        if (focused) {
+            kotlinx.coroutines.delay(120)
+            requester.bringIntoView()
+        }
+    }
+    return this
+        .bringIntoViewRequester(requester)
+        .onFocusEvent { focused = it.isFocused }
 }

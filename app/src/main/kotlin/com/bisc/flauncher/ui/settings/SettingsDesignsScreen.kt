@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import com.bisc.flauncher.ui.home.dock.elementFill
 import androidx.compose.foundation.verticalScroll
 
 import android.content.Intent
@@ -392,7 +393,7 @@ private fun MiniSurface(
         modifier = modifier
             .designGlow(shape, target, colors)
             .clip(shape)
-            .background(colors.background, alpha = colors.backgroundAlpha)
+            .elementFill(colors)
             .then(if (look.borderEnabled) Modifier.border(1.dp, colors.borderColor, shape) else Modifier),
         content = content
     )

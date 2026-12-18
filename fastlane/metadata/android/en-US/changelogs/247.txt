@@ -1,0 +1,6 @@
+- Search bar is back: the search field sits in a bar from edge to edge, can be switched off
+- All search fields the same size and in the same spot, look per place
+- Pictures as fill: every box can have a picture of its own
+- Settings: levels fold open and shut smoothly, preview strip removed
+- Parts overview: tapping a part opens it right away
+- Hex field stays above the keyboard, A-Z rail with the same gap top and bottom

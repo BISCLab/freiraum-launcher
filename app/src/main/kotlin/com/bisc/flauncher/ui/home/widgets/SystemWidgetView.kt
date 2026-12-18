@@ -30,6 +30,7 @@ import com.bisc.flauncher.ui.home.HomeViewModel
 import com.bisc.flauncher.ui.home.LocalSurfaceIsDark
 import com.bisc.flauncher.ui.home.claimHomeGestures
 import com.bisc.flauncher.ui.home.search.averageLuminance
+import com.bisc.flauncher.ui.home.search.ownFillLuminance
 import com.bisc.flauncher.ui.home.LocalSurfaceIsDarkLoading
 
 /**
@@ -104,8 +105,8 @@ fun SystemWidgetView(
         // Follows the surface the widget actually sits on (our own dark/light decision), not the
         // system's separate day/night setting, so it doesn't clash with the rest of the launcher:
         // its own card fill when that's (mostly) opaque, else the page background behind it.
-        val ownFillDark = if (appearance.fillMode == com.bisc.flauncher.data.model.ElementFillMode.COLOR && appearance.opacity >= 0.5f) {
-            appearance.fill.averageLuminance() < 0.5f
+        val ownFillDark = if (appearance.fillMode != com.bisc.flauncher.data.model.ElementFillMode.NONE && appearance.opacity >= 0.5f) {
+            appearance.ownFillLuminance() < 0.5f
         } else null
         val dark = ownFillDark ?: LocalSurfaceIsDark.current ?: (MaterialTheme.colorScheme.background.luminance() < 0.5f)
         // Still no custom pointer handling here. What was actually missing (per Kvaesitso, which gets

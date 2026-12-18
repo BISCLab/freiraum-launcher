@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -123,7 +125,8 @@ internal fun ColorPanelPlacement(onDismiss: () -> Unit, panel: @Composable (inDi
         SideEffect { (view.parent as? DialogWindowProvider)?.window?.setDimAmount(0.12f) }
         val shown = remember { MutableTransitionState(false) }.apply { targetState = true }
         Box(
-            Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onDismiss() } },
+            // Above the keyboard, so a typed hex code stays in view.
+            Modifier.fillMaxSize().imePadding().pointerInput(Unit) { detectTapGestures { onDismiss() } },
             contentAlignment = Alignment.BottomCenter
         ) {
             AnimatedVisibility(shown, enter = slideInVertically { it } + fadeIn()) {
@@ -176,7 +179,11 @@ internal fun ColorPanel(
 
     var dragY by remember { mutableFloatStateOf(0f) }
     val closeAt = with(LocalDensity.current) { 96.dp.toPx() }
-    val maxBody = LocalConfiguration.current.screenHeightDp.dp * 0.5f
+    // Half the screen; with the keyboard up, a third of what it leaves, so the panel's top stays in view.
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val keyboard = with(density) { androidx.compose.foundation.layout.WindowInsets.ime.getBottom(density).toDp() }
+    val screen = LocalConfiguration.current.screenHeightDp.dp
+    val maxBody = if (keyboard > 0.dp) ((screen - keyboard) * 0.35f).coerceAtLeast(120.dp) else screen * 0.5f
     Column(
         Modifier
             .fillMaxWidth()

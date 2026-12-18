@@ -1,5 +1,8 @@
 package com.bisc.flauncher.ui.home
 
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,37 +45,43 @@ fun dockStandInBottom(dock: PageRow, navigationBar: Dp): Dp =
 
 /**
  * What a page shows in place of the Dock: a search field that opens the Text search, or an empty
- * row that only keeps the room. Laid out by the caller one row gap below the rows, as wide as them.
+ * row that only keeps the room. Put by the caller at the bottom of the screen; [bottomSpace] is the
+ * room below it, where the Dock's bottom edge would be. The search field's bar reaches down to the
+ * screen edge like the Dock.
  */
 @Composable
-fun DockStandInBar(standIn: DockStandIn, viewModel: HomeViewModel, onSearch: () -> Unit, modifier: Modifier = Modifier) {
+fun DockStandInBar(
+    standIn: DockStandIn,
+    viewModel: HomeViewModel,
+    onSearch: () -> Unit,
+    bottomSpace: Dp,
+    modifier: Modifier = Modifier,
+    /** An empty row outlined faintly, so it can be found in a settings replica. */
+    markBlank: Boolean = false
+) {
     when (standIn) {
         DockStandIn.NONE -> {}
-        DockStandIn.BLANK -> Box(modifier.fillMaxWidth().height(DockStandInHeight).stackElement("dock"))
+        DockStandIn.BLANK -> Box(
+            modifier
+                .padding(bottom = bottomSpace)
+                .widthIn(max = com.bisc.flauncher.ui.MaxContentWidth)
+                .padding(horizontal = DockDimens.horizontalMargin)
+                .fillMaxWidth()
+                .height(DockStandInHeight)
+                .stackElement("dock")
+                .then(if (markBlank) Modifier.border(1.5.dp, LocalContentColor.current.copy(alpha = 0.35f), RoundedCornerShape(16.dp)) else Modifier)
+        )
         DockStandIn.SEARCH -> {
-            val fieldAppearance by viewModel.searchFieldAppearance.collectAsState()
-            val fieldCorner by viewModel.searchFieldCornerRadiusPercent.collectAsState()
-            val barCorner by viewModel.searchBarCornerRadiusPercent.collectAsState()
-            // The Text search's own field, only that a tap opens the search.
-            val colors = resolveElementColors(com.bisc.flauncher.ui.home.dock.followBase(fieldAppearance, automaticRailAppearance(false)))
-            val shape = com.bisc.flauncher.ui.theme.PartCornerShape(fieldCorner ?: barCorner ?: 100)
-            Row(
-                modifier = modifier
-                    .stackElement("dock")
-                    .fillMaxWidth()
-                    .height(DockStandInHeight)
-                    .designGlow(shape, "search", colors)
-                    .clip(shape)
-                    .background(colors.background, alpha = colors.backgroundAlpha)
-                    .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
-                    .clickable(onClick = onSearch)
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Icon(Icons.Filled.Search, contentDescription = null, tint = colors.contentColor)
-                Text(stringResource(R.string.search_field_hint), style = MaterialTheme.typography.bodyLarge, color = colors.contentColor.copy(alpha = 0.6f), maxLines = 1)
-            }
+            val look by viewModel.searchBarLook(com.bisc.flauncher.data.model.SearchBars.DOCK).collectAsState()
+            com.bisc.flauncher.ui.home.search.SearchBar(
+                look = look,
+                atBottom = true,
+                edgeSpace = bottomSpace,
+                modifier = modifier,
+                onClick = onSearch,
+                fieldElement = "dock",
+                panelElement = null
+            ) { ink -> com.bisc.flauncher.ui.home.search.SearchFieldHint(stringResource(R.string.search_field_hint), ink) }
         }
     }
 }

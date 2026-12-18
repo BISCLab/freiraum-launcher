@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home
 
+import com.bisc.flauncher.ui.home.dock.elementFill
 import com.bisc.flauncher.ui.theme.designGlow
 import com.bisc.flauncher.ui.home.dock.shownContentColor
 import com.bisc.flauncher.ui.home.dock.shownBorderColor
@@ -755,7 +756,7 @@ fun PillRow(
                 // Element boxes count as widgets for a design's effects.
                 .then(Modifier.designGlow(barShape, "widgets", colors))
                 .then(
-                    if (colors.backgroundAlpha > 0f) Modifier.clip(barShape).background(colors.background, alpha = colors.backgroundAlpha)
+                    if (colors.backgroundAlpha > 0f) Modifier.clip(barShape).elementFill(colors)
                     else Modifier
                 )
                 .then(

@@ -28,6 +28,9 @@ data class Folder(
     val elementDepth: Float = DEFAULT_EFFECT_DEPTH,
     val elementGlowColor: Int? = null,
     val elementGlowMotion: String? = null,
+    val elementImage: String? = null,
+    val elementImageLuminance: Float = 0.5f,
+    val elementImageShade: Float = 0f,
     // Independent override flag for just the border columns below - same override-vs-global idea as
     // [appearanceOverrideEnabled], but covers only borderEnabled/elementBorderColor/elementBorderWidth
     // so Appearance and Border can each be reset to the shared global default on their own.
@@ -88,7 +91,10 @@ fun Folder.contentAppearance(): ElementAppearance = ElementAppearance(
     effect = elementEffect,
     depth = elementDepth,
     glowColor = elementGlowColor,
-    glowMotion = elementGlowMotion?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } }
+    glowMotion = elementGlowMotion?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } },
+    image = elementImage,
+    imageLuminance = elementImageLuminance,
+    imageShade = elementImageShade
 )
 
 /** Writes an [ElementAppearance]'s content fields back into this folder's override columns; its
@@ -104,7 +110,10 @@ fun Folder.withContentAppearance(appearance: ElementAppearance): Folder = copy(
     elementEffect = appearance.effect,
     elementDepth = appearance.depth,
     elementGlowColor = appearance.glowColor,
-    elementGlowMotion = appearance.glowMotion?.name
+    elementGlowMotion = appearance.glowMotion?.name,
+    elementImage = appearance.image,
+    elementImageLuminance = appearance.imageLuminance,
+    elementImageShade = appearance.imageShade
 )
 
 /** Border half (on/off, width, color) of this folder's appearance override, independent of

@@ -212,6 +212,17 @@ private val MIGRATION_70_71 = object : Migration(70, 71) {
     }
 }
 
+/** A picture of its own as a surface's fill. */
+private val MIGRATION_71_72 = object : Migration(71, 72) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        listOf("page_rows", "folders", "folder_items").forEach { table ->
+            db.execSQL("ALTER TABLE $table ADD COLUMN elementImage TEXT")
+            db.execSQL("ALTER TABLE $table ADD COLUMN elementImageLuminance REAL NOT NULL DEFAULT 0.5")
+            db.execSQL("ALTER TABLE $table ADD COLUMN elementImageShade REAL NOT NULL DEFAULT 0.0")
+        }
+    }
+}
+
 private val MIGRATION_63_64 = object : Migration(63, 64) {
     override fun migrate(db: SupportSQLiteDatabase) {
         val rows = mutableListOf<Triple<Long, Long, String>>()
@@ -243,7 +254,7 @@ object AppModule {
             .addMigrations(
                 MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33,
                 MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_60_61, MIGRATION_61_62,
-                MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71
+                MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72
             )
             // Only a last resort now for jumps with no migration path above (e.g. a much older install
             // skipping several versions at once, or a version older than 27). Every future version bump

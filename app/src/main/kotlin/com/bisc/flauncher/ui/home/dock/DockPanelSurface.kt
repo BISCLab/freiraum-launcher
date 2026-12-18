@@ -36,7 +36,7 @@ fun DockPanelSurface(
             modifier = modifier
                 .then(if (effectTarget != null) Modifier.designGlow(shape, effectTarget, colors) else Modifier)
                 .clip(shape)
-                .background(colors.background, alpha = colors.backgroundAlpha)
+                .elementFill(colors)
                 .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
                 .then(
                     if (reveal == null) Modifier else Modifier.layout { measurable, constraints ->

@@ -15,6 +15,10 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.RoundedCorner
 import androidx.compose.material.icons.filled.FormatColorFill
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.ui.draw.rotate
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Switch
@@ -80,18 +84,6 @@ fun SettingsAppearanceScreen(
                     badge = androidx.compose.ui.res.pluralStringResource(R.plurals.extensions_available, packs.size, packs.size)) { onNavigate("wallpaper_packs") }
             )
         )
-        // Quick setup: much at once, optional. Single parts are set where they are.
-        SettingsPreferenceGroup(title = stringResource(R.string.appearance_colors_forms)) {
-            Text(
-                stringResource(R.string.appearance_quick_intro),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 14.dp)
-            )
-            SettingsPreference(icon = Icons.Filled.FormatColorFill, title = stringResource(R.string.settings_colors_all), summary = stringResource(R.string.appearance_quick_colors), onClick = { onNavigate("appearance/colors") })
-            SettingsPreference(icon = Icons.Filled.Interests, title = stringResource(R.string.settings_icons_label), summary = stringResource(R.string.appearance_quick_icons), onClick = { onNavigate("appearance/icons") })
-            SettingsPreference(icon = Icons.Filled.Image, title = stringResource(R.string.appearance_quick_background), summary = stringResource(R.string.appearance_quick_background_summary), onClick = { onNavigate("appearance/background") })
-        }
         SettingsPreferenceGroup(
             title = stringResource(R.string.settings_accent_label),
             info = stringResource(R.string.settings_accent_global_info)
@@ -175,6 +167,37 @@ fun SettingsAppearanceScreen(
                 onClick = { viewModel.setLockPortrait(!lockPortrait) },
                 trailing = { Switch(checked = lockPortrait, onCheckedChange = viewModel::setLockPortrait) }
             )
+        }
+        // Quick setup: much at once, for those who want it; closed until opened. Single parts are set where they are.
+        var quickOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        SettingsPreferenceGroup {
+            SettingsPreference(
+                icon = Icons.Filled.Bolt,
+                title = stringResource(R.string.appearance_colors_forms),
+                summary = stringResource(R.string.appearance_quick_closed_summary),
+                onClick = { quickOpen = !quickOpen },
+                trailing = {
+                    val turn by androidx.compose.animation.core.animateFloatAsState(if (quickOpen) 180f else 0f, androidx.compose.animation.core.tween(300), label = "quick")
+                    Icon(Icons.Filled.ExpandMore, contentDescription = null, modifier = Modifier.rotate(turn))
+                }
+            )
+            androidx.compose.animation.AnimatedVisibility(
+                visible = quickOpen,
+                enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(350)) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(350)),
+                exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(300)) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200))
+            ) {
+                androidx.compose.foundation.layout.Column {
+                    Text(
+                        stringResource(R.string.appearance_quick_intro),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 14.dp)
+                    )
+                    SettingsPreference(icon = Icons.Filled.FormatColorFill, title = stringResource(R.string.settings_colors_all), summary = stringResource(R.string.appearance_quick_colors), onClick = { onNavigate("appearance/colors") })
+                    SettingsPreference(icon = Icons.Filled.Interests, title = stringResource(R.string.settings_icons_label), summary = stringResource(R.string.appearance_quick_icons), onClick = { onNavigate("appearance/icons") })
+                    SettingsPreference(icon = Icons.Filled.Image, title = stringResource(R.string.appearance_quick_background), summary = stringResource(R.string.appearance_quick_background_summary), onClick = { onNavigate("appearance/background") })
+                }
+            }
         }
     }
 

@@ -26,6 +26,7 @@ import com.bisc.flauncher.data.model.ElementFillMode
 import com.bisc.flauncher.data.model.GridItemType
 import com.bisc.flauncher.data.model.LauncherPageKind
 import com.bisc.flauncher.data.model.SearchScopes
+import com.bisc.flauncher.data.model.SearchBars
 import com.bisc.flauncher.ui.home.HomeViewModel
 import com.bisc.flauncher.ui.home.LocalAppIconLoader
 import com.bisc.flauncher.ui.home.LocalSurfaceIsDark
@@ -54,12 +55,7 @@ fun SettingsAppGridScreen(
 
     val position = draft.field("bar_position", viewModel.appGridBarPosition.collectAsState().value, viewModel::setAppGridBarPosition)
     val scope = searchScopeDraft(draft, viewModel, SearchScopes.APP_GRID)
-    val barLook = draft.field<ElementAppearance?>("bar_look", viewModel.appGridBarAppearance.collectAsState().value) {
-        if (it == null) viewModel.resetAppGridBarAppearance() else viewModel.setAppGridBarAppearance(it)
-    }
-    val defaultCorner by viewModel.defaultCornerRadiusPercent.collectAsState()
-    val textFieldCorner by viewModel.searchFieldCornerRadiusPercent.collectAsState()
-    val barCorner = draft.field("bar_corner", viewModel.appGridFieldCornerPercent.collectAsState().value ?: textFieldCorner ?: defaultCorner, viewModel::setAppGridFieldCornerPercent)
+    val barLook = draft.field("bar", viewModel.searchBarLook(SearchBars.GRID).collectAsState().value) { viewModel.setSearchBarLook(SearchBars.GRID, it) }
     val horizontal = draft.field("horizontal", viewModel.appGridHorizontal.collectAsState().value, viewModel::setAppGridHorizontal)
     val rows = draft.field("rows", viewModel.appGridRows.collectAsState().value, viewModel::setAppGridRows)
     val pageDots = draft.field("page_dots", viewModel.appGridPageDots.collectAsState().value, viewModel::setAppGridPageDots)
@@ -77,9 +73,9 @@ fun SettingsAppGridScreen(
     val barAt = if (barShown) position.value else lastPosition
 
     val dark = rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), draft.shownBackground(page.shown))
-    val bar = com.bisc.flauncher.ui.home.dock.followBase(barLook.value, automaticRailAppearance(dark))
 
     val off = stringResource(R.string.stack_summary_off)
+    val lookSummary = rememberLookSummary()
     val chosenFolders = folders.filter { it.id in folderIds.value }
 
     val elements = listOf(
@@ -96,10 +92,10 @@ fun SettingsAppGridScreen(
             title = stringResource(R.string.settings_app_grid_search_field),
             summary = if (!barShown) off else searchScopeSummary(scope.value),
             shown = barShown,
-            draftKeys = listOf("bar_position", "search_scope", "bar_look", "bar_corner"),
+            draftKeys = listOf("bar_position", "search_scope", "bar"),
             anchor = Offset(0.08f, 0f),
-            ownLook = barLook.value != null,
-            onResetLook = { barLook.value = null },
+            ownLook = barLook.value.field != null,
+            onResetLook = { barLook.value = barLook.value.copy(field = null) },
         ) {
             StackShowSwitch(stringResource(R.string.stack_show), barShown, { on -> position.value = if (on) lastPosition else AppGridBarPosition.NONE })
             StackDimmed(!barShown) {
@@ -115,11 +111,23 @@ fun SettingsAppGridScreen(
                         onSelect = { lastPosition = it; if (barShown) position.value = it }
                     )
                 }
-                ElementAppearanceSection(bar, { barLook.value = it }, corner = barCorner.value, onCornerChange = { barCorner.value = it })
+                SearchFieldLookOptions(barLook.value) { barLook.value = it }
             }
         },
         StackElement(
-            id = "grid", number = 2,
+            id = "search_panel", number = 2,
+            title = stringResource(R.string.search_panel_title),
+            summary = if (!barShown || !barLook.value.panelShown) off else lookSummary(barLook.value.panel),
+            shown = barShown && barLook.value.panelShown,
+            draftKeys = listOf("bar"),
+            anchor = Offset(0.5f, 0f),
+            ownLook = barLook.value.panel != null,
+            onResetLook = { barLook.value = barLook.value.copy(panel = null) },
+        ) {
+            StackDimmed(!barShown) { SearchPanelOptions(barLook.value) { barLook.value = it } }
+        },
+        StackElement(
+            id = "grid", number = 3,
             title = stringResource(R.string.settings_app_grid_grid_label),
             summary = stringResource(if (horizontal.value) R.string.settings_app_grid_horizontal else R.string.settings_app_grid_vertical),
             draftKeys = listOf("horizontal", "rows", "page_dots", "columns", "icon_size", "labels"),
@@ -161,7 +169,7 @@ fun SettingsAppGridScreen(
             }
         },
         StackElement(
-            id = "folders", number = 3,
+            id = "folders", number = 4,
             title = stringResource(R.string.settings_app_grid_folders),
             summary = if (chosenFolders.isEmpty()) off else chosenFolders.joinToString { it.name },
             shown = chosenFolders.isNotEmpty(),
@@ -234,14 +242,13 @@ fun SettingsAppGridScreen(
                         showLabels = labels.value,
                         labelColor = ink,
                         barPosition = barAt,
-                        barAppearance = bar,
-                        cornerRadiusPercent = barCorner.value,
+                        barLook = barLook.value,
+                        topInset = replicaTopInset(page.hideStatus.value),
                         loadIcon = home::loadIcon,
                         loadPackIcon = home::loadPackIcon,
                         onAppClick = {},
                         onFolderClick = {},
-                        onOpenTextSearch = {},
-                        modifier = Modifier.padding(top = replicaTopInset(page.hideStatus.value) + 16.dp)
+                        onOpenTextSearch = {}
                     )
                     if (!page.hideStatus.value) StatusBarSketch(statusTop, ink)
                 }

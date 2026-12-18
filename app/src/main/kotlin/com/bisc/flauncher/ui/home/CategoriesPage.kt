@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home
 
+import com.bisc.flauncher.ui.home.dock.elementFill
 import com.bisc.flauncher.ui.stackElement
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -206,7 +207,7 @@ internal fun CategoryChip(
             .heightIn(min = 36.dp)
             .designGlow(shape, "buttons", colors)
             .clip(shape)
-            .then(if (selected) Modifier.background(accent) else Modifier.background(colors.background, alpha = colors.backgroundAlpha))
+            .then(if (selected) Modifier.background(accent) else Modifier.elementFill(colors))
             .then(if (colors.showBorder && !selected) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
             .clickable(onClick = onClick)
             .padding(start = if (showName) 12.dp else 10.dp, end = if (showName) 14.dp else 10.dp, top = 6.dp, bottom = 6.dp),
@@ -238,7 +239,7 @@ internal fun CategoryCard(
                 // Inside the shape: growing and shrinking clips to the card's box, which would cut
                 // the 3D shadow around the round corners into hard ones.
                 .then(if (animateSize) Modifier.animateContentSize() else Modifier)
-                .background(colors.background, alpha = colors.backgroundAlpha)
+                .elementFill(colors)
                 .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
                 .padding(12.dp)
         ) { content() }
@@ -339,7 +340,7 @@ private fun CategoryDock(
             .stackElement("chips")
             .designGlow(shape, "rail", colors)
             .clip(shape)
-            .background(colors.background, alpha = colors.backgroundAlpha)
+            .elementFill(colors)
             .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
     ) {
         val length = (if (vertical) maxHeight else maxWidth) - 16.dp

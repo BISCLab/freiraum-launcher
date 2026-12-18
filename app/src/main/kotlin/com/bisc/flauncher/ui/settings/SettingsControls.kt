@@ -311,6 +311,7 @@ fun <T> RadioPreference(
 fun elementFillModeLabel(mode: ElementFillMode): String = when (mode) {
     ElementFillMode.NONE -> stringResource(R.string.element_fill_mode_none)
     ElementFillMode.COLOR -> stringResource(R.string.element_fill_mode_color)
+    ElementFillMode.IMAGE -> stringResource(R.string.element_fill_mode_image)
 }
 
 /** One choice of a fill in the look of [FillModePreference]: a round sample, null = no fill. */
@@ -338,7 +339,9 @@ fun FillModePreference(
     value: ElementFillMode,
     selected: ElementFillMode,
     onSelect: (ElementFillMode) -> Unit,
-    customFill: Brush? = null
+    customFill: Brush? = null,
+    /** The part's picture, for the picture choice. */
+    image: String? = null
 ) {
     SettingsPreference(
         icon = null,
@@ -354,9 +357,15 @@ fun FillModePreference(
                             ElementFillMode.COLOR -> base
                                 .background(customFill ?: Brush.linearGradient(listOf(Color.White, Color.Black)), CircleShape)
                                 .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                            ElementFillMode.IMAGE -> base
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                         }
                     }
-            )
+            ) {
+                if (value == ElementFillMode.IMAGE) PictureSample(image, Modifier.matchParentSize())
+            }
         },
         trailing = { SelectedMark(value == selected) }
     )
@@ -384,20 +393,31 @@ fun ElementAppearanceSection(
     val adaptSummary = stringResource(R.string.color_follows_background)
     val resetLabel = stringResource(if (forAllParts) R.string.settings_element_color_auto_hint else R.string.color_back_to_all)
     var colorEditorOpen by remember { mutableStateOf(false) }
+    // "Picture" chosen before there is one: where to take it from shows, nothing changes yet.
+    var choosingPicture by remember { mutableStateOf(false) }
 
-    // Fläche: none or a color (tapping it opens the color editor), then how see-through it is.
+    // Fläche: none, a color (tapping it opens the color editor) or a picture.
     SettingsPreferenceGroup(title = stringResource(R.string.settings_element_fill_label)) {
-        ElementFillMode.entries.filter { allowNone || it != ElementFillMode.NONE }.forEach { mode ->
+        // A whole screen takes its picture from its background, not from here.
+        ElementFillMode.entries.filter { (allowNone || it != ElementFillMode.NONE) && (showBorder || it != ElementFillMode.IMAGE) }.forEach { mode ->
             FillModePreference(
                 value = mode,
-                selected = appearance.fillMode,
+                selected = if (choosingPicture) ElementFillMode.IMAGE else appearance.fillMode,
                 customFill = appearance.fill.asBrush(),
+                image = appearance.image,
                 onSelect = { selected ->
-                    onAppearanceChange(appearance.copy(fillMode = selected))
-                    if (selected == ElementFillMode.COLOR) colorEditorOpen = true
+                    if (selected == ElementFillMode.IMAGE && appearance.image == null) choosingPicture = true
+                    else {
+                        choosingPicture = false
+                        onAppearanceChange(appearance.copy(fillMode = selected))
+                        if (selected == ElementFillMode.COLOR) colorEditorOpen = true
+                    }
                 }
             )
         }
+    }
+    if (choosingPicture || appearance.fillMode == ElementFillMode.IMAGE) {
+        PictureFillOptions(appearance) { choosingPicture = false; onAppearanceChange(it) }
     }
     if (colorEditorOpen) {
         // Color, gradient and how see-through, shown at once; Back puts the fill back as it was.

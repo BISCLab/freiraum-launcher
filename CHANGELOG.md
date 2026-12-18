@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.48.0
+- Settings: the small live strip is gone. Levels now fold open and shut with a smooth slide. Tap the open Preview head again to close it and go back to where you were
+- Looks, quick setup "Shapes and colors (all parts)": now called Overview, with the parts grouped by section. Tapping a part in the picture or in the list opens it right away
+- Looks: the quick setup sits at the bottom and folds open on tap
+- Apps quick setup: the highlighted section button now follows your tap (it stayed on "Shape")
+- Color panel: the hex field stays above the keyboard while you type
+- Search fields: every search field (Text search, App grid, in place of the Dock) is now one and the same part, the same size and in the same spot. Each place keeps its own look
+- Search bar: the search field sits in a bar again that runs from edge to edge, on top up behind the status bar, at the bottom down to the screen edge like the Dock. On by default; it can be switched off, and its look and inner corners can be set per place. "Colors and shapes" has it as a part of its own for all places at once
+- Search area: new page "Search fields" with every place, and the look of the field in place of the Dock (it keeps the look it had until now)
+- Pictures as fill: every box can be filled with a picture of its own, from the gallery or from imported wallpapers, with darker/lighter and see-through. This works for the search field and bar, result cards, both rails and their bubbles, letters and search button of the App list, Dock, Panel, rows, folders, widgets and their arrows, the Categories page and the menus. "All parts" passes a picture on to every part. Pictures no part uses any more are deleted when the launcher starts
+- App list: without the search button, the A-Z rail ends as far from the bottom edge as it starts from the top one
+
 ## 0.47.0
 - Settings: the search has an area of its own, right on the start page. "Kinds" lists what it finds, each with how it is searched and from which ways in. "Ways in" sets for the Home screen and links, gestures, App grid, App list and Categories page what the search looks in. The search page's look and behavior (keyboard, web search, AI, favorites) sit there too
 - Settings, Pages: App list and App grid stand together as "App collection" (the same apps in two views); Categories have a group of their own. With no categories yet, "Set up automatically" makes one per Android kind on the phone, filling itself

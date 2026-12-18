@@ -40,6 +40,7 @@ class PartLookStore @Inject constructor(
     private val named = mapOf(
         ShapePart.FOLDERS to "folder_card",
         ShapePart.SEARCH_BAR to "search_field",
+        ShapePart.SEARCH_PANEL to "search_search_panel",
         ShapePart.SEARCH_BUTTON to "app_list_search_button",
         ShapePart.ALPHABET_RAIL to "search_alphabet_rail",
         ShapePart.HEADER_LETTERS to "search_header_letter",
@@ -49,7 +50,8 @@ class PartLookStore @Inject constructor(
         ShapePart.WIDGET_ARROWS to "widget_arrow",
         ShapePart.MENUS to "app_menu"
     )
-    private val searchFields = listOf("search_field", "app_list_search_field", "app_grid_search_bar")
+    private val searchFields = listOf("search_field", "app_list_search_field", "app_grid_search_bar", "dock_search_field")
+    private val searchPanels = com.bisc.flauncher.data.model.SearchBars.PLACES.map { settings.searchPanelName(it) }
     /** Every part kept under a name: the same list designs carry, without the search page itself
      *  (a whole screen, not a part) and the base look (written on its own). */
     private val ALL_NAMED = com.bisc.flauncher.data.design.DESIGN_ELEMENTS - setOf("search_appearance", "base_look")
@@ -118,7 +120,8 @@ class PartLookStore @Inject constructor(
             ShapePart.FOLDERS to settings.folderCornerPercent.first(),
             ShapePart.SEARCH_BUTTON to (settings.appListSearchButtonCornerPercent.first() ?: general),
             ShapePart.ALPHABET_RAIL to (settings.alphabetRailCornerPercent.first() ?: general),
-            ShapePart.SEARCH_BAR to (settings.searchFieldCornerRadiusPercent.first() ?: settings.searchBarCornerRadiusPercent.first() ?: 100),
+            ShapePart.SEARCH_BAR to (settings.searchBarLook(com.bisc.flauncher.data.model.SearchBars.TEXT).first().fieldCorner ?: 100),
+            ShapePart.SEARCH_PANEL to (settings.searchBarLook(com.bisc.flauncher.data.model.SearchBars.TEXT).first().panelCorner ?: 100),
             ShapePart.SEARCH_RESULTS to (settings.searchResultsCornerRadiusPercent.first() ?: general),
             ShapePart.CATEGORY_RAIL to (settings.searchRailCornerRadiusPercent.first() ?: settings.alphabetRailCornerPercent.first() ?: general),
             ShapePart.WIDGET_ARROWS to settings.widgetPaging.first().cornerRadiusPercent,
@@ -140,6 +143,7 @@ class PartLookStore @Inject constructor(
         looks.forEach { (part, look) ->
             when (part) {
                 ShapePart.SEARCH_BAR -> searchFields.forEach { settings.setElementAppearanceByName(it, look) }
+                ShapePart.SEARCH_PANEL -> searchPanels.forEach { settings.setElementAppearanceByName(it, look) }
                 ShapePart.ELEMENT_BOXES -> look?.let { settings.setNewPartLook(widget = false, look = it) }
                 ShapePart.WIDGETS -> look?.let { settings.setNewPartLook(widget = true, look = it) }
                 else -> named[part]?.let { settings.setElementAppearanceByName(it, look) }
@@ -172,12 +176,12 @@ class PartLookStore @Inject constructor(
         corners[ShapePart.SEARCH_BUTTON]?.let { settings.setAppListSearchButtonCornerPercent(it) }
         corners[ShapePart.ALPHABET_RAIL]?.let { settings.setAlphabetRailCornerPercent(it) }
         corners[ShapePart.SEARCH_BAR]?.let {
-            // Every search field: Text search, App list and App grid.
+            // Every search field: Text search, App list, App grid and in place of the Dock.
             settings.setAppListFieldCornerPercent(it)
-            settings.setAppGridFieldCornerPercent(it)
             settings.setSearchBarCornerRadiusPercent(it)
-            settings.setSearchFieldCornerRadiusPercent(it)
+            settings.setSearchCornersEverywhere(field = it, panel = null)
         }
+        corners[ShapePart.SEARCH_PANEL]?.let { settings.setSearchCornersEverywhere(field = null, panel = it) }
         corners[ShapePart.SEARCH_RESULTS]?.let { settings.setSearchResultsCornerRadiusPercent(it) }
         corners[ShapePart.CATEGORY_RAIL]?.let { settings.setSearchRailCornerRadiusPercent(it) }
         corners[ShapePart.WIDGET_ARROWS]?.let { corner -> settings.setWidgetPaging(settings.widgetPaging.first().copy(cornerRadiusPercent = corner)) }
@@ -290,7 +294,7 @@ class PartLookStore @Inject constructor(
 }
 
 /** One value of a look that "All parts" can set on its own. */
-enum class LookField { FILL_MODE, FILL, OPACITY, BORDER_ON, BORDER_WIDTH, BORDER_COLOR, CONTENT_COLOR, EFFECT, DEPTH }
+enum class LookField { FILL_MODE, FILL, OPACITY, BORDER_ON, BORDER_WIDTH, BORDER_COLOR, CONTENT_COLOR, EFFECT, DEPTH, PICTURE }
 
 /** A change made under "All parts": the [fields] taken from [value], everything else left as each
  *  part has it. A preset takes every field. */
@@ -304,7 +308,10 @@ data class LookEdit(val fields: Set<LookField>, val value: ElementAppearance) {
         borderColor = if (LookField.BORDER_COLOR in fields) value.borderColor else look.borderColor,
         contentColor = if (LookField.CONTENT_COLOR in fields) value.contentColor else look.contentColor,
         effect = if (LookField.EFFECT in fields) value.effect else look.effect,
-        depth = if (LookField.DEPTH in fields) value.depth else look.depth
+        depth = if (LookField.DEPTH in fields) value.depth else look.depth,
+        image = if (LookField.PICTURE in fields) value.image else look.image,
+        imageLuminance = if (LookField.PICTURE in fields) value.imageLuminance else look.imageLuminance,
+        imageShade = if (LookField.PICTURE in fields) value.imageShade else look.imageShade
     )
 
     companion object {
@@ -319,6 +326,7 @@ data class LookEdit(val fields: Set<LookField>, val value: ElementAppearance) {
             if (old.contentColor != new.contentColor) add(LookField.CONTENT_COLOR)
             if (old.effect != new.effect) add(LookField.EFFECT)
             if (old.depth != new.depth) add(LookField.DEPTH)
+            if (old.image != new.image || old.imageLuminance != new.imageLuminance || old.imageShade != new.imageShade) add(LookField.PICTURE)
         }, new)
 
         fun whole(look: ElementAppearance) = LookEdit(LookField.entries.toSet(), look)

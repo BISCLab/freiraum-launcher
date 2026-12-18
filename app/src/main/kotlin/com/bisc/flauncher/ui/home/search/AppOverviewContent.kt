@@ -1,5 +1,8 @@
 package com.bisc.flauncher.ui.home.search
 
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
 import android.content.ComponentName
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,9 +48,15 @@ fun AppOverviewContent(
     val coroutineScope = rememberCoroutineScope()
 
     val surfaceIsDark = rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), pageBackground)
+    // Without the search button the A-Z rail keeps the same distance from the bottom edge as from
+    // the top one: the status bar (or camera) and the list's top gap.
+    val topGap = maxOf(
+        androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+        androidx.compose.foundation.layout.WindowInsets.displayCutout.asPaddingValues().calculateTopPadding()
+    ) + AppOverviewDimens.listTopGap
     val bottomInset = if (showSearchButton) {
         AppOverviewDimens.barHeight + AppOverviewDimens.bottomMargin + AppOverviewDimens.contentGap
-    } else AppOverviewDimens.bottomMargin
+    } else topGap
     val surfaceTextColor = com.bisc.flauncher.ui.home.dock.resolveElementColors(
         ElementAppearance(fillMode = ElementFillMode.NONE), surfaceIsDark
     ).contentColor
