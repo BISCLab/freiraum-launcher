@@ -21,6 +21,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.Image
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Colorize
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,9 +66,10 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * A hand-rolled HSV color picker. When [onEyedropperCapture] is given (e.g. for a widget's own
- * background), an eyedropper button captures that content and lets the user tap a point on it to
- * pick the exact color showing there, so a fill can be matched to it with no visible seam.
+ * A hand-rolled HSV color picker: a wide field for how strong and how bright, the color with its hex
+ * code (copy and paste), and the hue below. When [onEyedropperCapture] is given (e.g. for a widget's
+ * own background), a button captures that content and picks the color shown where it is tapped.
+ * [onColorChange] runs when a finger lets go, not on every move.
  */
 @Composable
 fun ColorPickerControls(
@@ -80,34 +83,29 @@ fun ColorPickerControls(
     var saturation by remember { mutableFloatStateOf(initialHsv[1]) }
     var value by remember { mutableFloatStateOf(initialHsv[2]) }
     var hexText by remember { mutableStateOf(colorToHex(color)) }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
 
     fun updateFromHsv() {
         val updated = hsvToColor(hue, saturation, value)
         hexText = colorToHex(updated)
         onColorChange(updated)
     }
+    fun setFrom(c: Color) {
+        val h = rgbToHsv(c)
+        hue = h[0]; saturation = h[1]; value = h[2]
+        updateFromHsv()
+    }
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        val fieldShape = RoundedCornerShape(16.dp)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(40.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(hsvToColor(hue, saturation, value))
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-        )
-
-        val hueColor = hsvToColor(hue, 1f, 1f)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(RoundedCornerShape(12.dp))
-                .background(hueColor)
+                .height(160.dp)
+                .clip(fieldShape)
+                .background(hsvToColor(hue, 1f, 1f))
                 .pointerInput(Unit) {
-                    // onColorChange only fires once the drag ends, not per pointer-move frame, so a
-                    // caller that writes settings isn't flooded while dragging. The marker and swatch
-                    // above still track the drag live from the local hue/saturation/value state.
+                    // Reports once the finger lets go, so a caller that writes settings is not flooded.
                     detectDragGestures(
                         onDragEnd = { updateFromHsv() },
                         onDrag = { change, _ ->
@@ -125,93 +123,69 @@ fun ColorPickerControls(
                     }
                 }
         ) {
-            Canvas(modifier = Modifier.fillMaxWidth().aspectRatio(1f)) {
+            Canvas(modifier = Modifier.matchParentSize()) {
                 drawRect(Brush.horizontalGradient(listOf(Color.White, Color.Transparent)))
                 drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
-                val markerX = saturation * size.width
-                val markerY = (1f - value) * size.height
-                drawCircle(color = Color.White, radius = 10.dp.toPx(), center = Offset(markerX, markerY), style = Stroke(width = 3.dp.toPx()))
-                drawCircle(color = Color.Black.copy(alpha = 0.4f), radius = 10.dp.toPx() + 2.dp.toPx(), center = Offset(markerX, markerY), style = Stroke(width = 1.dp.toPx()))
+                val at = Offset(saturation * size.width, (1f - value) * size.height)
+                val r = 12.dp.toPx()
+                drawCircle(hsvToColor(hue, saturation, value), radius = r, center = at)
+                drawCircle(Color.White, radius = r, center = at, style = Stroke(width = 3.dp.toPx()))
+                drawCircle(Color.Black.copy(alpha = 0.35f), radius = r + 2.dp.toPx(), center = at, style = Stroke(width = 1.dp.toPx()))
+            }
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(hsvToColor(hue, saturation, value))
+                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+            )
+            OutlinedTextField(
+                value = hexText,
+                onValueChange = { text ->
+                    hexText = text
+                    hexToColor(text)?.let { parsed ->
+                        val hsv = rgbToHsv(parsed)
+                        hue = hsv[0]; saturation = hsv[1]; value = hsv[2]
+                        onColorChange(parsed)
+                    }
+                },
+                label = { Text(stringResource(R.string.settings_sidebar_color_hex_label)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                shape = SettingsTextFieldShape,
+                modifier = Modifier.weight(1f)
+            )
+            androidx.compose.material3.IconButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(hexText)) }) {
+                Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.color_copy))
+            }
+            androidx.compose.material3.IconButton(onClick = { clipboard.getText()?.text?.trim()?.let { t -> hexToColor(if (t.startsWith("#")) t else "#$t")?.let { setFrom(it) } } }) {
+                Icon(Icons.Filled.ContentPaste, contentDescription = stringResource(R.string.color_paste))
+            }
+            if (onEyedropperCapture != null) {
+                var sample by remember { mutableStateOf<ImageBitmap?>(null) }
+                androidx.compose.material3.IconButton(onClick = { sample = onEyedropperCapture() }) {
+                    Icon(Icons.Filled.Colorize, contentDescription = stringResource(R.string.settings_color_eyedropper))
+                }
+                sample?.let { bitmap ->
+                    EyedropperDialog(bitmap = bitmap, onPick = { picked -> setFrom(picked); sample = null }, onDismiss = { sample = null })
+                }
             }
         }
 
         val hueBrush = remember { Brush.horizontalGradient((0..360 step 30).map { hsvToColor(it.toFloat(), 1f, 1f) }) }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(28.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(hueBrush)
-                .pointerInput(Unit) {
-                    detectDragGestures(
-                        onDragEnd = { updateFromHsv() },
-                        onDrag = { change, _ ->
-                            change.consume()
-                            hue = ((change.position.x / size.width).coerceIn(0f, 1f)) * 360f
-                        }
-                    )
-                }
-                .pointerInput(Unit) {
-                    detectTapGestures { offset ->
-                        hue = ((offset.x / size.width).coerceIn(0f, 1f)) * 360f
-                        updateFromHsv()
-                    }
-                }
-        ) {
-            Canvas(modifier = Modifier.fillMaxWidth().height(28.dp)) {
-                val markerX = (hue / 360f) * size.width
-                drawCircle(color = Color.White, radius = size.height / 2f, center = Offset(markerX, size.height / 2f), style = Stroke(width = 3.dp.toPx()))
-            }
-        }
-
-        OutlinedTextField(
-            value = hexText,
-            onValueChange = { text ->
-                hexText = text
-                hexToColor(text)?.let { parsed ->
-                    val hsv = rgbToHsv(parsed)
-                    hue = hsv[0]; saturation = hsv[1]; value = hsv[2]
-                    onColorChange(parsed)
-                }
-            },
-            label = { Text(stringResource(R.string.settings_sidebar_color_hex_label)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
-            shape = SettingsTextFieldShape,
-            modifier = Modifier.fillMaxWidth()
+        ColorTrack(
+            label = stringResource(R.string.color_hue),
+            valueText = null,
+            position = hue / 360f,
+            brush = hueBrush,
+            checkered = false,
+            thumb = hsvToColor(hue, 1f, 1f),
+            onMove = { hue = it * 360f },
+            onSettled = { hue = it * 360f; updateFromHsv() }
         )
-
-        fun applyPreset(c: Color) {
-            val h = rgbToHsv(c)
-            hue = h[0]; saturation = h[1]; value = h[2]
-            updateFromHsv()
-        }
-        // The default surface color of the current light/dark mode, for when a color was picked by mistake.
-        val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-        val default = Color(defaultBoxFillColorFor(isDark))
-        if (onEyedropperCapture != null) {
-            var sample by remember { mutableStateOf<ImageBitmap?>(null) }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                TextButton(onClick = { sample = onEyedropperCapture() }) {
-                    Icon(Icons.Filled.Colorize, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(R.string.settings_color_eyedropper), modifier = Modifier.padding(start = 6.dp))
-                }
-            }
-            sample?.let { bitmap ->
-                EyedropperDialog(
-                    bitmap = bitmap,
-                    onPick = { picked -> applyPreset(picked); sample = null },
-                    onDismiss = { sample = null }
-                )
-            }
-        }
-
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            TextButton(onClick = { applyPreset(default) }) {
-                Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(stringResource(R.string.settings_color_reset_default), modifier = Modifier.padding(start = 6.dp))
-            }
-        }
     }
 }
 
@@ -263,13 +237,13 @@ private fun EyedropperDialog(bitmap: ImageBitmap, onPick: (Color) -> Unit, onDis
  *  group with other rows) so the rows merge into one connected card instead of each getting their
  *  own separate rounded box. */
 @Composable
-fun ColorPickerSection(title: String, summary: String? = null, info: String? = null, color: Int, onColorChange: (Int) -> Unit, ownGroup: Boolean = true, onReset: (() -> Unit)? = null) {
+fun ColorPickerSection(title: String, summary: String? = null, info: String? = null, color: Int, onColorChange: (Int) -> Unit, ownGroup: Boolean = true, onReset: (() -> Unit)? = null, withAlpha: Boolean = false) {
     if (ownGroup) {
         SettingsPreferenceGroup {
-            ColorPickerRow(title = title, summary = summary, info = info, color = color, onColorChange = onColorChange, onReset = onReset)
+            ColorPickerRow(title = title, summary = summary, info = info, color = color, onColorChange = onColorChange, onReset = onReset, withAlpha = withAlpha)
         }
     } else {
-        ColorPickerRow(title = title, summary = summary, info = info, color = color, onColorChange = onColorChange, onReset = onReset)
+        ColorPickerRow(title = title, summary = summary, info = info, color = color, onColorChange = onColorChange, onReset = onReset, withAlpha = withAlpha)
     }
 }
 
@@ -300,7 +274,9 @@ fun ColorPickerRow(
     onColorChange: (Int) -> Unit,
     /** Set when the color was chosen by hand: a pill beside it takes it back to automatic. */
     onReset: (() -> Unit)? = null,
-    resetLabel: String? = null
+    resetLabel: String? = null,
+    /** With an opacity slider, for colors that may be see-through (a border, text). */
+    withAlpha: Boolean = false
 ) {
     var open by remember { mutableStateOf(false) }
     SettingsPreference(
@@ -327,127 +303,28 @@ fun ColorPickerRow(
         }
     )
     if (open) {
-        var draft by rememberDraft(color)
-        // A color picked counts even when it is the one shown: on automatic, the shown one is only a
-        // suggestion (white for a border that is drawn 30 % white), and picking it must make it real.
-        var picked by remember { mutableStateOf(false) }
-        SettingsEditPage(
-            title = title,
-            onDismiss = { open = false },
-            onSave = { onColorChange(draft); picked = false },
-            dirty = draft != color || picked
-        ) {
-            ColorPickerControls(
-                color = Color(draft),
-                onColorChange = { draft = it.toArgb(); picked = true },
-                modifier = Modifier.fillMaxWidth()
+        // Changes show at once; Back or a swipe down puts back what was there, automatic included.
+        val start = remember { color }
+        val startedAuto = remember { onReset == null }
+        val latestReset = androidx.compose.runtime.rememberUpdatedState(onReset)
+        var changed by remember { mutableStateOf(false) }
+        val cancel = {
+            if (changed) { if (startedAuto) latestReset.value?.invoke() else onColorChange(start) }
+            open = false
+        }
+        ColorPanelPlacement(onDismiss = cancel) { inDialog ->
+            ColorPanel(
+                title = title,
+                fill = ColorFill(color = start),
+                alpha = if (withAlpha) Color(start).alpha else null,
+                gradient = false,
+                inDialog = inDialog,
+                onChange = { fill, a -> changed = true; onColorChange(Color(fill.color).copy(alpha = if (withAlpha) a else 1f).toArgb()) },
+                // On automatic, the shown color is only a suggestion; taking it makes it real.
+                onDone = { if (!changed && startedAuto) onColorChange(start); open = false },
+                onCancel = cancel
             )
         }
-    }
-}
-
-/** The gradient-capable case. */
-@Composable
-fun ColorFillPickerContent(
-    fill: ColorFill,
-    onFillChange: (ColorFill) -> Unit,
-    modifier: Modifier = Modifier,
-    onEyedropperCapture: (() -> ImageBitmap?)? = null
-) {
-    var mode by remember { mutableStateOf(fill.mode) }
-    var direction by remember { mutableStateOf(fill.direction) }
-    var primaryColor by remember { mutableStateOf(Color(fill.color)) }
-    var secondaryColor by remember { mutableStateOf(Color(fill.secondaryColor)) }
-    var editingSecondary by remember { mutableStateOf(false) }
-
-    fun emit(
-        newMode: FillMode = mode,
-        newDirection: GradientDirection = direction,
-        newPrimary: Color = primaryColor,
-        newSecondary: Color = secondaryColor
-    ) {
-        onFillChange(ColorFill(newMode, newPrimary.toArgb(), newSecondary.toArgb(), newDirection))
-    }
-
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(selected = mode == FillMode.SOLID, onClick = { mode = FillMode.SOLID; emit(newMode = FillMode.SOLID) })
-            Text(stringResource(R.string.settings_colorfill_mode_solid), modifier = Modifier.padding(end = 16.dp))
-            RadioButton(selected = mode == FillMode.GRADIENT, onClick = { mode = FillMode.GRADIENT; emit(newMode = FillMode.GRADIENT) })
-            Text(stringResource(R.string.settings_colorfill_mode_gradient))
-        }
-
-        if (mode == FillMode.GRADIENT) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(ColorFill(mode, primaryColor.toArgb(), secondaryColor.toArgb(), direction).asBrush())
-                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ColorSlotSwatch(
-                    label = stringResource(R.string.settings_colorfill_color_1),
-                    color = primaryColor,
-                    active = !editingSecondary,
-                    onClick = { editingSecondary = false }
-                )
-                ColorSlotSwatch(
-                    label = stringResource(R.string.settings_colorfill_color_2),
-                    color = secondaryColor,
-                    active = editingSecondary,
-                    onClick = { editingSecondary = true }
-                )
-            }
-            SettingsPreferenceGroup {
-                RadioPreference(
-                    stringResource(R.string.settings_colorfill_direction_top_to_bottom),
-                    GradientDirection.TOP_TO_BOTTOM,
-                    direction,
-                    { direction = it; emit(newDirection = it) }
-                )
-                RadioPreference(
-                    stringResource(R.string.settings_colorfill_direction_left_to_right),
-                    GradientDirection.LEFT_TO_RIGHT,
-                    direction,
-                    { direction = it; emit(newDirection = it) }
-                )
-            }
-        }
-
-        key(editingSecondary) {
-            ColorPickerControls(
-                color = if (editingSecondary) secondaryColor else primaryColor,
-                onColorChange = { newColor ->
-                    if (editingSecondary) secondaryColor = newColor else primaryColor = newColor
-                    emit(
-                        newPrimary = if (editingSecondary) primaryColor else newColor,
-                        newSecondary = if (editingSecondary) newColor else secondaryColor
-                    )
-                },
-                onEyedropperCapture = onEyedropperCapture
-            )
-        }
-    }
-}
-
-@Composable
-private fun ColorSlotSwatch(label: String, color: Color, active: Boolean, onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(color)
-                .border(
-                    width = if (active) 2.dp else 1.dp,
-                    color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                    shape = RoundedCornerShape(12.dp)
-                )
-                .clickable(onClick = onClick)
-        )
-        Text(label, style = MaterialTheme.typography.labelSmall)
     }
 }
 

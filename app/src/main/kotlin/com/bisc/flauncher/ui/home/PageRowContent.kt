@@ -493,15 +493,14 @@ internal fun AppIconCell(
     // Not while it is being edited in the settings (the tap means something else there).
     val menu = rememberAppMenu(componentName.takeIf { onClickOverride == null }, label)
 
-    Column(
+    CellLayout(
         modifier = Modifier
             .combinedClickable(
                 enabled = onClickOverride != null || componentName != null,
                 onLongClick = menu?.open,
                 onClick = { if (onClickOverride != null) onClickOverride() else componentName?.let { launchApp(context, it) } }
             )
-            .padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(4.dp)
     ) {
         menu?.Menu?.invoke()
         if (bitmap != null) {
@@ -523,9 +522,8 @@ internal fun AppIconCell(
 @Composable
 private fun ShortcutCell(payload: String, onClick: () -> Unit, showLabel: Boolean = true, labelColor: Color = Color.White, iconSizeScale: Float = 1f) {
     val label = remember(payload) { payload.split("|").getOrNull(2)?.takeIf { it.isNotBlank() } ?: payload.substringBefore('|') }
-    Column(
-        modifier = Modifier.clickable(onClick = onClick).padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+    CellLayout(
+        modifier = Modifier.clickable(onClick = onClick).padding(4.dp)
     ) {
         val icon = rememberShortcutIcon(payload)
         if (icon != null) androidx.compose.foundation.Image(icon, contentDescription = null, modifier = Modifier.size(56.dp * iconSizeScale))
@@ -540,13 +538,12 @@ private fun ShortcutCell(payload: String, onClick: () -> Unit, showLabel: Boolea
 @Composable
 private fun MapTargetCell(target: SavedMapTarget?, showLabel: Boolean = true, labelColor: Color = Color.White, iconSizeScale: Float = 1f, onClickOverride: (() -> Unit)? = null) {
     val context = LocalContext.current
-    Column(
+    CellLayout(
         modifier = Modifier
             .clickable(enabled = onClickOverride != null || target != null) {
                 if (onClickOverride != null) onClickOverride() else target?.let { launchMapTarget(context, it) }
             }
-            .padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(4.dp)
     ) {
         TileFaceView(
             target?.face() ?: TileFace(kind = TileKind.SYMBOL), UNSET_APP_SLOT_COLOR, target?.label.orEmpty(),
@@ -562,13 +559,12 @@ private fun MapTargetCell(target: SavedMapTarget?, showLabel: Boolean = true, la
 @Composable
 private fun WebsiteCell(website: PinnedWebsite?, showLabel: Boolean = true, labelColor: Color = Color.White, iconSizeScale: Float = 1f, onClickOverride: (() -> Unit)? = null) {
     val context = LocalContext.current
-    Column(
+    CellLayout(
         modifier = Modifier
             .clickable(enabled = onClickOverride != null || website != null) {
                 if (onClickOverride != null) onClickOverride() else website?.let { openWebsite(context, it) }
             }
-            .padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(4.dp)
     ) {
         TileFaceView(
             website?.face() ?: TileFace(kind = TileKind.SYMBOL), UNSET_APP_SLOT_COLOR, website?.label.orEmpty(),
@@ -592,11 +588,10 @@ internal fun FolderCell(
     labelColor: Color = Color.White,
     iconSizeScale: Float = 1f
 ) {
-    Column(
+    CellLayout(
         modifier = Modifier
             .clickable(onClick = onClick)
-            .padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(4.dp)
     ) {
         FolderIcon(folder = folder, previewItems = previewItems, modifier = Modifier.size(56.dp * iconSizeScale))
         if (showLabel) {
@@ -612,11 +607,10 @@ private fun PageLinkCell(page: LauncherPage?, pages: List<LauncherPage>, onClick
         ?: page?.let { PageIconGlyph.forPageKind(it.kind) } ?: PageIconGlyph.WIDGET_PAGE
     val background = page?.iconBackgroundColor?.let { Color(it) } ?: com.bisc.flauncher.ui.home.dock.pageDefaultColor(page, glyph)
     val tint = page?.iconColor?.let { Color(it) } ?: Color.White
-    Column(
+    CellLayout(
         modifier = Modifier
             .clickable(enabled = page != null, onClick = onClick)
-            .padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(4.dp)
     ) {
         Box(
             modifier = Modifier.size(56.dp * iconSizeScale).clip(elementCellShape(LocalIconShape.current)).background(background),
@@ -640,11 +634,10 @@ private fun ContactCell(
     labelColor: Color = Color.White,
     iconSizeScale: Float = 1f
 ) {
-    Column(
+    CellLayout(
         modifier = Modifier
             .clickable(enabled = contact != null, onClick = onClick)
-            .padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(4.dp)
     ) {
         Box(modifier = Modifier.size(56.dp * iconSizeScale), contentAlignment = Alignment.Center) {
             if (contact != null) {
@@ -683,11 +676,10 @@ private fun ActionButtonCell(
     labelColor: Color = Color.White,
     iconSizeScale: Float = 1f
 ) {
-    Column(
+    CellLayout(
         modifier = Modifier
             .clickable(enabled = button != null, onClick = onClick)
-            .padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(4.dp)
     ) {
         TileFaceView(
             button?.face() ?: TileFace(kind = TileKind.SYMBOL), UNSET_APP_SLOT_COLOR, button?.label.orEmpty(),
@@ -970,14 +962,33 @@ fun PillRowEntries(
 
 @Composable
 private fun GridLabel(text: String, color: Color = Color.White, modifier: Modifier = Modifier) {
+    val rows = LocalCellsAsRows.current
     Text(
         text = text,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        textAlign = if (rows) androidx.compose.ui.text.style.TextAlign.Start else androidx.compose.ui.text.style.TextAlign.Center,
         modifier = modifier,
-        style = MaterialTheme.typography.labelSmall.copy(color = color).forAppName()
+        style = (if (rows) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.labelSmall).copy(color = color).forAppName()
     )
+}
+
+/** Cells as list rows: the symbol on the left, the name beside it (the Categories page beside a
+ *  Dock on the side). */
+val LocalCellsAsRows = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** A cell's symbol and name: one below the other, or side by side in a list. */
+@Composable
+internal fun CellLayout(modifier: Modifier, content: @Composable () -> Unit) {
+    if (LocalCellsAsRows.current) {
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier.fillMaxWidth().then(modifier),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) { content() }
+    } else {
+        Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) { content() }
+    }
 }
 
 /** Resolves a display name for any [RowEntry] type - shared by [PillRowEntries]' optional

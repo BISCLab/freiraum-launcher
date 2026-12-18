@@ -254,7 +254,6 @@ fun SettingsHomeStackScreen(
                 state = PANEL,
                 draftKeys = listOf("shows_panel"),
                 anchor = Offset(0.92f, 1f),
-                sample = { LookSample(LookSampleKind.PANEL, row.appearance(), row.cornerRadiusPercent) }
             ) {
                 StackShowSwitch(stringResource(R.string.stack_on_this_page), showsPanel.value, { showsPanel.value = it }, summary = stringResource(R.string.stack_from_start_page))
                 SettingsPreferenceGroup {
@@ -268,7 +267,6 @@ fun SettingsHomeStackScreen(
                 state = PANEL,
                 draftKeys = listOf("panel"),
                 anchor = Offset(0.92f, 1f),
-                sample = { LookSample(LookSampleKind.PANEL, row.appearance(), row.cornerRadiusPercent) }
             ) {
                 StackShowSwitch(stringResource(R.string.stack_show), row.enabled, { panelEdit.value = row.copy(enabled = it).edit() })
                 StackDimmed(!row.enabled) {
@@ -306,7 +304,6 @@ fun SettingsHomeStackScreen(
                 shown = (row.enabled && here) || inPlace != DockStandIn.NONE,
                 draftKeys = listOf("shows_dock", "dock_stand_in"),
                 anchor = Offset(0.92f, 0f),
-                sample = { LookSample(LookSampleKind.DOCK, row.appearance(), row.cornerRadiusPercent) }
             ) {
                 StackShowSwitch(stringResource(R.string.stack_on_this_page), showsDock.value, { showsDock.value = it }, summary = stringResource(R.string.stack_from_start_page))
                 if (!(row.enabled && here)) DockStandInChoice(standIn.value) { standIn.value = it }
@@ -320,7 +317,6 @@ fun SettingsHomeStackScreen(
                 shown = (row.enabled && here) || inPlace != DockStandIn.NONE,
                 draftKeys = listOf("dock", "shows_dock", "dock_stand_in"),
                 anchor = Offset(0.92f, 0f),
-                sample = { LookSample(LookSampleKind.DOCK, row.appearance(), row.cornerRadiusPercent) }
             ) {
                 // Only this page; a Dock switched off everywhere before comes back with it.
                 StackShowSwitch(stringResource(R.string.stack_on_this_page), row.enabled && here, { on ->

@@ -1,0 +1,5 @@
+- Search as its own area: what it finds, from where, how it looks
+- Every magnifier opens the Text search, if you like only for apps or other kinds
+- Categories page with a Dock at the bottom, top or side; set up automatically
+- New color panel with opacity, sliding up from the bottom
+- Settings: boxes instead of breadcrumbs, a small save light on top

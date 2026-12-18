@@ -15,7 +15,8 @@ tracking, no proprietary libraries. Nothing leaves your phone.
 - Panorama: one wide picture across all start pages that moves along while you swipe
 - Pages are built from rows: element boxes and widgets on a tidy row grid
 - A Dock at the bottom and a pull-down Panel at the top, shown on every page
-- Function pages: App list, App grid, Text search and Categories
+- Text search reachable from every page, each way in can look only for some kinds (for example apps)
+- App list and App grid: one app collection in two views; a Categories page that can set itself up
 
 ### Elements
 Everything you can tap is an element: set it up once, then place it anywhere (Dock, Panel, element
@@ -40,7 +41,7 @@ boxes, folders, categories).
   itself never goes online
 
 ### App list, App grid and search
-- Alphabetical App list with a fast A–Z rail; App grid with its own search field
+- Alphabetical App list with a fast A–Z rail; App grid whose search field opens the Text search
 - Text search across apps, favorites, folders, contacts, system and launcher settings, shortcuts,
   links, places and categories, with calculator, unit converter, web, maps and AI app commands
 - Rename apps, hide them from the list or search, or reveal them only with a search code

@@ -31,6 +31,8 @@ import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -94,13 +96,17 @@ fun SettingsListScreen(navController: NavController, onBack: () -> Unit, onNavig
                 actions = { SettingsSearchAction(navController) }
             )
         },
-        bottomBar = { SettingsBreadcrumbBar(navController) }
     ) { padding ->
         Box(modifier = Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(modifier = Modifier.widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             AboutHeaderCard(onClick = { onNavigate("about") })
             // With the sections on the left (wide tablets) the same list here would only repeat them.
             if (!settingsTwoPane()) {
+                // The search first and on its own: it is reached from everywhere.
+                SettingsTileGrid(
+                    columns = 1,
+                    tiles = listOf(SettingsTile(Icons.Filled.Search, stringResource(R.string.settings_search_area), stringResource(R.string.settings_card_search_short), area = com.bisc.flauncher.ui.theme.SettingsArea.SEARCH) { onNavigate("search") })
+                )
                 // Three levels, global to specific: Appearance (looks the same everywhere), Pages (each
                 // page and utility page, plus gestures), Apps & elements (the library of apps, folders,
                 // places, links and action buttons) - then System for everything about fitting into the phone.
@@ -172,7 +178,6 @@ fun SettingsFindScreen(navController: NavController, onBack: () -> Unit) {
                 }
             )
         },
-        bottomBar = { SettingsBreadcrumbBar(navController) }
     ) { padding ->
         Box(modifier = Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             SettingsSearchResults(query = query, fromRoute = fromRoute, onOpen = openTarget)
@@ -513,9 +518,11 @@ fun SettingsSubScreen(
     title: String,
     navController: NavController,
     onBack: () -> Unit,
-    /** Editor mode: changes are kept as a draft and only written by this, from a Save button pinned
-     *  to the bottom. Null = a plain screen whose changes apply right away. */
+    /** Editor mode: changes are kept as a draft and only written by this, from the save pill in the
+     *  top bar. Null = a plain screen whose changes apply right away. */
     onSave: (() -> Unit)? = null,
+    /** Throws the draft away, from the × next to the save pill; null = no ×. */
+    onDiscard: (() -> Unit)? = null,
     /** Whether the draft differs from what's saved - enables Save and makes leaving ask first. */
     dirty: Boolean = false,
     /** Stays on top while the content below scrolls, e.g. a live preview of what is edited. */
@@ -524,7 +531,7 @@ fun SettingsSubScreen(
     scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    // Every way out (back gesture, the arrow, a breadcrumb) goes through this: with unsaved changes
+    // Every way out (back gesture, the arrow) goes through this: with unsaved changes
     // it asks Save / Discard / Keep editing first, otherwise it just leaves.
     var pendingLeave by remember { mutableStateOf<(() -> Unit)?>(null) }
     val guardLeave: (() -> Unit) -> Unit = { leave -> if (onSave != null && dirty) pendingLeave = leave else leave() }
@@ -547,20 +554,10 @@ fun SettingsSubScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.settings_back))
                     }
                 },
-                actions = { if (onSave == null) SettingsSearchAction(navController) }
+                actions = { if (onSave == null) SettingsSearchAction(navController) else SavePill(dirty, onSave, onDiscard) }
             )
-        },
-        bottomBar = {
-            Column {
-                if (onSave != null) {
-                    SettingsSaveBar(enabled = dirty, onSave = { onSave(); onBack() })
-                }
-                SettingsBreadcrumbBar(navController, guardLeave)
-            }
         }
     ) { padding ->
-        // The bars below already sit under the keyboard: the content only moves up by what the
-        // keyboard covers beyond them, or a blank gap the bars' height is left above it.
         if (!scrollable) {
             Column(modifier = Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize().imePadding().padding(vertical = 8.dp), content = content)
             return@Scaffold
@@ -600,37 +597,45 @@ fun SettingsSubScreen(
     }
 }
 
-/** The editor's Save button, pinned above the breadcrumbs; only active once something changed. */
+/** The editor's state as a traffic light in the top bar: a green tick while everything is stored,
+ *  an orange "Save" (and a × that throws the changes away) once something changed. */
 @Composable
-internal fun SettingsSaveBar(enabled: Boolean, onSave: () -> Unit) {
-    androidx.compose.foundation.layout.Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .padding(horizontal = 16.dp, vertical = 10.dp)
-    ) {
-        val barModifier = Modifier.align(Alignment.Center).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth - 32.dp).fillMaxWidth().heightIn(min = 52.dp)
-        if (enabled) {
-            androidx.compose.material3.Button(onClick = onSave, shape = SettingsCardShape, modifier = barModifier) {
-                Text(stringResource(R.string.settings_save))
-            }
-        } else {
-            // Nothing changed: everything is already stored, not a button waiting for something.
-            Row(
-                modifier = barModifier
-                    .clip(SettingsCardShape)
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(androidx.compose.material.icons.Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
-                Text(
-                    stringResource(R.string.settings_all_saved),
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(start = 8.dp)
-                )
+internal fun SavePill(dirty: Boolean, onSave: () -> Unit, onDiscard: (() -> Unit)?) {
+    val green = Color(0xFF66BB6A)
+    val orange = Color(0xFFFFA726)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 8.dp)) {
+        androidx.compose.animation.AnimatedContent(targetState = dirty, label = "save") { open ->
+            if (!open) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(green.copy(alpha = 0.18f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(androidx.compose.material.icons.Icons.Filled.Check, contentDescription = stringResource(R.string.settings_all_saved), tint = green, modifier = Modifier.size(22.dp))
+                }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (onDiscard != null) {
+                        IconButton(onClick = onDiscard) {
+                            Icon(androidx.compose.material.icons.Icons.Filled.Close, contentDescription = stringResource(R.string.settings_unsaved_discard))
+                        }
+                    }
+                    Row(
+                        modifier = Modifier
+                            .height(40.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(orange)
+                            .clickable(onClick = onSave)
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFF3E2200)))
+                        Text(stringResource(R.string.settings_save), color = Color(0xFF3E2200), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
             }
         }
     }

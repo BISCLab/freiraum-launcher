@@ -69,8 +69,6 @@ fun SettingsSearchFullScreen(
     val atBottom = draft.field("at_bottom", viewModel.searchBarAtBottom.collectAsState().value, viewModel::setSearchBarAtBottom)
     val railShown = draft.field("rail", viewModel.searchBarShowCategories.collectAsState().value, viewModel::setSearchBarShowCategories)
     val railLeft = draft.field("rail_left", viewModel.searchCategoryRailLeft.collectAsState().value, viewModel::setSearchCategoryRailLeft)
-    val autoOpen = draft.field("auto_open", viewModel.searchKeyboardAutoOpen.collectAsState().value, viewModel::setSearchKeyboardAutoOpen)
-    val noLearning = draft.field("no_learning", viewModel.searchKeyboardNoLearning.collectAsState().value, viewModel::setSearchKeyboardNoLearning)
     val capOn = draft.field("cap", viewModel.searchKeyboardCapEnabled.collectAsState().value, viewModel::setSearchKeyboardCapEnabled)
     val capColor = draft.field("cap_color", viewModel.searchKeyboardCapColor.collectAsState().value, viewModel::setSearchKeyboardCapColor)
     val capCorner = draft.field("cap_corner", viewModel.searchKeyboardCapCornerRadiusPercent.collectAsState().value, viewModel::setSearchKeyboardCapCornerRadiusPercent)
@@ -132,6 +130,7 @@ fun SettingsSearchFullScreen(
             PageStackOptions(page, null, navController, home)
             SettingsPreferenceGroup(title = stringResource(R.string.settings_element_text_color_label)) {
                 ColorPickerRow(
+                    withAlpha = true,
                     title = stringResource(R.string.settings_element_text_color_label),
                     summary = if (textColor.value == null) automatic else null,
                     color = textColor.value ?: MaterialTheme.colorScheme.onSurface.toArgb(),
@@ -151,7 +150,6 @@ fun SettingsSearchFullScreen(
             anchor = Offset(0.08f, 0f),
             ownLook = fieldLook.value != null,
             onResetLook = { fieldLook.value = null },
-            sample = { LookSample(LookSampleKind.FIELD, field, fieldCorner.value, dark) }
         ) {
             SettingsPreferenceGroup {
                 SettingsChoiceRow(
@@ -173,7 +171,6 @@ fun SettingsSearchFullScreen(
             anchor = Offset(0.5f, 0.5f),
             ownLook = railLook.value != null,
             onResetLook = { railLook.value = null },
-            sample = { LookSample(LookSampleKind.RAIL, rail, railCorner.value, dark) }
         ) {
             StackShowSwitch(stringResource(R.string.stack_show), railShown.value, { railShown.value = it }, summary = stringResource(R.string.settings_search_rail_info))
             StackDimmed(!railShown.value) {
@@ -199,7 +196,6 @@ fun SettingsSearchFullScreen(
             anchor = Offset(0.92f, 0f),
             ownLook = resultsLook.value != null,
             onResetLook = { resultsLook.value = null },
-            sample = { LookSample(LookSampleKind.CARDS, results, resultsCorner.value, dark) }
         ) {
             SettingsPreferenceGroup {
                 LinkRow(stringResource(R.string.settings_search_found_title), stringResource(R.string.settings_search_found_summary), "settings/search/behavior")
@@ -218,7 +214,6 @@ fun SettingsSearchFullScreen(
             draftKeys = listOf("bubble_look"),
             ownLook = bubbleLook.value != null,
             onResetLook = { bubbleLook.value = null },
-            sample = { LookSample(LookSampleKind.BUBBLE, bubble, 100, dark) }
         ) {
             Text(
                 stringResource(R.string.stack_bubble_note),
@@ -234,13 +229,9 @@ fun SettingsSearchFullScreen(
             title = stringResource(R.string.settings_search_keyboard_label),
             summary = stringResource(R.string.stack_summary_only_keyboard),
             state = KEYBOARD,
-            draftKeys = listOf("auto_open", "no_learning", "cap", "cap_color", "cap_corner", "cap_arrow"),
+            draftKeys = listOf("cap", "cap_color", "cap_corner", "cap_arrow"),
             anchor = Offset(0.92f, 0f)
         ) {
-            SettingsPreferenceGroup {
-                DraftSwitchRow(stringResource(R.string.settings_search_keyboard_auto_open), autoOpen.value, { autoOpen.value = it }, info = stringResource(R.string.settings_search_keyboard_auto_open_summary))
-                DraftSwitchRow(stringResource(R.string.settings_keyboard_no_learning), noLearning.value, { noLearning.value = it }, summary = stringResource(R.string.settings_keyboard_no_learning_summary))
-            }
             SettingsPreferenceGroup(title = stringResource(R.string.settings_search_keyboard_cap_label)) {
                 DraftSwitchRow(stringResource(R.string.settings_search_keyboard_cap_label), capOn.value, { capOn.value = it }, info = stringResource(R.string.settings_search_keyboard_cap_info))
             }
@@ -270,7 +261,7 @@ fun SettingsSearchFullScreen(
 
     CompositionLocalProvider(LocalSurfaceIsDark provides dark) {
         SettingsCardStackScreen(
-            title = stringResource(R.string.settings_section_search_full),
+            title = stringResource(R.string.search_hub_look),
             navController = navController,
             onBack = onBack,
             draft = draft,

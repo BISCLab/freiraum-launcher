@@ -74,7 +74,7 @@ fun SettingsAppOverviewScreen(
     val handedness = draft.field("handedness", viewModel.appOverviewHandedness.collectAsState().value, viewModel::setAppOverviewHandedness)
     val showAz = draft.field("az", viewModel.appListShowAzIndex.collectAsState().value, viewModel::setAppListShowAzIndex)
     val showButton = draft.field("button", viewModel.appListShowSearchButton.collectAsState().value, viewModel::setAppListShowSearchButton)
-    val ownSearch = draft.field("own_search", viewModel.appListOwnSearch.collectAsState().value, viewModel::setAppListOwnSearch)
+    val scope = searchScopeDraft(draft, viewModel, com.bisc.flauncher.data.model.SearchScopes.APP_LIST)
     val letterLook = draft.field("letter_look", viewModel.appListHeaderLetterAppearance.collectAsState().value, viewModel::setAppListHeaderLetterAppearance)
     val defaultCorner by viewModel.defaultCornerRadiusPercent.collectAsState()
     val railLook = draft.field<ElementAppearance?>("rail_look", viewModel.appListRailAppearance.collectAsState().value) {
@@ -85,11 +85,6 @@ fun SettingsAppOverviewScreen(
         if (it == null) viewModel.resetAppListSearchButtonAppearance() else viewModel.setAppListSearchButtonAppearance(it)
     }
     val buttonCorner = draft.field("button_corner", viewModel.appListSearchButtonCornerPercent.collectAsState().value ?: defaultCorner, viewModel::setAppListSearchButtonCornerPercent)
-    val fieldLook = draft.field<ElementAppearance?>("field_look", viewModel.appListSearchFieldAppearance.collectAsState().value) {
-        if (it == null) viewModel.resetAppListSearchFieldAppearance() else viewModel.setAppListSearchFieldAppearance(it)
-    }
-    val textFieldCorner by viewModel.searchFieldCornerRadiusPercent.collectAsState()
-    val fieldCorner = draft.field("field_corner", viewModel.appListFieldCornerPercent.collectAsState().value ?: textFieldCorner ?: defaultCorner, viewModel::setAppListFieldCornerPercent)
     val bubbleLook = draft.field("bubble_look", home.appListScrollBubbleAppearance.collectAsState().value, home::setAppListScrollBubbleAppearance)
     val accentNow by home.appListAccentColor.collectAsState()
     val accentBubble = ElementAppearance(fill = com.bisc.flauncher.data.model.ColorFill(color = accentNow), opacity = 0.92f)
@@ -101,8 +96,6 @@ fun SettingsAppOverviewScreen(
     val left = handedness.value == Handedness.LEFT
     val rail = com.bisc.flauncher.ui.home.dock.followBase(railLook.value, automaticRailAppearance(dark))
     val button = com.bisc.flauncher.ui.home.dock.followBase(buttonLook.value, automaticRailAppearance(dark))
-    val field = com.bisc.flauncher.ui.home.dock.followBase(fieldLook.value, automaticRailAppearance(dark))
-    val fieldShown = showButton.value && ownSearch.value
 
     val off = stringResource(R.string.stack_summary_off)
     // A part without a look of its own follows the base look.
@@ -128,7 +121,6 @@ fun SettingsAppOverviewScreen(
             title = stringResource(R.string.settings_part_letters_short),
             draftKeys = listOf("letter_look"),
             anchor = if (left) Offset(-0.7f, 0.5f) else Offset(1.7f, 0.5f),
-            sample = { LookSample(LookSampleKind.LETTER, letterLook.value, 100, dark) }
         ) {
             ElementAppearanceSection(letterLook.value, { letterLook.value = it })
         },
@@ -141,7 +133,6 @@ fun SettingsAppOverviewScreen(
             anchor = if (left) Offset(1f, 0.5f) else Offset(0f, 0.5f),
             ownLook = railLook.value != null,
             onResetLook = { railLook.value = null },
-            sample = { LookSample(LookSampleKind.AZ_INDEX, rail, railCorner.value, dark) }
         ) {
             StackShowSwitch(stringResource(R.string.stack_show), showAz.value, { showAz.value = it })
             StackDimmed(!showAz.value) {
@@ -151,52 +142,27 @@ fun SettingsAppOverviewScreen(
         StackElement(
             id = "search_button", number = 3,
             title = stringResource(R.string.settings_app_list_search_button),
-            summary = lookSummary(showButton.value, buttonLook.value),
+            summary = if (!showButton.value) off else searchScopeSummary(scope.value),
             shown = showButton.value,
-            draftKeys = listOf("button", "own_search", "button_look", "button_corner"),
+            draftKeys = listOf("button", "search_scope", "button_look", "button_corner"),
             anchor = if (left) Offset(1f, 0f) else Offset(0f, 0f),
             ownLook = buttonLook.value != null,
             onResetLook = { buttonLook.value = null },
-            sample = { LookSample(LookSampleKind.SEARCH_BUTTON, button, buttonCorner.value, dark) }
         ) {
             StackShowSwitch(stringResource(R.string.stack_show), showButton.value, { showButton.value = it }, summary = stringResource(R.string.settings_app_list_search_button_summary))
             StackDimmed(!showButton.value) {
-                SettingsPreferenceGroup {
-                    DraftSwitchRow(stringResource(R.string.settings_app_list_own_search), ownSearch.value, { ownSearch.value = it }, info = stringResource(R.string.settings_app_list_own_search_info))
-                }
+                SearchScopeSection(com.bisc.flauncher.data.model.SearchScopes.APP_LIST, scope.value, { scope.value = it }, viewModel)
                 ElementAppearanceSection(button, { buttonLook.value = it }, corner = buttonCorner.value, onCornerChange = { buttonCorner.value = it })
             }
         },
         StackElement(
-            id = "search_field", number = 4,
-            title = stringResource(R.string.settings_app_grid_search_field),
-            summary = if (fieldShown) stringResource(R.string.stack_summary_only_searching) else off,
-            shown = fieldShown,
-            state = SEARCHING,
-            draftKeys = listOf("own_search", "field_look", "field_corner"),
-            anchor = Offset(0.08f, 0f),
-            ownLook = fieldLook.value != null,
-            onResetLook = { fieldLook.value = null },
-            sample = { LookSample(LookSampleKind.FIELD, field, fieldCorner.value, dark) }
-        ) {
-            StackShowSwitch(
-                stringResource(R.string.settings_app_list_own_search), ownSearch.value, { ownSearch.value = it },
-                summary = stringResource(R.string.stack_field_needs_own_search),
-                enabled = showButton.value
-            )
-            StackDimmed(!fieldShown) {
-                ElementAppearanceSection(field, { fieldLook.value = it }, corner = fieldCorner.value, onCornerChange = { fieldCorner.value = it })
-            }
-        },
-        StackElement(
-            id = "scroll_bubble", number = 5,
+            id = "scroll_bubble", number = 4,
             title = stringResource(R.string.app_list_scroll_bubble),
             summary = if (bubbleLook.value != null) own else stringResource(R.string.app_list_scroll_bubble_accent),
             shown = showAz.value,
             draftKeys = listOf("bubble_look"),
             ownLook = bubbleLook.value != null,
             onResetLook = { bubbleLook.value = null },
-            sample = { LookSample(LookSampleKind.LETTER, com.bisc.flauncher.ui.home.dock.followBase(bubbleLook.value, accentBubble), 100, dark) }
         ) {
             PartIntro(stringResource(R.string.app_list_scroll_bubble_intro))
             ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(bubbleLook.value, accentBubble), { bubbleLook.value = it })
@@ -212,12 +178,10 @@ fun SettingsAppOverviewScreen(
             onBack = onBack,
             draft = draft,
             elements = elements,
-            states = listOf("normal" to stringResource(R.string.stack_state_normal), SEARCHING to stringResource(R.string.stack_state_searching)),
             startElement = startElement
-        ) { state, _ ->
+        ) { _, _ ->
             CompositionLocalProvider(LocalAppIconLoader provides home.iconLoader) {
                 AppListReplica(
-                    searching = state == SEARCHING,
                     apps = remember(apps) { apps.take(18) },
                     background = pageBackground,
                     dark = dark,
@@ -228,8 +192,6 @@ fun SettingsAppOverviewScreen(
                     railCorner = railCorner.value,
                     button = button,
                     buttonCorner = buttonCorner.value,
-                    field = field,
-                    fieldCorner = fieldCorner.value,
                     accent = accent,
                     loadIcon = home::loadIcon
                 )
@@ -238,16 +200,12 @@ fun SettingsAppOverviewScreen(
     }
 }
 
-private const val SEARCHING = "search"
-
 /**
  * The App list as on the home screen, from its own parts, at full screen size: the status bar, the
- * list with its letters and rail, and the search button; while searching the
- * field and a keyboard instead. Every part is drawn, also the ones switched off (they come out faint).
+ * list with its letters and rail, and the search button. Every part is drawn, also the ones switched off (they come out faint).
  */
 @Composable
 private fun AppListReplica(
-    searching: Boolean,
     apps: List<AppInfo>,
     background: BackgroundConfig,
     dark: Boolean,
@@ -258,8 +216,6 @@ private fun AppListReplica(
     railCorner: Int,
     button: ElementAppearance,
     buttonCorner: Int,
-    field: ElementAppearance,
-    fieldCorner: Int,
     accent: Int,
     loadIcon: (android.content.ComponentName) -> androidx.compose.ui.graphics.ImageBitmap?
 ) {
@@ -272,7 +228,7 @@ private fun AppListReplica(
         CompositionLocalProvider(LocalContentColor provides ink) {
             Column(Modifier.fillMaxSize()) {
                 com.bisc.flauncher.ui.home.search.AppOverviewContent(
-                    showSearchButton = !searching,
+                    showSearchButton = true,
                     allApps = apps,
                     showAzIndex = true,
                     headerLetterAppearance = letterLook,
@@ -288,28 +244,14 @@ private fun AppListReplica(
                         .fillMaxWidth()
                         .padding(top = top + 16.dp)
                 )
-                if (searching) {
-                    com.bisc.flauncher.ui.home.search.AppSearchField(
-                        query = "",
-                        onQueryChange = {},
-                        onSubmit = {},
-                        appearance = field,
-                        cornerRadiusPercent = fieldCorner,
-                        autoOpen = false,
-                        modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp)
-                    )
-                    KeyboardSketch()
-                }
             }
         }
-        if (!searching) {
-            com.bisc.flauncher.ui.home.search.AppOverviewSearchButton(
-                onClick = {},
-                handedness = handedness,
-                cornerRadiusPercent = buttonCorner,
-                appearance = button
-            )
-        }
+        com.bisc.flauncher.ui.home.search.AppOverviewSearchButton(
+            onClick = {},
+            handedness = handedness,
+            cornerRadiusPercent = buttonCorner,
+            appearance = button
+        )
         if (!hideStatus) StatusBarSketch(statusTop, ink)
     }
 }

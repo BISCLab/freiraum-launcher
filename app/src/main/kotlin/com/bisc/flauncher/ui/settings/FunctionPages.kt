@@ -164,7 +164,7 @@ internal fun FunctionPagesGrid(pages: List<LauncherPage>, allPages: List<Launche
                     OpenWithChip(ways, onClick = { asking = page }, modifier = Modifier.fillMaxWidth())
                 }
             }
-            if (pair.size == 1) Spacer(Modifier.weight(1f).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainer))
+            if (pair.size == 1 && pages.size > 1) Spacer(Modifier.weight(1f).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainer))
         }
     }
     asking?.let { page -> OpenWithSheet(page, allPages, home, navController, onDismiss = { asking = null }) }

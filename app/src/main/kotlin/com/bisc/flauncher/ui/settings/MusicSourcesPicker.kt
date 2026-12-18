@@ -84,7 +84,7 @@ private fun MusicSourcesPicker(
     SettingsFixedDialog(
         title = stringResource(R.string.settings_music_sources),
         onDismiss = leave,
-        bottomBar = { SettingsSaveBar(enabled = dirty, onSave = { onSave(draft) }) }
+        actions = { SavePill(dirty, onSave = { onSave(draft) }, onDiscard = onDismiss) }
     ) {
         Text(
             stringResource(R.string.settings_music_sources_info),

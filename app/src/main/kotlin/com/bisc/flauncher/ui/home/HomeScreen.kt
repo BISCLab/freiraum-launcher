@@ -157,9 +157,6 @@ fun HomeScreen(
         .collectAsState(initial = BackgroundConfig())
     val appGridHideStatusBar by remember(appGridPageId) { viewModel.pageHideStatusBar(appGridPageId ?: -1L) }
         .collectAsState(initial = false)
-    // The app list's own app search (search button with "own search" on).
-    var appListSearching by remember { mutableStateOf(false) }
-    LaunchedEffect(appListOpen) { if (!appListOpen) appListSearching = false }
 
     // Endless carousel: the pager runs over many virtual pages that cycle through the real ones
     // (virtual index mod page count), started in the middle so it can wrap both ways.
@@ -318,7 +315,7 @@ fun HomeScreen(
         when (kind) {
             com.bisc.flauncher.data.model.LauncherPageKind.ROWS -> openPageById(pageId)
             com.bisc.flauncher.data.model.LauncherPageKind.APP_LIST -> viewModel.openAppList()
-            com.bisc.flauncher.data.model.LauncherPageKind.SEARCH -> viewModel.openSearch()
+            com.bisc.flauncher.data.model.LauncherPageKind.SEARCH -> viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.HOME)
             com.bisc.flauncher.data.model.LauncherPageKind.APP_GRID -> viewModel.openAppGrid()
             com.bisc.flauncher.data.model.LauncherPageKind.CATEGORIES -> viewModel.openCategories()
         }
@@ -608,11 +605,6 @@ fun HomeScreen(
         }
     }
     BackHandler(enabled = !appListOpen && !appGridOpen && !categoriesOpen && !searchOpen && !folderOpen && realIndex(pagerState.currentPage) != homeIndex) { returnHome() }
-    // Back first leaves the app list's own search, then the list.
-    BackHandler(enabled = appListOpen && appListSearching && !searchOpen && !folderOpen) {
-        appListSearching = false
-        viewModel.updateAppQuery("")
-    }
     GestureRipples(ripples, color = Color(appListAccentColor))
     // Back closes an open Panel rather than leaving the app.
     BackHandler(enabled = isPanelOpen) { viewModel.closeOverview() }
@@ -627,21 +619,11 @@ fun HomeScreen(
         val browsableApps by viewModel.browsableApps.collectAsState()
         val appOverviewHandedness by viewModel.appOverviewHandedness.collectAsState()
         val railAppearance by viewModel.appListRailAppearance.collectAsState()
-        val appListSearchFieldAppearance by viewModel.appListSearchFieldAppearance.collectAsState()
-        val searchKeyboardCapEnabled by viewModel.searchKeyboardCapEnabled.collectAsState()
-        val searchKeyboardCapColor by viewModel.searchKeyboardCapColor.collectAsState()
-        val searchKeyboardCapCornerRadiusPercent by viewModel.searchKeyboardCapCornerRadiusPercent.collectAsState()
-        val searchKeyboardCapArrow by viewModel.searchKeyboardCapArrow.collectAsState()
         val appListSearchButtonAppearance by viewModel.appListSearchButtonAppearance.collectAsState()
         val searchButtonCorner by viewModel.appListSearchButtonCornerPercent.collectAsState()
-        val appListFieldCorner by viewModel.appListFieldCornerPercent.collectAsState()
-        val textSearchFieldCorner by viewModel.searchFieldCornerRadiusPercent.collectAsState()
         val railCorner by viewModel.alphabetRailCornerPercent.collectAsState()
         val appListShowAzIndex by viewModel.appListShowAzIndex.collectAsState()
         val appListHeaderLetterAppearance by viewModel.appListHeaderLetterAppearance.collectAsState()
-        val appListOwnSearch by viewModel.appListOwnSearch.collectAsState()
-        val appQueryResults by viewModel.appQueryResults.collectAsState()
-        val appQuery by viewModel.appQuery.collectAsState()
         val appListShowSearchButton by viewModel.appListShowSearchButton.collectAsState()
         // Pulling out of the app overview goes through returnHome(), so it always lands on home.
         // rememberUpdatedState (not a plain closure over returnHome) because this connection object is
@@ -671,13 +653,10 @@ fun HomeScreen(
                   modifier = Modifier
                       .align(Alignment.TopCenter)
                       .fillMaxSize()
-                      .then(if (appListSearching) Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)) else Modifier)
               ) {
-                val listApps = if (appListSearching && appQuery.isNotBlank()) appQueryResults.sortedBy { it.label.lowercase() }
-                    else browsableApps
                 AppOverviewContent(
-                    showSearchButton = appListShowSearchButton && !appListSearching,
-                    allApps = listApps,
+                    showSearchButton = appListShowSearchButton,
+                    allApps = browsableApps,
                     showAzIndex = appListShowAzIndex,
                     headerLetterAppearance = appListHeaderLetterAppearance,
                     pageBackground = appOverviewBackground,
@@ -692,7 +671,6 @@ fun HomeScreen(
                         viewModel.closeAppList()
                     },
                     profiles = com.bisc.flauncher.ui.home.search.rememberProfileListHost(viewModel),
-                    profileQuery = if (appListSearching) appQuery else "",
                     // With a hidden status bar only the display cutout inset remains.
                     modifier = Modifier
                         .weight(1f)
@@ -702,29 +680,10 @@ fun HomeScreen(
                             else Modifier.statusBarsPadding().padding(top = 16.dp)
                         )
                 )
-                if (appListSearching) {
-                    com.bisc.flauncher.ui.home.search.AppSearchField(
-                        query = appQuery,
-                        onQueryChange = viewModel::updateAppQuery,
-                        onSubmit = {
-                            appQueryResults.firstOrNull()?.let { app ->
-                                launchApp(context, app.componentName)
-                                viewModel.closeAppList()
-                            }
-                        },
-                        appearance = com.bisc.flauncher.ui.home.dock.followBase(appListSearchFieldAppearance, automaticRailAppearance(overviewSurfaceDark)),
-                        cornerRadiusPercent = appListFieldCorner ?: textSearchFieldCorner ?: cornerRadiusPercent,
-                        autoOpen = true,
-                        modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp)
-                    )
-                    if (searchKeyboardCapEnabled) {
-                        com.bisc.flauncher.ui.home.search.KeyboardCap(searchKeyboardCapColor, searchKeyboardCapCornerRadiusPercent, searchKeyboardCapArrow)
-                    }
-                }
               }
-                if (appListShowSearchButton && !appListSearching) Box(modifier = Modifier.fillMaxSize()) {
+                if (appListShowSearchButton) Box(modifier = Modifier.fillMaxSize()) {
                     com.bisc.flauncher.ui.home.search.AppOverviewSearchButton(
-                        onClick = { if (appListOwnSearch) appListSearching = true else viewModel.openSearch() },
+                        onClick = { viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.APP_LIST) },
                         handedness = appOverviewHandedness,
                         cornerRadiusPercent = searchButtonCorner ?: cornerRadiusPercent,
                         appearance = com.bisc.flauncher.ui.home.dock.followBase(appListSearchButtonAppearance, automaticRailAppearance(overviewSurfaceDark))
@@ -1004,6 +963,8 @@ private fun HomeSearchOverlay(
         railHidden = searchRailHidden,
         activeCategories = activeSearchCategories,
         categoryFilter = searchFilter,
+        searchScope = viewModel.searchScope.collectAsState().value,
+        onClearScope = viewModel::clearSearchScope,
         categoryColors = categoryColors,
         webChoices = com.bisc.flauncher.ui.home.search.rememberEngineChoices(searchEngines),
         aiChoices = com.bisc.flauncher.ui.home.search.rememberAiChoices(searchAiApps, viewModel::loadIcon),
@@ -1093,25 +1054,15 @@ private fun HomeAppGrid(
     val appGridIconSizePercent by viewModel.appGridIconSizePercent.collectAsState()
     val appGridShowLabels by viewModel.appGridShowLabels.collectAsState()
     val appGridBarPosition by viewModel.appGridBarPosition.collectAsState()
-    val appGridBarOpensTextSearch by viewModel.appGridBarOpensTextSearch.collectAsState()
-    val appGridKeyboardAutoOpen by viewModel.appGridKeyboardAutoOpen.collectAsState()
     val appGridFieldCorner by viewModel.appGridFieldCornerPercent.collectAsState()
     val gridTextSearchFieldCorner by viewModel.searchFieldCornerRadiusPercent.collectAsState()
     val appGridBarAppearance by viewModel.appGridBarAppearance.collectAsState()
     val appGridFoldersAlphabetical by viewModel.appGridFoldersAlphabetical.collectAsState()
-    val searchKeyboardCapEnabled by viewModel.searchKeyboardCapEnabled.collectAsState()
-    val searchKeyboardCapColor by viewModel.searchKeyboardCapColor.collectAsState()
-    val searchKeyboardCapCornerRadiusPercent by viewModel.searchKeyboardCapCornerRadiusPercent.collectAsState()
-    val searchKeyboardCapArrow by viewModel.searchKeyboardCapArrow.collectAsState()
-    val appQuery by viewModel.appQuery.collectAsState()
-    val appQueryResults by viewModel.appQueryResults.collectAsState()
     com.bisc.flauncher.ui.home.search.AppGridContent(
         apps = gridApps,
         folders = gridFolders,
         foldersAlphabetical = appGridFoldersAlphabetical,
         folderItemsByFolder = folderItemsByFolder,
-        query = appQuery,
-        queryResults = appQueryResults,
         columns = appGridColumns,
         horizontal = appGridHorizontal,
         rowsPerPage = appGridRows,
@@ -1123,22 +1074,16 @@ private fun HomeAppGrid(
             ElementAppearance(fillMode = ElementFillMode.NONE), gridSurfaceDark
         ).contentColor,
         barPosition = appGridBarPosition,
-        barOpensTextSearch = appGridBarOpensTextSearch,
-        keyboardAutoOpen = appGridKeyboardAutoOpen,
         barAppearance = com.bisc.flauncher.ui.home.dock.followBase(appGridBarAppearance, automaticRailAppearance(gridSurfaceDark)),
         cornerRadiusPercent = appGridFieldCorner ?: gridTextSearchFieldCorner ?: cornerRadiusPercent,
-        keyboardCapColor = if (searchKeyboardCapEnabled) searchKeyboardCapColor else null,
-        keyboardCapCornerRadiusPercent = searchKeyboardCapCornerRadiusPercent,
-        keyboardCapArrow = searchKeyboardCapArrow,
         loadIcon = viewModel::loadIcon,
         loadPackIcon = viewModel::loadPackIcon,
-        onQueryChange = viewModel::updateAppQuery,
         onAppClick = { app ->
             launchApp(context, app.componentName)
             viewModel.closeAppGrid()
         },
         onFolderClick = viewModel::openFolder,
-        onOpenTextSearch = viewModel::openSearch,
+        onOpenTextSearch = { viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.APP_GRID) },
         modifier = Modifier
             .then(
                 if (hideStatusBar) Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
@@ -1706,7 +1651,7 @@ private fun androidx.compose.foundation.layout.BoxScope.HomeDockStandInLayer(
     DockStandInBar(
         standIn = standIn,
         viewModel = viewModel,
-        onSearch = viewModel::openSearch,
+        onSearch = { viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.HOME) },
         modifier = Modifier
             .align(Alignment.BottomCenter)
             .padding(bottom = dockStandInBottom(dock, navigationBar))

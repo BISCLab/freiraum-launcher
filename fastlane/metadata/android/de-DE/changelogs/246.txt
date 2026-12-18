@@ -1,0 +1,5 @@
+- Suche als eigener Bereich: was sie findet, von wo, wie sie aussieht
+- Jede Lupe öffnet die Textsuche, auf Wunsch nur für Apps oder andere Arten
+- Kategorieseite mit Dock unten, oben oder an der Seite; automatisch einrichten
+- Neues Farbmenü mit Deckkraft, von unten
+- Einstellungen: Kästen statt Brotkrumen, kleine Speichern-Ampel oben

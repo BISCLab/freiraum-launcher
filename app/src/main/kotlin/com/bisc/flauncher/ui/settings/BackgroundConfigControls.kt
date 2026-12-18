@@ -184,14 +184,29 @@ fun BackgroundConfigSection(
         }
     } else {
         SettingsPreferenceGroup(title = stringResource(R.string.settings_background_color)) {
-            ColorFillPickerContent(
-                fill = config.fill,
-                onFillChange = { fill -> onConfigChange(config.copy(fill = fill)) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            var open by remember { mutableStateOf(false) }
+            SettingsPreference(
+                icon = null,
+                title = stringResource(R.string.settings_background_color),
+                leading = {
+                    Box(Modifier.size(24.dp).clip(CircleShape).background(config.fill.asBrush()).border(1.dp, MaterialTheme.colorScheme.outline, CircleShape))
+                },
+                onClick = { open = true }
             )
+            if (open) {
+                val start = remember { config }
+                val latest = androidx.compose.runtime.rememberUpdatedState(config)
+                val cancel = { onConfigChange(latest.value.copy(fill = start.fill)); open = false }
+                ColorPanelPlacement(onDismiss = cancel) { inDialog ->
+                    ColorPanel(
+                        title = stringResource(R.string.settings_background_color),
+                        fill = start.fill, alpha = null, gradient = true, inDialog = inDialog,
+                        onChange = { fill, _ -> onConfigChange(latest.value.copy(fill = fill)) },
+                        onDone = { open = false },
+                        onCancel = cancel
+                    )
+                }
+            }
         }
     }
 
@@ -289,13 +304,17 @@ fun BackgroundOverrideSection(
     }
 
     if (colorEditorOpen) {
-        val start = override ?: shown.copy(imagePath = null)
-        var draft by rememberDraft(start)
-        SettingsEditPage(title = stringResource(R.string.settings_background_own_color), onDismiss = { colorEditorOpen = false }, onSave = { onCustomColor(draft) }, dirty = draft != start) {
-            ColorFillPickerContent(
-                fill = draft.fill,
-                onFillChange = { fill -> draft = draft.copy(fill = fill) },
-                modifier = Modifier.fillMaxWidth()
+        val before = remember { override }
+        val start = remember { override ?: shown.copy(imagePath = null) }
+        // Without an own color before there is nothing to go back to; the page's own Save still decides.
+        val cancel = { before?.let(onCustomColor); colorEditorOpen = false }
+        ColorPanelPlacement(onDismiss = cancel) { inDialog ->
+            ColorPanel(
+                title = stringResource(R.string.settings_background_own_color),
+                fill = start.fill, alpha = null, gradient = true, inDialog = inDialog,
+                onChange = { fill, _ -> onCustomColor(start.copy(fill = fill)) },
+                onDone = { colorEditorOpen = false },
+                onCancel = cancel
             )
         }
     }

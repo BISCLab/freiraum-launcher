@@ -6,7 +6,7 @@
 <li>Pages are built from rows: element boxes and widgets on a tidy row grid</li>
 <li>Panorama: one wide picture across all start pages that moves along while you swipe</li>
 <li>A Dock at the bottom and a pull-down Panel at the top, shown on every page</li>
-<li>Function pages: App list, App grid, Text search and Categories</li>
+<li>Text search reachable from every page, each way in can look only for some kinds; App list and App grid as one app collection; a Categories page that can set itself up</li>
 </ul>
 
 <p><b>Elements</b></p>
@@ -35,7 +35,7 @@
 
 <p><b>App list and search</b></p>
 <ul>
-<li>Alphabetical App list with a fast A–Z rail, and an App grid with its own search field</li>
+<li>Alphabetical App list with a fast A–Z rail, and an App grid whose search field opens the Text search</li>
 <li>Text search across apps, favorites, folders, contacts, system and launcher settings, shortcuts, links, places and categories</li>
 <li>Calculator, unit converter, and commands that hand a search to your web, maps or AI app</li>
 <li>Rename apps, hide them from the list or search, or reveal them only with a search code</li>

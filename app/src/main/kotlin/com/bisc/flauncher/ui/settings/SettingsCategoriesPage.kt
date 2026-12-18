@@ -45,11 +45,10 @@ fun SettingsCategoriesPageScreen(
     val page = rememberPageDraft(draft, home, pageId ?: -1L)
 
     val bar = draft.field("bar", home.categoriesBar.collectAsState().value, home::setCategoriesBar)
-    val barLeft = draft.field("bar_left", home.categoriesBarLeft.collectAsState().value, home::setCategoriesBarLeft)
+    val sideList = draft.field("side_list", home.categoriesSideList.collectAsState().value, home::setCategoriesSideList)
     val showSearch = draft.field("search", home.categoriesShowSearch.collectAsState().value, home::setCategoriesShowSearch)
-    val ownSearch = draft.field("own_search", home.categoriesOwnSearch.collectAsState().value, home::setCategoriesOwnSearch)
+    val scope = searchScopeDraft(draft, settings, com.bisc.flauncher.data.model.SearchScopes.CATEGORIES)
     val symbols = draft.field("symbols", settings.categorySymbolsPage.collectAsState().value) { settings.setCategorySymbols("page", it) }
-    val counts = draft.field("counts", settings.categoryCountsPage.collectAsState().value) { settings.setCategoryCounts("page", it) }
 
     // The parts' own looks, saved together in one go; null = automatic (the element boxes').
     val stored by home.categoriesPartsLook.collectAsState()
@@ -73,7 +72,13 @@ fun SettingsCategoriesPageScreen(
     val automatic = stringResource(R.string.looks_follows_short)
     val own = stringResource(R.string.settings_look_custom)
 
-    val bottom = bar.value == "BOTTOM"
+    val side = bar.value == "LEFT" || bar.value == "RIGHT"
+    val barName = stringResource(when (bar.value) {
+        "TOP" -> R.string.settings_categories_bar_top
+        "LEFT" -> R.string.settings_categories_bar_left
+        "RIGHT" -> R.string.settings_categories_bar_right
+        else -> R.string.settings_categories_bar_bottom
+    })
 
     @Composable
     fun ManageLink() {
@@ -101,55 +106,48 @@ fun SettingsCategoriesPageScreen(
             id = "header", number = 1,
             title = stringResource(R.string.stack_el_category_header),
             summary = stringResource(R.string.stack_el_category_header_summary),
-            draftKeys = listOf("symbols", "counts"),
+            draftKeys = listOf("symbols"),
             anchor = Offset(0.1f, 0.5f)
         ) {
             SettingsPreferenceGroup {
                 DraftSwitchRow(stringResource(R.string.settings_categories_symbols), symbols.value, { symbols.value = it }, summary = stringResource(R.string.settings_category_symbols_header_summary))
-                DraftSwitchRow(stringResource(R.string.settings_categories_counts), counts.value, { counts.value = it })
             }
             ManageLink()
         },
         StackElement(
             id = "search_field", number = 2,
             title = stringResource(R.string.settings_categories_search_field),
-            summary = when {
-                !showSearch.value -> off
-                !ownSearch.value -> stringResource(R.string.settings_categories_search_text)
-                fieldLook.value != null || fieldCorner.value != null -> own
-                else -> automatic
-            },
+            summary = if (showSearch.value) searchScopeSummary(scope.value) else off,
             shown = showSearch.value,
-            draftKeys = listOf("search", "own_search", "field_look", "field_corner"),
-            anchor = Offset(0.5f, 0.5f),
-            ownLook = fieldLook.value != null || fieldCorner.value != null,
-            onResetLook = { fieldLook.value = null; fieldCorner.value = null },
-            sample = { LookSample(LookSampleKind.FIELD, com.bisc.flauncher.ui.home.dock.followBase(fieldLook.value, boxLook), fieldCorner.value ?: textFieldCorner ?: boxCorner, dark) }
+            draftKeys = listOf("search", "search_scope"),
+            anchor = Offset(0.5f, 0.5f)
         ) {
             StackShowSwitch(stringResource(R.string.stack_show), showSearch.value, { showSearch.value = it }, summary = stringResource(R.string.settings_categories_search_field_summary))
             StackDimmed(!showSearch.value) {
-                SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_search_kind)) {
-                    RadioPreference(stringResource(R.string.settings_categories_search_own), true, ownSearch.value, onSelect = { ownSearch.value = it }, summary = stringResource(R.string.settings_categories_search_own_summary))
-                    RadioPreference(stringResource(R.string.settings_categories_search_text), false, ownSearch.value, onSelect = { ownSearch.value = it }, summary = stringResource(R.string.settings_categories_search_text_summary))
-                }
-                StackDimmed(!ownSearch.value) {
-                    PartIntro(stringResource(R.string.categories_field_look_intro))
-                    ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(fieldLook.value, boxLook), { fieldLook.value = it }, corner = fieldCorner.value ?: textFieldCorner ?: boxCorner, onCornerChange = { fieldCorner.value = it })
-                }
+                SearchScopeSection(com.bisc.flauncher.data.model.SearchScopes.CATEGORIES, scope.value, { scope.value = it }, settings)
             }
         },
         StackElement(
             id = "cards", number = 3,
             title = stringResource(R.string.stack_el_category_content),
             summary = if (cardLook.value != null || cardCorner.value != null) own else automatic,
-            draftKeys = listOf("card_look", "card_corner", "labels"),
+            draftKeys = listOf("card_look", "card_corner", "labels", "side_list"),
             anchor = Offset(0.5f, 0.2f),
             ownLook = cardLook.value != null || cardCorner.value != null,
             onResetLook = { cardLook.value = null; cardCorner.value = null },
-            sample = { LookSample(LookSampleKind.PANEL, com.bisc.flauncher.ui.home.dock.followBase(cardLook.value, boxLook), cardCorner.value ?: boxCorner, dark) }
         ) {
             SettingsPreferenceGroup {
                 DraftSwitchRow(stringResource(R.string.categories_labels), labels.value, { labels.value = it })
+            }
+            StackDimmed(!side) {
+                SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_side_layout), info = stringResource(R.string.settings_categories_side_layout_info)) {
+                    SettingsChoiceRow(
+                        title = stringResource(R.string.settings_categories_side_layout),
+                        options = listOf(false to stringResource(R.string.settings_categories_side_grid), true to stringResource(R.string.settings_categories_side_list)),
+                        selected = sideList.value,
+                        onSelect = { sideList.value = it }
+                    )
+                }
             }
             PartIntro(stringResource(R.string.categories_cards_look_intro))
             ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(cardLook.value, boxLook), { cardLook.value = it }, corner = cardCorner.value ?: boxCorner, onCornerChange = { cardCorner.value = it })
@@ -157,27 +155,20 @@ fun SettingsCategoriesPageScreen(
         StackElement(
             id = "chips", number = 4,
             title = stringResource(R.string.stack_el_category_bar),
-            summary = stringResource(if (bottom) R.string.settings_categories_bar_bottom else R.string.settings_categories_bar_side),
-            draftKeys = listOf("bar", "bar_left", "chip_look", "chip_corner"),
+            summary = barName,
+            draftKeys = listOf("bar", "chip_look", "chip_corner"),
             anchor = Offset(0.5f, 0.5f),
             ownLook = chipLook.value != null || chipCorner.value != null,
             onResetLook = { chipLook.value = null; chipCorner.value = null },
-            sample = { LookSample(if (bottom) LookSampleKind.FIELD else LookSampleKind.RAIL, com.bisc.flauncher.ui.home.dock.followBase(chipLook.value, boxLook), chipCorner.value ?: 100, dark) }
         ) {
             SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_bar_place), info = stringResource(R.string.settings_categories_bar_info)) {
-                RadioPreference(stringResource(R.string.settings_categories_bar_side), "SIDE", bar.value, onSelect = { bar.value = it }, summary = stringResource(R.string.settings_categories_bar_side_summary))
                 RadioPreference(stringResource(R.string.settings_categories_bar_bottom), "BOTTOM", bar.value, onSelect = { bar.value = it }, summary = stringResource(R.string.settings_categories_bar_bottom_summary))
-                if (!bottom) {
-                    SettingsChoiceRow(
-                        title = stringResource(R.string.settings_search_rail_side),
-                        options = listOf(true to stringResource(R.string.settings_search_rail_left), false to stringResource(R.string.settings_search_rail_right)),
-                        selected = barLeft.value,
-                        onSelect = { barLeft.value = it }
-                    )
-                }
+                RadioPreference(stringResource(R.string.settings_categories_bar_top), "TOP", bar.value, onSelect = { bar.value = it }, summary = stringResource(R.string.settings_categories_bar_top_summary))
+                RadioPreference(stringResource(R.string.settings_categories_bar_left), "LEFT", bar.value, onSelect = { bar.value = it }, summary = stringResource(R.string.settings_categories_bar_side_summary))
+                RadioPreference(stringResource(R.string.settings_categories_bar_right), "RIGHT", bar.value, onSelect = { bar.value = it }, summary = stringResource(R.string.settings_categories_bar_side_summary))
             }
             PartIntro(stringResource(R.string.categories_bar_look_intro))
-            ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(chipLook.value, boxLook), { chipLook.value = it }, corner = chipCorner.value ?: 100, onCornerChange = { chipCorner.value = it })
+            ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(chipLook.value, boxLook), { chipLook.value = it }, corner = chipCorner.value ?: boxCorner, onCornerChange = { chipCorner.value = it })
             SettingsPreferenceGroup {
                 SettingsPreference(
                     icon = null,
@@ -214,10 +205,9 @@ fun SettingsCategoriesPageScreen(
                         // The search button is always drawn; switched off it comes out faint.
                         preview = CategoriesPagePreview(
                             bar = bar.value,
-                            barLeft = barLeft.value,
+                            sideList = sideList.value,
                             showSearch = true,
                             symbols = symbols.value,
-                            counts = counts.value,
                             top = replicaTopInset(page.hideStatus.value),
                             look = pageLook
                         )

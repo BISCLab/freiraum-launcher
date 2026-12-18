@@ -52,7 +52,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.bisc.flauncher.ui.home.FolderCell
-import com.bisc.flauncher.util.matchesAllWordStarts
 
 private sealed interface GridEntry {
     val key: String
@@ -68,16 +67,13 @@ private sealed interface GridEntry {
 }
 
 /** The App grid page: all apps (and the chosen folders) in a fixed-column grid, scrolled up and down
- *  or as pages swiped sideways, with an optional search field above or below that filters it, or
- *  opens Text search. */
+ *  or as pages swiped sideways, with an optional search field above or below that opens Text search. */
 @Composable
 fun AppGridContent(
     apps: List<AppInfo>,
     folders: List<Folder>,
     foldersAlphabetical: Boolean,
     folderItemsByFolder: Map<Long, List<FolderItem>>,
-    query: String,
-    queryResults: List<AppInfo>,
     columns: Int,
     /** Pages to swipe sideways instead of one list scrolled up and down. */
     horizontal: Boolean = false,
@@ -91,56 +87,29 @@ fun AppGridContent(
     showLabels: Boolean,
     labelColor: Color,
     barPosition: AppGridBarPosition,
-    barOpensTextSearch: Boolean,
-    keyboardAutoOpen: Boolean,
     barAppearance: ElementAppearance,
     cornerRadiusPercent: Int,
-    keyboardCapColor: Int?,
-    keyboardCapCornerRadiusPercent: Int,
-    keyboardCapArrow: Boolean,
     loadIcon: (ComponentName) -> ImageBitmap?,
     loadPackIcon: (String, String) -> ImageBitmap?,
-    onQueryChange: (String) -> Unit,
     onAppClick: (AppInfo) -> Unit,
     onFolderClick: (Long) -> Unit,
     onOpenTextSearch: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val searching = query.isNotBlank()
     val iconSizeResolver = LocalIconSizeResolver.current
-    val entries = remember(apps, folders, foldersAlphabetical, query, queryResults) {
-        if (searching) {
-            folders.filter { matchesAllWordStarts(it.name, query) }.map { GridEntry.FolderEntry(it) } +
-                queryResults.map { GridEntry.App(it) }
-        } else {
-            val folderEntries = folders.map { GridEntry.FolderEntry(it) }
-            val appEntries = apps.map { GridEntry.App(it) }
-            if (foldersAlphabetical) (folderEntries + appEntries).sortedBy { it.label.lowercase() }
-            else folderEntries + appEntries
-        }
+    val entries = remember(apps, folders, foldersAlphabetical) {
+        val folderEntries = folders.map { GridEntry.FolderEntry(it) }
+        val appEntries = apps.map { GridEntry.App(it) }
+        if (foldersAlphabetical) (folderEntries + appEntries).sortedBy { it.label.lowercase() }
+        else folderEntries + appEntries
     }
 
     @Composable
     fun Bar(modifier: Modifier) {
-        AppSearchField(
-            query = query,
-            onQueryChange = onQueryChange,
-            onSubmit = {
-                when (val first = entries.firstOrNull()) {
-                    is GridEntry.App -> onAppClick(first.app)
-                    is GridEntry.FolderEntry -> onFolderClick(first.folder.id)
-                    null -> Unit
-                }
-            },
-            appearance = barAppearance,
-            cornerRadiusPercent = cornerRadiusPercent,
-            autoOpen = keyboardAutoOpen,
-            onOpenTextSearch = if (barOpensTextSearch) onOpenTextSearch else null,
-            modifier = modifier
-        )
+        AppSearchField(appearance = barAppearance, cornerRadiusPercent = cornerRadiusPercent, onClick = onOpenTextSearch, modifier = modifier)
     }
 
-    Column(modifier = modifier.fillMaxSize().windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))) {
+    Column(modifier = modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
         if (barPosition == AppGridBarPosition.TOP) Bar(Modifier.align(Alignment.CenterHorizontally).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).padding(horizontal = 20.dp, vertical = 8.dp))
         @Composable
         fun Cell(entry: GridEntry) {
@@ -178,7 +147,6 @@ fun AppGridContent(
                 val rows = if (rowsPerPage > 0) minOf(rowsPerPage, fitting) else fitting
                 val pages = entries.chunked(effectiveColumns * rows).ifEmpty { listOf(emptyList()) }
                 val pagerState = androidx.compose.foundation.pager.rememberPagerState { pages.size }
-                androidx.compose.runtime.LaunchedEffect(query) { pagerState.scrollToPage(0) }
                 Column(modifier = Modifier.fillMaxSize()) {
                     androidx.compose.foundation.pager.HorizontalPager(
                         state = pagerState,
@@ -239,7 +207,6 @@ fun AppGridContent(
             }
         }
         if (barPosition == AppGridBarPosition.BOTTOM) Bar(Modifier.align(Alignment.CenterHorizontally).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp))
-        if (keyboardCapColor != null) KeyboardCap(keyboardCapColor, keyboardCapCornerRadiusPercent, keyboardCapArrow)
     }
 }
 

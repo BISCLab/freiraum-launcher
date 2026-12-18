@@ -6,7 +6,7 @@
 <li>Seiten bestehen aus Zeilen: Element-Boxen und Widgets in einem sauberen Zeilenraster</li>
 <li>Panorama: ein breites Bild über alle Startseiten, das beim Wischen mitläuft</li>
 <li>Ein Dock unten und ein herunterziehbares Panel oben, auf jeder Seite sichtbar</li>
-<li>Funktionsseiten: App-Liste, App-Raster, Textsuche und Kategorien</li>
+<li>Textsuche von jeder Seite aus, jeder Zugang kann nur bestimmte Arten suchen; App-Liste und App-Raster als eine App-Sammlung; eine Kategorieseite, die sich selbst einrichten kann</li>
 </ul>
 
 <p><b>Elemente</b></p>
@@ -34,7 +34,7 @@
 
 <p><b>App-Liste und Suche</b></p>
 <ul>
-<li>Alphabetische App-Liste mit schneller A–Z-Leiste und ein App-Raster mit eigenem Suchfeld</li>
+<li>Alphabetische App-Liste mit schneller A–Z-Leiste und ein App-Raster, dessen Suchfeld die Textsuche öffnet</li>
 <li>Textsuche über Apps, Favoriten, Ordner, Kontakte, System- und Launcher-Einstellungen, Verknüpfungen, Links, Orte und Kategorien</li>
 <li>Rechner, Einheiten-Umrechner und Befehle, die eine Suche an deine Web-, Karten- oder KI-App weitergeben</li>
 <li>Apps umbenennen, in Liste oder Suche ausblenden oder nur per Suchcode zeigen</li>

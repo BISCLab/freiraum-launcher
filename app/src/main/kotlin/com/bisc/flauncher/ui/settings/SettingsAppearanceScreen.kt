@@ -179,12 +179,15 @@ fun SettingsAppearanceScreen(
     }
 
     if (accentPickerOpen) {
-        var draft by rememberDraft(accentColor)
-        SettingsEditPage(title = stringResource(R.string.settings_accent_custom), onDismiss = { accentPickerOpen = false }, onSave = { viewModel.setAccentColor(draft) }, dirty = draft != accentColor) {
-            ColorPickerControls(
-                color = Color(draft),
-                onColorChange = { draft = it.toArgb() },
-                modifier = Modifier.fillMaxWidth()
+        val start = remember { accentColor }
+        val cancel = { viewModel.setAccentColor(start); accentPickerOpen = false }
+        ColorPanelPlacement(onDismiss = cancel) { inDialog ->
+            ColorPanel(
+                title = stringResource(R.string.settings_accent_custom),
+                fill = com.bisc.flauncher.data.model.ColorFill(color = start), alpha = null, gradient = false, inDialog = inDialog,
+                onChange = { fill, _ -> viewModel.setAccentColor(fill.color) },
+                onDone = { accentPickerOpen = false },
+                onCancel = cancel
             )
         }
     }

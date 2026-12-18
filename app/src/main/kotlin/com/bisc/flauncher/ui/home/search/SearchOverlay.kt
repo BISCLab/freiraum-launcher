@@ -3,12 +3,14 @@ package com.bisc.flauncher.ui.home.search
 import com.bisc.flauncher.util.matchesLabelOrKeywords
 import android.content.ComponentName
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.graphicsLayer
@@ -120,6 +122,9 @@ fun SearchOverlay(
     categoryOrder: List<SearchCategory>,
     activeCategories: Set<SearchCategory>,
     categoryFilter: SearchCategory?,
+    /** The kinds the search was opened for; null = all. Shown as "Only …" with a way back to all. */
+    searchScope: Set<SearchCategory>? = null,
+    onClearScope: () -> Unit = {},
     categoryColors: Map<SearchCategory, Int?>,
     webChoices: List<CommandChoice>,
     aiChoices: List<CommandChoice>,
@@ -236,8 +241,13 @@ fun SearchOverlay(
         focus == SearchCategory.FAVORITES -> favoriteApps.filter { it.label.contains(query.trim(), ignoreCase = true) }
         else -> emptyList()
     }
+    // The kinds it was opened for, by name, in the order of the rail.
+    val scopeNames: String? = if (searchScope == null) null else {
+        val kinds: List<SearchCategory> = categoryOrder.filter { it in searchScope }.ifEmpty { searchScope.toList() }
+        kinds.joinToString(", ") { context.getString(it.filterLabelRes) }
+    }
     val railCategories = categoryOrder.filter {
-        it !in railHidden && (it != SearchCategory.AI || aiChoices.isNotEmpty()) && (it != SearchCategory.FAVORITES || favoriteApps.isNotEmpty())
+        (searchScope == null || it in searchScope) && it !in railHidden && (it != SearchCategory.AI || aiChoices.isNotEmpty()) && (it != SearchCategory.FAVORITES || favoriteApps.isNotEmpty())
     }
     val onRailTap: (SearchCategory) -> Unit = { category ->
         if (focus == category) {
@@ -286,7 +296,7 @@ fun SearchOverlay(
                             translationY = (1f - p) * with(density) { ARRIVAL_RISE.toPx() }
                         },
                         query = query,
-                        placeholder = stringResource(R.string.search_field_hint),
+                        placeholder = scopeNames?.let { stringResource(R.string.search_field_hint_scoped, it) } ?: stringResource(R.string.search_field_hint),
                         onQueryChange = onQueryChange,
                         onSubmit = { appResults.firstOrNull()?.let(onAppClick) ?: onWebCommand(null) },
                         autoOpen = keyboardAutoOpen,
@@ -311,6 +321,7 @@ fun SearchOverlay(
                         .windowInsetsPadding(if (barAtBottom) WindowInsets.ime else WindowInsets.navigationBars)
                 ) {
                     if (!barAtBottom) Bar()
+                    if (scopeNames != null && !barAtBottom) ScopeNote(scopeNames, onClearScope)
                     // Results with the category rail beside them; this area ends above the keyboard, so
                     // the rail never runs under it.
                     val showRail = showCategoryRail && railCategories.size > 1
@@ -412,6 +423,7 @@ fun SearchOverlay(
                     // It fades out as soon as the keyboard *starts* closing (the animation target,
                     // not the current inset), riding down with it, so both leave in one motion.
                     // With the bar at the bottom it tops the bar instead.
+                    if (barAtBottom && scopeNames != null) ScopeNote(scopeNames, onClearScope)
                     if (barAtBottom) Bar()
                     if (keyboardCapColor != null) {
                         // With the bar on top, the strip is drawn over everything (below).
@@ -516,4 +528,24 @@ private fun rememberCameraGap(): androidx.compose.ui.unit.Dp? {
     val camera = cutout.boundingRects.filter { it.top < view.height / 4 && !it.isEmpty }.minByOrNull { it.top } ?: return null
     // A notch reaching the top edge has no gap above it to mirror - keep a small one below then.
     return with(density) { if (camera.top > 0) (camera.bottom + camera.top).toDp() else camera.bottom.toDp() + 8.dp }
+}
+
+/** What a narrowed search looks in ("Only Apps, Folders"), with a cross to search everything again. */
+@Composable
+private fun ScopeNote(names: String, onClear: () -> Unit) {
+    val ink = LocalContentColor.current
+    val label = stringResource(R.string.search_scope_clear)
+    androidx.compose.foundation.layout.Row(
+        modifier = Modifier
+            .padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 4.dp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(ink.copy(alpha = 0.12f))
+            .clickable(onClickLabel = label, onClick = onClear)
+            .padding(start = 14.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+    ) {
+        androidx.compose.material3.Text(stringResource(R.string.search_scope_only, names), style = androidx.compose.material3.MaterialTheme.typography.labelLarge, color = ink, maxLines = 1)
+        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Close, contentDescription = null, tint = ink, modifier = Modifier.size(16.dp))
+    }
 }

@@ -25,6 +25,7 @@ import com.bisc.flauncher.data.model.ElementAppearance
 import com.bisc.flauncher.data.model.ElementFillMode
 import com.bisc.flauncher.data.model.GridItemType
 import com.bisc.flauncher.data.model.LauncherPageKind
+import com.bisc.flauncher.data.model.SearchScopes
 import com.bisc.flauncher.ui.home.HomeViewModel
 import com.bisc.flauncher.ui.home.LocalAppIconLoader
 import com.bisc.flauncher.ui.home.LocalSurfaceIsDark
@@ -52,8 +53,7 @@ fun SettingsAppGridScreen(
     val page = rememberPageDraft(draft, home, id)
 
     val position = draft.field("bar_position", viewModel.appGridBarPosition.collectAsState().value, viewModel::setAppGridBarPosition)
-    val opensTextSearch = draft.field("bar_text_search", viewModel.appGridBarOpensTextSearch.collectAsState().value, viewModel::setAppGridBarOpensTextSearch)
-    val keyboard = draft.field("bar_keyboard", viewModel.appGridKeyboardAutoOpen.collectAsState().value, viewModel::setAppGridKeyboardAutoOpen)
+    val scope = searchScopeDraft(draft, viewModel, SearchScopes.APP_GRID)
     val barLook = draft.field<ElementAppearance?>("bar_look", viewModel.appGridBarAppearance.collectAsState().value) {
         if (it == null) viewModel.resetAppGridBarAppearance() else viewModel.setAppGridBarAppearance(it)
     }
@@ -80,9 +80,6 @@ fun SettingsAppGridScreen(
     val bar = com.bisc.flauncher.ui.home.dock.followBase(barLook.value, automaticRailAppearance(dark))
 
     val off = stringResource(R.string.stack_summary_off)
-    // A part without a look of its own follows the base look.
-    val automatic = stringResource(R.string.looks_follows_short)
-    val own = stringResource(R.string.settings_look_custom)
     val chosenFolders = folders.filter { it.id in folderIds.value }
 
     val elements = listOf(
@@ -97,27 +94,16 @@ fun SettingsAppGridScreen(
         StackElement(
             id = "search_field", number = 1,
             title = stringResource(R.string.settings_app_grid_search_field),
-            summary = if (!barShown) off else if (barLook.value != null) own else automatic,
+            summary = if (!barShown) off else searchScopeSummary(scope.value),
             shown = barShown,
-            draftKeys = listOf("bar_position", "bar_text_search", "bar_keyboard", "bar_look", "bar_corner"),
+            draftKeys = listOf("bar_position", "search_scope", "bar_look", "bar_corner"),
             anchor = Offset(0.08f, 0f),
             ownLook = barLook.value != null,
             onResetLook = { barLook.value = null },
-            sample = { LookSample(LookSampleKind.FIELD, bar, barCorner.value, dark) }
         ) {
             StackShowSwitch(stringResource(R.string.stack_show), barShown, { on -> position.value = if (on) lastPosition else AppGridBarPosition.NONE })
             StackDimmed(!barShown) {
-                SettingsPreferenceGroup {
-                    DraftSwitchRow(
-                        stringResource(R.string.settings_app_grid_bar_text_search), opensTextSearch.value, { opensTextSearch.value = it },
-                        info = stringResource(R.string.settings_app_grid_bar_text_search_info)
-                    )
-                    DraftSwitchRow(
-                        stringResource(R.string.settings_app_grid_keyboard), keyboard.value && !opensTextSearch.value, { keyboard.value = it },
-                        info = stringResource(R.string.settings_app_grid_keyboard_info),
-                        enabled = !opensTextSearch.value
-                    )
-                }
+                SearchScopeSection(SearchScopes.APP_GRID, scope.value, { scope.value = it }, viewModel)
                 SettingsPreferenceGroup {
                     SettingsChoiceRow(
                         title = stringResource(R.string.settings_search_bar_position_label),
@@ -239,8 +225,6 @@ fun SettingsAppGridScreen(
                         folders = drawnFolders,
                         foldersAlphabetical = alphabetical.value,
                         folderItemsByFolder = folderItems,
-                        query = "",
-                        queryResults = emptyList(),
                         columns = columns.value,
                         horizontal = horizontal.value,
                         rowsPerPage = rows.value,
@@ -250,16 +234,10 @@ fun SettingsAppGridScreen(
                         showLabels = labels.value,
                         labelColor = ink,
                         barPosition = barAt,
-                        barOpensTextSearch = opensTextSearch.value,
-                        keyboardAutoOpen = false,
                         barAppearance = bar,
                         cornerRadiusPercent = barCorner.value,
-                        keyboardCapColor = null,
-                        keyboardCapCornerRadiusPercent = 0,
-                        keyboardCapArrow = false,
                         loadIcon = home::loadIcon,
                         loadPackIcon = home::loadPackIcon,
-                        onQueryChange = {},
                         onAppClick = {},
                         onFolderClick = {},
                         onOpenTextSearch = {},

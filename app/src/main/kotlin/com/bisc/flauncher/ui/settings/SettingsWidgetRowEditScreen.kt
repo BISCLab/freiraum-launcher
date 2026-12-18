@@ -262,6 +262,7 @@ internal fun ColumnScope.WidgetParts(
             // unset: contrast-matched to whatever's behind it, not a fixed color, hence the plain white
             // seed here is only a preview swatch, not the real automatic behavior.
             AutomaticColorPicker(
+                withAlpha = true,
                 title = stringResource(R.string.settings_element_text_color_label),
                 custom = row.appearance().contentColor,
                 automaticSeed = android.graphics.Color.WHITE,

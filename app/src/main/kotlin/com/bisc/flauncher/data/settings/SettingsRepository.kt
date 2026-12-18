@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.bisc.flauncher.data.model.AppGridBarPosition
+import com.bisc.flauncher.data.model.SearchScopes
 import com.bisc.flauncher.data.model.BackgroundConfig
 import com.bisc.flauncher.data.model.BackgroundSource
 import com.bisc.flauncher.data.model.ColorFill
@@ -370,25 +371,25 @@ class SettingsRepository @Inject constructor(
         }
     }
 
-    /** The Categories page's bar of categories: "SIDE" (a rail, the default) or "BOTTOM". */
-    val categoriesBar: Flow<String> = dataStore.data.map { if (it[CATEGORIES_BAR_KEY] == "BOTTOM") "BOTTOM" else "SIDE" }
+    /** Where the Categories page's Dock of categories sits: "BOTTOM" (the default), "TOP", "LEFT" or
+     *  "RIGHT". The rail of before ("SIDE") becomes the Dock on its side. */
+    val categoriesBar: Flow<String> = dataStore.data.map {
+        when (val v = it[CATEGORIES_BAR_KEY]) {
+            "BOTTOM", "TOP", "LEFT", "RIGHT" -> v
+            "SIDE" -> if (it[CATEGORIES_BAR_LEFT_KEY] == true) "LEFT" else "RIGHT"
+            else -> "BOTTOM"
+        }
+    }
 
     suspend fun setCategoriesBar(bar: String) {
         dataStore.edit { it[CATEGORIES_BAR_KEY] = bar }
     }
 
-    /** The rail on the left instead of the right. */
-    val categoriesBarLeft: Flow<Boolean> = dataStore.data.map { it[CATEGORIES_BAR_LEFT_KEY] ?: false }
+    /** Beside a Dock on the side: the members as a list instead of a grid. */
+    val categoriesSideList: Flow<Boolean> = dataStore.data.map { it[CATEGORIES_SIDE_LIST_KEY] ?: false }
 
-    suspend fun setCategoriesBarLeft(left: Boolean) {
-        dataStore.edit { it[CATEGORIES_BAR_LEFT_KEY] = left }
-    }
-
-    /** The search button searches right on the page; off, it opens the Text search. */
-    val categoriesOwnSearch: Flow<Boolean> = dataStore.data.map { it[CATEGORIES_OWN_SEARCH_KEY] ?: true }
-
-    suspend fun setCategoriesOwnSearch(own: Boolean) {
-        dataStore.edit { it[CATEGORIES_OWN_SEARCH_KEY] = own }
+    suspend fun setCategoriesSideList(list: Boolean) {
+        dataStore.edit { it[CATEGORIES_SIDE_LIST_KEY] = list }
     }
 
     /** Whether a place that shows categories by name (now only "page") puts their
@@ -407,11 +408,6 @@ class SettingsRepository @Inject constructor(
     }
 
     /** Whether a place that shows categories by name shows how much is in them. On by default. */
-    fun categoryCountsIn(place: String): Flow<Boolean> = dataStore.data.map { it[booleanPreferencesKey("category_counts_$place")] ?: true }
-
-    suspend fun setCategoryCountsIn(place: String, show: Boolean) {
-        dataStore.edit { it[booleanPreferencesKey("category_counts_$place")] = show }
-    }
 
     val categoriesPageLook: Flow<com.bisc.flauncher.data.model.CategoriesPageLook> = dataStore.data.map { p ->
         fun look(prefix: String) = if (p[elementFillModeKeyEnum(prefix)] == null) null else readElementAppearance(p, prefix, ElementAppearance(), null)
@@ -757,6 +753,20 @@ class SettingsRepository @Inject constructor(
             prefs[SEARCH_REMOVED_KEY] = removed.joinToString(",")
             prefs[SEARCH_RAIL_HIDDEN_KEY] = railHidden.joinToString(",")
         }
+    }
+
+    /** What the search of one entry point ([SearchScopes]) looks in; null = everything the Text search searches. */
+    fun searchScope(entry: String): Flow<Set<SearchCategory>?> = dataStore.data.map { prefs ->
+        val stored = prefs[stringPreferencesKey("search_scope_$entry")]
+        when {
+            stored == null -> SearchScopes.default(entry)
+            stored == SearchScopes.ALL -> null
+            else -> stored.split(',').mapNotNull { n -> SearchCategory.entries.firstOrNull { it.name == n } }.toSet().ifEmpty { null }
+        }
+    }
+
+    suspend fun setSearchScope(entry: String, scope: Set<SearchCategory>?) {
+        dataStore.edit { it[stringPreferencesKey("search_scope_$entry")] = scope?.takeIf { s -> s.isNotEmpty() }?.joinToString(",") { c -> c.name } ?: SearchScopes.ALL }
     }
 
     /** Categories removed entirely: not searched and not shown in the search bar. */
@@ -1290,13 +1300,6 @@ class SettingsRepository @Inject constructor(
     suspend fun setAppListSearchButtonAppearance(appearance: ElementAppearance) =
         setElementAppearanceFor("app_list_search_button", appearance)
 
-    /** Whether the app list's search button opens its own app-only search instead of Text search. */
-    /** Category chips above the App list, to show only one category's apps. */
-    val appListOwnSearch: Flow<Boolean> = dataStore.data.map { it[APP_LIST_OWN_SEARCH_KEY] ?: false }
-
-    suspend fun setAppListOwnSearch(own: Boolean) {
-        dataStore.edit { it[APP_LIST_OWN_SEARCH_KEY] = own }
-    }
 
     // ---- App grid page ----
 
@@ -1348,17 +1351,7 @@ class SettingsRepository @Inject constructor(
     }
 
     /** Tapping the grid's search field opens Text search instead of filtering the grid. */
-    val appGridBarOpensTextSearch: Flow<Boolean> = dataStore.data.map { it[APP_GRID_BAR_TEXT_SEARCH_KEY] ?: false }
 
-    suspend fun setAppGridBarOpensTextSearch(open: Boolean) {
-        dataStore.edit { it[APP_GRID_BAR_TEXT_SEARCH_KEY] = open }
-    }
-
-    val appGridKeyboardAutoOpen: Flow<Boolean> = dataStore.data.map { it[APP_GRID_KEYBOARD_AUTO_OPEN_KEY] ?: false }
-
-    suspend fun setAppGridKeyboardAutoOpen(open: Boolean) {
-        dataStore.edit { it[APP_GRID_KEYBOARD_AUTO_OPEN_KEY] = open }
-    }
 
     val appGridBarAppearance: Flow<ElementAppearance?> =
         customElementAppearanceFor("app_grid_search_bar", ElementAppearance(borderEnabled = true))
@@ -1592,7 +1585,7 @@ class SettingsRepository @Inject constructor(
         private val APP_LAST_LAUNCH_KEY = stringPreferencesKey("app_last_launch")
         private val CATEGORIES_BAR_KEY = stringPreferencesKey("categories_bar")
         private val CATEGORIES_BAR_LEFT_KEY = booleanPreferencesKey("categories_bar_left")
-        private val CATEGORIES_OWN_SEARCH_KEY = booleanPreferencesKey("categories_own_search")
+        private val CATEGORIES_SIDE_LIST_KEY = booleanPreferencesKey("categories_side_list")
         private val CATEGORY_WIDGETS_KEY = stringPreferencesKey("category_widgets")
         private val CATEGORY_PALETTE_KEY = stringPreferencesKey("category_palette")
         private val CATEGORIES_SHOW_SEARCH_KEY = booleanPreferencesKey("categories_show_search")
@@ -1653,7 +1646,6 @@ class SettingsRepository @Inject constructor(
         const val DEFAULT_KEYBOARD_CAP_COLOR = 0xFFECEEF4.toInt()
         private const val RAIL_PREFIX = "search_alphabet_rail"
         private val APP_LIST_SHOW_SEARCH_BUTTON_KEY = booleanPreferencesKey("app_list_show_search_button")
-        private val APP_LIST_OWN_SEARCH_KEY = booleanPreferencesKey("app_list_own_search")
         private val APP_GRID_COLUMNS_KEY = intPreferencesKey("app_grid_columns")
         private val APP_GRID_HORIZONTAL_KEY = booleanPreferencesKey("app_grid_horizontal")
         private val APP_GRID_ROWS_KEY = intPreferencesKey("app_grid_rows")
@@ -1661,8 +1653,6 @@ class SettingsRepository @Inject constructor(
         private val APP_GRID_ICON_SIZE_KEY = intPreferencesKey("app_grid_icon_size")
         private val APP_GRID_SHOW_LABELS_KEY = booleanPreferencesKey("app_grid_show_labels")
         private val APP_GRID_BAR_POSITION_KEY = stringPreferencesKey("app_grid_bar_position")
-        private val APP_GRID_BAR_TEXT_SEARCH_KEY = booleanPreferencesKey("app_grid_bar_text_search")
-        private val APP_GRID_KEYBOARD_AUTO_OPEN_KEY = booleanPreferencesKey("app_grid_keyboard_auto_open")
         private val APP_GRID_FOLDERS_KEY = stringPreferencesKey("app_grid_folders")
         private val APP_GRID_FOLDERS_ALPHABETICAL_KEY = booleanPreferencesKey("app_grid_folders_alphabetical")
         private val APP_GRID_HIDE_FOLDER_APPS_KEY = booleanPreferencesKey("app_grid_hide_folder_apps")

@@ -61,9 +61,6 @@ object LauncherCategories {
     /** Whether the Categories page puts the symbol in front of the name (off by default). */
     var symbolsOnPage by mutableStateOf(false)
 
-    /** Whether the Categories page shows how much is in a category. */
-    var countsOnPage by mutableStateOf(true)
-
     private val requests = MutableSharedFlow<Long>(extraBufferCapacity = 4)
     val openRequests: SharedFlow<Long> = requests.asSharedFlow()
 
@@ -122,11 +119,10 @@ internal fun CategoryCell(
     labelColor: Color = Color.White,
     iconSizeScale: Float = 1f
 ) {
-    Column(
+    CellLayout(
         modifier = Modifier
             .clickable(enabled = category != null, onClick = onClick)
-            .padding(4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(4.dp)
     ) {
         CategoryMark(category, modifier = Modifier.size(56.dp * iconSizeScale), shape = shape, ink = labelColor)
         if (showLabel) {

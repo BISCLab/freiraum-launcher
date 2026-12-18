@@ -398,17 +398,22 @@ fun ElementAppearanceSection(
                 }
             )
         }
-        if (appearance.fillMode != ElementFillMode.NONE) {
-            OpacitySlider(appearance.opacity, { onAppearanceChange(appearance.copy(opacity = it)) })
-        }
     }
     if (colorEditorOpen) {
-        var draft by rememberDraft(appearance)
-        SettingsEditPage(title = stringResource(R.string.look_fill_color), onDismiss = { colorEditorOpen = false }, onSave = { onAppearanceChange(draft) }, dirty = draft != appearance) {
-            ColorFillPickerContent(
-                fill = draft.fill,
-                onFillChange = { fill -> draft = draft.copy(fill = fill) },
-                modifier = Modifier.fillMaxWidth(),
+        // Color, gradient and how see-through, shown at once; Back puts the fill back as it was.
+        val start = remember { appearance }
+        val latest = androidx.compose.runtime.rememberUpdatedState(appearance)
+        val cancel = { onAppearanceChange(latest.value.copy(fill = start.fill, opacity = start.opacity)); colorEditorOpen = false }
+        ColorPanelPlacement(onDismiss = cancel) { inDialog ->
+            ColorPanel(
+                title = stringResource(R.string.look_fill_color),
+                fill = start.fill,
+                alpha = start.opacity,
+                gradient = true,
+                inDialog = inDialog,
+                onChange = { fill, a -> onAppearanceChange(latest.value.copy(fillMode = ElementFillMode.COLOR, fill = fill, opacity = a)) },
+                onDone = { colorEditorOpen = false },
+                onCancel = cancel,
                 onEyedropperCapture = onEyedropperCapture
             )
         }
@@ -431,6 +436,7 @@ fun ElementAppearanceSection(
             BorderWidthSlider(appearance.borderWidth, { onAppearanceChange(appearance.copy(borderWidth = it)) })
             // Without its own, the color it really is drawn in: the one of "Everything" or the adapting one.
             ColorPickerRow(
+                withAlpha = true,
                 title = stringResource(R.string.settings_element_border_color),
                 summary = if (appearance.borderColor == null) (if (forAllParts) adaptSummary else followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.border)) else null,
                 color = appearance.borderColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).borderColor.toArgb(),
@@ -444,6 +450,7 @@ fun ElementAppearanceSection(
     // Schrift: the color of text and symbols on it.
     SettingsPreferenceGroup(title = stringResource(R.string.look_text_label)) {
         ColorPickerRow(
+            withAlpha = true,
             title = stringResource(R.string.settings_element_text_color_label),
             summary = if (appearance.contentColor == null) (if (forAllParts) adaptSummary else followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.content)) else null,
             color = appearance.contentColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).contentColor.toArgb(),
@@ -494,6 +501,7 @@ fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementApp
             if (glowOn) {
                 val accent = MaterialTheme.colorScheme.primary.toArgb()
                 ColorPickerRow(
+                    withAlpha = true,
                     title = stringResource(R.string.look_effect_glow_color),
                     summary = if (appearance.glowColor == null) stringResource(
                         if (design?.glowBorder == true) R.string.look_effect_glow_color_design else R.string.look_effect_glow_color_accent
@@ -576,6 +584,7 @@ fun CaptionsRows(
         )
         if (showLabels) {
             ColorPickerRow(
+                withAlpha = true,
                 title = stringResource(R.string.settings_element_text_color_label),
                 summary = if (appearance.contentColor == null) followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.content) else null,
                 color = appearance.contentColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).contentColor.toArgb(),
@@ -588,8 +597,9 @@ fun CaptionsRows(
 }
 
 @Composable
-fun AutomaticColorPicker(title: String, custom: Int?, automaticSeed: Int, onChange: (Int?) -> Unit, ownGroup: Boolean = true) {
+fun AutomaticColorPicker(title: String, custom: Int?, automaticSeed: Int, onChange: (Int?) -> Unit, ownGroup: Boolean = true, withAlpha: Boolean = false) {
     ColorPickerSection(
+        withAlpha = withAlpha,
         title = title,
         summary = if (custom == null) stringResource(R.string.settings_element_color_auto_hint) else null,
         color = custom ?: automaticSeed,
@@ -600,7 +610,7 @@ fun AutomaticColorPicker(title: String, custom: Int?, automaticSeed: Int, onChan
 }
 
 /** A titled full-screen editor page (color pickers and other detail editors). With [onSave] it
- *  edits a draft: a Save bar commits it and closes, and leaving while [dirty] asks first. */
+ *  edits a draft: the save pill on top commits it and closes, and leaving while [dirty] asks first. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsEditPage(
@@ -610,7 +620,7 @@ fun SettingsEditPage(
     dirty: Boolean = false,
     /** Stays on top while the content below scrolls, e.g. a live preview of what is edited. */
     header: (@Composable () -> Unit)? = null,
-    /** Below the Save bar and riding on the keyboard, e.g. the keyboard cover tried on it. */
+    /** At the bottom, riding on the keyboard, e.g. the keyboard cover tried on it. */
     footer: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -652,16 +662,12 @@ fun SettingsEditPage(
                             androidx.compose.material3.IconButton(onClick = guardedDismiss) {
                                 androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.settings_back))
                             }
-                        }
+                        },
+                        actions = { if (onSave != null) SavePill(dirty, onSave = { onSave(); onDismiss() }, onDiscard = onDismiss) }
                     )
                 },
                 bottomBar = {
-                    if (footer == null) {
-                        if (onSave != null) SettingsSaveBar(enabled = dirty, onSave = { onSave(); onDismiss() })
-                    } else Column(modifier = Modifier.imePadding()) {
-                        if (onSave != null) SettingsSaveBar(enabled = dirty, onSave = { onSave(); onDismiss() })
-                        footer()
-                    }
+                    if (footer != null) Column(modifier = Modifier.imePadding()) { footer() }
                 }
             ) { padding ->
                 androidx.compose.foundation.layout.Box(modifier = Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {

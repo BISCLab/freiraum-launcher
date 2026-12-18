@@ -95,12 +95,6 @@ internal fun rememberIconSamples(viewModel: SettingsViewModel): List<AppInfo> {
     }
 }
 
-/** The samples as the stack's replica shows them: real apps in the shape, size, pack and style of the draft. */
-@Composable
-internal fun AllAppsSample(all: AllAppsDraft, viewModel: SettingsViewModel) {
-    IconsPreview(rememberIconSamples(viewModel), all.size.value, all.shape.value, all.pack.value, viewModel, all.style.value)
-}
-
 /** ⓪ "All apps" in three tabs: the shape (with how round and how big), the icon pack, and extras
  *  (small icons filled, a border, themed icons, dots). */
 @Composable
@@ -179,6 +173,7 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
                         onSelect = { all.style.value = style.copy(borderWidth = it) }
                     )
                     ColorPickerRow(
+                        withAlpha = true,
                         title = stringResource(R.string.icons_border_color),
                         color = style.borderColor,
                         onColorChange = { all.style.value = style.copy(borderColor = it) }

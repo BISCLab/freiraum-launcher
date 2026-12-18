@@ -209,17 +209,13 @@ internal fun SurfaceLookSection(
         }
         if (inkLabel != null) {
             AutomaticColorPicker(
+                withAlpha = true,
                 title = inkLabel,
                 custom = face.symbolColor,
                 automaticSeed = face.copy(symbolColor = null).inkOn(autoSurface, onSurface).toArgb(),
                 onChange = { set(face.copy(symbolColor = it)) },
                 ownGroup = false
             )
-        }
-    }
-    if (face.hasFill) {
-        SettingsPreferenceGroup {
-            OpacitySlider(face.surfaceAlpha ?: 1f, { set(face.copy(surfaceAlpha = it.takeIf { a -> a < 1f })) })
         }
     }
     SettingsPreferenceGroup(title = stringResource(R.string.settings_element_border_label)) {
@@ -233,6 +229,7 @@ internal fun SurfaceLookSection(
         if (face.hasBorder) {
             BorderWidthSlider(face.borderWidth ?: 1.5f, { onChange(face.copy(borderWidth = it, border = true)) })
             AutomaticColorPicker(
+                withAlpha = true,
                 title = stringResource(R.string.settings_element_border_color),
                 custom = face.borderColor,
                 automaticSeed = onSurface.copy(alpha = 0.6f).toArgb(),
@@ -242,16 +239,21 @@ internal fun SurfaceLookSection(
         }
     }
     if (editingFill) {
-        // The same editor as every element's fill: one color or a gradient.
-        val savedFill = face.colorFill(autoSurface.toArgb())
-        var draft by rememberDraft(savedFill)
-        SettingsEditPage(
-            title = stringResource(R.string.settings_background_source_color),
-            onDismiss = { editingFill = false },
-            onSave = { set(face.withFill(draft)) },
-            dirty = draft != savedFill
-        ) {
-            ColorFillPickerContent(fill = draft, onFillChange = { draft = it }, modifier = Modifier.fillMaxWidth())
+        // The same panel as every element's fill: one color or a gradient, and how see-through.
+        val start = remember { face }
+        val latest = androidx.compose.runtime.rememberUpdatedState(face)
+        val cancel = { set(start); editingFill = false }
+        ColorPanelPlacement(onDismiss = cancel) { inDialog ->
+            ColorPanel(
+                title = stringResource(R.string.settings_background_source_color),
+                fill = start.colorFill(autoSurface.toArgb()),
+                alpha = start.surfaceAlpha ?: 1f,
+                gradient = true,
+                inDialog = inDialog,
+                onChange = { fill, a -> set(latest.value.withFill(fill).copy(surfaceAlpha = a.takeIf { it < 1f })) },
+                onDone = { editingFill = false },
+                onCancel = cancel
+            )
         }
     }
     SettingsPreferenceGroup(title = stringResource(R.string.looks_tab_corners)) {

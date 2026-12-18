@@ -244,8 +244,6 @@ class HomeViewModel @Inject constructor(
     val searchRailCornerRadiusPercent: StateFlow<Int?> =
         settingsRepository.searchRailCornerRadiusPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    val appListSearchFieldAppearance: StateFlow<ElementAppearance?> =
-        settingsRepository.appListSearchFieldAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val searchRailBubbleAppearance: StateFlow<ElementAppearance?> =
         settingsRepository.searchRailBubbleAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -261,8 +259,6 @@ class HomeViewModel @Inject constructor(
     val searchBarShowCategories: StateFlow<Boolean> =
         settingsRepository.searchBarShowCategories.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
-    val appListFieldCornerPercent: StateFlow<Int?> =
-        settingsRepository.appListFieldCornerPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val appGridFieldCornerPercent: StateFlow<Int?> =
         settingsRepository.appGridFieldCornerPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val appListSearchButtonCornerPercent: StateFlow<Int?> =
@@ -310,7 +306,7 @@ class HomeViewModel @Inject constructor(
             GestureActionType.PAGE -> action.payload?.toLongOrNull()?.let { id ->
                 when (allPages.value.find { it.id == id }?.kind) {
                     LauncherPageKind.APP_LIST -> openAppList()
-                    LauncherPageKind.SEARCH -> openSearch()
+                    LauncherPageKind.SEARCH -> openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.GESTURES)
                     LauncherPageKind.APP_GRID -> openAppGrid()
                     LauncherPageKind.CATEGORIES -> openCategories()
                     else -> onOpenPage(id)
@@ -420,13 +416,11 @@ class HomeViewModel @Inject constructor(
         _isPanelOpen.value = false
         _appGridOpen.value = false
         _categoriesOpen.value = false
-        _appQuery.value = ""
         _appListOpen.value = true
     }
 
     fun closeAppList() {
         _appListOpen.value = false
-        _appQuery.value = ""
     }
 
     val widgetPaging: StateFlow<com.bisc.flauncher.data.model.WidgetPaging> =
@@ -450,14 +444,12 @@ class HomeViewModel @Inject constructor(
         _isPanelOpen.value = false
         _categoriesOpen.value = false
         _appListOpen.value = false
-        _appQuery.value = ""
         _appGridOpen.value = true
     }
 
     fun closeAppGrid() {
         _appGridOpen.value = false
         _categoriesOpen.value = false
-        _appQuery.value = ""
     }
 
     val appGridPageId: StateFlow<Long?> =
@@ -478,14 +470,12 @@ class HomeViewModel @Inject constructor(
         _appListOpen.value = false
         _appGridOpen.value = false
         _searchOpen.value = false
-        _appQuery.value = ""
         if (categoryId != com.bisc.flauncher.ui.home.LauncherCategories.ALL) _shownCategory.value = categoryId
         _categoriesOpen.value = true
     }
 
     fun closeCategories() {
         _categoriesOpen.value = false
-        _appQuery.value = ""
     }
 
     fun showCategory(categoryId: Long) { _shownCategory.value = categoryId }
@@ -508,10 +498,9 @@ class HomeViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, true to BackgroundConfig())
 
-    val categoriesBar: StateFlow<String> = settingsRepository.categoriesBar.stateIn(viewModelScope, SharingStarted.Eagerly, "SIDE")
-    val categoriesBarLeft: StateFlow<Boolean> = settingsRepository.categoriesBarLeft.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val categoriesBar: StateFlow<String> = settingsRepository.categoriesBar.stateIn(viewModelScope, SharingStarted.Eagerly, "BOTTOM")
+    val categoriesSideList: StateFlow<Boolean> = settingsRepository.categoriesSideList.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val categoriesShowSearch: StateFlow<Boolean> = settingsRepository.categoriesShowSearch.stateIn(viewModelScope, SharingStarted.Eagerly, true)
-    val categoriesOwnSearch: StateFlow<Boolean> = settingsRepository.categoriesOwnSearch.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     val categoryBoxLook: StateFlow<Pair<ElementAppearance, Int>> = settingsRepository.boxLook
         .stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.ui.theme.defaultBoxAppearanceFor(false) to com.bisc.flauncher.ui.theme.DEFAULT_CORNER_RADIUS_PERCENT)
@@ -524,8 +513,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun setCategoriesBar(bar: String) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesBar(bar) } }
-    fun setCategoriesBarLeft(left: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesBarLeft(left) } }
-    fun setCategoriesOwnSearch(own: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesOwnSearch(own) } }
+    fun setCategoriesSideList(list: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCategoriesSideList(list) } }
     val categoriesPartsLook: StateFlow<com.bisc.flauncher.data.model.CategoriesPageLook> =
         settingsRepository.categoriesPageLook.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.CategoriesPageLook())
 
@@ -552,10 +540,6 @@ class HomeViewModel @Inject constructor(
     val appGridShowLabels: StateFlow<Boolean> = settingsRepository.appGridShowLabels.stateIn(viewModelScope, SharingStarted.Eagerly, true)
     val appGridBarPosition: StateFlow<AppGridBarPosition> =
         settingsRepository.appGridBarPosition.stateIn(viewModelScope, SharingStarted.Eagerly, AppGridBarPosition.BOTTOM)
-    val appGridBarOpensTextSearch: StateFlow<Boolean> =
-        settingsRepository.appGridBarOpensTextSearch.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    val appGridKeyboardAutoOpen: StateFlow<Boolean> =
-        settingsRepository.appGridKeyboardAutoOpen.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val appGridBarAppearance: StateFlow<ElementAppearance?> =
         settingsRepository.appGridBarAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val appGridFolderIds: StateFlow<List<Long>> = settingsRepository.appGridFolderIds.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -563,20 +547,6 @@ class HomeViewModel @Inject constructor(
         settingsRepository.appGridFoldersAlphabetical.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val appGridHideFolderApps: StateFlow<Boolean> =
         settingsRepository.appGridHideFolderApps.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    val appListOwnSearch: StateFlow<Boolean> = settingsRepository.appListOwnSearch.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
-    // The app-only search of the App grid and the app list.
-    private val _appQuery = MutableStateFlow("")
-    val appQuery: StateFlow<String> = _appQuery.asStateFlow()
-
-    fun updateAppQuery(query: String) {
-        _appQuery.value = query
-    }
-
-    val appQueryResults: StateFlow<List<AppInfo>> =
-        combine(_appQuery, labeledApps, appOverrides) { query, apps, overrides ->
-            if (query.isBlank()) emptyList() else matchApps(query, apps, overrides).filter { !com.bisc.flauncher.util.ProfileComponents.isProfile(it.componentName) }
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val appOverviewPageId: StateFlow<Long?> =
         pageContentRepository.appOverviewPageId.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -628,9 +598,20 @@ class HomeViewModel @Inject constructor(
     private val _searchFilter = MutableStateFlow<SearchCategory?>(null)
     val searchFilter: StateFlow<SearchCategory?> = _searchFilter.asStateFlow()
 
+    /** The kinds the search was opened for (e.g. only apps from the App grid); null = all it searches. */
+    private val _searchScope = MutableStateFlow<Set<SearchCategory>?>(null)
+    val searchScope: StateFlow<Set<SearchCategory>?> = _searchScope.asStateFlow()
+
     val activeSearchCategories: StateFlow<Set<SearchCategory>> =
-        combine(_searchFilter, searchIncluded, searchRemoved) { filter, included, removed -> (filter?.let { setOf(it) } ?: included) - removed }
+        combine(_searchFilter, searchIncluded, searchRemoved, _searchScope) { filter, included, removed, scope -> (filter?.let { setOf(it) } ?: scope ?: included) - removed }
             .stateIn(viewModelScope, SharingStarted.Eagerly, SearchCategory.entries.toSet())
+
+    /** Searches everything again after a search opened for only some kinds. */
+    fun clearSearchScope() {
+        _searchScope.value = null
+        _searchFilter.value = null
+        refreshContactResults()
+    }
 
     fun setSearchFilter(category: SearchCategory?) {
         if (_searchFilter.value == category) return
@@ -928,7 +909,7 @@ class HomeViewModel @Inject constructor(
 
     private fun refreshContactResults() {
         val query = _searchQuery.value
-        val active = _searchFilter.value?.let { setOf(it) } ?: searchIncluded.value
+        val active = (_searchFilter.value?.let { setOf(it) } ?: _searchScope.value ?: searchIncluded.value) - searchRemoved.value
         if (query.length < 2 || SearchCategory.CONTACTS !in active) {
             _contactResults.value = emptyList()
             return
@@ -1040,7 +1021,16 @@ class HomeViewModel @Inject constructor(
         _isPanelOpen.value = false
     }
 
-    fun openSearch() {
+    private val searchScopes: Map<String, StateFlow<Set<SearchCategory>?>> =
+        com.bisc.flauncher.data.model.SearchScopes.ALL_ENTRIES.associateWith { e ->
+            settingsRepository.searchScope(e).stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.SearchScopes.default(e))
+        }
+
+    /** Opens the Text search the way the page [entry] ([com.bisc.flauncher.data.model.SearchScopes]) is set to search. */
+    fun openSearchFrom(entry: String) = openSearch(searchScopes[entry]?.value)
+
+    /** Opens the Text search; [scope] narrows it to some kinds (null or empty = all it searches). */
+    fun openSearch(scope: Set<SearchCategory>? = null) {
         viewModelScope.launch {
             _appShortcuts.value = shortcutRepository.allShortcuts().map { info ->
                 PinnedShortcut(packageName = info.`package`, shortcutId = info.id, label = (info.shortLabel ?: info.longLabel ?: info.id).toString())
@@ -1051,13 +1041,15 @@ class HomeViewModel @Inject constructor(
         _appListOpen.value = false
         _appGridOpen.value = false
         _categoriesOpen.value = false
-        _appQuery.value = ""
         _searchOpen.value = true
         _searchFilter.value = null
+        _searchScope.value = scope?.takeIf { it.isNotEmpty() }
+        refreshContactResults()
     }
 
     fun closeSearch() {
         _searchOpen.value = false
+        _searchScope.value = null
         _searchQuery.value = ""
         _contactResults.value = emptyList()
     }

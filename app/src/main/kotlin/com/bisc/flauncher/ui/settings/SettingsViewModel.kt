@@ -595,8 +595,12 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListShowSearchButton(show) }
     }
 
-    val appListOwnSearch: StateFlow<Boolean> = repository.appListOwnSearch.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    fun setAppListOwnSearch(own: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListOwnSearch(own) } }
+    /** What the search of one page looks in, see [com.bisc.flauncher.data.model.SearchScopes]. */
+    private val searchScopeFlows = HashMap<String, StateFlow<Set<SearchCategory>?>>()
+    fun searchScope(entry: String): StateFlow<Set<SearchCategory>?> = searchScopeFlows.getOrPut(entry) {
+        repository.searchScope(entry).stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.SearchScopes.default(entry))
+    }
+    fun setSearchScope(entry: String, scope: Set<SearchCategory>?) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchScope(entry, scope) } }
 
     // ---- App grid page ----
 
@@ -620,13 +624,7 @@ class SettingsViewModel @Inject constructor(
         repository.appGridBarPosition.stateIn(viewModelScope, SharingStarted.Eagerly, AppGridBarPosition.BOTTOM)
     fun setAppGridBarPosition(position: AppGridBarPosition) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridBarPosition(position) } }
 
-    val appGridBarOpensTextSearch: StateFlow<Boolean> =
-        repository.appGridBarOpensTextSearch.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    fun setAppGridBarOpensTextSearch(open: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridBarOpensTextSearch(open) } }
 
-    val appGridKeyboardAutoOpen: StateFlow<Boolean> =
-        repository.appGridKeyboardAutoOpen.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    fun setAppGridKeyboardAutoOpen(open: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridKeyboardAutoOpen(open) } }
 
     val appGridBarAppearance: StateFlow<ElementAppearance?> =
         repository.appGridBarAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -725,11 +723,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setCategorySymbolsIn(place, show) }
     }
 
-    val categoryCountsPage: StateFlow<Boolean> = repository.categoryCountsIn("page").stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
-    fun setCategoryCounts(place: String, show: Boolean) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setCategoryCountsIn(place, show) }
-    }
 
     val categoryPalette: StateFlow<List<Int>> = repository.categoryPalette.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -756,6 +750,12 @@ class SettingsViewModel @Inject constructor(
 
     fun reorderCategoryMembers(ordered: List<com.bisc.flauncher.data.model.CategoryMember>) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { categoryRepository.reorderMembers(ordered) }
+    }
+
+    /** One smart category per Android kind on the phone, for a start without categories. */
+    fun setUpCategoriesAutomatically() {
+        val suggestions = androidCategorySuggestions.value
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { suggestions.forEach { categoryRepository.addSmartFromSuggestion(it) } }
     }
 
     fun addCategoryFromSuggestion(suggestion: com.bisc.flauncher.data.repository.AndroidSuggestion) {
@@ -939,9 +939,6 @@ class SettingsViewModel @Inject constructor(
         repository.alphabetRailCornerPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     fun setAlphabetRailCornerPercent(percent: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAlphabetRailCornerPercent(percent) } }
     fun setAppListSearchButtonCornerPercent(percent: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListSearchButtonCornerPercent(percent) } }
-    val appListFieldCornerPercent: StateFlow<Int?> =
-        repository.appListFieldCornerPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    fun setAppListFieldCornerPercent(percent: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListFieldCornerPercent(percent) } }
     val appGridFieldCornerPercent: StateFlow<Int?> =
         repository.appGridFieldCornerPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     fun setAppGridFieldCornerPercent(percent: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppGridFieldCornerPercent(percent) } }
@@ -954,11 +951,6 @@ class SettingsViewModel @Inject constructor(
         repository.searchRailCornerRadiusPercent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     fun setSearchRailCornerRadiusPercent(percent: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchRailCornerRadiusPercent(percent) } }
     fun setSearchFieldCornerRadiusPercent(percent: Int) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchFieldCornerRadiusPercent(percent) } }
-
-    val appListSearchFieldAppearance: StateFlow<ElementAppearance?> =
-        repository.appListSearchFieldAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    fun setAppListSearchFieldAppearance(appearance: ElementAppearance) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setAppListSearchFieldAppearance(appearance) } }
-    fun resetAppListSearchFieldAppearance() { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.resetAppListSearchFieldAppearance() } }
 
     fun setSearchResultsAppearance(appearance: ElementAppearance) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchResultsAppearance(appearance) }

@@ -83,6 +83,7 @@ fun SettingsSearchBehaviorScreen(navController: NavController, onBack: () -> Uni
     val railShown by viewModel.searchBarShowCategories.collectAsState()
     val categoryColors by viewModel.categoryColors.collectAsState()
     var pickingColorFor by remember { mutableStateOf<SearchCategory?>(null) }
+    var openKind by remember { mutableStateOf<SearchCategory?>(null) }
     SettingsSubScreen(title = stringResource(R.string.settings_search_found_title), navController = navController, onBack = onBack) {
         // The first time: what the table below does, until it is understood.
         val hints = remember { context.getSharedPreferences("settings_hints", android.content.Context.MODE_PRIVATE) }
@@ -125,13 +126,8 @@ fun SettingsSearchBehaviorScreen(navController: NavController, onBack: () -> Uni
                         railShown = railShown,
                         onDesign = { pickingColorFor = category },
                         onChange = { viewModel.setSearchCategoryModes(mapOf(category to it)) },
-                        // Categories with settings of their own open them with a tap on their name.
-                        onOpen = when (category) {
-                            SearchCategory.FAVORITES -> ({ navController.navigate("settings/search/favorites") })
-                            SearchCategory.WEB -> ({ navController.navigate("settings/search/web") })
-                            SearchCategory.AI -> ({ navController.navigate("settings/search/ai") })
-                            else -> null
-                        }
+                        searchedFrom = searchedFromCount(category, viewModel),
+                        onOpen = { openKind = category }
                     )
                 }
             }
@@ -141,6 +137,33 @@ fun SettingsSearchBehaviorScreen(navController: NavController, onBack: () -> Uni
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp)
             )
+        }
+    }
+
+    openKind?.let { kind ->
+        // Kinds with settings of their own lead there.
+        val own = when (kind) {
+            SearchCategory.FAVORITES -> "settings/search/favorites"
+            SearchCategory.WEB -> "settings/search/web"
+            SearchCategory.AI -> "settings/search/ai"
+            else -> null
+        }
+        SettingsEditPage(title = stringResource(kind.settingsLabelRes), onDismiss = { openKind = null }) {
+            SearchedFromGroup(kind, viewModel)
+            SettingsPreferenceGroup {
+                SettingsPreference(
+                    icon = null,
+                    title = stringResource(R.string.search_kind_design),
+                    onClick = { pickingColorFor = kind },
+                    trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+                )
+                if (own != null) SettingsPreference(
+                    icon = null,
+                    title = stringResource(R.string.search_kind_settings),
+                    onClick = { openKind = null; navController.navigate(own) },
+                    trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+                )
+            }
         }
     }
 
@@ -256,7 +279,9 @@ private fun CategoryModeRow(
     railShown: Boolean,
     onDesign: () -> Unit,
     onChange: (com.bisc.flauncher.data.model.CategoryMode) -> Unit,
-    /** Opens the category's own settings; null = it has none. */
+    /** From how many ways in it is searched. */
+    searchedFrom: Int,
+    /** Opens what else there is to it: from where it is searched, its symbol, its own settings. */
     onOpen: (() -> Unit)? = null
 ) {
     val inRail = mode.rail && railShown
@@ -316,7 +341,9 @@ private fun CategoryModeRow(
                     modifier = Modifier.size(20.dp)
                 )
             }
-            Text(stringResource(status), style = MaterialTheme.typography.labelSmall, color = statusColor, maxLines = 2)
+            val total = com.bisc.flauncher.data.model.SearchScopes.ALL_ENTRIES.size
+            val from = if (searchedFrom == total) stringResource(R.string.search_kind_everywhere) else stringResource(R.string.search_kind_from_some, searchedFrom, total)
+            Text(if (off) stringResource(status) else stringResource(status) + " · " + from, style = MaterialTheme.typography.labelSmall, color = statusColor, maxLines = 2)
         }
         val name = stringResource(category.settingsLabelRes)
         ModeToggle(Icons.Filled.Search, on = mode.search, enabled = true, color = color, label = stringResource(R.string.a11y_category_in_results, name)) { onChange(mode.copy(search = it)) }
@@ -390,7 +417,7 @@ private fun CategoryDesigner(category: SearchCategory, color: Color, iconKey: St
         }
     }
     SettingsPreferenceGroup(title = stringResource(R.string.settings_category_color)) {
-        ColorPickerControls(color = color, onColorChange = onColor, modifier = Modifier.padding(12.dp))
+        ColorPickerRow(title = stringResource(R.string.settings_category_color), color = color.toArgb(), onColorChange = { onColor(Color(it)) })
     }
 }
 

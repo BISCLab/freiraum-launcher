@@ -115,7 +115,6 @@ fun SettingsFolderScreen(
             summary = pluralStringResource(R.plurals.settings_folder_template_following, following, following, folders.size),
             draftKeys = all.keys,
             state = OPEN,
-            sample = { LookSample(LookSampleKind.FOLDER, all.look.value, all.corner.value) }
         ) {
             PartIntro(stringResource(R.string.settings_folder_global_intro))
             StackTabs(listOf(

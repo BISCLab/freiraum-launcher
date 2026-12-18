@@ -1,0 +1,127 @@
+package com.bisc.flauncher.ui.settings
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
+import com.bisc.flauncher.R
+import com.bisc.flauncher.data.model.SearchCategory
+import com.bisc.flauncher.data.model.SearchScopes
+
+/**
+ * The search as an area of its own: what it finds (the kinds, and from where they are searched),
+ * how its page looks, and how it behaves.
+ */
+@Composable
+fun SettingsSearchHubScreen(navController: NavController, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+    val modes by viewModel.searchCategoryModes.collectAsState()
+    val autoOpen by viewModel.searchKeyboardAutoOpen.collectAsState()
+    val noLearning by viewModel.searchKeyboardNoLearning.collectAsState()
+    @Composable
+    fun Link(title: String, summary: String?, route: String) {
+        SettingsPreference(
+            icon = null,
+            title = title,
+            summary = summary,
+            onClick = { navController.navigate(route) },
+            trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+        )
+    }
+    SettingsSubScreen(title = stringResource(R.string.settings_search_area), navController = navController, onBack = onBack) {
+        Text(stringResource(R.string.search_hub_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_what)) {
+            val on = modes.count { it.value.search }
+            val onlyRail = modes.count { !it.value.search && it.value.rail }
+            Link(stringResource(R.string.settings_search_found_title), stringResource(R.string.search_hub_kinds_summary, on, onlyRail), "settings/search/behavior")
+            Link(stringResource(R.string.search_hub_entries), stringResource(R.string.search_hub_entries_summary), "settings/search/entries")
+        }
+        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_page)) {
+            Link(stringResource(R.string.search_hub_look), stringResource(R.string.search_hub_look_summary), "settings/search/look")
+        }
+        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_behavior)) {
+            DraftSwitchRow(stringResource(R.string.settings_search_keyboard_auto_open), autoOpen, viewModel::setSearchKeyboardAutoOpen, summary = stringResource(R.string.settings_search_keyboard_auto_open_summary))
+            DraftSwitchRow(stringResource(R.string.settings_keyboard_no_learning), noLearning, viewModel::setSearchKeyboardNoLearning, summary = stringResource(R.string.settings_keyboard_no_learning_summary))
+            Link(stringResource(R.string.search_section_favorites), null, "settings/search/favorites")
+            Link(stringResource(R.string.settings_search_web_engines), null, "settings/search/web")
+            Link(stringResource(R.string.settings_search_web_ai), null, "settings/search/ai")
+        }
+    }
+}
+
+/** The ways into the search, each with what it looks in. */
+@Composable
+fun SettingsSearchEntriesScreen(navController: NavController, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
+    var editing by remember { mutableStateOf<String?>(null) }
+    SettingsSubScreen(title = stringResource(R.string.search_hub_entries), navController = navController, onBack = onBack) {
+        Text(stringResource(R.string.search_hub_entries_summary), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SettingsPreferenceGroup {
+            SearchScopes.ALL_ENTRIES.forEach { entry ->
+                val scope by viewModel.searchScope(entry).collectAsState()
+                SettingsPreference(
+                    icon = null,
+                    title = searchEntryLabel(entry),
+                    summary = searchScopeSummary(scope),
+                    onClick = { editing = entry },
+                    trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+                )
+            }
+        }
+    }
+    editing?.let { entry ->
+        val saved by viewModel.searchScope(entry).collectAsState()
+        var draft by rememberDraft(saved)
+        SettingsEditPage(
+            title = searchEntryLabel(entry),
+            onDismiss = { editing = null },
+            onSave = { viewModel.setSearchScope(entry, draft) },
+            dirty = draft != saved
+        ) {
+            SearchScopeSection(entry, draft, { draft = it }, viewModel)
+        }
+    }
+}
+
+/** From which ways in one kind is searched; changes apply at once. */
+@Composable
+internal fun SearchedFromGroup(kind: SearchCategory, viewModel: SettingsViewModel) {
+    val modes by viewModel.searchCategoryModes.collectAsState()
+    val order by viewModel.searchCategoryOrder.collectAsState()
+    // Everything the search has switched on, for an entry that searches in all of it.
+    val all = order.filter { modes[it]?.off != true }.toSet()
+    SettingsPreferenceGroup(title = stringResource(R.string.search_kind_searched_from)) {
+        SearchScopes.ALL_ENTRIES.forEach { entry ->
+            val scope by viewModel.searchScope(entry).collectAsState()
+            val on = scope == null || kind in scope!!
+            SettingsPreference(
+                icon = null,
+                title = searchEntryLabel(entry),
+                onClick = {
+                    val now = scope ?: all
+                    val next = if (on) now - kind else now + kind
+                    // At least one kind stays; all of them again counts as everything.
+                    if (next.isNotEmpty()) viewModel.setSearchScope(entry, if (next.containsAll(all)) null else next)
+                },
+                trailing = { Checkbox(checked = on, onCheckedChange = null) }
+            )
+        }
+    }
+}
+
+/** How many ways in search one kind, for its line in the list. */
+@Composable
+internal fun searchedFromCount(kind: SearchCategory, viewModel: SettingsViewModel): Int =
+    SearchScopes.ALL_ENTRIES.count { entry ->
+        val scope by viewModel.searchScope(entry).collectAsState()
+        scope == null || kind in scope!!
+    }

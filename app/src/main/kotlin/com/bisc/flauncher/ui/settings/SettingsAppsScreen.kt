@@ -110,7 +110,6 @@ fun SettingsAppsScreen(
             title = stringResource(R.string.stack_all_apps),
             summary = stringResource(R.string.stack_all_apps_summary),
             draftKeys = all.keys,
-            sample = { AllAppsSample(all, viewModel) }
         ) { AllAppsOptions(all, viewModel) })
         ordered.forEachIndexed { i, (app, own) ->
             val key = app.componentName.flattenToString()

@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material3.Icon
@@ -73,9 +74,10 @@ private val SECTIONS = listOf(
     SideSection("settings/appearance", Icons.Filled.Palette, R.string.settings_design_title, listOf("settings/appearance", "settings/wallpaper_packs"), com.bisc.flauncher.ui.theme.SettingsArea.APPEARANCE),
     SideSection(
         "settings/pages", Icons.Filled.ViewCarousel, R.string.settings_section_pages,
-        listOf("settings/pages", "settings/search", "settings/app_overview", "settings/app_grid", "settings/categories", "settings/gestures"),
+        listOf("settings/pages", "settings/app_overview", "settings/app_grid", "settings/categories", "settings/gestures"),
         com.bisc.flauncher.ui.theme.SettingsArea.PAGES
     ),
+    SideSection("settings/search", Icons.Filled.Search, R.string.settings_search_area, listOf("settings/search"), com.bisc.flauncher.ui.theme.SettingsArea.SEARCH),
     SideSection("settings/elements", Icons.Filled.Apps, R.string.settings_section_elements, listOf("settings/elements", "settings/apps", "settings/folder"), com.bisc.flauncher.ui.theme.SettingsArea.ELEMENTS),
     SideSection("settings/system", Icons.Filled.PhoneAndroid, R.string.settings_system_title, listOf("settings/system", "settings/permissions"), com.bisc.flauncher.ui.theme.SettingsArea.SYSTEM)
 )

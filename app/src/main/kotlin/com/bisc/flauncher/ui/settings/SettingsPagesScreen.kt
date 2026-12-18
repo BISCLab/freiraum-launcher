@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Gesture
@@ -90,7 +92,9 @@ fun SettingsPagesScreen(
     val coroutineScope = rememberCoroutineScope()
 
     val rowsPages = remember(allPages) { allPages.filter { it.kind == LauncherPageKind.ROWS }.sortedBy { it.orderIndex } }
-    val otherPages = remember(allPages) { allPages.filter { it.kind != LauncherPageKind.ROWS }.sortedBy { it.orderIndex } }
+    // The search has an area of its own; the app pages show one collection two ways.
+    val collectionPages = remember(allPages) { allPages.filter { it.kind == LauncherPageKind.APP_LIST || it.kind == LauncherPageKind.APP_GRID }.sortedBy { it.orderIndex } }
+    val categoryPages = remember(allPages) { allPages.filter { it.kind == LauncherPageKind.CATEGORIES } }
 
 
     var pickingTemplateForDirection by remember { mutableStateOf<PageDirection?>(null) }
@@ -124,9 +128,14 @@ fun SettingsPagesScreen(
                 trailing = { Switch(checked = carouselEndless, onCheckedChange = viewModel::setCarouselEndless) }
             )
         }
-        // The function pages, each with how it opens.
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_pages_other_label), subtitle = stringResource(R.string.pages_open_info)) {
-            FunctionPagesGrid(otherPages, allPages, viewModel, navController, onOpenPage)
+        // All apps, as a list or a grid, each with how it opens.
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_pages_collection_label), subtitle = stringResource(R.string.settings_pages_collection_info)) {
+            FunctionPagesGrid(collectionPages, allPages, viewModel, navController, onOpenPage)
+        }
+        // Categories: set up once, by hand or from Android's kinds.
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_pages_categories), subtitle = stringResource(R.string.settings_pages_categories_info)) {
+            FunctionPagesGrid(categoryPages, allPages, viewModel, navController, onOpenPage)
+            CategoriesSetUpRow(navController)
         }
         val inUse = rememberGesturesInUse(viewModel)
         SettingsPreferenceGroup(title = stringResource(R.string.settings_section_gestures)) {
@@ -490,5 +499,29 @@ private fun PageTemplatePickerSheet(onBlankPageSelected: () -> Unit, onDismiss: 
                 )
             }
         }
+    }
+}
+
+/** With no categories yet: make them from Android's kinds in one go. Else: the way to manage them. */
+@Composable
+private fun CategoriesSetUpRow(navController: NavController, settings: SettingsViewModel = androidx.hilt.navigation.compose.hiltViewModel()) {
+    val categories by settings.categories.collectAsState()
+    val suggestions by settings.androidCategorySuggestions.collectAsState()
+    if (categories.isEmpty() && suggestions.isNotEmpty()) {
+        SettingsPreference(
+            icon = Icons.Filled.AutoAwesome,
+            title = stringResource(R.string.settings_categories_auto_setup),
+            summary = stringResource(R.string.settings_categories_auto_setup_summary, suggestions.size),
+            onClick = settings::setUpCategoriesAutomatically,
+            trailing = null
+        )
+    } else {
+        SettingsPreference(
+            icon = Icons.AutoMirrored.Filled.Label,
+            title = stringResource(R.string.settings_categories_manage),
+            summary = stringResource(R.string.settings_pages_categories_count, categories.size),
+            onClick = { navController.navigate("settings/elements/categories") },
+            trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+        )
     }
 }

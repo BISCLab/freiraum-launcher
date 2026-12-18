@@ -198,7 +198,6 @@ fun SettingsLooksStackScreen(
     val panelWidgets by home.panelWidgets.collectAsState()
     val panelFolderId by androidx.compose.runtime.produceState<Long?>(null) { value = home.panelWidgetFolderId() }
     val folderCard by home.folderCardAppearance.collectAsState()
-    val appListField by home.appListSearchFieldAppearance.collectAsState()
     val appGridBar by home.appGridBarAppearance.collectAsState()
     val scrollBubble by home.appListScrollBubbleAppearance.collectAsState()
     val homeId = allPages.find { it.isHome }?.id ?: -1L
@@ -254,7 +253,6 @@ fun SettingsLooksStackScreen(
     shapePart(ShapePart.CATEGORY_RAIL, sSearch, textSearch)
     shapePart(ShapePart.RAIL_BUBBLES, sSearch, textSearch)
     shapePart(ShapePart.KEYBOARD_STRIP, sSearch, textSearch)
-    list += LookEntry("app_list_field", stringResource(R.string.settings_app_grid_search_field), appList, sSearch, edited(com.bisc.flauncher.ui.home.dock.followBase(appListField, rail)), draftCorners[ShapePart.SEARCH_BAR], "settings/app_overview/search_field")
     shapePart(ShapePart.SEARCH_BUTTON, sSearch, appList)
     shapePart(ShapePart.ALPHABET_RAIL, sSearch, appList)
     shapePart(ShapePart.HEADER_LETTERS, sSearch, appList)

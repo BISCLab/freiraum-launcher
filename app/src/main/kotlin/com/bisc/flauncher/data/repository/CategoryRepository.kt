@@ -76,6 +76,10 @@ class CategoryRepository @Inject constructor(
         return id
     }
 
+    /** A smart category for an Android kind: it fills itself with the apps of that kind. */
+    suspend fun addSmartFromSuggestion(suggestion: AndroidSuggestion): Long =
+        add(context.getString(suggestion.kind.nameRes), suggestion.kind.iconKey, rule = CategoryRule.ANDROID_KIND, ruleParam = suggestion.kind.name)
+
     private val installTimes = ConcurrentHashMap<String, Long>()
     private val androidKinds = ConcurrentHashMap<String, Int>()
 

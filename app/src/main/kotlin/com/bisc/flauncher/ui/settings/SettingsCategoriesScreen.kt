@@ -217,10 +217,9 @@ fun SettingsCategoriesScreen(
                             onNavigate = {},
                             preview = com.bisc.flauncher.ui.home.CategoriesPagePreview(
                                 bar = home.categoriesBar.collectAsState().value,
-                                barLeft = home.categoriesBarLeft.collectAsState().value,
+                                sideList = home.categoriesSideList.collectAsState().value,
                                 showSearch = home.categoriesShowSearch.collectAsState().value,
                                 symbols = symbols,
-                                counts = com.bisc.flauncher.ui.home.LauncherCategories.countsOnPage,
                                 top = statusTop,
                                 selected = onPage.id,
                                 shown = ::shown,

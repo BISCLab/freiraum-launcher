@@ -143,12 +143,10 @@ class MainActivity : ComponentActivity() {
             val resolvedCategories by settingsVm.resolvedCategories.collectAsState()
             val categoryPalette by settingsVm.categoryPalette.collectAsState()
             val symbolsPage by settingsVm.categorySymbolsPage.collectAsState()
-            val countsPage by settingsVm.categoryCountsPage.collectAsState()
             androidx.compose.runtime.SideEffect {
                 com.bisc.flauncher.ui.home.LauncherCategories.resolved = resolvedCategories
                 com.bisc.flauncher.ui.home.LauncherCategories.palette = categoryPalette
                 com.bisc.flauncher.ui.home.LauncherCategories.symbolsOnPage = symbolsPage
-                com.bisc.flauncher.ui.home.LauncherCategories.countsOnPage = countsPage
             }
             val dotsOn by settingsVm.showNotificationDots.collectAsState()
             val dotPackages by notificationDots.packages.collectAsState()
@@ -309,7 +307,7 @@ class MainActivity : ComponentActivity() {
                             HomeScreen(
                                 onNavigateToSettings = { route ->
                                     // Deeper screens open on top of the settings start page, so back
-                                    // and the breadcrumbs lead through it as usual.
+                                    // and Back leads through it as usual.
                                     if (route != "settings") navController.navigate("settings")
                                     navController.navigate(route)
                                 },
@@ -338,7 +336,13 @@ class MainActivity : ComponentActivity() {
                             com.bisc.flauncher.ui.settings.SettingsGlobalBackgroundScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/search") {
+                            com.bisc.flauncher.ui.settings.SettingsSearchHubScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/search/look") {
                             SettingsSearchFullScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/search/entries") {
+                            com.bisc.flauncher.ui.settings.SettingsSearchEntriesScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         // Ways in from the settings search and shortcuts: the stack, opened on that part.
                         listOf("page" to "page", "field" to "search_field", "rail" to "rail", "results" to "results", "bubble" to "bubble", "keyboard" to "keyboard").forEach { (route, element) ->
@@ -377,7 +381,7 @@ class MainActivity : ComponentActivity() {
                                         page.kind == com.bisc.flauncher.data.model.LauncherPageKind.APP_LIST ->
                                             navController.navigate("settings/app_overview")
                                         page.kind == com.bisc.flauncher.data.model.LauncherPageKind.SEARCH ->
-                                            navController.navigate("settings/search")
+                                            navController.navigate("settings/search/look")
                                         page.kind == com.bisc.flauncher.data.model.LauncherPageKind.APP_GRID ->
                                             navController.navigate("settings/app_grid")
                                         page.kind == com.bisc.flauncher.data.model.LauncherPageKind.CATEGORIES ->
@@ -513,7 +517,7 @@ class MainActivity : ComponentActivity() {
                             com.bisc.flauncher.ui.settings.SettingsAppOverviewScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         // Ways in from the settings search and shortcuts: the stack, opened on that part.
-                        listOf("page" to "page", "search_button" to "search_button", "search_field" to "search_field", "section_letters" to "letters", "az_index" to "az_index", "scroll_bubble" to "scroll_bubble").forEach { (route, element) ->
+                        listOf("page" to "page", "search_button" to "search_button", "section_letters" to "letters", "az_index" to "az_index", "scroll_bubble" to "scroll_bubble").forEach { (route, element) ->
                             settingsComposable("settings/app_overview/$route") {
                                 com.bisc.flauncher.ui.settings.SettingsAppOverviewScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
                             }

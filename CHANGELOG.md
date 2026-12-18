@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.47.0
+- Settings: the search has an area of its own, right on the start page. "Kinds" lists what it finds, each with how it is searched and from which ways in. "Ways in" sets for the Home screen and links, gestures, App grid, App list and Categories page what the search looks in. The search page's look and behavior (keyboard, web search, AI, favorites) sit there too
+- Settings, Pages: App list and App grid stand together as "App collection" (the same apps in two views); Categories have a group of their own. With no categories yet, "Set up automatically" makes one per Android kind on the phone, filling itself
+- Settings pages: the breadcrumbs at the bottom are gone, the content gets the room. Saving is a small light top right: green when everything is saved, orange "Save" with a × to throw changes away. Save keeps the page open
+- Page and element settings: Preview, Parts and Adjust are boxes below each other, always in this order; the closed ones are slim bars to tap. While adjusting, the preview stays on top as a flat live strip on the chosen part; the small sample pictures are gone
+- Categories page redone again: the categories sit in a Dock as big as the one on Home, and the apps of the shown one in a card right next to it, with the name on top of the card and the search button at its end. The Dock lies at the bottom (the card grows up from it, the default), at the top (it grows down), or stands left or right (the card beside it, full height, as a grid or a list)
+- Categories page: the search button always opens the Text search; the page's own search, the slim side bar, the count of apps and the ⋮ button are gone. Hold the category's name for the menu (edit it, manage categories, page settings)
+- One search for every page: the search field of the App grid, the search button of the App list and the one of the Categories page all open the Text search now. Their own app searches are gone (also "Own app search", "Open Text search instead" and "Open keyboard right away")
+- Search per page: under the search part of these pages, "Searches in" picks Everything or only some kinds, for example only apps. Out of the box the App grid looks for apps and folders, the App list for apps and the Categories page for apps and categories
+- Text search opened for only some kinds says so on top ("Only Apps, Folders"); tap it to search everything again. The bar of kinds then shows only those, and the field says what it looks for
+- Colors: every color now opens a panel that slides up from the bottom, so what you color stays in view (in page and element settings the preview moves up above it). Custom: a wide field for strength and brightness, the hex code with copy and paste, a hue slider. Presets: recently used, matching ones, the phone's colors and a plain palette. One color or a gradient where a fill can have one. Every change shows at once; the check mark keeps it, Back or a swipe down puts it back
+- Colors: borders, text, glow, tile symbols and fills get an opacity slider right in the color panel; the separate opacity sliders of element and tile fills are gone
+
 ## 0.46.0
 - Settings of apps, folders, categories, places, links, action buttons, gestures, animations and Colors & shapes: the same levels on top of each other, starting at the list: "Preview: <element>", "List: Apps", "Adjust: <element>". Choosing an element zooms the preview in three times on it
 - Previews of apps, folders, categories, places, links and action buttons show as many of them as fit on the screen, in a grid like on a page, with every change at once; the chosen one is framed instead of numbered
