@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.FontDownload
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.filled.Animation
@@ -85,7 +87,7 @@ fun SettingsAppearanceScreen(
             )
         )
         SettingsPreferenceGroup(
-            title = stringResource(R.string.settings_accent_label),
+            title = stringResource(R.string.settings_accent_label), icon = Icons.Filled.Palette,
             info = stringResource(R.string.settings_accent_global_info)
         ) {
             // The settings keep their area colors; the accent is for the launcher's own parts. The
@@ -97,7 +99,7 @@ fun SettingsAppearanceScreen(
             }
         }
         // Light or dark: the launcher's parts and these settings, each on its own.
-        SettingsPreferenceGroup(title = stringResource(R.string.theme_group), info = stringResource(R.string.theme_group_info)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.theme_group), icon = Icons.Filled.Contrast, info = stringResource(R.string.theme_group_info)) {
             SettingsChoiceRow(
                 title = stringResource(R.string.theme_home),
                 options = listOf(
@@ -118,7 +120,7 @@ fun SettingsAppearanceScreen(
             )
         }
         // The fonts side by side, each written in itself.
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_font_label)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_font_label), icon = Icons.Filled.FontDownload) {
             Row(
                 modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
@@ -165,39 +167,19 @@ fun SettingsAppearanceScreen(
                 title = stringResource(R.string.settings_lock_portrait),
                 summary = stringResource(R.string.settings_lock_portrait_summary),
                 onClick = { viewModel.setLockPortrait(!lockPortrait) },
+                checked = lockPortrait,
                 trailing = { Switch(checked = lockPortrait, onCheckedChange = viewModel::setLockPortrait) }
             )
         }
-        // Quick setup: much at once, for those who want it; closed until opened. Single parts are set where they are.
-        var quickOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-        SettingsPreferenceGroup {
-            SettingsPreference(
-                icon = Icons.Filled.Bolt,
-                title = stringResource(R.string.appearance_colors_forms),
-                summary = stringResource(R.string.appearance_quick_closed_summary),
-                onClick = { quickOpen = !quickOpen },
-                trailing = {
-                    val turn by androidx.compose.animation.core.animateFloatAsState(if (quickOpen) 180f else 0f, androidx.compose.animation.core.tween(300), label = "quick")
-                    Icon(Icons.Filled.ExpandMore, contentDescription = null, modifier = Modifier.rotate(turn))
-                }
-            )
-            androidx.compose.animation.AnimatedVisibility(
-                visible = quickOpen,
-                enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(350)) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(350)),
-                exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(300)) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200))
-            ) {
-                androidx.compose.foundation.layout.Column {
-                    Text(
-                        stringResource(R.string.appearance_quick_intro),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 14.dp)
-                    )
-                    SettingsPreference(icon = Icons.Filled.FormatColorFill, title = stringResource(R.string.settings_colors_all), summary = stringResource(R.string.appearance_quick_colors), onClick = { onNavigate("appearance/colors") })
-                    SettingsPreference(icon = Icons.Filled.Interests, title = stringResource(R.string.settings_icons_label), summary = stringResource(R.string.appearance_quick_icons), onClick = { onNavigate("appearance/icons") })
-                    SettingsPreference(icon = Icons.Filled.Image, title = stringResource(R.string.appearance_quick_background), summary = stringResource(R.string.appearance_quick_background_summary), onClick = { onNavigate("appearance/background") })
-                }
-            }
+        // Quick setup: much at once, for those who want it. Single parts are set where they are.
+        SettingsPreferenceGroup(
+            title = stringResource(R.string.appearance_colors_forms),
+            icon = Icons.Filled.Bolt,
+            info = stringResource(R.string.appearance_quick_intro)
+        ) {
+            SettingsPreference(icon = Icons.Filled.FormatColorFill, title = stringResource(R.string.settings_colors_all), onClick = { onNavigate("appearance/colors") })
+            SettingsPreference(icon = Icons.Filled.Interests, title = stringResource(R.string.settings_icons_label), onClick = { onNavigate("appearance/icons") })
+            SettingsPreference(icon = Icons.Filled.Image, title = stringResource(R.string.appearance_quick_background), onClick = { onNavigate("appearance/background") })
         }
     }
 

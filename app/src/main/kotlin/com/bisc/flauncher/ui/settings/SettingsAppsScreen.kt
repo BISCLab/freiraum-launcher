@@ -29,6 +29,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.automirrored.filled.Label
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.PhotoSizeSelectSmall
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.Icon
@@ -225,92 +232,150 @@ private fun ColumnScope.AppEditor(
     var pickingIcon by remember { mutableStateOf(false) }
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.APP, app.componentName.flattenToString(), home)
     val ownIcon = override.iconPackDrawable != null
+    val payload = app.componentName.flattenToString()
+    val resolved by viewModel.resolvedCategories.collectAsState()
+    val inCategories = resolved.filter { r -> r.members.any { it.type == com.bisc.flauncher.data.model.GridItemType.APP && it.payload == payload } }.map { it.category.name }
+    val listLabel = stringResource(R.string.settings_manage_apps_visibility_app_list_label)
+    val gridLabel = stringResource(R.string.settings_manage_apps_visibility_app_grid_label)
+    val searchLabel = stringResource(R.string.settings_manage_apps_visibility_search_label)
+    val shapes = iconShapeChoices()
+    val codeTitle = stringResource(R.string.settings_manage_apps_reveal_search_code)
+    val codeInfo = stringResource(R.string.settings_manage_apps_reveal_search_code_description)
     StackTabs(listOf(
         StackTab(stringResource(R.string.stack_el_app), TabIcons.App) {
-            OutlinedTextField(
-                value = e.label,
-                onValueChange = { field.value = e.copy(label = it) },
-                label = { Text(stringResource(R.string.settings_manage_apps_name_label)) },
-                placeholder = { Text(app.label) },
-                singleLine = true,
-                shape = SettingsTextFieldShape,
-                modifier = Modifier.fillMaxWidth()
-            )
-            AppCategoryChips(app, viewModel)
-            // Where the app shows, each place on its own. Places on pages, in the Dock and in folders stay either way.
-            PictureChoiceGrid(
-                title = stringResource(R.string.settings_app_visible_in),
-                info = stringResource(R.string.settings_manage_apps_visibility_app_list_description),
-                toggles = true,
-                choices = listOf(
-                    PictureChoice(stringResource(R.string.settings_manage_apps_visibility_app_list_label), !e.hiddenFromAppList, { field.value = e.copy(hiddenFromAppList = !e.hiddenFromAppList) }, dimWhenOff = true) {
-                        Icon(Icons.AutoMirrored.Filled.List, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(32.dp))
-                    },
-                    PictureChoice(stringResource(R.string.settings_manage_apps_visibility_app_grid_label), !e.hiddenFromAppGrid, { field.value = e.copy(hiddenFromAppGrid = !e.hiddenFromAppGrid) }, dimWhenOff = true) {
-                        Icon(Icons.Filled.GridView, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(32.dp))
-                    },
-                    PictureChoice(stringResource(R.string.settings_manage_apps_visibility_search_label), !e.hiddenFromSearch, { field.value = e.copy(hiddenFromSearch = !e.hiddenFromSearch) }, dimWhenOff = true) {
-                        Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(32.dp))
-                    }
-                )
-            )
-            // Only while the text search shows it: found only by a code instead of its name.
-            if (!e.hiddenFromSearch) {
-                Text(
-                    stringResource(R.string.settings_manage_apps_reveal_search_code_description),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-                RevealSearchCodeCard(
-                    enabled = e.revealMode == RevealMode.SEARCH_CODE,
-                    onEnabledChange = { field.value = e.copy(revealMode = if (it) RevealMode.SEARCH_CODE else RevealMode.NONE) },
-                    code = e.revealCode,
-                    onCodeChange = { field.value = e.copy(revealCode = it) }
-                )
-            } else {
-                Text(
-                    stringResource(R.string.settings_app_hidden_search_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-            }
-            UsagesGroup(usages, navController, com.bisc.flauncher.data.model.GridItemType.APP, app.componentName.flattenToString(), home)
-        },
-        StackTab(stringResource(R.string.stack_el_app_symbol), TabIcons.Symbol) {
-            SettingsPreferenceGroup {
-                val preview = com.bisc.flauncher.ui.home.rememberAppIcon(app.componentName, viewModel::loadIcon)
-                SettingsPreference(
-                    icon = null,
-                    title = stringResource(R.string.settings_app_icon_label),
-                    summary = if (override.iconPackDrawable != null) override.iconPackDrawable.replace('_', ' ')
-                    else stringResource(R.string.settings_app_icon_default),
-                    onClick = { pickingIcon = true },
-                    trailing = { if (preview != null) Image(bitmap = preview, contentDescription = null, modifier = Modifier.size(36.dp)) }
-                )
-            }
-            PictureChoiceGrid(
-                title = stringResource(R.string.settings_icon_shape_label),
-                choices = listOf(
-                    PictureChoice(stringResource(R.string.settings_app_shape_like_all), e.shape == null, { field.value = e.copy(shape = null) }) {
-                        AppShapeIcon(app, all.shape.value, ownIcon, all.pack.value, viewModel, Modifier.fillMaxSize(0.62f))
-                    },
-                ) + iconShapeChoices().map { (shape, label) ->
-                    PictureChoice(label, e.shape == shape, { field.value = e.copy(shape = shape) }) {
-                        AppShapeIcon(app, shape, ownIcon, all.pack.value, viewModel, Modifier.fillMaxSize(0.62f), all.style.value)
+            SettingsTree {
+                TreeSection(
+                    title = stringResource(R.string.settings_manage_apps_name_label),
+                    icon = Icons.Filled.Edit,
+                    summary = e.label.ifBlank { app.label }
+                ) {
+                    item(32.dp) {
+                        OutlinedTextField(
+                            value = e.label,
+                            onValueChange = { field.value = e.copy(label = it) },
+                            placeholder = { Text(app.label) },
+                            singleLine = true,
+                            shape = SettingsTextFieldShape,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
-            )
-            SettingsPreferenceGroup {
-                IconSizeSlider(e.size, { field.value = e.copy(size = it) }, globalDefault = all.size.value)
+                TreeSection(
+                    title = stringResource(R.string.app_menu_categories),
+                    icon = Icons.AutoMirrored.Filled.Label,
+                    summary = inCategories.joinToString(", ").ifBlank { stringResource(R.string.tree_none) },
+                    info = stringResource(R.string.settings_app_categories_info)
+                ) {
+                    item(20.dp) { AppCategoryChips(app, viewModel, withLabel = false) }
+                }
+                // Where the app shows, each place on its own. Places on pages, in the Dock and in folders stay either way.
+                TreeSection(
+                    title = stringResource(R.string.settings_app_visible_in),
+                    icon = Icons.Filled.Visibility,
+                    summary = listOfNotNull(
+                        listLabel.takeIf { !e.hiddenFromAppList },
+                        gridLabel.takeIf { !e.hiddenFromAppGrid },
+                        searchLabel.takeIf { !e.hiddenFromSearch }
+                    ).joinToString(" · ").ifBlank { stringResource(R.string.tree_hidden_everywhere) },
+                    info = stringResource(R.string.settings_manage_apps_visibility_app_list_description) + "\n\n" + stringResource(R.string.settings_app_hidden_search_note)
+                ) {
+                    item(40.dp) {
+                        PictureChoiceGrid(
+                            toggles = true,
+                            choices = listOf(
+                                PictureChoice(listLabel, !e.hiddenFromAppList, { field.value = e.copy(hiddenFromAppList = !e.hiddenFromAppList) }, dimWhenOff = true) {
+                                    Icon(Icons.AutoMirrored.Filled.List, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(32.dp))
+                                },
+                                PictureChoice(gridLabel, !e.hiddenFromAppGrid, { field.value = e.copy(hiddenFromAppGrid = !e.hiddenFromAppGrid) }, dimWhenOff = true) {
+                                    Icon(Icons.Filled.GridView, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(32.dp))
+                                },
+                                PictureChoice(searchLabel, !e.hiddenFromSearch, { field.value = e.copy(hiddenFromSearch = !e.hiddenFromSearch) }, dimWhenOff = true) {
+                                    Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(32.dp))
+                                }
+                            )
+                        )
+                    }
+                    // Only while the text search shows it: found only by a code instead of its name.
+                    if (!e.hiddenFromSearch) {
+                        toggle(
+                            title = codeTitle,
+                            checked = e.revealMode == RevealMode.SEARCH_CODE,
+                            onCheckedChange = { field.value = e.copy(revealMode = if (it) RevealMode.SEARCH_CODE else RevealMode.NONE) },
+                            info = codeInfo
+                        ) {
+                            item(32.dp) {
+                                OutlinedTextField(
+                                    value = e.revealCode,
+                                    onValueChange = { field.value = e.copy(revealCode = it) },
+                                    label = { Text(stringResource(R.string.settings_manage_apps_reveal_code_hint)) },
+                                    singleLine = true,
+                                    shape = SettingsTextFieldShape,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
+                }
+                TreeSection(
+                    title = stringResource(R.string.stack_usage_title),
+                    icon = Icons.Filled.Place,
+                    summary = usages.joinToString(", ") { it.label }.ifBlank { stringResource(R.string.stack_usage_none) }
+                ) {
+                    item(40.dp) { UsagesGroup(usages, navController, com.bisc.flauncher.data.model.GridItemType.APP, payload, home, title = null) }
+                }
             }
-            Text(
-                stringResource(R.string.settings_icon_size_dock_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
+        },
+        StackTab(stringResource(R.string.stack_el_app_symbol), TabIcons.Symbol) {
+            val preview = com.bisc.flauncher.ui.home.rememberAppIcon(app.componentName, viewModel::loadIcon)
+            SettingsTree {
+                TreeSection(
+                    title = stringResource(R.string.settings_app_icon_label),
+                    icon = Icons.Filled.Image,
+                    summary = override.iconPackDrawable?.replace('_', ' ') ?: stringResource(R.string.settings_app_icon_default)
+                ) {
+                    item(40.dp) {
+                        SettingsPreferenceGroup {
+                            SettingsPreference(
+                                icon = null,
+                                title = stringResource(R.string.tree_choose_icon),
+                                onClick = { pickingIcon = true },
+                                trailing = { if (preview != null) Image(bitmap = preview, contentDescription = null, modifier = Modifier.size(36.dp)) }
+                            )
+                        }
+                    }
+                }
+                TreeSection(
+                    title = stringResource(R.string.settings_icon_shape_label),
+                    icon = Icons.Filled.Category,
+                    summary = e.shape?.let { s -> shapes.firstOrNull { it.first == s }?.second } ?: stringResource(R.string.settings_app_shape_like_all)
+                ) {
+                    item(40.dp) {
+                        PictureChoiceGrid(
+                            choices = listOf(
+                                PictureChoice(stringResource(R.string.settings_app_shape_like_all), e.shape == null, { field.value = e.copy(shape = null) }) {
+                                    AppShapeIcon(app, all.shape.value, ownIcon, all.pack.value, viewModel, Modifier.fillMaxSize(0.62f))
+                                },
+                            ) + shapes.map { (shape, label) ->
+                                PictureChoice(label, e.shape == shape, { field.value = e.copy(shape = shape) }) {
+                                    AppShapeIcon(app, shape, ownIcon, all.pack.value, viewModel, Modifier.fillMaxSize(0.62f), all.style.value)
+                                }
+                            }
+                        )
+                    }
+                }
+                TreeSection(
+                    title = stringResource(R.string.settings_icon_size_label),
+                    icon = Icons.Filled.PhotoSizeSelectSmall,
+                    summary = e.size?.let { "$it %" } ?: stringResource(R.string.settings_app_shape_like_all),
+                    info = stringResource(R.string.settings_icon_size_dock_note)
+                ) {
+                    item(40.dp) {
+                        SettingsPreferenceGroup {
+                            IconSizeSlider(e.size, { field.value = e.copy(size = it) }, globalDefault = all.size.value)
+                        }
+                    }
+                }
+            }
         }
     ))
 
@@ -329,45 +394,6 @@ private fun ColumnScope.AppEditor(
         }
     }
 }
-
-/** The on/off toggle and its search-code input as one unbroken card, instead of a separate
- *  indented row plus a detached text field below it. */
-@Composable
-private fun RevealSearchCodeCard(enabled: Boolean, onEnabledChange: (Boolean) -> Unit, code: String, onCodeChange: (String) -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(SettingsCardShape)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .noRippleClickable(onClick = { onEnabledChange(!enabled) })
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                stringResource(R.string.settings_manage_apps_reveal_search_code),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f)
-            )
-            Switch(checked = enabled, onCheckedChange = onEnabledChange)
-        }
-        if (enabled) {
-            OutlinedTextField(
-                value = code,
-                onValueChange = onCodeChange,
-                label = { Text(stringResource(R.string.settings_manage_apps_reveal_code_hint)) },
-                supportingText = { Text(stringResource(R.string.settings_manage_apps_reveal_code_note)) },
-                singleLine = true,
-                shape = SettingsTextFieldShape,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp)
-            )
-        }
-    }
-}
-
 
 /** One app's page on its own, opened from the app's long-press menu; leaving it goes back there. */
 @Composable

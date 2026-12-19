@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.VerticalAlignBottom
+import androidx.compose.material.icons.filled.ViewSidebar
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
@@ -140,7 +142,7 @@ fun SettingsCategoriesPageScreen(
                 DraftSwitchRow(stringResource(R.string.categories_labels), labels.value, { labels.value = it })
             }
             StackDimmed(!side) {
-                SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_side_layout), info = stringResource(R.string.settings_categories_side_layout_info)) {
+                SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_side_layout), icon = Icons.Filled.ViewSidebar, info = stringResource(R.string.settings_categories_side_layout_info)) {
                     SettingsChoiceRow(
                         title = stringResource(R.string.settings_categories_side_layout),
                         options = listOf(false to stringResource(R.string.settings_categories_side_grid), true to stringResource(R.string.settings_categories_side_list)),
@@ -161,7 +163,7 @@ fun SettingsCategoriesPageScreen(
             ownLook = chipLook.value != null || chipCorner.value != null,
             onResetLook = { chipLook.value = null; chipCorner.value = null },
         ) {
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_bar_place), info = stringResource(R.string.settings_categories_bar_info)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_bar_place), icon = Icons.Filled.VerticalAlignBottom, info = stringResource(R.string.settings_categories_bar_info)) {
                 RadioPreference(stringResource(R.string.settings_categories_bar_bottom), "BOTTOM", bar.value, onSelect = { bar.value = it }, summary = stringResource(R.string.settings_categories_bar_bottom_summary))
                 RadioPreference(stringResource(R.string.settings_categories_bar_top), "TOP", bar.value, onSelect = { bar.value = it }, summary = stringResource(R.string.settings_categories_bar_top_summary))
                 RadioPreference(stringResource(R.string.settings_categories_bar_left), "LEFT", bar.value, onSelect = { bar.value = it }, summary = stringResource(R.string.settings_categories_bar_side_summary))

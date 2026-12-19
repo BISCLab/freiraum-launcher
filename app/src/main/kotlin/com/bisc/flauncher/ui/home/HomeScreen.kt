@@ -47,10 +47,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -158,24 +156,17 @@ fun HomeScreen(
     val appGridHideStatusBar by remember(appGridPageId) { viewModel.pageHideStatusBar(appGridPageId ?: -1L) }
         .collectAsState(initial = false)
 
-    // Endless carousel: the pager runs over many virtual pages that cycle through the real ones
-    // (virtual index mod page count), started in the middle so it can wrap both ways.
+    // Where on the page map the screen is; the map itself is read where the pages are drawn.
+    val mapState = remember { PageMapState() }
     val carouselEndless by viewModel.carouselEndless.collectAsState()
-    val endless = carouselEndless && pages.size > 1
-    val virtualPageCount = if (endless) pages.size * ENDLESS_CAROUSEL_LOOPS else pages.size.coerceAtLeast(1)
-    val pagerState = rememberPagerState(pageCount = { virtualPageCount })
-    fun realIndex(virtual: Int): Int =
-        if (endless) virtual.mod(pages.size) else virtual.coerceIn(0, pages.lastIndex.coerceAtLeast(0))
-    // The virtual index of real page [real] nearest to the current one, so jumps take the short way round.
-    fun virtualIndexOf(real: Int): Int {
-        if (!endless) return real
-        val current = pagerState.currentPage
-        val base = current - current.mod(pages.size)
-        return listOf(base + real - pages.size, base + real, base + real + pages.size).minBy { kotlin.math.abs(it - current) }
-    }
+    val carouselEndlessVertical by viewModel.carouselEndlessVertical.collectAsState()
+    mapState.map = viewModel.pageMap.collectAsState().value
+    mapState.endlessX = carouselEndless
+    mapState.endlessY = carouselEndlessVertical
 
-    val overviewSurfaceDark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), appOverviewBackground)
-    val currentPageId = pages.getOrNull(realIndex(pagerState.currentPage))?.id ?: -1L
+    val currentPageId = mapState.currentId
+    // Only a Widgets page has the Dock and the Panel; the others bring their own search.
+    val currentNotWidgets = mapState.current?.kind != com.bisc.flauncher.data.model.LauncherPageKind.ROWS
     val withoutDockPanel by viewModel.pagesWithoutDockPanel.collectAsState()
     val currentPageHideStatusBar by remember(currentPageId) { viewModel.pageHideStatusBar(currentPageId) }
         .collectAsState(initial = false)
@@ -249,28 +240,7 @@ fun HomeScreen(
     // of re-subscribing a Flow every time a page's role (lower/upper) in the crossfade changes.
     val pageBackgroundCache = remember { mutableStateMapOf<Long, BackgroundConfig>() }
 
-    val homeIndex = pages.indexOfFirst { it.isHome }.coerceAtLeast(0)
-
-    // Starts on Home; afterwards keeps showing the same page when the page list or the endless mode
-    // changes (both remap virtual indices), and keeps an endless pager away from its outer ends.
-    var didInitialPageScroll by remember { mutableStateOf(false) }
-    var lastShownPageId by remember { mutableStateOf<Long?>(null) }
-    LaunchedEffect(pages, endless) {
-        if (pages.isEmpty()) return@LaunchedEffect
-        val wantedReal = if (!didInitialPageScroll) homeIndex
-            else pages.indexOfFirst { it.id == lastShownPageId }.takeIf { it >= 0 } ?: homeIndex
-        val current = pagerState.currentPage
-        val offCenter = if (endless) current < pages.size || current >= virtualPageCount - pages.size else current >= pages.size
-        if (!didInitialPageScroll || offCenter || realIndex(current) != wantedReal) {
-            pagerState.scrollToPage(if (endless) (ENDLESS_CAROUSEL_LOOPS / 2) * pages.size + wantedReal else wantedReal)
-        }
-        didInitialPageScroll = true
-    }
-    LaunchedEffect(pages, endless) {
-        snapshotFlow { pagerState.currentPage }.collect { virtual ->
-            if (didInitialPageScroll) pages.getOrNull(realIndex(virtual))?.id?.let { lastShownPageId = it }
-        }
-    }
+    val homeId = mapState.map.home?.id ?: -1L
 
     // Hoisted above the pager (rather than declared down where the dock itself renders) so the
     // gesture-detector Box below (home-screen background taps) and the dock's own rendering block
@@ -290,7 +260,7 @@ fun HomeScreen(
     var dockExpanded by remember(homeDockRow?.id, dockVisibilityMode) {
         mutableStateOf(dockVisibilityMode != com.bisc.flauncher.data.model.DockVisibilityMode.MANUAL)
     }
-    val isOnHomePage = realIndex(pagerState.currentPage) == homeIndex
+    val isOnHomePage = currentPageId == homeId
     LaunchedEffect(dockVisibilityMode, isOnHomePage) {
         if (dockVisibilityMode == com.bisc.flauncher.data.model.DockVisibilityMode.AUTO_EXPAND_ON_ARRIVAL && isOnHomePage) {
             dockExpanded = true
@@ -305,14 +275,12 @@ fun HomeScreen(
     // edge strip Android itself reserves for the status bar reveal and the gesture-nav task switcher.
     val edgeSafeZonePx = with(LocalDensity.current) { 24.dp.toPx() }
 
-    val openPageById: (Long) -> Unit = { pageId ->
-        val index = pages.indexOfFirst { it.id == pageId }
-        if (index >= 0) coroutineScope.launch { pagerState.animateScrollToPage(virtualIndexOf(index)) }
-    }
+    val openPageById: (Long) -> Unit = { pageId -> mapState.goTo(coroutineScope, pageId) }
     // Shared by every page-link entry (an ElementBoxGrid cell, a pill-row cell, the floating dock) - 
     // jumps the pager for a swipeable ROWS page, opens the matching overlay for the two singletons.
     val onOpenPageLink: (Long, com.bisc.flauncher.data.model.LauncherPageKind) -> Unit = { pageId, kind ->
-        when (kind) {
+        // A page on the map is slid to there; the others open over the screen.
+        if (!mapState.goTo(coroutineScope, pageId)) when (kind) {
             com.bisc.flauncher.data.model.LauncherPageKind.ROWS -> openPageById(pageId)
             com.bisc.flauncher.data.model.LauncherPageKind.APP_LIST -> viewModel.openAppList()
             com.bisc.flauncher.data.model.LauncherPageKind.SEARCH -> viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.HOME)
@@ -341,7 +309,7 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         viewModel.actionButtonRequests.collect { viewModel.closeCategories(); currentActionButtonClick(it) }
     }
-    // The one place "go back to home" is defined: closes every overlay and also scrolls the pager
+    // The one place "go back to home" is defined: closes every overlay and also slides the map
     // back to home, so the system home gesture and back-swipes never leave you on another page.
     val returnHome: () -> Unit = {
         viewModel.closeSearch()
@@ -350,7 +318,7 @@ fun HomeScreen(
         viewModel.closeCategories()
         viewModel.closeOverview()
         viewModel.closeAllFolders()
-        if (realIndex(pagerState.currentPage) != homeIndex) coroutineScope.launch { pagerState.animateScrollToPage(virtualIndexOf(homeIndex)) }
+        mapState.map.home?.let { if (mapState.currentId != it.id) mapState.goTo(coroutineScope, it.id) }
     }
     val openSettingsFromGesture: () -> Unit = {
         viewModel.closeOverview()
@@ -379,7 +347,7 @@ fun HomeScreen(
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
-        if (pages.isNotEmpty()) {
+        if (mapState.map.home != null) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -387,140 +355,50 @@ fun HomeScreen(
                     .then(if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier)
                     .waterRipples(ripples)
             ) {
-                // Layer 1 (the background) is one shared layer behind the pager rather than part of
-                // each page, so pages with different images/colors blend instead of showing a seam.
-                //
-                // Backgrounds are read from pageBackgroundCache (filled below, per page slot) rather than
-                // each collecting their own Flow - a page's background is fetched once and cached, then
-                // just read back instantly regardless of how the transition logic below uses it.
-                //
-                // Frame-by-frame capture of an actual swipe (see git history for the two failed attempts
-                // this replaced) confirmed the background has to track the *same* continuous position the
-                // pager itself uses to lay out content - anything that waits for a discrete "arrived" or
-                // "committed" signal (currentPage, targetPage) either lags behind the content's own motion
-                // (a visible two-stage "content slides, then bg flashes in afterward") or over-fires on
-                // every direction change during an indecisive drag (targetPage changes many times per
-                // gesture, restarting a keyed animation each time). Reading currentPageOffsetFraction
-                // directly, every frame, with no intermediate Animatable/LaunchedEffect, guarantees the
-                // background is always exactly where the pager itself says the transition currently is.
-                //
-                // Frozen to the settled page alone whenever an overlay (app overview, search, quick
-                // overview) covers the pager - a page reported flickering to a neighbor's background
-                // specifically while leaving the app overview, and the pager underneath keeps existing
-                // (composed, not disposed) the whole time an overlay sits on top of it, so anything that
-                // nudged its position while hidden would only become visible right as that overlay's own
-                // exit fade reveals it again. There's never a legitimate reason to crossfade while nothing
-                // of the pager is even visible, so this sidesteps that class of bug outright rather than
-                // chasing down whatever specifically causes the position to move while covered.
-                //
-                // Gated on pageContentAlpha, not the raw overlayHidesPage boolean - the boolean flips the
-                // instant an overlay is told to close, but the overlay's own exit animation (its fadeOut
-                // + slideOutVertically) keeps it visually on screen, gradually revealing the pager
-                // underneath, for another 110-200ms after that. Unfreezing on the boolean alone reactivated
-                // live crossfade math *during* that reveal instead of after it - exactly the window where
-                // a transient glitch would read as "clearer"/more noticeable than the same thing happening
-                // behind an instant cut (e.g. the system back gesture, which visually swaps far more
-                // abruptly and gives a glitch nowhere near as much exposed time to be seen).
-                val lowerIndex: Int
-                val upperIndex: Int
-                val crossfadeFraction: Float
-                if (overlayHidesPage || pageContentAlpha < 0.999f) {
-                    lowerIndex = realIndex(pagerState.currentPage)
-                    upperIndex = lowerIndex
-                    crossfadeFraction = 0f
-                } else {
-                    val continuousPage = pagerState.currentPage + pagerState.currentPageOffsetFraction
-                    val lowerVirtual = kotlin.math.floor(continuousPage).toInt()
-                    lowerIndex = realIndex(lowerVirtual)
-                    upperIndex = realIndex(kotlin.math.ceil(continuousPage).toInt())
-                    crossfadeFraction = (continuousPage - lowerVirtual).coerceIn(0f, 1f)
-                }
-                val lowerPageId = pages.getOrNull(lowerIndex)?.id
-                val upperPageId = pages.getOrNull(upperIndex)?.id
-                val lowerBackground = lowerPageId?.let { pageBackgroundCache[it] } ?: BackgroundConfig()
-                val upperBackground = if (upperPageId != null && upperPageId != lowerPageId) {
-                    pageBackgroundCache[upperPageId] ?: BackgroundConfig()
-                } else null
-                BackgroundCrossfade(lowerBackground, upperBackground, crossfadeFraction, Modifier.fillMaxSize())
-
-                HorizontalPager(
-                    state = pagerState,
-                    // Was (pages.size - 1) - every page composed all the time, specifically to stop home
-                    // from being disposed/recomposed from scratch when returning to it from a page 2+
-                    // away. That traded a narrow, occasional hitch for a permanently heavier composition
-                    // (every external widget host alive on every page, all the time), and that's what
-                    // actually made *everything* feel worse afterward - the app-list transition, general
-                    // scrolling, all of it - not just the one swipe this was meant to fix. Back to only
-                    // keeping the immediate neighbor pre-warmed, matching how Pager is meant to be used.
-                    // While swiping, up to four consecutive virtual pages are composed (the two in view
-                    // plus one neighbor each side), so an endless carousel of three pages composes one
-                    // page twice - only one copy hosts its app widgets (see hostsAppWidgets below). With
-                    // two pages the copies would both be in view at times, so nothing is pre-composed.
-                    beyondViewportPageCount = if (endless && pages.size < 3) 0 else 1,
-                    // Left/right swipe between Home and its other pages; wraps around when the
-                    // carousel is endless. Overlays
-                    // (search/app list/Panel/folder) each already render a full-size catch-all Box on
-                    // top of the pager (see overlayHidesPage/folderOpen below), which intercepts the
-                    // touch before it ever reaches the pager, so no extra gating is needed here for them.
-                    userScrollEnabled = true,
-                    modifier = Modifier.fillMaxSize()
-                ) { pageIndex ->
-                    val page = pages.getOrNull(realIndex(pageIndex))
-                    // A plain Box, not BoxWithConstraints - BoxWithConstraints is backed by SubcomposeLayout,
-                    // and subcomposing every page's full widget content (each with its own state, icon
-                    // loading, etc.) on first entering the pager's composition range is what made swiping
-                    // onto a widget-heavy page feel janky, regardless of whether the widgets were external
-                    // or built-in.
+                // Layer 1 (the background) is one shared layer behind the pages, so pages with different
+                // images/colors blend instead of showing a seam; see MapBackground.
+                MapBackground(mapState, pageBackgroundCache, frozen = overlayHidesPage || pageContentAlpha < 0.999f)
+                PageMapHost(mapState, com.bisc.flauncher.ui.pageDepth(depthMotion), Modifier.fillMaxSize()) { page ->
+                    if (page.kind != com.bisc.flauncher.data.model.LauncherPageKind.ROWS) {
+                        MapUtilityPage(viewModel, page.kind, iconSizeScale, cornerRadiusPercent, immersiveSearch, onNavigateToSettings)
+                        return@PageMapHost
+                    }
+                    // Read at the moment of the swipe, so the zones never cost the home screen a recomposition.
+                    val swipeOn: (Long, com.bisc.flauncher.data.model.SwipeDirection, androidx.compose.ui.geometry.Offset) -> SwipeResult = { id, direction, start ->
+                        resolveSwipe(
+                            direction, start.x, start.y, viewModel.swipeZones.value, viewModel.gestureActions.value,
+                            id, homeDockRow, homePanelRow, withoutDockPanel.first, withoutDockPanel.second,
+                            mapState.map, mapState.endlessX, mapState.endlessY
+                        )
+                    }
+                    // A plain Box, not BoxWithConstraints: subcomposing every page's widgets made swiping jank.
                     Box(
-                        // The 4 rebindable HomeGestures (long-press/double-tap/swipe-up/swipe-down), on
-                        // every page - the Dock and the Panel are Home's and show on every page, so their
-                        // open gestures work everywhere too. Swipe-up/-down double as the Dock's/Panel's own
-                        // open gesture: when the Dock is in MANUAL mode (or the Panel is enabled), that
-                        // gesture is claimed outright instead of running its normally-bound action - 
-                        // mirrored in SettingsGesturesScreen, which shows that slot locked with a reason
-                        // instead of letting it be rebound. A top/bottom safe zone keeps Android's own
-                        // edge gestures (hidden status bar reveal; gesture-nav task switcher) reachable.
-                        modifier = Modifier.fillMaxSize().settleHomePager(pagerState).then(
-                            if (com.bisc.flauncher.ui.pageDepth(depthMotion) > 0f) Modifier.graphicsLayer {
-                                val offset = kotlin.math.abs((pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction).coerceAtMost(1f)
-                                val s = 1f - com.bisc.flauncher.ui.pageDepth(depthMotion) * offset
-                                scaleX = s
-                                scaleY = s
-                            } else Modifier
-                        ).then(
-                            if (page != null) {
-                                Modifier.detectHomeGestures(
-                                    onLongPress = { ripple(RippleKind.LONG_PRESS); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.LONG_PRESS, context, openPageById, openSettingsFromGesture) },
-                                    onDoubleTap = { ripple(RippleKind.DOUBLE_TAP); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.DOUBLE_TAP, context, openPageById, openSettingsFromGesture) },
-                                    onTap = { ripple(RippleKind.TAP) },
-                                    onSwipeUp = {
-                                        if (gestureOwner(com.bisc.flauncher.data.model.HomeGesture.SWIPE_UP, homeDockRow, homePanelRow, currentPageId, withoutDockPanel.first, withoutDockPanel.second) == GestureOwner.DOCK) {
-                                            dockExpanded = true
-                                        } else {
-                                            viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.SWIPE_UP, context, openPageById, openSettingsFromGesture)
-                                        }
-                                    },
-                                    onSwipeDown = {
-                                        if (gestureOwner(com.bisc.flauncher.data.model.HomeGesture.SWIPE_DOWN, homeDockRow, homePanelRow, currentPageId, withoutDockPanel.first, withoutDockPanel.second) == GestureOwner.PANEL) {
-                                            viewModel.openOverview()
-                                        } else {
-                                            viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.SWIPE_DOWN, context, openPageById, openSettingsFromGesture)
-                                        }
-                                    },
-                                    onTwoFingerSwipeUp = { viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.TWO_FINGER_SWIPE_UP, context, openPageById, openSettingsFromGesture) },
-                                    onTwoFingerSwipeDown = { viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.TWO_FINGER_SWIPE_DOWN, context, openPageById, openSettingsFromGesture) },
-                                    onPinchIn = { viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.PINCH_IN, context, openPageById, openSettingsFromGesture) },
-                                    topSafeZonePx = edgeSafeZonePx,
-                                    bottomSafeZonePx = edgeSafeZonePx,
-                                    exclusion = homeGestureExclusion
-                                )
-                            } else {
-                                Modifier
-                            }
+                        // The rebindable HomeGestures, on every Widgets page. A swipe does what the zone it
+                        // starts in says (see resolveSwipe): on to a page on the map, the Dock, the Panel or an
+                        // action. A top/bottom safe zone keeps Android's own edge gestures reachable.
+                        modifier = Modifier.fillMaxSize().detectHomeGestures(
+                            onLongPress = { ripple(RippleKind.LONG_PRESS); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.LONG_PRESS, context, openPageById, openSettingsFromGesture) },
+                            onDoubleTap = { ripple(RippleKind.DOUBLE_TAP); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.DOUBLE_TAP, context, openPageById, openSettingsFromGesture) },
+                            onTap = { ripple(RippleKind.TAP) },
+                            onSwipe = { direction, start ->
+                                when (val result = swipeOn(page.id, direction, start)) {
+                                    SwipeResult.Dock -> dockExpanded = true
+                                    SwipeResult.Panel -> viewModel.openOverview()
+                                    is SwipeResult.Action -> viewModel.executeAction(result.action, context, openPageById, openSettingsFromGesture)
+                                    SwipeResult.ToPage, SwipeResult.Nothing -> Unit
+                                }
+                            },
+                            onTwoFingerSwipeUp = { viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.TWO_FINGER_SWIPE_UP, context, openPageById, openSettingsFromGesture) },
+                            onTwoFingerSwipeDown = { viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.TWO_FINGER_SWIPE_DOWN, context, openPageById, openSettingsFromGesture) },
+                            onPinchIn = { viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.PINCH_IN, context, openPageById, openSettingsFromGesture) },
+                            topSafeZonePx = edgeSafeZonePx,
+                            bottomSafeZonePx = edgeSafeZonePx,
+                            exclusion = homeGestureExclusion,
+                            // A swipe the zone it starts in sends to a page on the map is the map's.
+                            claims = { direction, start -> swipeOn(page.id, direction, start) != SwipeResult.ToPage }
                         )
                     ) {
-                    if (page != null) {
-                        HomePageContent(
+                        WidgetsPageBody(
                             viewModel = viewModel,
                             page = page,
                             homeDockRow = homeDockRow,
@@ -528,9 +406,8 @@ fun HomeScreen(
                             pageBackgroundCache = pageBackgroundCache,
                             topInset = animatedTopInset,
                             pagerHeightPx = pagerHeightPx,
-                            // An app widget has one view: of a page composed twice (three-page endless
-                            // carousel), only the copy in view or right next to it hosts it.
-                            hostsAppWidgets = !(endless && pages.size == 3) || (pageIndex - pagerState.currentPage) in -1..1,
+                            // Every page is composed once on the map, so it always hosts its app widgets.
+                            hostsAppWidgets = true,
                             homeGestureExclusion = homeGestureExclusion,
                             pageContentAlpha = { pageContentAlpha },
                             onOpenPageLink = onOpenPageLink,
@@ -539,16 +416,15 @@ fun HomeScreen(
                             iconSizeScale = iconSizeScale
                         )
                     }
-                    }
                 }
             }
         }
 
         // What stands in for the Dock is drawn over the page like the Dock, never under a page's widget.
-        if (homeDockRow != null && !dockOnPage(homeDockRow, currentPageId, withoutDockPanel.first) && !(folderOpen && folderHideDock)) {
+        if (homeDockRow != null && !currentNotWidgets && !dockOnPage(homeDockRow, currentPageId, withoutDockPanel.first) && !(folderOpen && folderHideDock)) {
             HomeDockStandInLayer(viewModel, homeDockRow, currentPageId, { pageContentAlpha })
         }
-        if (homeDockRow != null && dockOnPage(homeDockRow, currentPageId, withoutDockPanel.first) && !(folderOpen && folderHideDock)) {
+        if (homeDockRow != null && !currentNotWidgets && dockOnPage(homeDockRow, currentPageId, withoutDockPanel.first) && !(folderOpen && folderHideDock)) {
             HomeDockLayer(viewModel, homeDockRow, dockExpanded, dockCanCollapse, { dockExpanded = false }, onOpenPageLink, onActionButtonClick, iconSizeScale)
         }
 
@@ -581,7 +457,7 @@ fun HomeScreen(
         HomePanelLayer(
             viewModel = viewModel,
             homePanelRow = homePanelRow,
-            visible = isPanelOpen && !folderOpen && homePanelRow?.enabled != false && currentPageId !in withoutDockPanel.second,
+            visible = isPanelOpen && !folderOpen && !currentNotWidgets && homePanelRow?.enabled != false && currentPageId !in withoutDockPanel.second,
             topInset = maxOf(cachedStatusBarInset, cachedCutoutInset),
             onOpenPageLink = onOpenPageLink,
             onActionButtonClick = onActionButtonClick,
@@ -604,7 +480,7 @@ fun HomeScreen(
             backProgress = 0f
         }
     }
-    BackHandler(enabled = !appListOpen && !appGridOpen && !categoriesOpen && !searchOpen && !folderOpen && realIndex(pagerState.currentPage) != homeIndex) { returnHome() }
+    BackHandler(enabled = !appListOpen && !appGridOpen && !categoriesOpen && !searchOpen && !folderOpen && currentPageId != homeId) { returnHome() }
     GestureRipples(ripples, color = Color(appListAccentColor))
     // Back closes an open Panel rather than leaving the app.
     BackHandler(enabled = isPanelOpen) { viewModel.closeOverview() }
@@ -615,82 +491,7 @@ fun HomeScreen(
         enter = com.bisc.flauncher.ui.zoomIn(overlayMotion, appListOrigin),
         exit = com.bisc.flauncher.ui.zoomOut(overlayMotion, appListOrigin)
     ) {
-        // Read here, where the list is drawn, not in HomeScreen: keeps HomeScreen small enough for Android to load.
-        val browsableApps by viewModel.browsableApps.collectAsState()
-        val appOverviewHandedness by viewModel.appOverviewHandedness.collectAsState()
-        val railAppearance by viewModel.appListRailAppearance.collectAsState()
-        val appListSearchButtonAppearance by viewModel.appListSearchButtonAppearance.collectAsState()
-        val searchButtonCorner by viewModel.appListSearchButtonCornerPercent.collectAsState()
-        val railCorner by viewModel.alphabetRailCornerPercent.collectAsState()
-        val appListShowAzIndex by viewModel.appListShowAzIndex.collectAsState()
-        val appListHeaderLetterAppearance by viewModel.appListHeaderLetterAppearance.collectAsState()
-        val appListShowSearchButton by viewModel.appListShowSearchButton.collectAsState()
-        // Pulling out of the app overview goes through returnHome(), so it always lands on home.
-        // rememberUpdatedState (not a plain closure over returnHome) because this connection object is
-        // remembered once via `viewModel` and must keep calling the *current* returnHome - which closes
-        // over pagerState/homeIndex/pages that are only valid for the composition that created them - 
-        // rather than whatever stale one existed the first time this was built.
-        val currentReturnHome = rememberUpdatedState(returnHome)
-        val pullDownToClose = remember(viewModel) {
-            object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
-                private var pulled = 0f
-                override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
-                    pulled = if (available.y > 0f && source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput) pulled + available.y else 0f
-                    if (pulled > 260f) { pulled = 0f; currentReturnHome.value() }
-                    return androidx.compose.ui.geometry.Offset.Zero
-                }
-            }
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {}
-                .nestedScroll(pullDownToClose)
-        ) {
-            BackgroundFill(appOverviewBackground, Modifier.fillMaxSize())
-            CompositionLocalProvider(LocalAppIconLoader provides viewModel.iconLoader) {
-              Column(
-                  modifier = Modifier
-                      .align(Alignment.TopCenter)
-                      .fillMaxSize()
-              ) {
-                AppOverviewContent(
-                    showSearchButton = appListShowSearchButton,
-                    allApps = browsableApps,
-                    showAzIndex = appListShowAzIndex,
-                    headerLetterAppearance = appListHeaderLetterAppearance,
-                    pageBackground = appOverviewBackground,
-                    railAppearance = railAppearance,
-                    accentColor = appListAccentColor,
-                    bubbleAppearance = viewModel.appListScrollBubbleAppearance.collectAsState().value,
-                    handedness = appOverviewHandedness,
-                    cornerRadiusPercent = railCorner ?: cornerRadiusPercent,
-                    loadIcon = viewModel::loadIcon,
-                    onAppClick = { app ->
-                        launchApp(context, app.componentName)
-                        viewModel.closeAppList()
-                    },
-                    profiles = com.bisc.flauncher.ui.home.search.rememberProfileListHost(viewModel),
-                    // With a hidden status bar only the display cutout inset remains.
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .then(
-                            if (immersiveSearch) Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top)).padding(top = com.bisc.flauncher.ui.home.search.AppOverviewDimens.listTopGap)
-                            else Modifier.statusBarsPadding().padding(top = com.bisc.flauncher.ui.home.search.AppOverviewDimens.listTopGap)
-                        )
-                )
-              }
-                if (appListShowSearchButton) Box(modifier = Modifier.fillMaxSize()) {
-                    com.bisc.flauncher.ui.home.search.AppOverviewSearchButton(
-                        onClick = { viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.APP_LIST) },
-                        handedness = appOverviewHandedness,
-                        cornerRadiusPercent = searchButtonCorner ?: cornerRadiusPercent,
-                        appearance = com.bisc.flauncher.ui.home.dock.followBase(appListSearchButtonAppearance, automaticRailAppearance(overviewSurfaceDark))
-                    )
-                }
-            }
-        }
+        AppListPageBody(viewModel, appOverviewBackground, immersiveSearch, appListAccentColor, cornerRadiusPercent, returnHome)
     }
 
     AnimatedVisibility(
@@ -699,40 +500,7 @@ fun HomeScreen(
         enter = com.bisc.flauncher.ui.zoomIn(overlayMotion, appGridOrigin),
         exit = com.bisc.flauncher.ui.zoomOut(overlayMotion, appGridOrigin)
     ) {
-        val folders by viewModel.folders.collectAsState()
-        val folderItemsByFolder by viewModel.folderItemsByFolder.collectAsState()
-        val appGridFolderIds by viewModel.appGridFolderIds.collectAsState()
-        val appGridHideFolderApps by viewModel.appGridHideFolderApps.collectAsState()
-        val gridSurfaceDark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), appGridBackground)
-        val gridFolders = remember(folders, appGridFolderIds) { appGridFolderIds.mapNotNull { id -> folders.find { it.id == id } } }
-        val gridAppsAll by viewModel.gridApps.collectAsState()
-        val gridApps = remember(gridAppsAll, gridFolders, folderItemsByFolder, appGridHideFolderApps) {
-            if (!appGridHideFolderApps) gridAppsAll
-            else {
-                val inFolders = gridFolders.flatMap { folderItemsByFolder[it.id].orEmpty() }
-                    .filter { it.type == GridItemType.APP }.map { it.payload }.toSet()
-                gridAppsAll.filter { it.componentName.flattenToString() !in inFolders }
-            }
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {}
-        ) {
-            BackgroundFill(appGridBackground, Modifier.fillMaxSize())
-            CompositionLocalProvider(LocalAppIconLoader provides viewModel.iconLoader) {
-                HomeAppGrid(
-                    viewModel = viewModel,
-                    gridApps = gridApps,
-                    gridFolders = gridFolders,
-                    folderItemsByFolder = folderItemsByFolder,
-                    iconSizeScale = iconSizeScale,
-                    gridSurfaceDark = gridSurfaceDark,
-                    cornerRadiusPercent = cornerRadiusPercent,
-                    hideStatusBar = appGridHideStatusBar
-                )
-            }
-        }
+        AppGridPageBody(viewModel, appGridBackground, appGridHideStatusBar, iconSizeScale, cornerRadiusPercent)
     }
 
     HomeCategoriesLayer(
@@ -892,8 +660,6 @@ private fun HomeFolderOverlay(
     }
 }
 
-/** Virtual rounds an endless carousel spans (it starts in the middle) - far more than anyone swipes. */
-private const val ENDLESS_CAROUSEL_LOOPS = 1000
 
 /** The Text search with everything it reads, kept out of [HomeScreen] so that one stays small
  *  enough for Android to load. */
@@ -913,6 +679,7 @@ private fun HomeSearchOverlay(
     val searchKeyboardCapColor by viewModel.searchKeyboardCapColor.collectAsState()
     val searchKeyboardCapCornerRadiusPercent by viewModel.searchKeyboardCapCornerRadiusPercent.collectAsState()
     val searchKeyboardCapArrow by viewModel.searchKeyboardCapArrow.collectAsState()
+    val searchScopeInCap by viewModel.searchScopeInCap.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val searchResults by viewModel.searchResults.collectAsState()
     val calculatorResult by viewModel.calculatorResult.collectAsState()
@@ -984,6 +751,7 @@ private fun HomeSearchOverlay(
         keyboardCapColor = if (searchKeyboardCapEnabled) searchKeyboardCapColor else null,
         keyboardCapCornerRadiusPercent = searchKeyboardCapCornerRadiusPercent,
         keyboardCapArrow = searchKeyboardCapArrow,
+        scopeInCap = searchScopeInCap,
         loadIcon = viewModel::loadIcon,
         onQueryChange = viewModel::updateSearchQuery,
         onAppClick = { app ->
@@ -1027,60 +795,6 @@ private fun HomeSearchOverlay(
         onToggleFavorite = viewModel::toggleSearchFavorite,
         railLeft = searchCategoryRailLeft
     )
-}
-
-/** The App grid with everything it reads, kept out of [HomeScreen] so that one stays small enough
- *  for Android to load. */
-@Composable
-private fun HomeAppGrid(
-    viewModel: HomeViewModel,
-    gridApps: List<com.bisc.flauncher.data.model.AppInfo>,
-    gridFolders: List<com.bisc.flauncher.data.model.Folder>,
-    folderItemsByFolder: Map<Long, List<com.bisc.flauncher.data.model.FolderItem>>,
-    iconSizeScale: Float,
-    gridSurfaceDark: Boolean,
-    cornerRadiusPercent: Int,
-    hideStatusBar: Boolean
-) {
-    val context = LocalContext.current
-    val appGridColumns by viewModel.appGridColumns.collectAsState()
-    val appGridHorizontal by viewModel.appGridHorizontal.collectAsState()
-    val appGridRows by viewModel.appGridRows.collectAsState()
-    val appGridPageDots by viewModel.appGridPageDots.collectAsState()
-    val appGridIconSizePercent by viewModel.appGridIconSizePercent.collectAsState()
-    val appGridShowLabels by viewModel.appGridShowLabels.collectAsState()
-    val appGridBarPosition by viewModel.appGridBarPosition.collectAsState()
-    val gridBarLook by viewModel.searchBarLook(com.bisc.flauncher.data.model.SearchBars.GRID).collectAsState()
-    val appGridFoldersAlphabetical by viewModel.appGridFoldersAlphabetical.collectAsState()
-    androidx.compose.runtime.CompositionLocalProvider(LocalSurfaceIsDark provides gridSurfaceDark) {
-    com.bisc.flauncher.ui.home.search.AppGridContent(
-        apps = gridApps,
-        folders = gridFolders,
-        foldersAlphabetical = appGridFoldersAlphabetical,
-        folderItemsByFolder = folderItemsByFolder,
-        columns = appGridColumns,
-        horizontal = appGridHorizontal,
-        rowsPerPage = appGridRows,
-        pageDots = appGridPageDots,
-        globalIconScale = iconSizeScale,
-        gridIconScale = appGridIconSizePercent / 100f,
-        showLabels = appGridShowLabels,
-        labelColor = com.bisc.flauncher.ui.home.dock.resolveElementColors(
-            ElementAppearance(fillMode = ElementFillMode.NONE), gridSurfaceDark
-        ).contentColor,
-        barPosition = appGridBarPosition,
-        barLook = gridBarLook,
-        topInset = (if (hideStatusBar) WindowInsets.displayCutout.only(WindowInsetsSides.Top) else WindowInsets.statusBars).asPaddingValues().calculateTopPadding(),
-        loadIcon = viewModel::loadIcon,
-        loadPackIcon = viewModel::loadPackIcon,
-        onAppClick = { app ->
-            launchApp(context, app.componentName)
-            viewModel.closeAppGrid()
-        },
-        onFolderClick = viewModel::openFolder,
-        onOpenTextSearch = { viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.APP_GRID) }
-    )
-    }
 }
 
     // The dock is a bottom-anchored, full-width panel flush with the screen's own bottom edge - 
@@ -1388,135 +1102,6 @@ private fun androidx.compose.foundation.layout.BoxScope.HomePanelLayer(
                 }
             }
         }
-    }
-}
-
-/** One page of the carousel: its background loaded and kept for the crossfade, its rows laid out to
- *  fill the page. Kept out of [HomeScreen] so that one stays small enough for Android to load. */
-@Composable
-private fun HomePageContent(
-    viewModel: HomeViewModel,
-    page: com.bisc.flauncher.data.model.LauncherPage,
-    homeDockRow: com.bisc.flauncher.data.model.PageRow?,
-    pageWithoutDock: Boolean,
-    pageBackgroundCache: androidx.compose.runtime.snapshots.SnapshotStateMap<Long, BackgroundConfig>,
-    topInset: androidx.compose.ui.unit.Dp,
-    pagerHeightPx: Int,
-    hostsAppWidgets: Boolean,
-    homeGestureExclusion: HomeGestureExclusion,
-    /** Read where it is drawn, so its fade does not recompose the page. */
-    pageContentAlpha: () -> Float,
-    onOpenPageLink: (Long, com.bisc.flauncher.data.model.LauncherPageKind) -> Unit,
-    openPageById: (Long) -> Unit,
-    openSettingsFromGesture: () -> Unit,
-    iconSizeScale: Float
-) {
-    val context = LocalContext.current
-    val iconShape by viewModel.iconShape.collectAsState()
-    val rowsByPage by viewModel.rowsByPage.collectAsState()
-    val rowEntriesByRow by viewModel.rowEntriesByRow.collectAsState()
-    val folders by viewModel.folders.collectAsState()
-    val folderItemsByFolder by viewModel.folderItemsByFolder.collectAsState()
-    val savedMapTargets by viewModel.savedMapTargets.collectAsState()
-    val pinnedWebsites by viewModel.pinnedWebsites.collectAsState()
-    val allPages by viewModel.allPages.collectAsState()
-    val rowUnitCounts by viewModel.rowUnitCounts.collectAsState()
-    val standIns by viewModel.pageDockStandIns.collectAsState()
-    val resolveLabel = viewModel::resolveLabel
-    val pageRows = rowsByPage[page.id].orEmpty()
-    // Neither the dock nor the Panel render inline - both float outside the pager
-    // as their own overlays (see the floating dock Box and Panel overlay below).
-    val withoutPinnedSearchBar = pageRows.filter { it.type != PageRowType.SEARCH_BAR && it.type != PageRowType.PANEL }
-    // Home's Dock floats over every page, flush to the screen's bottom edge: content
-    // reserves its exact height (1 or 2 rows, captions) plus the nav bar inset, and
-    // keeps the same gap above it as between its own rows.
-    val dockOn = homeDockRow?.enabled == true && !pageWithoutDock
-    // Without the Dock, a search field or an empty row can keep its room; the rows then stay as with the Dock.
-    val keptDock = homeDockRow?.takeIf { keepsDockRoom(it, dockOn, standIns[page.id]) }
-    val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val reservedForDock = keptDock?.let { DockDimens.height(it) + PageRowDimens.rowSpacing }?.plus(navigationBar)
-    // Starts from the last known config, so a page re-entering composition while swiping
-    // doesn't flash its widgets' loading state first.
-    val pageBackgroundConfigOrNull by remember(page.id) { viewModel.pageBackgroundConfig(page.id) }
-        .collectAsState(initial = pageBackgroundCache[page.id])
-    LaunchedEffect(page.id, pageBackgroundConfigOrNull) {
-        pageBackgroundConfigOrNull?.let { config ->
-            // Decode a page's own image before the shared layer ever crossfades to
-            // it - a still-loading upper layer is what read as flicker.
-            config.imagePath?.takeIf { config.source == com.bisc.flauncher.data.model.BackgroundSource.IMAGE }?.let { path ->
-                withContext(Dispatchers.Default) { com.bisc.flauncher.util.BackgroundImageStore.load(context, path) }
-            }
-            pageBackgroundCache[page.id] = config
-        }
-    }
-    val loadedPageBackgroundConfig = pageBackgroundConfigOrNull
-    // Null (not yet loaded from disk) until proven otherwise, so a hosted system widget
-    // never mounts guessing at dark/light and then gets stuck once the real value arrives.
-    val pageSurfaceIsDark: Boolean? = if (loadedPageBackgroundConfig != null) {
-        com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(
-            com.bisc.flauncher.data.model.ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE),
-            loadedPageBackgroundConfig
-        )
-    } else {
-        null
-    }
-    // A wide screen held sideways: the page in two columns side by side.
-    val twoColumns = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp >= 840 && it.screenWidthDp > it.screenHeightDp }
-    val contentModifier = Modifier
-        // On tablets the rows keep to the same centered column as the Dock and the Panel.
-        .fillMaxWidth()
-        .wrapContentWidth(Alignment.CenterHorizontally)
-        .widthIn(max = if (twoColumns) com.bisc.flauncher.ui.MaxContentWidth * 2 else com.bisc.flauncher.ui.MaxContentWidth)
-        .padding(top = topInset)
-        .padding(top = 16.dp)
-        .then(
-            if (reservedForDock != null) Modifier.padding(bottom = reservedForDock)
-            else Modifier.navigationBarsPadding().padding(bottom = 16.dp)
-        )
-    // Row units stretch so that a full page (its unit count, see PageGrid) ends exactly
-    // one row gap above the Dock, the same gap as between rows.
-    val bottomReserve = reservedForDock
-        ?: (WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp)
-    val rowLayout = with(LocalDensity.current) {
-        val viewport = pagerHeightPx.toDp() - topInset - 16.dp - bottomReserve
-        if (twoColumns) RowLayout(PageRowDimens.twoColumnUnit(viewport, rowUnitCounts[page.id] ?: 0), PageRowDimens.rowSpacing)
-        // Without the Dock (and nothing in its place) the rows grow with their gaps to fill its room;
-        // the same rule as PageGrid, which counts the page's rows.
-        else pageRowLayout(viewport, rowUnitCounts[page.id] ?: 0, homeDockRow, keptDock != null)
-    }
-    CompositionLocalProvider(
-        LocalSurfaceIsDark provides pageSurfaceIsDark,
-        LocalSurfaceIsDarkLoading provides (loadedPageBackgroundConfig == null),
-        LocalRowUnitHeight provides rowLayout.unit,
-        LocalRowSpacing provides rowLayout.spacing,
-        LocalHomeGestureExclusion provides homeGestureExclusion,
-        com.bisc.flauncher.ui.home.widgets.LocalReuseWidgetViews provides true,
-        // An app widget has one view: of a page composed twice (three-page endless
-        // carousel), only the copy in view or right next to it hosts it - the
-        // other one, off-screen, shows an empty card.
-        com.bisc.flauncher.ui.home.widgets.LocalHostAppWidgets provides
-            hostsAppWidgets
-    ) { PageRowsColumn(
-            rows = withoutPinnedSearchBar,
-            entriesByRow = rowEntriesByRow,
-            folders = folders,
-            folderItemsByFolder = folderItemsByFolder,
-            savedMapTargets = savedMapTargets,
-            pinnedWebsites = pinnedWebsites,
-            pages = allPages,
-            loadIcon = viewModel::loadIcon,
-            loadPackIcon = viewModel::loadPackIcon,
-            resolveLabel = resolveLabel,
-            onFolderClick = viewModel::openFolder,
-            onShortcutClick = viewModel::launchFolderShortcut,
-            onOpenPageLink = onOpenPageLink,
-            onExecuteAction = { action -> viewModel.executeAction(action, context, openPageById, openSettingsFromGesture) },
-            iconShape = iconShape,
-            iconSizeScale = iconSizeScale,
-            columns = if (twoColumns) 2 else 1,
-            unitsPerColumn = ((rowUnitCounts[page.id] ?: 0) + 1) / 2,
-            modifier = contentModifier.graphicsLayer { alpha = pageContentAlpha() }
-        )
     }
 }
 

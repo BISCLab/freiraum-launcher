@@ -537,6 +537,10 @@ class SettingsViewModel @Inject constructor(
     val searchKeyboardCapArrow: StateFlow<Boolean> =
         repository.searchKeyboardCapArrow.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    val searchScopeInCap: StateFlow<Boolean> =
+        repository.searchScopeInCap.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    fun setSearchScopeInCap(on: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchScopeInCap(on) } }
+
     val globalBackground: StateFlow<BackgroundConfig> =
         repository.globalBackground.stateIn(viewModelScope, SharingStarted.Eagerly, BackgroundConfig())
 

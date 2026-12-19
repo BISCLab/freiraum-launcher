@@ -1,0 +1,6 @@
+- Pages now lie on a map: left, right, above and below Home
+- New Pages screen: drag pages, put them away, add with +
+- Endless sideways and up and down, the panorama glides along
+- Swipe zones: areas per swipe direction with their own job
+- Settings as a tree: headings fold open and show their values
+- Pictures as fill always arrive, with a preview

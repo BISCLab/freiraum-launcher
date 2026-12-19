@@ -2,7 +2,8 @@
 
 <p><b>Seiten</b></p>
 <ul>
-<li>Eine Startseite und beliebig viele weitere Seiten, jede mit eigenem Hintergrund, auf Wunsch als Endlos-Karussell</li>
+<li>Eine Startseite und beliebig viele weitere Seiten auf einer Karte rundherum (links, rechts, oben und unten), jede mit eigenem Hintergrund, auf Wunsch endlos in beide Richtungen</li>
+<li>Wischzonen: den Bildschirm für jede Wischrichtung in Bereiche teilen, jeder mit eigener Aufgabe</li>
 <li>Seiten bestehen aus Zeilen: Element-Boxen und Widgets in einem sauberen Zeilenraster</li>
 <li>Panorama: ein breites Bild über alle Startseiten, das beim Wischen mitläuft</li>
 <li>Ein Dock unten und ein herunterziehbares Panel oben, auf jeder Seite sichtbar</li>

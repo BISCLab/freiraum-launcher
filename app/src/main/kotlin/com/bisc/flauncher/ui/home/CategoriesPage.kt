@@ -629,14 +629,26 @@ fun HomeCategoriesLayer(
         enter = com.bisc.flauncher.ui.zoomIn(motion, origin),
         exit = com.bisc.flauncher.ui.zoomOut(motion, origin)
     ) {
-        val surfaceDark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE), background)
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) {}
-        ) {
-            com.bisc.flauncher.ui.home.dock.BackgroundFill(background, Modifier.fillMaxSize())
-            HomeCategoriesPage(viewModel, hideStatusBar, surfaceDark, iconSizeScale, onNavigate)
-        }
+        CategoriesPageBody(viewModel, hideStatusBar, background, iconSizeScale, onNavigate)
+    }
+}
+
+/** The Categories as a page: background, tabs and apps. The same wherever it shows. */
+@Composable
+internal fun CategoriesPageBody(
+    viewModel: HomeViewModel,
+    hideStatusBar: Boolean,
+    background: com.bisc.flauncher.data.model.BackgroundConfig,
+    iconSizeScale: Float,
+    onNavigate: (String) -> Unit
+) {
+    val surfaceDark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE), background)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) {}
+    ) {
+        com.bisc.flauncher.ui.home.dock.BackgroundFill(background, Modifier.fillMaxSize())
+        HomeCategoriesPage(viewModel, hideStatusBar, surfaceDark, iconSizeScale, onNavigate)
     }
 }

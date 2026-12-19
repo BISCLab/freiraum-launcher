@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Language
 import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -138,7 +140,7 @@ fun SettingsSearchWebScreen(navController: NavController, onBack: () -> Unit, pa
         )
         if (part == CommandPart.WEB) {
         SettingsPreferenceGroup(
-            title = stringResource(R.string.settings_search_web_engines),
+            title = stringResource(R.string.settings_search_web_engines), icon = Icons.Filled.Language,
             info = stringResource(R.string.settings_search_web_engines_info)
         ) {
             ReorderableList(
@@ -171,7 +173,7 @@ fun SettingsSearchWebScreen(navController: NavController, onBack: () -> Unit, pa
         }
         if (part == CommandPart.AI) {
         SettingsPreferenceGroup(
-            title = stringResource(R.string.settings_search_web_ai),
+            title = stringResource(R.string.settings_search_web_ai), icon = Icons.Filled.AutoAwesome,
             info = stringResource(R.string.settings_search_web_ai_info)
         ) {
             if (aiChoices.isEmpty()) {

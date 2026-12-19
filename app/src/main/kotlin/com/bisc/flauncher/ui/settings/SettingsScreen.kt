@@ -338,11 +338,21 @@ private fun settingsAreaIcon(route: String): ImageVector {
  *  inline - this is the shared spot for a group's explanatory text, so a group's rows generally
  *  shouldn't also carry their own [SettingsPreference.info] (see that param's doc). */
 @Composable
-fun SettingsPreferenceGroup(title: String? = null, info: String? = null, subtitle: String? = null, content: @Composable ColumnScope.() -> Unit) {
+fun SettingsPreferenceGroup(
+    title: String? = null,
+    info: String? = null,
+    subtitle: String? = null,
+    /** What the closed heading says; without it, the titles of its rows. */
+    summary: String? = null,
+    icon: ImageVector? = null,
+    /** False = a plain label above the card, for groups in sheets and dialogs. */
+    fold: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    // With a title it is a heading of the settings tree that opens and closes.
+    if (title != null && fold) return TreeGroup(title, info, subtitle, summary, icon, content)
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (title != null) {
-            SettingsGroupLabel(title, info = info, subtitle = subtitle)
-        }
+        if (title != null) SettingsGroupLabel(title, info = info, subtitle = subtitle)
         Column(
             modifier = Modifier.accessibleOutline(SettingsCardShape).clip(SettingsCardShape),
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -430,7 +440,12 @@ fun SettingsPreference(
     /** Extra icon button rendered just left of the info "?" button - for a row-specific action
      *  (e.g. opening a dedicated settings subpage) that doesn't fit [onClick] or [trailing]. */
     extra: (@Composable () -> Unit)? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    /** What this row adds to its group's closed summary: its title by default, a value, or null for
+     *  nothing (a switch that is off, a choice not picked). */
+    treeText: String? = title,
+    /** For a row with a switch: off leaves it out of the summary. */
+    checked: Boolean? = null
 ) {
     val shownInfo = info.takeIf { LocalShowSettingsTips.current }
     var infoOpen by rememberSaveable { mutableStateOf(false) }
@@ -441,6 +456,7 @@ fun SettingsPreference(
                 // Same height as a row with a Switch (48dp touch target + padding), so rows with and
                 // without a trailing control line up as equals inside one group.
                 .heightIn(min = SettingsRowHeight)
+                .treeRow(if (checked == false) null else treeText)
                 .background(MaterialTheme.colorScheme.surfaceContainer)
                 .then(if (enabled && onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
                 .padding(horizontal = 16.dp, vertical = 16.dp),

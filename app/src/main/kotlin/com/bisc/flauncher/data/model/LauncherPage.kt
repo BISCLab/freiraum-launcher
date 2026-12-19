@@ -22,5 +22,10 @@ data class LauncherPage(
     val name: String? = null,
     val iconGlyph: String? = null,
     val iconBackgroundColor: Int? = null,
-    val iconColor: Int? = null
+    val iconColor: Int? = null,
+    /** Its place on the page map, Home at 0/0; null = not on the map, reached by gesture or link. */
+    val mapX: Int? = null,
+    val mapY: Int? = null,
+    /** At the end of its own scrolling, swipe on at once instead of needing a fresh swipe. */
+    val edgeImmediate: Boolean = false
 )

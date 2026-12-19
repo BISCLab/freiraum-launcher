@@ -1,5 +1,8 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Panorama
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -173,7 +176,7 @@ fun BackgroundConfigSection(
     )
 
     if (imageShown) {
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_background_image)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_background_image), icon = Icons.Filled.Image) {
             PackPictureRow { packPickerOpen = true }
             SettingsPreference(
                 icon = null,
@@ -183,7 +186,7 @@ fun BackgroundConfigSection(
             )
         }
     } else {
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_background_color)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_background_color), icon = Icons.Filled.Palette) {
             var open by remember { mutableStateOf(false) }
             SettingsPreference(
                 icon = null,
@@ -416,7 +419,7 @@ internal fun PanoramaSection(config: BackgroundConfig, onChange: (BackgroundConf
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 4.dp)
     )
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_background_image)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_background_image), icon = Icons.Filled.Image) {
         PackPictureRow { packPickerOpen = true }
         SettingsPreference(
             icon = null,
@@ -426,7 +429,7 @@ internal fun PanoramaSection(config: BackgroundConfig, onChange: (BackgroundConf
         )
     }
     if (path != null) {
-        SettingsPreferenceGroup(title = stringResource(R.string.panorama_part, slot.page.toInt() + 1, slot.count)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.panorama_part, slot.page.toInt() + 1, slot.count), icon = Icons.Filled.Panorama) {
             PanoramaStrip(path, config.panoramaCenter, slot.home, slot.count) { onChange(config.copy(panoramaCenter = it)) }
         }
         SettingsPreferenceGroup {

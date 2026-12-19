@@ -548,6 +548,9 @@ class MainActivity : ComponentActivity() {
                         settingsComposable("settings/permissions") {
                             SettingsPermissionsScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
+                        settingsComposable("settings/swipe_zones") {
+                            com.bisc.flauncher.ui.settings.SwipeZonesScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
                         settingsComposable("settings/gestures") {
                             SettingsGesturesScreen(navController = navController, onBack = { navController.popBackStack() })
                         }

@@ -23,7 +23,6 @@ import com.bisc.flauncher.data.model.GridItemType
 import com.bisc.flauncher.data.model.HomeGesture
 import com.bisc.flauncher.data.model.LauncherPage
 import com.bisc.flauncher.data.model.LauncherPageKind
-import com.bisc.flauncher.data.model.PageDirection
 import com.bisc.flauncher.data.model.ElementAppearance
 import com.bisc.flauncher.data.model.PageRow
 import com.bisc.flauncher.data.model.PageRowType
@@ -261,79 +260,101 @@ class PageContentRepository @Inject constructor(
      *  shipped, Light/Dark/System (see ui.theme.Theme.kt) is the only appearance control there is. */
     private suspend fun isDark(): Boolean = settingsRepository.theme.first().isDark(context)
 
-    suspend fun addPage(): Long {
-        val next = (pageDao.maxOrderIndex() ?: -1) + 1
-        val newId = pageDao.insert(LauncherPage(orderIndex = next))
-        // No background to seed: a page without its own override uses the global background.
-        // Hidden status bar is the app-wide default now; a page that silently defaulted to *shown*
-        // is exactly the kind of per-page mismatch that made switching to it visibly jump/settle.
-        settingsRepository.setPageHideStatusBar(newId, true)
-        return newId
-    }
-
-    /**
-     * Adds a new ROWS page immediately to the left or right of Home **within the ROWS subset only**
-     * - the carousel's own "+" tiles. Like [reorderRowsPages], this renumbers every page from
-     * scratch: ROWS pages in their new relative order first (the new page
-     * inserted at [direction]'s position relative to Home), then every non-ROWS singleton appended
-     * after, each keeping its own prior relative order among themselves. Avoids a collision-prone
-     * localized index shift - page counts are small, a full stable re-sort is cheap and simple.
-     */
-    // New pages start empty, with Home's background. The Dock and the Panel are Home's and show on
-    // every page; each page can leave them out on its own (see SettingsRepository.pagesWithoutDock).
-    suspend fun addPageInDirection(direction: PageDirection): Long {
-        val all = pageDao.getAllOnce()
-        val rowsOnly = all.filter { it.kind == LauncherPageKind.ROWS }
-        val nonRows = all.filter { it.kind != LauncherPageKind.ROWS }
-        val homePage = rowsOnly.find { it.isHome }
-        val homePos = rowsOnly.indexOfFirst { it.isHome }.coerceAtLeast(0)
-        val insertPos = if (direction == PageDirection.LEFT) homePos else homePos + 1
-
-        val newId = pageDao.insert(LauncherPage(orderIndex = 0))
-        settingsRepository.setPageHideStatusBar(newId, true)
-        val newPage = pageDao.getById(newId) ?: return newId
-
-        if (homePage != null) {
-            settingsRepository.pageBackgroundOverride(homePage.id).first()?.let { override ->
-                settingsRepository.setPageBackgroundConfig(newId, override)
-            }
-        }
-
-        val newRowsOrder = rowsOnly.toMutableList().apply { add(insertPos, newPage) }
-        (newRowsOrder + nonRows).forEachIndexed { index, page ->
-            if (page.orderIndex != index) pageDao.update(page.copy(orderIndex = index))
-        }
-        return newId
-    }
-
     /** Deletes a removable page together with everything on it (its rows and their entries cascade
      *  with it). Returns the deleted rows so the caller can free their system-widget ids, or null
      *  if this page can't be removed (Home and the utility pages). */
     suspend fun removePage(page: LauncherPage): List<PageRow>? {
         if (page.isHome || page.kind != LauncherPageKind.ROWS) return null
         val rows = rowDao.getForPage(page.id)
+        map().cutOffWithout(page.id).filter { it != page.id }.forEach { id ->
+            pageDao.getById(id)?.let { pageDao.update(it.copy(mapX = null, mapY = null)) }
+        }
         pageDao.delete(page)
+        renumberByMap()
         return rows
+    }
+
+    // ---- The page map ----
+
+    private suspend fun map() = com.bisc.flauncher.data.model.PageMap(pageDao.getAllOnce())
+
+    /** Puts [pageId] on [spot] of the map, if it may go there; the swipeable order follows the map. */
+    suspend fun placePage(pageId: Long, spot: com.bisc.flauncher.data.model.MapSpot): Boolean {
+        val page = pageDao.getById(pageId) ?: return false
+        if (page.isHome || !map().canPlace(spot, pageId)) return false
+        pageDao.update(page.copy(mapX = spot.x, mapY = spot.y))
+        renumberByMap()
+        return true
+    }
+
+    /** Takes [pageId] off the map, with every page that would lose its way to Home; returns how many. */
+    suspend fun unplacePage(pageId: Long): Int {
+        val cut = map().cutOffWithout(pageId)
+        cut.forEach { id -> pageDao.getById(id)?.let { pageDao.update(it.copy(mapX = null, mapY = null)) } }
+        renumberByMap()
+        return cut.size
+    }
+
+    /** A new, empty Widgets page right next to [pageId] on the map (to the right if free), for rows
+     *  that no longer fit; on the shelf when there is no room around it. */
+    private suspend fun addPageNextTo(pageId: Long): Long {
+        val map = map()
+        val spot = map.spotOf(pageId)?.let { from ->
+            listOf(com.bisc.flauncher.data.model.MapDirection.RIGHT, com.bisc.flauncher.data.model.MapDirection.LEFT,
+                com.bisc.flauncher.data.model.MapDirection.DOWN, com.bisc.flauncher.data.model.MapDirection.UP)
+                .map { from.next(it) }.firstOrNull { map.canPlace(it) }
+        }
+        spot?.let { addPageAt(it) }?.let { return it }
+        val newId = pageDao.insert(LauncherPage(orderIndex = (pageDao.maxOrderIndex() ?: -1) + 1))
+        settingsRepository.setPageHideStatusBar(newId, true)
+        return newId
+    }
+
+    /** A new, empty Widgets page on [spot], with Home's background. */
+    suspend fun addPageAt(spot: com.bisc.flauncher.data.model.MapSpot): Long? {
+        if (!map().canPlace(spot)) return null
+        val newId = pageDao.insert(LauncherPage(orderIndex = (pageDao.maxOrderIndex() ?: -1) + 1, mapX = spot.x, mapY = spot.y))
+        settingsRepository.setPageHideStatusBar(newId, true)
+        pageDao.getHomePage()?.let { home ->
+            settingsRepository.pageBackgroundOverride(home.id).first()?.let { settingsRepository.setPageBackgroundConfig(newId, it) }
+        }
+        renumberByMap()
+        return newId
+    }
+
+    /** Makes the Widgets page [pageId] the start: the map moves so it sits in the middle. */
+    suspend fun setHomePage(pageId: Long) {
+        val all = pageDao.getAllOnce()
+        val next = all.find { it.id == pageId }?.takeIf { it.kind == LauncherPageKind.ROWS && !it.isHome } ?: return
+        val spot = map().spotOf(pageId) ?: return
+        all.forEach { page ->
+            val moved = page.copy(
+                isHome = page.id == next.id,
+                mapX = page.mapX?.minus(spot.x)?.takeIf { page.mapY != null },
+                mapY = page.mapY?.minus(spot.y)?.takeIf { page.mapX != null }
+            )
+            if (moved != page) pageDao.update(moved)
+        }
+        renumberByMap()
+    }
+
+    suspend fun setPageEdgeImmediate(pageId: Long, immediate: Boolean) {
+        val page = pageDao.getById(pageId) ?: return
+        pageDao.update(page.copy(edgeImmediate = immediate))
+    }
+
+    /** Lists that show the swipeable pages in a row (link pickers, labels) follow the map: by row,
+     *  then left to right, pages without a place last. */
+    private suspend fun renumberByMap() {
+        val all = pageDao.getAllOnce()
+        val map = com.bisc.flauncher.data.model.PageMap(all)
+        val ordered = all.sortedWith(compareBy<LauncherPage>({ map.spotOf(it.id) == null }, { map.spotOf(it.id)?.y ?: 0 }, { map.spotOf(it.id)?.x ?: 0 }, { it.orderIndex }))
+        ordered.forEachIndexed { index, page -> if (page.orderIndex != index) pageDao.update(page.copy(orderIndex = index)) }
     }
 
     suspend fun setPageIcon(pageId: Long, glyph: String?, backgroundColor: Int?, iconColor: Int?) {
         val page = pageDao.getById(pageId) ?: return
         pageDao.update(page.copy(iconGlyph = glyph, iconBackgroundColor = backgroundColor, iconColor = iconColor))
-    }
-
-    /** The carousel's drag-to-reorder: [orderedRowsPageIds] is the new order of the swipeable ROWS
-     *  pages (Home included); every page is renumbered from scratch, ROWS first in that order, then
-     *  the non-ROWS singletons in their prior relative order - same scheme as [addPageInDirection]. */
-    suspend fun reorderRowsPages(orderedRowsPageIds: List<Long>) {
-        val all = pageDao.getAllOnce()
-        val byId = all.associateBy { it.id }
-        val rows = orderedRowsPageIds.mapNotNull { byId[it] }.filter { it.kind == LauncherPageKind.ROWS }
-        // Any ROWS page missing from the list (e.g. added meanwhile) keeps its place at the end.
-        val missingRows = all.filter { it.kind == LauncherPageKind.ROWS && it.id !in orderedRowsPageIds }.sortedBy { it.orderIndex }
-        val nonRows = all.filter { it.kind != LauncherPageKind.ROWS }.sortedBy { it.orderIndex }
-        (rows + missingRows + nonRows).forEachIndexed { index, page ->
-            if (page.orderIndex != index) pageDao.update(page.copy(orderIndex = index))
-        }
     }
 
     suspend fun renamePage(pageId: Long, name: String?) {
@@ -468,7 +489,7 @@ class PageContentRepository @Inject constructor(
         }
         if (overflow.isEmpty()) return emptyList()
 
-        val newPageId = addPage()
+        val newPageId = addPageNextTo(pageId)
         val freshGrid = pageGrid(newPageId)
         val fullPagePx = (com.bisc.flauncher.ui.home.PageRowDimens.spanHeight(freshGrid.unit, freshGrid.unitCount).value *
             context.resources.displayMetrics.density).toInt()

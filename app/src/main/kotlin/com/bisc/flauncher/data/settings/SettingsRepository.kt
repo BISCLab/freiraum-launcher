@@ -301,6 +301,21 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[CAROUSEL_ENDLESS_KEY] = endless }
     }
 
+    /** Where on the screen each swipe direction does what, for all Widgets pages and per page. */
+    val swipeZones: Flow<com.bisc.flauncher.data.model.SwipeZoneSet> =
+        dataStore.data.map { com.bisc.flauncher.data.model.SwipeZoneSet.fromJson(it[SWIPE_ZONES_KEY]) }
+
+    suspend fun setSwipeZones(zones: com.bisc.flauncher.data.model.SwipeZoneSet) {
+        dataStore.edit { it[SWIPE_ZONES_KEY] = zones.toJson() }
+    }
+
+    /** The same up and down: the last page of a column leads back to its first. */
+    val carouselEndlessVertical: Flow<Boolean> = dataStore.data.map { it[CAROUSEL_ENDLESS_VERTICAL_KEY] ?: false }
+
+    suspend fun setCarouselEndlessVertical(endless: Boolean) {
+        dataStore.edit { it[CAROUSEL_ENDLESS_VERTICAL_KEY] = endless }
+    }
+
     /** Whether the system keyboard shows itself immediately when search opens, vs. staying
      *  unfocused until the user taps the input field. */
     val searchKeyboardAutoOpen: Flow<Boolean> = dataStore.data.map { it[SEARCH_KEYBOARD_OPEN_KEY] ?: true }
@@ -767,6 +782,13 @@ class SettingsRepository @Inject constructor(
 
     /** A small arrow in the keyboard extension strip; tapping the strip then closes the keyboard. */
     val searchKeyboardCapArrow: Flow<Boolean> = dataStore.data.map { it[SEARCH_KEYBOARD_CAP_ARROW_KEY] ?: false }
+
+    /** The "Only …" note of a narrowed search sits in the keyboard strip instead of above it. */
+    val searchScopeInCap: Flow<Boolean> = dataStore.data.map { it[booleanPreferencesKey("search_scope_in_cap")] ?: false }
+
+    suspend fun setSearchScopeInCap(on: Boolean) {
+        dataStore.edit { it[booleanPreferencesKey("search_scope_in_cap")] = on }
+    }
 
     suspend fun setSearchKeyboardCapArrow(enabled: Boolean) {
         dataStore.edit { it[SEARCH_KEYBOARD_CAP_ARROW_KEY] = enabled }
@@ -1708,6 +1730,8 @@ class SettingsRepository @Inject constructor(
         private val SEARCH_KEYBOARD_NO_LEARNING_KEY = booleanPreferencesKey("search_keyboard_no_learning")
         private val SHOW_NOTIFICATION_DOTS_KEY = booleanPreferencesKey("show_notification_dots")
         private val CAROUSEL_ENDLESS_KEY = booleanPreferencesKey("carousel_endless")
+        private val CAROUSEL_ENDLESS_VERTICAL_KEY = booleanPreferencesKey("carousel_endless_vertical")
+        private val SWIPE_ZONES_KEY = stringPreferencesKey("swipe_zones")
         private val MUSIC_SOURCES_KEY = stringSetPreferencesKey("music_sources")
         private val MUSIC_COVER_ROUNDED_KEY = booleanPreferencesKey("music_cover_rounded")
         private const val SEARCH_BAR_PREFIX = "search_bar"

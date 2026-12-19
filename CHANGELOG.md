@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.49.0
+- Settings as a tree: every titled group is now a heading that opens and closes. Closed it says in one line what it holds or what is picked, open its rows hang on a guide line with an elbow into each. Main headings are cards, deeper ones lighter lines. Every heading has its own symbol. Closed it shows the values: the picked choice, the switches that are on ("All off" when none), numbers and sliders with their value, corners in percent; explanations moved into the tips. Opening a heading scrolls the page along by itself, smoothly, so what opened is on screen. Quick setup under Looks is such a heading too, its long text now a tip
+- Text search opened for only some kinds: the "Only …" note sits in the middle right on top of the keyboard, a thumb away, and rides up and down with it
+- Text search: new switch "Note in the strip" under the keyboard strip. The "Only …" note then sits in the middle of the strip, which gets a little taller; its ✕ clears the choice, the rest of the strip still folds the keyboard away (the arrow moves to the left)
+- Picture as fill: a picked picture now always arrives, also after the trip to the gallery. A preview shows the part with its picture, shade and see-through on a light and a dark ground, with a short note when a picture cannot be read
+- Pages: swiping between pages runs on a new page map, ready for pages above and below Home (set up comes with the new Pages screen). Something that scrolls inside a page, like a widget, scrolls first; only a fresh swipe that starts at its end goes on to the next page
+- Gestures: a page above or below on the page map comes first. Swiping up then takes you to the page below, swiping down to the one above, and the Gestures screen shows it ("To the page below"). Gestures, Dock buttons and links to a page on the map slide to it instead of opening it on top
+- Pages: the Pages screen is now a map. Your pages lie as you reach them, Home with a house in the middle. Tap a page to set it up, hold it to move it, put it on the shelf or make it the start. A "+" next to a page adds a Widgets page there, or puts the App list, App grid or Categories there. The shelf holds pages without a place; they open with a gesture or a button as before
+- Pages: new switches "Endless sideways" and "Endless up and down". App list, App grid and Categories have "Go on right at the end" for when they lie on the map
+- Panorama: with pages above or below Home the picture also glides a little up and down
+- Swipe zones (Pages → Swiping, and with the swipe gestures): split the screen into areas for each of the four swipe directions, across and left/right, with borders to drag on a picture of the screen. Each area goes to the page next to it, opens the Panel or the Dock, does an action, or stays automatic as before. For all pages, and any page can have its own. Android's own edge strips are shown greyed
+
 ## 0.48.0
 - Settings: the small live strip is gone. Levels now fold open and shut with a smooth slide. Tap the open Preview head again to close it and go back to where you were
 - Looks, quick setup "Shapes and colors (all parts)": now called Overview, with the parts grouped by section. Tapping a part in the picture or in the list opens it right away

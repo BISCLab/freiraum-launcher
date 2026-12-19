@@ -30,8 +30,9 @@ data class BackgroundConfig(
         if (to == source) this else copy(source = to, shade = otherShade, otherShade = shade)
 }
 
-/** A page's place among the swipeable pages; [page] is fractional while swiping between two. */
-data class PanoramaSlot(val page: Float, val home: Int, val count: Int)
+/** A page's place on the page map for the panorama: its column [page] of [count], Home's column
+ *  [home], and its [row] with the rows above and below Home. Fractional while swiping between two. */
+data class PanoramaSlot(val page: Float, val home: Int, val count: Int, val row: Float = 0f, val rowsAbove: Int = 0, val rowsBelow: Int = 0)
 
 /** How a panorama image lies on a view: its scale and how far its left edge is pushed out. */
 class PanoramaFrame(val scale: Float, val left: Float, val top: Float, val scaledWidth: Float)
@@ -40,15 +41,22 @@ class PanoramaFrame(val scale: Float, val left: Float, val top: Float, val scale
  *  so the picture glides slower than the pages above it and reads as one scene behind them. */
 const val PANORAMA_DEPTH = 0.5f
 
+/** How far it moves per row up or down, as a share of the screen height; at most a whole extra
+ *  screen height in all, so an ordinary picture is enough and stays sharp. */
+const val PANORAMA_ROW_DEPTH = 1f / 3f
+
 /**
  * The one rule for which part of a panorama a page shows. The image fills the height; the home
  * page's part sits at [BackgroundConfig.panoramaCenter], the others follow [PANORAMA_DEPTH] of a view
  * width apart, or closer when the image is too narrow, so no page ever reaches past the image's ends.
  */
 fun panoramaFrame(imageW: Float, imageH: Float, viewW: Float, viewH: Float, center: Float, slot: PanoramaSlot?): PanoramaFrame {
-    val scale = maxOf(viewW / imageW, viewH / imageH)
+    val rows = slot?.let { it.rowsAbove + it.rowsBelow } ?: 0
+    val extra = minOf(1f, PANORAMA_ROW_DEPTH * rows)
+    val scale = maxOf(viewW / imageW, viewH * (1f + extra) / imageH)
     val scaledW = imageW * scale
-    val top = (imageH * scale - viewH) / 2f
+    val rowStep = if (rows > 0) extra * viewH / rows else 0f
+    val top = (imageH * scale - viewH - rows * rowStep) / 2f + ((slot?.rowsAbove ?: 0) + (slot?.row ?: 0f)) * rowStep
     val range = (scaledW - viewW).coerceAtLeast(0f)
     val home = (center * scaledW - viewW / 2f).coerceIn(0f, range)
     if (slot == null) return PanoramaFrame(scale, home, top, scaledW)

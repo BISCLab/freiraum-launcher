@@ -1,5 +1,10 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.ViewColumn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -133,7 +138,7 @@ fun SettingsAppGridScreen(
             draftKeys = listOf("horizontal", "rows", "page_dots", "columns", "icon_size", "labels"),
             anchor = Offset(0.5f, 0.5f)
         ) {
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_app_grid_direction)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_app_grid_direction), icon = Icons.Filled.SwapVert) {
                 RadioPreference(stringResource(R.string.settings_app_grid_vertical), false, horizontal.value, onSelect = { horizontal.value = it })
                 RadioPreference(stringResource(R.string.settings_app_grid_horizontal), true, horizontal.value, onSelect = { horizontal.value = it })
                 if (horizontal.value) {
@@ -150,7 +155,7 @@ fun SettingsAppGridScreen(
                     DraftSwitchRow(stringResource(R.string.settings_app_grid_page_dots), pageDots.value, { pageDots.value = it })
                 }
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_app_grid_columns)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_app_grid_columns), icon = Icons.Filled.ViewColumn) {
                 val c = columns.value
                 DraftStepperRow(
                     title = stringResource(R.string.settings_app_grid_columns),
@@ -164,7 +169,7 @@ fun SettingsAppGridScreen(
             SettingsPreferenceGroup {
                 IconSizeSlider(iconSize.value, { iconSize.value = it ?: 100 }, range = 60f..140f)
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_captions_label)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_captions_label), icon = Icons.Filled.TextFields) {
                 DraftSwitchRow(stringResource(R.string.settings_element_show_labels_label), labels.value, { labels.value = it })
             }
         },
@@ -177,7 +182,7 @@ fun SettingsAppGridScreen(
             anchor = Offset(0.85f, 0.1f)
         ) {
             SettingsPreferenceGroup(
-                title = stringResource(R.string.settings_app_grid_folders),
+                title = stringResource(R.string.settings_app_grid_folders), icon = Icons.Filled.Folder,
                 info = stringResource(R.string.settings_app_grid_folders_info)
             ) {
                 if (folders.isEmpty()) {
@@ -193,7 +198,7 @@ fun SettingsAppGridScreen(
                 }
             }
             StackDimmed(chosenFolders.isEmpty()) {
-                SettingsPreferenceGroup(title = stringResource(R.string.settings_app_grid_folders_placement)) {
+                SettingsPreferenceGroup(title = stringResource(R.string.settings_app_grid_folders_placement), icon = Icons.Filled.Folder) {
                     RadioPreference(stringResource(R.string.settings_app_grid_folders_top), false, alphabetical.value, onSelect = { alphabetical.value = it })
                     RadioPreference(stringResource(R.string.settings_app_grid_folders_alphabetical), true, alphabetical.value, onSelect = { alphabetical.value = it })
                     DraftSwitchRow(stringResource(R.string.settings_app_grid_hide_folder_apps), hideFolderApps.value, { hideFolderApps.value = it })

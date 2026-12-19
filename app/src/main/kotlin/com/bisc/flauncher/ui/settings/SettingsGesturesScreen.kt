@@ -90,14 +90,29 @@ fun SettingsGesturesScreen(navController: NavController, onBack: () -> Unit, sta
     val pages by home.pages.collectAsState()
     val homeId = pages.find { it.isHome }?.id ?: -1L
     val without by home.pagesWithoutDockPanel.collectAsState()
-    // Taken by the Dock or Panel on every page, or only on the pages that have them.
-    fun claim(g: HomeGesture) = com.bisc.flauncher.ui.home.gestureClaim(g, homeDockRow, homePanelRow, pages.map { it.id }, without.first, without.second)
-    fun locked(g: HomeGesture): TakenBy? = claim(g)?.takeIf { it.everywhere }?.let { if (it.owner == com.bisc.flauncher.ui.home.GestureOwner.DOCK) TakenBy.DOCK else TakenBy.PANEL }
-    fun partly(g: HomeGesture): TakenBy? = claim(g)?.takeIf { !it.everywhere }?.let { if (it.owner == com.bisc.flauncher.ui.home.GestureOwner.DOCK) TakenBy.DOCK else TakenBy.PANEL }
-    val takenSummary = mapOf(
-        TakenBy.DOCK to stringResource(R.string.gesture_opens_dock),
-        TakenBy.PANEL to stringResource(R.string.gesture_opens_panel)
-    )
+    val pageMap by home.pageMap.collectAsState()
+    val endlessVertical by home.carouselEndlessVertical.collectAsState()
+    // Taken by a page on the map, the Dock or the Panel on every page, or only on some.
+    fun claim(g: HomeGesture) = com.bisc.flauncher.ui.home.gestureClaim(g, homeDockRow, homePanelRow, pages.map { it.id }, without.first, without.second, pageMap, endlessVertical)
+    val zoneSet by home.swipeZones.collectAsState()
+    // A swipe with zones does what each zone says; the zones screen shows where.
+    fun zoned(g: HomeGesture): Boolean {
+        val d = when (g) { HomeGesture.SWIPE_UP -> com.bisc.flauncher.data.model.SwipeDirection.UP; HomeGesture.SWIPE_DOWN -> com.bisc.flauncher.data.model.SwipeDirection.DOWN; else -> return false }
+        return zoneSet.global[d]?.isPlain == false || zoneSet.pages.values.any { it[d]?.isPlain == false }
+    }
+    fun locked(g: HomeGesture): TakenBy? = if (zoned(g)) null else claim(g)?.takeIf { it.everywhere }?.owner?.let(TakenBy::of)
+    fun partly(g: HomeGesture): TakenBy? = if (zoned(g)) null else claim(g)?.takeIf { !it.everywhere }?.owner?.let(TakenBy::of)
+    val byDockSummary = stringResource(R.string.gesture_opens_dock)
+    val byPanelSummary = stringResource(R.string.gesture_opens_panel)
+    val toPageBelow = stringResource(R.string.gesture_opens_map_below)
+    val toPageAbove = stringResource(R.string.gesture_opens_map_above)
+    val takenSummary: (HomeGesture, TakenBy) -> String = { g, by ->
+        when (by) {
+            TakenBy.MAP -> if (g == HomeGesture.SWIPE_UP) toPageBelow else toPageAbove
+            TakenBy.DOCK -> byDockSummary
+            TakenBy.PANEL -> byPanelSummary
+        }
+    }
     fun pick(g: HomeGesture, type: GestureActionType) {
         when (type) {
             GestureActionType.APP -> pickingAppFor = g
@@ -107,7 +122,7 @@ fun SettingsGesturesScreen(navController: NavController, onBack: () -> Unit, sta
             else -> actions.getValue(g).value = GestureAction(type)
         }
     }
-    val summaries = HomeGesture.entries.associateWith { g -> locked(g)?.let(takenSummary::getValue) ?: gestureActionSummary(actions.getValue(g).value, allPages, labeledApps) }
+    val summaries = HomeGesture.entries.associateWith { g -> locked(g)?.let { takenSummary(g, it) } ?: gestureActionSummary(actions.getValue(g).value, allPages, labeledApps) }
 
     val elements = HomeGesture.entries.mapIndexed { i, g ->
         val taken = locked(g)
@@ -119,18 +134,27 @@ fun SettingsGesturesScreen(navController: NavController, onBack: () -> Unit, sta
             draftKeys = listOf("g_${g.name}")
         ) {
             if (taken != null) {
-                PartIntro(stringResource(if (taken == TakenBy.PANEL) R.string.gesture_taken_panel else R.string.gesture_taken_dock))
+                PartIntro(stringResource(when (taken) { TakenBy.MAP -> R.string.gesture_taken_map; TakenBy.PANEL -> R.string.gesture_taken_panel; TakenBy.DOCK -> R.string.gesture_taken_dock }))
                 SettingsPreferenceGroup {
                     SettingsPreference(
                         icon = null,
-                        title = stringResource(if (taken == TakenBy.PANEL) R.string.stack_set_up_panel else R.string.stack_set_up_dock),
-                        onClick = { navController.navigate(if (taken == TakenBy.PANEL) "settings/pages/$homeId/home/panel" else "settings/pages/$homeId/home/layout/dock") },
+                        title = stringResource(when (taken) { TakenBy.MAP -> R.string.stack_set_up_map; TakenBy.PANEL -> R.string.stack_set_up_panel; TakenBy.DOCK -> R.string.stack_set_up_dock }),
+                        onClick = { navController.navigate(when (taken) { TakenBy.MAP -> "settings/pages"; TakenBy.PANEL -> "settings/pages/$homeId/home/panel"; TakenBy.DOCK -> "settings/pages/$homeId/home/layout/dock" }) },
                         trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
                     )
                 }
             } else {
-                partly(g)?.let { by -> PartIntro(stringResource(if (by == TakenBy.PANEL) R.string.gesture_partly_panel else R.string.gesture_partly_dock)) }
-                SettingsPreferenceGroup(title = stringResource(R.string.settings_gesture_action_title)) {
+                if (g == HomeGesture.SWIPE_UP || g == HomeGesture.SWIPE_DOWN) SettingsPreferenceGroup {
+                    SettingsPreference(
+                        icon = null,
+                        title = stringResource(R.string.zones_title),
+                        summary = if (zoned(g)) stringResource(R.string.zones_in_use) else null,
+                        onClick = { navController.navigate("settings/swipe_zones") },
+                        trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+                    )
+                }
+                partly(g)?.let { by -> PartIntro(stringResource(when (by) { TakenBy.MAP -> R.string.gesture_partly_map; TakenBy.PANEL -> R.string.gesture_partly_panel; TakenBy.DOCK -> R.string.gesture_partly_dock })) }
+                SettingsPreferenceGroup(title = stringResource(R.string.settings_gesture_action_title), icon = Icons.Filled.TouchApp) {
                     GestureActionType.entries.forEach { type ->
                         RadioPreference(gestureActionTypeLabel(type), type, field.value.type, onSelect = { pick(g, it) })
                     }
@@ -273,12 +297,15 @@ internal fun EditableGestureList(viewModel: SettingsViewModel, home: com.bisc.fl
     // by the Dock/Panel can't also be rebound here, shown locked with a reason instead of hidden.
     val carousel by home.pages.collectAsState()
     val without by home.pagesWithoutDockPanel.collectAsState()
+    val pageMap by home.pageMap.collectAsState()
+    val endlessVertical by home.carouselEndlessVertical.collectAsState()
     val byDock = stringResource(R.string.settings_gesture_locked_by_dock)
     val byPanel = stringResource(R.string.settings_gesture_locked_by_panel)
+    val byMap = stringResource(R.string.settings_gesture_locked_by_map)
     val lockedReason: (HomeGesture) -> String? = { gesture ->
-        com.bisc.flauncher.ui.home.gestureClaim(gesture, homeDockRow, homePanelRow, carousel.map { it.id }, without.first, without.second)
+        com.bisc.flauncher.ui.home.gestureClaim(gesture, homeDockRow, homePanelRow, carousel.map { it.id }, without.first, without.second, pageMap, endlessVertical)
             ?.takeIf { it.everywhere }
-            ?.let { if (it.owner == com.bisc.flauncher.ui.home.GestureOwner.DOCK) byDock else byPanel }
+            ?.let { when (it.owner) { com.bisc.flauncher.ui.home.GestureOwner.MAP -> byMap; com.bisc.flauncher.ui.home.GestureOwner.DOCK -> byDock; com.bisc.flauncher.ui.home.GestureOwner.PANEL -> byPanel } }
     }
     val shortcutAppPickerOpen by viewModel.shortcutAppPickerOpen.collectAsState()
     val shortcutPickerForApp by viewModel.shortcutPickerForApp.collectAsState()
@@ -464,7 +491,17 @@ internal fun gestureActionSummary(action: GestureAction, pages: List<LauncherPag
 }
 
 /** What holds a gesture so it cannot be set here. */
-private enum class TakenBy { DOCK, PANEL }
+private enum class TakenBy {
+    MAP, DOCK, PANEL;
+
+    companion object {
+        fun of(owner: com.bisc.flauncher.ui.home.GestureOwner) = when (owner) {
+            com.bisc.flauncher.ui.home.GestureOwner.MAP -> MAP
+            com.bisc.flauncher.ui.home.GestureOwner.DOCK -> DOCK
+            com.bisc.flauncher.ui.home.GestureOwner.PANEL -> PANEL
+        }
+    }
+}
 
 internal fun zoneIcon(gesture: HomeGesture) = when (gesture) {
     HomeGesture.LONG_PRESS -> Icons.Filled.Timer

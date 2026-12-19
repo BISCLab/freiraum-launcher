@@ -108,6 +108,8 @@ fun SearchOverlay(
     keyboardCapCornerRadiusPercent: Int = 100,
     /** Shows a small arrow in the strip and makes tapping the strip close the keyboard. */
     keyboardCapArrow: Boolean = false,
+    /** The "Only …" note sits in the keyboard strip (when there is one) instead of above it. */
+    scopeInCap: Boolean = false,
     /** The search bar at the bottom, on the keyboard, instead of at the top. */
     barAtBottom: Boolean = false,
     /** The category rail beside the results. */
@@ -282,6 +284,10 @@ fun SearchOverlay(
                 WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
             }
             val imeInsets = WindowInsets.ime
+            // The note in the strip makes it taller, with room for its own cross.
+            val noteInCap = scopeInCap && keyboardCapColor != null && scopeNames != null
+            val capHeight = if (noteInCap) KEYBOARD_CAP_TALL else KEYBOARD_CAP_HEIGHT
+            val capNote: (@Composable () -> Unit)? = if (noteInCap) ({ ScopeNote(scopeNames!!, onClearScope, inCap = keyboardCapColor) }) else null
             Box(modifier = Modifier.fillMaxSize()) {
                 @Composable
                 fun Bar() {
@@ -315,7 +321,6 @@ fun SearchOverlay(
                         .windowInsetsPadding(if (barAtBottom) WindowInsets.ime else WindowInsets.navigationBars)
                 ) {
                     if (!barAtBottom) Bar()
-                    if (scopeNames != null && !barAtBottom) ScopeNote(scopeNames, onClearScope)
                     // Results with the category rail beside them; this area ends above the keyboard, so
                     // the rail never runs under it.
                     val showRail = showCategoryRail && railCategories.size > 1
@@ -328,7 +333,7 @@ fun SearchOverlay(
                     val room = if (barAtBottom) rememberKeyboardRoom(constraints.maxHeight.toFloat(), keyboardAutoOpen, keyboardOverlapPx, onKeyboardOverlap)
                     else rememberKeyboardRoomOverArea(
                         constraints.maxHeight.toFloat(), keyboardAutoOpen, keyboardOverlapPx, onKeyboardOverlap,
-                        capPx = if (keyboardCapColor != null) with(density) { KEYBOARD_CAP_HEIGHT.roundToPx() } else 0,
+                        capPx = if (keyboardCapColor != null) with(density) { capHeight.roundToPx() } else 0,
                         rise = ::keyboardCapRise
                     )
                     SearchResultsColumn(
@@ -417,12 +422,28 @@ fun SearchOverlay(
                     // It fades out as soon as the keyboard *starts* closing (the animation target,
                     // not the current inset), riding down with it, so both leave in one motion.
                     // With the bar at the bottom it tops the bar instead.
-                    if (barAtBottom && scopeNames != null) ScopeNote(scopeNames, onClearScope)
+                    if (barAtBottom && scopeNames != null && !noteInCap) ScopeNote(scopeNames, onClearScope, Modifier.align(Alignment.CenterHorizontally))
                     if (barAtBottom) Bar()
                     if (keyboardCapColor != null) {
                         // With the bar on top, the strip is drawn over everything (below).
-                        if (barAtBottom) KeyboardCap(keyboardCapColor, keyboardCapCornerRadiusPercent, keyboardCapArrow)
+                        if (barAtBottom) KeyboardCap(keyboardCapColor, keyboardCapCornerRadiusPercent, keyboardCapArrow, capNote)
                     }
+                }
+                if (scopeNames != null && !barAtBottom && !noteInCap) {
+                    // Right on top of the keyboard (and its strip), in the middle, a thumb away;
+                    // without the keyboard above the navigation bar.
+                    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    ScopeNote(
+                        scopeNames, onClearScope,
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .offset {
+                                val ime = imeInsets.getBottom(this)
+                                val cap = if (keyboardCapColor != null) capHeight.roundToPx() else 0
+                                val above = if (ime > 0) ime + (if (cap > 0) keyboardCapRise(ime, cap) else 0) else navBottom.roundToPx()
+                                androidx.compose.ui.unit.IntOffset(0, -above)
+                            }
+                    )
                 }
                 if (keyboardCapColor != null && !barAtBottom) {
                     // The strip is the keyboard's top edge: it rides up and down with it frame by
@@ -434,10 +455,11 @@ fun SearchOverlay(
                         color = keyboardCapColor,
                         cornerRadiusPercent = keyboardCapCornerRadiusPercent,
                         arrow = keyboardCapArrow,
+                        note = capNote,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .offset {
-                                val cap = KEYBOARD_CAP_HEIGHT.roundToPx()
+                                val cap = capHeight.roundToPx()
                                 val ime = imeInsets.getBottom(this)
                                 androidx.compose.ui.unit.IntOffset(0, cap - ime - keyboardCapRise(ime, cap))
                             }
@@ -469,22 +491,30 @@ private fun stageProgress(overall: Float, start: Float, end: Float): Float {
  *  Place it last in an IME-padded column. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-internal fun KeyboardCap(color: Int, cornerRadiusPercent: Int, arrow: Boolean) {
+internal fun KeyboardCap(color: Int, cornerRadiusPercent: Int, arrow: Boolean, note: (@Composable () -> Unit)? = null) {
     if (!WindowInsets.isImeVisible) return
     val closing = WindowInsets.imeAnimationTarget.getBottom(LocalDensity.current) == 0
     val capAlpha by animateFloatAsState(if (closing) 0f else 1f, tween(150), label = "capAlpha")
-    KeyboardCapStrip(color, cornerRadiusPercent, arrow, Modifier.graphicsLayer { alpha = capAlpha })
+    KeyboardCapStrip(color, cornerRadiusPercent, arrow, Modifier.graphicsLayer { alpha = capAlpha }, note)
 }
 
 /** The strip itself, wherever it is placed. */
 @Composable
-internal fun KeyboardCapStrip(color: Int, cornerRadiusPercent: Int, arrow: Boolean, modifier: Modifier = Modifier) {
+internal fun KeyboardCapStrip(
+    color: Int,
+    cornerRadiusPercent: Int,
+    arrow: Boolean,
+    modifier: Modifier = Modifier,
+    /** Shown in the middle of a taller strip; the arrow then moves to the start. A tap on the note
+     *  is the note's own, the rest of the strip still closes the keyboard. */
+    note: (@Composable () -> Unit)? = null
+) {
     val capRadius = KEYBOARD_CAP_HEIGHT * (cornerRadiusPercent.coerceIn(0, 100) / 100f)
     val keyboardController = LocalSoftwareKeyboardController.current
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(KEYBOARD_CAP_HEIGHT)
+            .height(if (note != null) KEYBOARD_CAP_TALL else KEYBOARD_CAP_HEIGHT)
             .clip(RoundedCornerShape(topStart = capRadius, topEnd = capRadius))
             .background(Color(color))
             .then(if (arrow) Modifier.noRippleClickable { keyboardController?.hide() } else Modifier),
@@ -495,13 +525,16 @@ internal fun KeyboardCapStrip(color: Int, cornerRadiusPercent: Int, arrow: Boole
                 Icons.Filled.KeyboardArrowDown,
                 contentDescription = stringResource(R.string.search_keyboard_close),
                 tint = if (Color(color).luminance() > 0.5f) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.6f),
-                modifier = Modifier.size(16.dp)
+                modifier = (if (note != null) Modifier.align(Alignment.CenterStart).padding(start = 20.dp) else Modifier).size(if (note != null) 20.dp else 16.dp)
             )
         }
+        note?.invoke()
     }
 }
 
 internal val KEYBOARD_CAP_HEIGHT = 20.dp
+/** The strip with the note of a narrowed search in it. */
+internal val KEYBOARD_CAP_TALL = 44.dp
 
 /** The curve Android moves the keyboard on. */
 private val KeyboardEasing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)
@@ -526,14 +559,22 @@ private fun rememberCameraGap(): androidx.compose.ui.unit.Dp? {
 
 /** What a narrowed search looks in ("Only Apps, Folders"), with a cross to search everything again. */
 @Composable
-private fun ScopeNote(names: String, onClear: () -> Unit) {
-    val ink = LocalContentColor.current
+internal fun ScopeNote(
+    names: String,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** The keyboard strip's color, when the note sits in it. */
+    inCap: Int? = null
+) {
+    val ink = inCap?.let { if (Color(it).luminance() > 0.5f) Color.Black.copy(alpha = 0.8f) else Color.White } ?: LocalContentColor.current
     val label = stringResource(R.string.search_scope_clear)
+    // Solid, so it reads over the results scrolling below it; in the strip a shade of it.
+    val back = if (inCap != null) ink.copy(alpha = 0.14f) else androidx.compose.ui.graphics.lerp(if (ink.luminance() > 0.5f) Color.Black else Color.White, ink, 0.15f)
     androidx.compose.foundation.layout.Row(
-        modifier = Modifier
-            .padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 4.dp)
+        modifier = modifier
+            .then(if (inCap != null) Modifier else Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 8.dp))
             .clip(androidx.compose.foundation.shape.CircleShape)
-            .background(ink.copy(alpha = 0.12f))
+            .background(back)
             .clickable(onClickLabel = label, onClick = onClear)
             .padding(start = 14.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

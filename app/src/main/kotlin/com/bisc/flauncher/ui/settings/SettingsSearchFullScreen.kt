@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Star
 import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.core.net.toUri
 import androidx.core.content.edit
@@ -387,7 +389,7 @@ private fun CategoryDesigner(category: SearchCategory, color: Color, iconKey: St
             contentAlignment = Alignment.Center
         ) { Icon(shown, contentDescription = null, tint = color, modifier = Modifier.size(36.dp)) }
     }
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_category_symbol)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_category_symbol), icon = Icons.Filled.Star) {
         val choices: List<Pair<String?, androidx.compose.ui.graphics.vector.ImageVector>> =
             // Always 6 x 6: its own first, then the others without a twin of its own.
             listOf<Pair<String?, androidx.compose.ui.graphics.vector.ImageVector>>(null to category.icon) +
@@ -416,7 +418,7 @@ private fun CategoryDesigner(category: SearchCategory, color: Color, iconKey: St
             }
         }
     }
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_category_color)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_category_color), icon = Icons.Filled.Palette) {
         ColorPickerRow(title = stringResource(R.string.settings_category_color), color = color.toArgb(), onColorChange = { onColor(Color(it)) })
     }
 }

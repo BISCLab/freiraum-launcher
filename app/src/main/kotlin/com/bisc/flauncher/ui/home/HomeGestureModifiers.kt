@@ -41,8 +41,8 @@ fun Modifier.detectHomeGestures(
     onDoubleTap: () -> Unit,
     /** A plain tap on the empty background (only for feedback, it triggers nothing). */
     onTap: (() -> Unit)? = null,
-    onSwipeUp: () -> Unit,
-    onSwipeDown: () -> Unit,
+    /** A one-finger swipe this detector took (see [claims]), with where it started, 0..1 of the area. */
+    onSwipe: (com.bisc.flauncher.data.model.SwipeDirection, androidx.compose.ui.geometry.Offset) -> Unit,
     /** Two fingers together up or down, and two fingers drawn together. */
     onTwoFingerSwipeUp: () -> Unit = {},
     onTwoFingerSwipeDown: () -> Unit = {},
@@ -55,7 +55,10 @@ fun Modifier.detectHomeGestures(
     bottomSafeZonePx: Float = 0f,
     // Touches that start on a hosted app widget belong to it (see claimHomeGestures), so its own
     // scrolling keeps working; no home gesture fires from there.
-    exclusion: HomeGestureExclusion? = null
+    exclusion: HomeGestureExclusion? = null,
+    /** Whether a swipe that way from that start (0..1 of the area) is this detector's; false leaves
+     *  it alone, e.g. to the page map, and fires nothing here. */
+    claims: (com.bisc.flauncher.data.model.SwipeDirection, androidx.compose.ui.geometry.Offset) -> Boolean = { d, _ -> !d.horizontal }
 ): Modifier {
     val density = LocalDensity.current
     val thresholdPx = remember(density) { with(density) { 36.dp.toPx() } }
@@ -63,14 +66,14 @@ fun Modifier.detectHomeGestures(
     // changes. The callbacks are new lambdas on every recomposition of HomeScreen, so they are read
     // through rememberUpdatedState instead of being keys: the detector only restarts when the
     // threshold changes.
-    val currentOnSwipeUp = rememberUpdatedState(onSwipeUp)
-    val currentOnSwipeDown = rememberUpdatedState(onSwipeDown)
+    val currentOnSwipe = rememberUpdatedState(onSwipe)
     val currentOnLongPress = rememberUpdatedState(onLongPress)
     val currentOnDoubleTap = rememberUpdatedState(onDoubleTap)
     val currentOnTap = rememberUpdatedState(onTap)
     val currentOnTwoUp = rememberUpdatedState(onTwoFingerSwipeUp)
     val currentOnTwoDown = rememberUpdatedState(onTwoFingerSwipeDown)
     val currentOnPinchIn = rememberUpdatedState(onPinchIn)
+    val currentClaims = rememberUpdatedState(claims)
     return this
         .pointerInput(thresholdPx, topSafeZonePx, bottomSafeZonePx, exclusion) {
             awaitEachGesture {
@@ -80,14 +83,17 @@ fun Modifier.detectHomeGestures(
                 if (!firstChange.pressed) return@awaitEachGesture
                 if (exclusion != null && exclusion.claimedPointer == firstChange.id) return@awaitEachGesture
                 val startY = firstChange.position.y
+                val start = androidx.compose.ui.geometry.Offset(
+                    firstChange.position.x / size.width.coerceAtLeast(1), startY / size.height.coerceAtLeast(1)
+                )
                 // Direction lock: the first movement past the touch slop decides the axis. Vertical
-                // claims the whole gesture (its moves are consumed, so the pager never starts a page
-                // swipe alongside); horizontal leaves it to the pager and fires nothing here. So a
+                // claims the whole gesture (its moves are consumed, so the page map never moves
+                // alongside); horizontal leaves it to the map and fires nothing here. So a
                 // diagonal thumb swipe does exactly one thing - never open the Panel *and* change page.
                 val slop = viewConfiguration.touchSlop
                 var dx = 0f
                 var dy = 0f
-                var vertical = false
+                var direction: com.bisc.flauncher.data.model.SwipeDirection? = null
                 var fired = false
                 // Two fingers: where they started, set when the second one lands.
                 var twoFingers = false
@@ -130,22 +136,35 @@ fun Modifier.detectHomeGestures(
                     }
                     val change = event.changes.firstOrNull() ?: break
                     if (!change.pressed) break
-                    if (!vertical && change.isConsumed) break
+                    if (direction == null && change.isConsumed) break
                     val delta = change.positionChange()
                     dx += delta.x
                     dy += delta.y
-                    if (!vertical) {
+                    if (direction == null) {
                         if (abs(dx) < slop && abs(dy) < slop) continue
-                        if (abs(dy) <= abs(dx) * VERTICAL_DOMINANCE) break
-                        vertical = true
+                        val way = when {
+                            abs(dy) > abs(dx) * VERTICAL_DOMINANCE -> if (dy < 0f) com.bisc.flauncher.data.model.SwipeDirection.UP else com.bisc.flauncher.data.model.SwipeDirection.DOWN
+                            else -> if (dx < 0f) com.bisc.flauncher.data.model.SwipeDirection.LEFT else com.bisc.flauncher.data.model.SwipeDirection.RIGHT
+                        }
+                        if (!currentClaims.value(way, start)) break
+                        direction = way
                     }
                     change.consume()
                     if (fired) continue
-                    if (dy <= -thresholdPx) {
-                        if (startY < size.height - bottomSafeZonePx) currentOnSwipeUp.value()
-                        fired = true
-                    } else if (dy >= thresholdPx) {
-                        if (startY > topSafeZonePx) currentOnSwipeDown.value()
+                    val way = direction ?: continue
+                    val moved = when (way) {
+                        com.bisc.flauncher.data.model.SwipeDirection.UP -> -dy
+                        com.bisc.flauncher.data.model.SwipeDirection.DOWN -> dy
+                        com.bisc.flauncher.data.model.SwipeDirection.LEFT -> -dx
+                        com.bisc.flauncher.data.model.SwipeDirection.RIGHT -> dx
+                    }
+                    if (moved >= thresholdPx) {
+                        val clear = when (way) {
+                            com.bisc.flauncher.data.model.SwipeDirection.UP -> startY < size.height - bottomSafeZonePx
+                            com.bisc.flauncher.data.model.SwipeDirection.DOWN -> startY > topSafeZonePx
+                            else -> true
+                        }
+                        if (clear) currentOnSwipe.value(way, start)
                         fired = true
                     }
                 }

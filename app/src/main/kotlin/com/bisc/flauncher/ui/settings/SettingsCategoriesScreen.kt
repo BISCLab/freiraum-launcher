@@ -1,5 +1,10 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.AutoMode
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Style
 import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -306,7 +311,7 @@ private fun NewCategorySheet(viewModel: SettingsViewModel, onCreated: (Long) -> 
                         trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
                     )
                 }
-                "android" -> SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_android), info = stringResource(R.string.settings_categories_android_info)) {
+                "android" -> SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_android), icon = Icons.Filled.Android, info = stringResource(R.string.settings_categories_android_info)) {
                     suggestions.forEach { suggestion ->
                         SettingsPreference(
                             icon = com.bisc.flauncher.ui.home.PictogramCatalog.iconFor(suggestion.kind.iconKey),
@@ -317,7 +322,7 @@ private fun NewCategorySheet(viewModel: SettingsViewModel, onCreated: (Long) -> 
                         )
                     }
                 }
-                else -> SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_smart), info = stringResource(R.string.settings_categories_smart_info)) {
+                else -> SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_smart), icon = Icons.Filled.AutoMode, info = stringResource(R.string.settings_categories_smart_info)) {
                     freeRules.forEach { rule ->
                         val name = stringResource(CategoryRepository.ruleNameRes(rule))
                         SettingsPreference(
@@ -478,7 +483,7 @@ private fun NumberStepper(title: String, value: Int, range: IntRange, step: Int,
 @Composable
 private fun RuleSettings(draft: Category, onChange: (Category) -> Unit) {
     val rule = draft.smartRule ?: return
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_category_smart_label), info = stringResource(ruleSummaryRes(rule))) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_category_smart_label), icon = Icons.Filled.AutoMode, info = stringResource(ruleSummaryRes(rule))) {
         when (rule) {
             CategoryRule.NEW, CategoryRule.UNUSED -> {
                 val default = if (rule == CategoryRule.NEW) CategoryRepository.NEW_DAYS.toInt() else CategoryRepository.UNUSED_DAYS.toInt()
@@ -637,7 +642,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
                     )
                 }
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.category_color_title), info = stringResource(R.string.category_color_info)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.category_color_title), icon = Icons.Filled.Palette, info = stringResource(R.string.category_color_info)) {
                 AutomaticColorPicker(
                     title = stringResource(R.string.settings_category_color),
                     custom = draft.color,
@@ -713,6 +718,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
                         title = stringResource(R.string.settings_category_manual_order),
                         summary = stringResource(if (draft.manualOrder) R.string.settings_category_manual_order_on else R.string.settings_category_manual_order_off),
                         onClick = { setManual(!draft.manualOrder) },
+                        checked = draft.manualOrder,
                         trailing = { androidx.compose.material3.Switch(checked = draft.manualOrder, onCheckedChange = { setManual(it) }) }
                     )
                 }
@@ -1008,12 +1014,12 @@ internal fun CategoryWidgetSettings(
     val resolved by viewModel.resolvedCategories.collectAsState()
     fun set(new: com.bisc.flauncher.data.model.CategoryWidgetConfig) = onChange(new)
 
-    SettingsPreferenceGroup(title = stringResource(R.string.widget_categories_chip_style), info = stringResource(R.string.widget_categories_chip_style_info)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.widget_categories_chip_style), icon = Icons.Filled.Style, info = stringResource(R.string.widget_categories_chip_style_info)) {
         RadioPreference(stringResource(R.string.widget_categories_chip_both), com.bisc.flauncher.data.model.CategoryChipStyle.SYMBOL_AND_NAME, config.chipStyle, { set(config.copy(chipStyle = it)) })
         RadioPreference(stringResource(R.string.widget_categories_chip_name), com.bisc.flauncher.data.model.CategoryChipStyle.NAME, config.chipStyle, { set(config.copy(chipStyle = it)) })
         RadioPreference(stringResource(R.string.widget_categories_chip_symbol), com.bisc.flauncher.data.model.CategoryChipStyle.SYMBOL, config.chipStyle, { set(config.copy(chipStyle = it)) })
     }
-    SettingsPreferenceGroup(title = stringResource(R.string.widget_categories_which), info = stringResource(R.string.widget_categories_which_info)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.widget_categories_which), icon = Icons.Filled.Checklist, info = stringResource(R.string.widget_categories_which_info)) {
         if (resolved.isEmpty()) {
             SettingsPreference(icon = null, title = stringResource(R.string.settings_categories_empty), onClick = { navController.navigate("settings/elements/categories") })
         }
@@ -1041,13 +1047,13 @@ internal fun CategoryWidgetSettings(
 /** The categories of one app as chips: a tap puts it in or takes it out right away. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-internal fun AppCategoryChips(app: AppInfo, viewModel: SettingsViewModel) {
+internal fun AppCategoryChips(app: AppInfo, viewModel: SettingsViewModel, withLabel: Boolean = true) {
     val resolved by viewModel.resolvedCategories.collectAsState()
     val payload = app.componentName.flattenToString()
     val own = resolved.filter { it.category.smartRule == null }
     var creating by remember { mutableStateOf(false) }
     Column {
-        SettingsGroupLabel(stringResource(R.string.app_menu_categories), info = stringResource(R.string.settings_app_categories_info))
+        if (withLabel) SettingsGroupLabel(stringResource(R.string.app_menu_categories), info = stringResource(R.string.settings_app_categories_info))
         androidx.compose.foundation.layout.FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),

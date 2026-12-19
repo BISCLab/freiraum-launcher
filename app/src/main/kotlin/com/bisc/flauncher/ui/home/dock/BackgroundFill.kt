@@ -85,8 +85,16 @@ fun BackgroundCrossfade(lower: BackgroundConfig, upper: BackgroundConfig?, fract
     val lowerSlot = lower.panoramaSlot
     val upperSlot = upper.panoramaSlot
     val panoramaNeighbors = sameImage && lower.isPanorama && upper.isPanorama && lowerSlot != null && upperSlot != null &&
-        upperSlot.page - lowerSlot.page == 1f
-    if (panoramaNeighbors) {
+        upperSlot.page - lowerSlot.page == 1f && upperSlot.row == lowerSlot.row
+    // One above the other on the map: the picture glides up or down a little instead.
+    val panoramaStacked = sameImage && lower.isPanorama && upper.isPanorama && lowerSlot != null && upperSlot != null &&
+        upperSlot.row - lowerSlot.row == 1f && upperSlot.page == lowerSlot.page
+    if (panoramaStacked) {
+        BackgroundFill(lower.copy(
+            shade = lower.shade + (upper.shade - lower.shade) * fraction,
+            panoramaSlot = lowerSlot!!.copy(row = lowerSlot.row + fraction)
+        ), modifier)
+    } else if (panoramaNeighbors) {
         // Neighbors on one panorama: the image just slides along with the pages.
         BackgroundFill(lower.copy(
             shade = lower.shade + (upper.shade - lower.shade) * fraction,

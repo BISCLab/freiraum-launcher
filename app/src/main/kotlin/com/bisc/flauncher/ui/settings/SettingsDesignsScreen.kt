@@ -1,5 +1,8 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Animation
+import androidx.compose.material.icons.filled.Brush
 import com.bisc.flauncher.ui.home.dock.elementFill
 import androidx.compose.foundation.verticalScroll
 
@@ -169,7 +172,7 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
             )
         }
         if (designs.isNotEmpty()) {
-            SettingsPreferenceGroup(title = stringResource(R.string.designs_installed)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.designs_installed), icon = Icons.Filled.Brush) {
                 designs.forEach { design ->
                     SettingsPreference(
                         icon = null,
@@ -198,7 +201,7 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
         }
         val activeEffects = effects
         if (activeEffects != null && activeEffects.glowBorder) {
-            SettingsPreferenceGroup(title = stringResource(R.string.designs_effect_motion)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.designs_effect_motion), icon = Icons.Filled.Animation) {
                 RadioPreference(stringResource(R.string.designs_effect_still), com.bisc.flauncher.data.design.EffectMotion.STILL, activeEffects.motion, viewModel::setEffectMotion)
                 RadioPreference(stringResource(R.string.designs_effect_once), com.bisc.flauncher.data.design.EffectMotion.ONCE, activeEffects.motion, viewModel::setEffectMotion)
                 RadioPreference(

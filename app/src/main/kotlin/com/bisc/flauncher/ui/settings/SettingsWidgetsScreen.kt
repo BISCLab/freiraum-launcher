@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -48,13 +50,13 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, view
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
-        SettingsPreferenceGroup(title = stringResource(R.string.widgets_need_nothing)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.widgets_need_nothing), icon = Icons.Filled.CheckCircle) {
             SettingsPreference(icon = Icons.Filled.Schedule, title = stringResource(R.string.picker_widget_clock), summary = stringResource(R.string.welcome_widgets_clock), onClick = null, trailing = null)
             SettingsPreference(icon = Icons.AutoMirrored.Filled.Notes, title = stringResource(R.string.picker_widget_notes), summary = stringResource(R.string.welcome_widgets_notes), onClick = null, trailing = null)
             SettingsPreference(icon = Icons.AutoMirrored.Filled.Label, title = stringResource(R.string.settings_pages_categories), summary = stringResource(R.string.widgets_categories), onClick = null, trailing = null)
             SettingsPreference(icon = Icons.Filled.SpaceBar, title = stringResource(R.string.picker_widget_spacer), summary = stringResource(R.string.widgets_spacer), onClick = null, trailing = null)
         }
-        SettingsPreferenceGroup(title = stringResource(R.string.picker_widget_music), info = stringResource(R.string.widgets_music_info)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.picker_widget_music), icon = Icons.Filled.MusicNote, info = stringResource(R.string.widgets_music_info)) {
             SettingsPreference(
                 icon = Icons.Filled.MusicNote,
                 title = stringResource(R.string.widgets_music_access),
@@ -63,7 +65,7 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, view
                 trailing = { SelectedMark(music) }
             )
         }
-        SettingsPreferenceGroup(title = stringResource(R.string.picker_widget_weather), info = stringResource(R.string.extensions_weather_info)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.picker_widget_weather), icon = Icons.Filled.WbSunny, info = stringResource(R.string.extensions_weather_info)) {
             val snapshot = weather
             SettingsPreference(
                 icon = Icons.Filled.Cloud,

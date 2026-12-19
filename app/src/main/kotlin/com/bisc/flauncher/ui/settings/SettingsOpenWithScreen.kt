@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -55,7 +57,7 @@ fun SettingsOpenWithScreen(kind: OpenWithKind, navController: NavController, onB
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
-        SettingsPreferenceGroup(title = stringResource(if (browser) R.string.open_with_for_all_browser else R.string.open_with_for_all_maps)) {
+        SettingsPreferenceGroup(title = stringResource(if (browser) R.string.open_with_for_all_browser else R.string.open_with_for_all_maps), icon = Icons.Filled.OpenInNew) {
             SettingsPreference(
                 icon = Icons.Filled.Android,
                 title = stringResource(R.string.settings_elements_app_default),
@@ -78,7 +80,7 @@ fun SettingsOpenWithScreen(kind: OpenWithKind, navController: NavController, onB
                 )
             }
         }
-        SettingsPreferenceGroup(title = stringResource(R.string.open_with_used_for)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.open_with_used_for), icon = Icons.Filled.Link) {
             SettingsPreference(
                 icon = null,
                 title = stringResource(if (browser) R.string.open_with_web_search else R.string.open_with_map_search),

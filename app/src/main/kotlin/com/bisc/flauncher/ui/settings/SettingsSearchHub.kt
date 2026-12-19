@@ -1,5 +1,12 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.SelectAll
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.height
@@ -44,17 +51,17 @@ fun SettingsSearchHubScreen(navController: NavController, onBack: () -> Unit, vi
     }
     SettingsSubScreen(title = stringResource(R.string.settings_search_area), navController = navController, onBack = onBack) {
         Text(stringResource(R.string.search_hub_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_what)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_what), icon = Icons.Filled.Search) {
             val on = modes.count { it.value.search }
             val onlyRail = modes.count { !it.value.search && it.value.rail }
             Link(stringResource(R.string.settings_search_found_title), stringResource(R.string.search_hub_kinds_summary, on, onlyRail), "settings/search/behavior")
             Link(stringResource(R.string.search_hub_entries), stringResource(R.string.search_hub_entries_summary), "settings/search/entries")
         }
-        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_page)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_page), icon = Icons.Filled.Brush) {
             Link(stringResource(R.string.search_hub_look), stringResource(R.string.search_hub_look_summary), "settings/search/look")
             Link(stringResource(R.string.search_fields_title), stringResource(R.string.search_fields_hub_summary), "settings/search/fields")
         }
-        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_behavior)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_behavior), icon = Icons.Filled.Tune) {
             DraftSwitchRow(stringResource(R.string.settings_search_keyboard_auto_open), autoOpen, viewModel::setSearchKeyboardAutoOpen, summary = stringResource(R.string.settings_search_keyboard_auto_open_summary))
             DraftSwitchRow(stringResource(R.string.settings_keyboard_no_learning), noLearning, viewModel::setSearchKeyboardNoLearning, summary = stringResource(R.string.settings_keyboard_no_learning_summary))
             Link(stringResource(R.string.search_section_favorites), null, "settings/search/favorites")
@@ -104,7 +111,7 @@ internal fun SearchedFromGroup(kind: SearchCategory, viewModel: SettingsViewMode
     val order by viewModel.searchCategoryOrder.collectAsState()
     // Everything the search has switched on, for an entry that searches in all of it.
     val all = order.filter { modes[it]?.off != true }.toSet()
-    SettingsPreferenceGroup(title = stringResource(R.string.search_kind_searched_from)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.search_kind_searched_from), icon = Icons.Filled.TouchApp) {
         SearchScopes.ALL_ENTRIES.forEach { entry ->
             val scope by viewModel.searchScope(entry).collectAsState()
             val on = scope == null || kind in scope!!
@@ -152,12 +159,12 @@ fun SettingsSearchFieldsScreen(navController: NavController, onBack: () -> Unit,
     }
     SettingsSubScreen(title = stringResource(R.string.search_fields_title), navController = navController, onBack = onBack) {
         Text(stringResource(R.string.search_fields_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SettingsPreferenceGroup(title = stringResource(R.string.search_fields_places)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.search_fields_places), icon = Icons.Filled.Place) {
             Link(stringResource(R.string.looks_where_text_search), placeSummary(com.bisc.flauncher.data.model.SearchBars.TEXT)) { navController.navigate("settings/search/field") }
             Link(stringResource(R.string.looks_where_app_grid), placeSummary(com.bisc.flauncher.data.model.SearchBars.GRID)) { navController.navigate("settings/app_grid/search_field") }
             Link(stringResource(R.string.search_place_dock), placeSummary(com.bisc.flauncher.data.model.SearchBars.DOCK)) { editing = com.bisc.flauncher.data.model.SearchBars.DOCK }
         }
-        SettingsPreferenceGroup(title = stringResource(R.string.search_fields_all)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.search_fields_all), icon = Icons.Filled.SelectAll) {
             Link(stringResource(R.string.search_fields_all_fields), null) { navController.navigate("settings/appearance/colors/part_SEARCH_BAR") }
             Link(stringResource(R.string.search_fields_all_bars), null) { navController.navigate("settings/appearance/colors/part_SEARCH_PANEL") }
         }
@@ -186,16 +193,28 @@ fun SettingsSearchFieldsScreen(navController: NavController, onBack: () -> Unit,
                     }
                 }
             ) {
-                SettingsGroupLabel(stringResource(R.string.settings_app_grid_search_field))
-                if (draft.field != null) SettingsPreferenceGroup {
-                    SettingsPreference(icon = null, title = stringResource(R.string.color_back_to_all), summary = stringResource(R.string.search_fields_reset_summary), onClick = { draft = draft.copy(field = null) })
+                SettingsTree {
+                    TreeFrame(stringResource(R.string.settings_app_grid_search_field), Icons.Filled.Search, { null }, null, null, startOpen = false, keepComposed = true) {
+                        TreeBranchBody {
+                            item(40.dp) {
+                                if (draft.field != null) SettingsPreferenceGroup {
+                                    SettingsPreference(icon = null, title = stringResource(R.string.color_back_to_all), summary = stringResource(R.string.search_fields_reset_summary), onClick = { draft = draft.copy(field = null) })
+                                }
+                                SearchFieldLookOptions(draft) { draft = it }
+                            }
+                        }
+                    }
+                    TreeFrame(stringResource(R.string.search_panel_title), Icons.Filled.ViewAgenda, { null }, null, null, startOpen = false, keepComposed = true) {
+                        TreeBranchBody {
+                            item(40.dp) {
+                                if (draft.panel != null) SettingsPreferenceGroup {
+                                    SettingsPreference(icon = null, title = stringResource(R.string.color_back_to_all), summary = stringResource(R.string.search_fields_reset_summary), onClick = { draft = draft.copy(panel = null) })
+                                }
+                                SearchPanelOptions(draft) { draft = it }
+                            }
+                        }
+                    }
                 }
-                SearchFieldLookOptions(draft) { draft = it }
-                SettingsGroupLabel(stringResource(R.string.search_panel_title))
-                if (draft.panel != null) SettingsPreferenceGroup {
-                    SettingsPreference(icon = null, title = stringResource(R.string.color_back_to_all), summary = stringResource(R.string.search_fields_reset_summary), onClick = { draft = draft.copy(panel = null) })
-                }
-                SearchPanelOptions(draft) { draft = it }
             }
         }
     }

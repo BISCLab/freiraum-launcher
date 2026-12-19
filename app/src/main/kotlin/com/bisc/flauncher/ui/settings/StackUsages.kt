@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
@@ -85,12 +86,13 @@ internal fun UsagesGroup(
     navController: NavController,
     type: GridItemType? = null,
     payload: String? = null,
-    home: HomeViewModel? = null
+    home: HomeViewModel? = null,
+    title: String? = stringResource(R.string.stack_usage_title)
 ) {
     var adding by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val (rows, inFolders, inCategories) = type?.let(::addPlaces) ?: Triple(false, false, false)
     val canAdd = home != null && payload != null && rows
-    SettingsPreferenceGroup(title = stringResource(R.string.stack_usage_title)) {
+    SettingsPreferenceGroup(title = title, icon = Icons.Filled.Place) {
         if (usages.isEmpty()) {
             SettingsPreference(icon = null, title = stringResource(R.string.stack_usage_none), onClick = null, trailing = null)
         }

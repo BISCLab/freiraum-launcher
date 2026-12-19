@@ -10,8 +10,9 @@ tracking, no proprietary libraries. Nothing leaves your phone.
 ## Features
 
 ### Pages
-- A home page plus as many pages as you like, each with its own background; optionally an endless
-  carousel
+- A home page plus as many pages as you like, laid out on a map around it (left, right, above and
+  below), each with its own background; optionally endless in both directions
+- Swipe zones: split the screen into areas for each swipe direction, each with its own job
 - Panorama: one wide picture across all start pages that moves along while you swipe
 - Pages are built from rows: element boxes and widgets on a tidy row grid
 - A Dock at the bottom and a pull-down Panel at the top, shown on every page

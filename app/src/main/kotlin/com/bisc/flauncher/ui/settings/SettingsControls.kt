@@ -1,5 +1,10 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BorderStyle
+import androidx.compose.material.icons.filled.FormatColorFill
+import androidx.compose.material.icons.filled.RoundedCorner
+import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.ui.graphics.toArgb
 import com.bisc.flauncher.ui.marqueeWhenCut
 import com.bisc.flauncher.ui.home.cellShape
@@ -124,7 +129,7 @@ internal fun ValueSlider(
         text = show(v ?: local)
     }
     Column(
-        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 12.dp)
+        modifier = Modifier.fillMaxWidth().treeRow("$title ${show(local)}${if (unit == "%") " %" else " $unit"}").background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(end = 12.dp)) {
@@ -176,7 +181,7 @@ fun CornerPercentPicker(percent: Int, onChange: (Int) -> Unit, max: Int = 100) {
     val presets = listOf(0, 25, 50, 75, 100).filter { it <= max }
     var text by remember(percent) { mutableStateOf(percent.toString()) }
     Column(
-        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp),
+        modifier = Modifier.fillMaxWidth().treeRow("$percent %").background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -302,7 +307,8 @@ fun <T> RadioPreference(
         titleFontFamily = font,
         enabled = enabled,
         onClick = { onSelect(value) },
-        trailing = { SelectedMark(value == selected) }
+        trailing = { SelectedMark(value == selected) },
+        treeText = label.takeIf { value == selected }
     )
 }
 
@@ -394,10 +400,10 @@ fun ElementAppearanceSection(
     val resetLabel = stringResource(if (forAllParts) R.string.settings_element_color_auto_hint else R.string.color_back_to_all)
     var colorEditorOpen by remember { mutableStateOf(false) }
     // "Picture" chosen before there is one: where to take it from shows, nothing changes yet.
-    var choosingPicture by remember { mutableStateOf(false) }
+    var choosingPicture by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
 
     // Fläche: none, a color (tapping it opens the color editor) or a picture.
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_element_fill_label)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_element_fill_label), icon = Icons.Filled.FormatColorFill) {
         // A whole screen takes its picture from its background, not from here.
         ElementFillMode.entries.filter { (allowNone || it != ElementFillMode.NONE) && (showBorder || it != ElementFillMode.IMAGE) }.forEach { mode ->
             FillModePreference(
@@ -417,7 +423,7 @@ fun ElementAppearanceSection(
         }
     }
     if (choosingPicture || appearance.fillMode == ElementFillMode.IMAGE) {
-        PictureFillOptions(appearance) { choosingPicture = false; onAppearanceChange(it) }
+        PictureFillOptions(appearance, corner) { choosingPicture = false; onAppearanceChange(it) }
     }
     if (colorEditorOpen) {
         // Color, gradient and how see-through, shown at once; Back puts the fill back as it was.
@@ -440,7 +446,7 @@ fun ElementAppearanceSection(
     }
 
     // Rahmen: on or off, then its width and color.
-    if (showBorder) SettingsPreferenceGroup(title = stringResource(R.string.settings_element_border_label)) {
+    if (showBorder) SettingsPreferenceGroup(title = stringResource(R.string.settings_element_border_label), icon = Icons.Filled.BorderStyle) {
         SettingsPreference(
             icon = null,
             title = stringResource(R.string.look_border_show),
@@ -468,7 +474,7 @@ fun ElementAppearanceSection(
     }
 
     // Schrift: the color of text and symbols on it.
-    SettingsPreferenceGroup(title = stringResource(R.string.look_text_label)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.look_text_label), icon = Icons.Filled.TextFields) {
         ColorPickerRow(
             withAlpha = true,
             title = stringResource(R.string.settings_element_text_color_label),
@@ -507,7 +513,7 @@ fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementApp
         glow -> ElementEffect.GLOW
         else -> ElementEffect.NONE
     }))
-    SettingsPreferenceGroup(title = stringResource(R.string.look_effect_label), info = stringResource(R.string.look_effect_info)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.look_effect_label), icon = Icons.Filled.AutoAwesome, info = stringResource(R.string.look_effect_info)) {
         if (designHasEffects) DraftSwitchRow(
             stringResource(R.string.look_effect_design),
             likeDesign,
@@ -565,7 +571,7 @@ fun DepthSlider(depth: Float, onSettled: (Float) -> Unit) {
 /** The corners of a part, under the same heading everywhere. */
 @Composable
 fun CornersSection(percent: Int, onChange: (Int) -> Unit, info: String? = null, max: Int = 100) {
-    SettingsPreferenceGroup(title = stringResource(R.string.looks_tab_corners), info = info) {
+    SettingsPreferenceGroup(title = stringResource(R.string.looks_tab_corners), icon = Icons.Filled.RoundedCorner, info = info) {
         CornerPercentPicker(percent = percent, onChange = onChange, max = max)
     }
 }
@@ -582,7 +588,7 @@ fun CaptionsSection(
     onAppearanceChange: (ElementAppearance) -> Unit,
     title: String? = null
 ) {
-    SettingsPreferenceGroup(title = title) {
+    SettingsPreferenceGroup(title = title, icon = androidx.compose.material.icons.Icons.Filled.TextFields) {
         CaptionsRows(showLabels, onShowLabelsChange, appearance, onAppearanceChange)
     }
 }
@@ -600,6 +606,7 @@ fun CaptionsRows(
             icon = null,
             title = stringResource(R.string.settings_element_show_labels_label),
             onClick = { onShowLabelsChange(!showLabels) },
+            checked = showLabels,
             trailing = { Switch(checked = showLabels, onCheckedChange = onShowLabelsChange) }
         )
         if (showLabels) {
@@ -784,7 +791,7 @@ fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selecte
     val rowWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.coerceAtMost(com.bisc.flauncher.ui.MaxContentWidth) - 64.dp
     if (options.size >= 4 || below || needed > rowWidth * 0.55f) {
         Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {
-            SettingsPreference(icon = null, title = title, info = info, onClick = null, trailing = null)
+            SettingsPreference(icon = null, title = title, info = info, onClick = null, trailing = null, treeText = "$title: ${options.firstOrNull { it.first == selected }?.second.orEmpty()}")
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
                 options.forEachIndexed { index, (value, label) ->
                     SegmentedButton(
@@ -804,6 +811,7 @@ fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selecte
         title = title,
         info = info,
         onClick = null,
+        treeText = "$title: ${options.firstOrNull { it.first == selected }?.second.orEmpty()}",
         trailing = {
             SingleChoiceSegmentedButtonRow(modifier = Modifier.width(needed)) {
                 options.forEachIndexed { index, (value, label) ->
@@ -962,9 +970,15 @@ class PictureChoice(
  * screen readers); otherwise one of them is picked (a radio button for screen readers).
  */
 @Composable
-fun PictureChoiceGrid(choices: List<PictureChoice>, title: String? = null, info: String? = null, toggles: Boolean = false, pictureAspect: Float = 1f) {
+fun PictureChoiceGrid(choices: List<PictureChoice>, title: String? = null, info: String? = null, toggles: Boolean = false, pictureAspect: Float = 1f, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+    // With a title it is a heading of the settings tree; closed it names what is picked.
+    if (title != null) {
+        val picked = choices.filter { it.selected }.joinToString(" · ") { it.label }
+        return TreeFrame(title, icon, { picked.ifBlank { null } }, null, info, startOpen = false, keepComposed = true) {
+            TreeBranchBody { item(40.dp) { PictureChoiceGrid(choices, null, null, toggles, pictureAspect) } }
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (title != null) SettingsGroupLabel(title, info = info)
         com.bisc.flauncher.ui.EqualGrid(count = choices.size, columns = 3) { index ->
             val choice = choices[index]
             val frame = RoundedCornerShape(18.dp)

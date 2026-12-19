@@ -2,7 +2,8 @@
 
 <p><b>Pages</b></p>
 <ul>
-<li>A home page plus as many pages as you like, each with its own background, optionally as an endless carousel</li>
+<li>A home page plus as many pages as you like on a map around it (left, right, above and below), each with its own background, optionally endless in both directions</li>
+<li>Swipe zones: split the screen into areas for each swipe direction, each with its own job</li>
 <li>Pages are built from rows: element boxes and widgets on a tidy row grid</li>
 <li>Panorama: one wide picture across all start pages that moves along while you swipe</li>
 <li>A Dock at the bottom and a pull-down Panel at the top, shown on every page</li>

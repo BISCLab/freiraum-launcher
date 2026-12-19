@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Star
 import com.bisc.flauncher.ui.home.dock.elementFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -501,7 +502,7 @@ internal fun ColumnScope.ArrowsTab(
             }
         }
     }
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_widget_paging_symbol)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_widget_paging_symbol), icon = Icons.Filled.Star) {
         com.bisc.flauncher.data.model.WidgetArrowStyle.entries.forEach { s ->
             RadioPreference(
                 stringResource(

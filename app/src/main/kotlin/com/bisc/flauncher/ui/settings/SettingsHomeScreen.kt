@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.TableRows
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -164,7 +166,7 @@ internal fun ColumnScope.PanelContent(pageId: Long, navController: NavController
         )
     }
     // Widgets sit on top of the Panel, its elements below them; the Panel scrolls when it is full.
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_panel_widgets_label), info = stringResource(R.string.settings_panel_widgets_info)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_panel_widgets_label), icon = Icons.Filled.Widgets, info = stringResource(R.string.settings_panel_widgets_info)) {
         val rowCount = rowShape.size
         com.bisc.flauncher.ui.home.widgetsAbove(panelWidgets, rowCount).flatten().forEach { item ->
             val place = minOf(item.orderIndex / com.bisc.flauncher.ui.home.WIDGET_ROW_STEP, rowCount)
@@ -194,7 +196,7 @@ internal fun ColumnScope.PanelContent(pageId: Long, navController: NavController
             trailing = null
         )
     }
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_panel_rows_label)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_panel_rows_label), icon = Icons.Filled.TableRows) {
         FolderRowsEditor(rowShape = rowShape, maxColumns = 5) { viewModel.setPanelRowColumns(row, it) }
     }
     CaptionsSection(

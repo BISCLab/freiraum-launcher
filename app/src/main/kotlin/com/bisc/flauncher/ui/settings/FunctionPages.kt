@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.TouchApp
 import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -67,7 +68,7 @@ internal data class PageWays(val gestures: List<HomeGesture>, val bySymbol: Bool
     val reachable get() = gestures.isNotEmpty() || bySymbol
 }
 
-/** The swipes the Dock and the Panel take for themselves, with why; they open no page. */
+/** The swipes a page on the map, the Dock and the Panel take for themselves, with why. */
 @Composable
 internal fun rememberTakenGestures(home: HomeViewModel): Map<HomeGesture, String> {
     val rowsByPage by home.rowsByPage.collectAsState()
@@ -76,13 +77,16 @@ internal fun rememberTakenGestures(home: HomeViewModel): Map<HomeGesture, String
     val dock = homeRows.find { it.type == PageRowType.SEARCH_BAR }
     val panel = homeRows.find { it.type == PageRowType.PANEL }
     val without by home.pagesWithoutDockPanel.collectAsState()
+    val pageMap by home.pageMap.collectAsState()
+    val endlessVertical by home.carouselEndlessVertical.collectAsState()
     val byDock = stringResource(R.string.settings_gesture_locked_by_dock)
     val byPanel = stringResource(R.string.settings_gesture_locked_by_panel)
+    val byMap = stringResource(R.string.settings_gesture_locked_by_map)
     // Taken on every page: out of reach. Taken on some: still free on the others.
     return HomeGesture.entries.mapNotNull { g ->
-        com.bisc.flauncher.ui.home.gestureClaim(g, dock, panel, pages.map { it.id }, without.first, without.second)
+        com.bisc.flauncher.ui.home.gestureClaim(g, dock, panel, pages.map { it.id }, without.first, without.second, pageMap, endlessVertical)
             ?.takeIf { it.everywhere }
-            ?.let { g to if (it.owner == com.bisc.flauncher.ui.home.GestureOwner.DOCK) byDock else byPanel }
+            ?.let { g to when (it.owner) { com.bisc.flauncher.ui.home.GestureOwner.MAP -> byMap; com.bisc.flauncher.ui.home.GestureOwner.DOCK -> byDock; com.bisc.flauncher.ui.home.GestureOwner.PANEL -> byPanel } }
     }.toMap()
 }
 
@@ -178,7 +182,7 @@ internal fun OpenWithGroup(kind: LauncherPageKind, home: HomeViewModel, navContr
     val ways = rememberPageWays(page, home)
     var asking by remember { mutableStateOf(false) }
     val (icon, text) = waysLine(ways)
-    SettingsPreferenceGroup(title = stringResource(R.string.pages_open_with)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.pages_open_with), icon = Icons.Filled.TouchApp) {
         SettingsPreference(
             icon = icon,
             title = text,

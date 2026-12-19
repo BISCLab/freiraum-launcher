@@ -1,5 +1,9 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Accessibility
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Visibility
@@ -101,16 +105,17 @@ fun SettingsSystemScreen(
         )
 
         // Changes how everything looks, so it stands near the top where it is found.
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_accessibility_label)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_accessibility_label), icon = Icons.Filled.Accessibility) {
             SettingsPreference(
                 icon = null,
                 title = stringResource(R.string.settings_accessibility_mode),
                 summary = stringResource(R.string.settings_accessibility_mode_summary),
                 onClick = { viewModel.setAccessibilityMode(!accessibilityMode) },
+                checked = accessibilityMode,
                 trailing = { Switch(checked = accessibilityMode, onCheckedChange = viewModel::setAccessibilityMode) }
             )
         }
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_lock_label)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_lock_label), icon = Icons.Filled.Lock) {
             val secure = SettingsLock.deviceSecure(context)
             SettingsPreference(
                 icon = null,
@@ -121,6 +126,7 @@ fun SettingsSystemScreen(
                     SettingsLock.unlocked = true
                     viewModel.setSettingsLocked(!settingsLocked)
                 }) else null,
+                checked = settingsLocked && secure,
                 trailing = {
                     Switch(checked = settingsLocked && secure, enabled = secure, onCheckedChange = {
                         SettingsLock.unlocked = true
@@ -130,7 +136,7 @@ fun SettingsSystemScreen(
             )
         }
         // The widgets that come along, and what each one needs to work.
-        SettingsPreferenceGroup(title = stringResource(R.string.extensions_widgets_title)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.extensions_widgets_title), icon = Icons.Filled.Widgets) {
             SettingsPreference(
                 icon = androidx.compose.material.icons.Icons.Filled.Widgets,
                 title = stringResource(R.string.widgets_setup),
@@ -153,11 +159,12 @@ fun SettingsSystemScreen(
             )
         )
         // Turns every "?" tip button across the settings on or off (see LocalShowSettingsTips).
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_tips_label)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_tips_label), icon = Icons.Filled.Lightbulb) {
             SettingsPreference(
                 icon = null,
                 title = stringResource(R.string.settings_tips_show),
                 onClick = { viewModel.setShowSettingsTips(!showSettingsTips) },
+                checked = showSettingsTips,
                 trailing = { Switch(checked = showSettingsTips, onCheckedChange = viewModel::setShowSettingsTips) }
             )
         }

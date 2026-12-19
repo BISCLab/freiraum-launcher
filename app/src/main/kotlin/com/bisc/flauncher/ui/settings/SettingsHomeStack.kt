@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -159,7 +161,7 @@ fun SettingsHomeStackScreen(
         val row = field.value
         var removing by remember(saved.id) { mutableStateOf(false) }
         val place: @Composable ColumnScope.() -> Unit = {
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_search_bar_position_label)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_search_bar_position_label), icon = Icons.Filled.VerticalAlignBottom) {
                 SettingsPreference(
                     icon = null,
                     title = stringResource(R.string.stack_row_position_value, index + 1, others.size),
@@ -574,7 +576,7 @@ private fun HomeReplica(
 /** What a page shows where the Dock would be, while the Dock is not on it. */
 @Composable
 private fun DockStandInChoice(current: DockStandIn, onChange: (DockStandIn) -> Unit) {
-    SettingsPreferenceGroup(title = stringResource(R.string.dock_stand_in_title)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.dock_stand_in_title), icon = Icons.Filled.SwapHoriz) {
         RadioPreference(stringResource(R.string.dock_stand_in_none), DockStandIn.NONE, current, onSelect = onChange)
         RadioPreference(stringResource(R.string.dock_stand_in_search), DockStandIn.SEARCH, current, onSelect = onChange)
         RadioPreference(stringResource(R.string.dock_stand_in_blank), DockStandIn.BLANK, current, onSelect = onChange)

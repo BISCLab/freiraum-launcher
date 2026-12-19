@@ -1,5 +1,11 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.BorderStyle
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.FormatColorFill
+import androidx.compose.material.icons.filled.NotificationsActive
 import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.ColumnScope
@@ -105,7 +111,7 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
     val style = all.style.value
     StackTabs(listOf(
         StackTab(stringResource(R.string.icons_tab_shape), TabIcons.Shape) {
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_icon_shape_label)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_icon_shape_label), icon = Icons.Filled.Category) {
                 Column(
                     modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -160,10 +166,10 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
             }
         },
         StackTab(stringResource(R.string.icons_tab_extras), TabIcons.Extras) {
-            SettingsPreferenceGroup(title = stringResource(R.string.icons_fill_title)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.icons_fill_title), icon = Icons.Filled.FormatColorFill) {
                 DraftSwitchRow(stringResource(R.string.icons_fill_small), style.fillSmall, { all.style.value = style.copy(fillSmall = it) }, summary = stringResource(R.string.icons_fill_small_summary))
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.icons_border_title)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.icons_border_title), icon = Icons.Filled.BorderStyle) {
                 DraftSwitchRow(stringResource(R.string.icons_border), style.border, { all.style.value = style.copy(border = it) }, summary = stringResource(R.string.icons_border_summary))
                 if (style.border) {
                     SettingsChoiceRow(
@@ -182,7 +188,7 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
             }
             // Themed icons exist from Android 13 on.
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                SettingsPreferenceGroup(title = stringResource(R.string.settings_themed_icons_label)) {
+                SettingsPreferenceGroup(title = stringResource(R.string.settings_themed_icons_label), icon = Icons.Filled.AutoAwesome) {
                     DraftSwitchRow(stringResource(R.string.settings_themed_icons), all.themed.value, { all.themed.value = it }, summary = stringResource(R.string.settings_themed_icons_summary))
                 }
             }
@@ -190,7 +196,7 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
             // Checked again whenever the page comes back, e.g. after granting access in the system.
             androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { tick++; onPauseOrDispose { } }
             val access = tick.let { androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName) }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_dots_label), info = stringResource(R.string.settings_dots_info)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_dots_label), icon = Icons.Filled.NotificationsActive, info = stringResource(R.string.settings_dots_info)) {
                 DraftSwitchRow(
                     stringResource(R.string.settings_dots_show), all.dots.value, { all.dots.value = it },
                     summary = if (all.dots.value && !access) stringResource(R.string.settings_dots_no_access) else null

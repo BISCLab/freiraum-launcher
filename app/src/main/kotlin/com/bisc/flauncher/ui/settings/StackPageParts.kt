@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.SignalCellularAlt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,9 +74,9 @@ fun rememberPageDraft(draft: StackDraft, home: HomeViewModel, id: Long): PageDra
     }
     val shade = draft.field<Float?>("shade", remember(id) { home.pageGlobalShade(id) }.collectAsState(initial = null).value) { it?.let { s -> home.setPageGlobalShade(id, s) } }
     val global by home.globalBackground.collectAsState()
-    val pages by home.pages.collectAsState()
+    val pageMap by home.pageMap.collectAsState()
     val panorama = draft.field("panorama", home.panoramaBackground.collectAsState().value) { home.setPanoramaBackground(it) }
-    return PageDraft("page_$id", background, shade, hideStatus, global.copy(panorama = false), panorama, home.panoramaSlotOf(id, pages))
+    return PageDraft("page_$id", background, shade, hideStatus, global.copy(panorama = false), panorama, home.panoramaSlotOf(id, pageMap))
 }
 
 /**
@@ -114,7 +115,7 @@ internal fun ColumnScope.PageStackOptions(
         onGlobalShadeChange = { page.shade.value = it },
         groupTitle = stringResource(R.string.settings_section_global_background)
     )
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_statusbar_label)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_statusbar_label), icon = Icons.Filled.SignalCellularAlt) {
         DraftSwitchRow(stringResource(R.string.settings_statusbar_hide_page), page.hideStatus.value, { page.hideStatus.value = it })
     }
     if (kind != null) {
@@ -134,7 +135,8 @@ internal fun DraftSwitchRow(title: String, checked: Boolean, onChange: (Boolean)
         info = info,
         enabled = enabled,
         onClick = { onChange(!checked) },
-        trailing = { Switch(checked = checked, enabled = enabled, onCheckedChange = onChange) }
+        trailing = { Switch(checked = checked, enabled = enabled, onCheckedChange = onChange) },
+        treeText = title.takeIf { checked }
     )
 }
 
@@ -146,6 +148,7 @@ internal fun DraftStepperRow(title: String, value: String, onLess: () -> Unit, o
         title = title,
         summary = summary ?: value,
         onClick = null,
+        treeText = "$title $value",
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 IconButton(onClick = onLess, enabled = lessEnabled) { Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.a11y_less)) }

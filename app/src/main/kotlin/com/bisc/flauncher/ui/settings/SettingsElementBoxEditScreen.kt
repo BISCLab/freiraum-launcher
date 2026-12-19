@@ -1,5 +1,8 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.ViewColumn
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -270,11 +273,11 @@ internal fun ColumnScope.ElementBoxContent(row: com.bisc.flauncher.data.model.Pa
 /** An element box's form: as a pill or a grid, its columns, and whether it reaches the screen edges. */
 @Composable
 internal fun ColumnScope.ElementBoxForm(row: com.bisc.flauncher.data.model.PageRow, onRow: (com.bisc.flauncher.data.model.PageRow) -> Unit) {
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_element_box_form_label)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_element_box_form_label), icon = Icons.Filled.Dashboard) {
         DraftSwitchRow(stringResource(R.string.settings_element_box_pill_mode_label), row.pillMode, { onRow(row.copy(pillMode = it)) }, summary = stringResource(R.string.settings_element_box_pill_mode_summary))
     }
     if (!row.pillMode) {
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_element_box_columns_label)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_element_box_columns_label), icon = Icons.Filled.ViewColumn) {
             DraftStepperRow(
                 title = stringResource(R.string.settings_element_box_columns_label),
                 value = row.columns.toString(),
@@ -285,7 +288,7 @@ internal fun ColumnScope.ElementBoxForm(row: com.bisc.flauncher.data.model.PageR
             )
         }
     }
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_edge_label)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_edge_label), icon = Icons.Filled.Fullscreen) {
         DraftSwitchRow(stringResource(R.string.settings_widgets_edge_to_edge_label), row.edgeToEdge, { onRow(row.copy(edgeToEdge = it)) }, info = stringResource(R.string.settings_edge_to_edge_summary))
     }
 }

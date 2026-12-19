@@ -287,6 +287,9 @@ class HomeViewModel @Inject constructor(
     val searchKeyboardCapArrow: StateFlow<Boolean> =
         settingsRepository.searchKeyboardCapArrow.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    val searchScopeInCap: StateFlow<Boolean> =
+        settingsRepository.searchScopeInCap.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     // ---- Gestures ----
 
     val gestureActions: StateFlow<Map<HomeGesture, GestureAction>> =
@@ -310,6 +313,8 @@ class HomeViewModel @Inject constructor(
             // the singleton overlays (App overview/Search) open their own overlay directly,
             // same dispatch PageRowContent's onOpenPageLink already does for a dock/element-box page-link tap.
             GestureActionType.PAGE -> action.payload?.toLongOrNull()?.let { id ->
+                // A page on the map is slid to there; the others open over the screen.
+                if (pageMap.value.spotOf(id) != null) { onOpenPage(id); return }
                 when (allPages.value.find { it.id == id }?.kind) {
                     LauncherPageKind.APP_LIST -> openAppList()
                     LauncherPageKind.SEARCH -> openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.GESTURES)
@@ -318,7 +323,15 @@ class HomeViewModel @Inject constructor(
                     else -> onOpenPage(id)
                 }
             }
-            GestureActionType.CATEGORY -> openCategories(action.payload?.toLongOrNull() ?: com.bisc.flauncher.ui.home.LauncherCategories.ALL)
+            GestureActionType.CATEGORY -> {
+                val categoryId = action.payload?.toLongOrNull() ?: com.bisc.flauncher.ui.home.LauncherCategories.ALL
+                val onMap = allPages.value.firstOrNull { it.kind == LauncherPageKind.CATEGORIES }?.takeIf { pageMap.value.spotOf(it.id) != null }
+                if (onMap == null) openCategories(categoryId)
+                else {
+                    if (categoryId != com.bisc.flauncher.ui.home.LauncherCategories.ALL) showCategory(categoryId)
+                    onOpenPage(onMap.id)
+                }
+            }
             GestureActionType.SETTINGS -> onOpenSettings()
             GestureActionType.NOTIFICATIONS -> SystemActionsUtil.expandNotifications(context)
             GestureActionType.QUICK_SETTINGS -> SystemActionsUtil.expandQuickSettings(context)
@@ -341,10 +354,29 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCarouselEndless(endless) }
     }
 
+    val swipeZones: StateFlow<com.bisc.flauncher.data.model.SwipeZoneSet> =
+        settingsRepository.swipeZones.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.SwipeZoneSet())
+
+    fun setSwipeZones(zones: com.bisc.flauncher.data.model.SwipeZoneSet) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setSwipeZones(zones) }
+    }
+
+    val carouselEndlessVertical: StateFlow<Boolean> =
+        settingsRepository.carouselEndlessVertical.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setCarouselEndlessVertical(endless: Boolean) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setCarouselEndlessVertical(endless) }
+    }
+
     /** Every page, including the singleton App overview/Search pages (unlike [pages], which only
      *  has the swipeable ROWS ones) - used by the Pages settings list, which shows them too. */
     val allPages: StateFlow<List<LauncherPage>> =
         pageContentRepository.allPages.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** Every page laid out on the page map, Home in the middle. */
+    val pageMap: StateFlow<com.bisc.flauncher.data.model.PageMap> =
+        allPages.map { com.bisc.flauncher.data.model.PageMap(it) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.PageMap(emptyList()))
 
     val rowsByPage: StateFlow<Map<Long, List<PageRow>>> =
         pageContentRepository.rows
@@ -1092,14 +1124,24 @@ class HomeViewModel @Inject constructor(
 
     // ---- Page and row editing ----
 
-    fun addPage() {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.addPage() }
+    // ---- The page map ----
+
+    fun placePage(pageId: Long, spot: com.bisc.flauncher.data.model.MapSpot) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.placePage(pageId, spot) }
     }
 
-    /** Suspends until the new page's id is known, so the caller (the carousel's own "+" tiles) can
-     *  navigate straight to it rather than firing-and-forgetting like [addPage] does. */
-    suspend fun addPageInDirection(direction: com.bisc.flauncher.data.model.PageDirection): Long =
-        pageContentRepository.addPageInDirection(direction)
+    /** Off the map, with the pages that would lose their way to Home; returns how many went. */
+    suspend fun unplacePage(pageId: Long): Int = pageContentRepository.unplacePage(pageId)
+
+    suspend fun addPageAt(spot: com.bisc.flauncher.data.model.MapSpot): Long? = pageContentRepository.addPageAt(spot)
+
+    fun setHomePage(pageId: Long) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setHomePage(pageId) }
+    }
+
+    fun setPageEdgeImmediate(pageId: Long, immediate: Boolean) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.setPageEdgeImmediate(pageId, immediate) }
+    }
 
     fun removePage(context: Context, page: LauncherPage) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
@@ -1121,10 +1163,10 @@ class HomeViewModel @Inject constructor(
             settingsRepository.pageBackgroundOverride(pageId),
             settingsRepository.globalBackground,
             settingsRepository.pageGlobalShade(pageId),
-            pages,
+            pageMap,
             settingsRepository.panoramaBackground
-        ) { override, global, shade, pages, panorama ->
-            val slot = panoramaSlotOf(pageId, pages)
+        ) { override, global, shade, map, panorama ->
+            val slot = panoramaSlotOf(pageId, map)
             if (slot != null && panorama.isPanorama) panorama.copy(panoramaSlot = slot)
             else override ?: global.copy(shade = shade ?: global.shade, panorama = false)
         }.distinctUntilChanged()
@@ -1136,10 +1178,15 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setPanoramaBackground(config) }
     }
 
-    fun panoramaSlotOf(pageId: Long, pages: List<LauncherPage>): com.bisc.flauncher.data.model.PanoramaSlot? {
-        val index = pages.indexOfFirst { it.id == pageId }
-        if (index < 0) return null
-        return com.bisc.flauncher.data.model.PanoramaSlot(index.toFloat(), pages.indexOfFirst { it.isHome }.coerceAtLeast(0), pages.size)
+    /** A Widgets page's part of the panorama, from its place on the map; null off the map. */
+    fun panoramaSlotOf(pageId: Long, map: com.bisc.flauncher.data.model.PageMap): com.bisc.flauncher.data.model.PanoramaSlot? {
+        val spot = map.spotOf(pageId) ?: return null
+        if (map.pageAt(spot)?.kind != LauncherPageKind.ROWS) return null
+        val (min, max) = map.bounds()
+        return com.bisc.flauncher.data.model.PanoramaSlot(
+            page = (spot.x - min.x).toFloat(), home = -min.x, count = max.x - min.x + 1,
+            row = spot.y.toFloat(), rowsAbove = -min.y, rowsBelow = max.y
+        )
     }
 
     fun pageBackgroundOverride(pageId: Long): Flow<BackgroundConfig?> = settingsRepository.pageBackgroundOverride(pageId)
@@ -1168,9 +1215,6 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.clearPageBackgroundConfig(pageId) }
     }
 
-    fun reorderRowsPages(orderedRowsPageIds: List<Long>) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.reorderRowsPages(orderedRowsPageIds) }
-    }
 
     fun renamePage(pageId: Long, name: String?) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.renamePage(pageId, name) }

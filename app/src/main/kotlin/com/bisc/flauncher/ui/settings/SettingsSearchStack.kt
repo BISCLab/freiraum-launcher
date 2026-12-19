@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.FormatColorText
+import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -74,6 +76,7 @@ fun SettingsSearchFullScreen(
     val capColor = draft.field("cap_color", viewModel.searchKeyboardCapColor.collectAsState().value, viewModel::setSearchKeyboardCapColor)
     val capCorner = draft.field("cap_corner", viewModel.searchKeyboardCapCornerRadiusPercent.collectAsState().value, viewModel::setSearchKeyboardCapCornerRadiusPercent)
     val capArrow = draft.field("cap_arrow", viewModel.searchKeyboardCapArrow.collectAsState().value, viewModel::setSearchKeyboardCapArrow)
+    val scopeInCap = draft.field("scope_in_cap", viewModel.searchScopeInCap.collectAsState().value, viewModel::setSearchScopeInCap)
     val edgeToEdge = draft.field("edge", viewModel.searchResultsEdgeToEdge.collectAsState().value, viewModel::setSearchResultsEdgeToEdge)
     val folderIcons = draft.field("folder_icons", viewModel.folderIconsInSearch.collectAsState().value) { viewModel.setFolderIconsInSearch(it) }
 
@@ -124,7 +127,7 @@ fun SettingsSearchFullScreen(
             draftKeys = page.keys + "text_color"
         ) {
             PageStackOptions(page, null, navController, home)
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_element_text_color_label)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_element_text_color_label), icon = Icons.Filled.FormatColorText) {
                 ColorPickerRow(
                     withAlpha = true,
                     title = stringResource(R.string.settings_element_text_color_label),
@@ -237,16 +240,17 @@ fun SettingsSearchFullScreen(
             title = stringResource(R.string.settings_search_keyboard_label),
             summary = stringResource(R.string.stack_summary_only_keyboard),
             state = KEYBOARD,
-            draftKeys = listOf("cap", "cap_color", "cap_corner", "cap_arrow"),
+            draftKeys = listOf("cap", "cap_color", "cap_corner", "cap_arrow", "scope_in_cap"),
             anchor = Offset(0.92f, 0f)
         ) {
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_search_keyboard_cap_label)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_search_keyboard_cap_label), icon = Icons.Filled.Keyboard) {
                 DraftSwitchRow(stringResource(R.string.settings_search_keyboard_cap_label), capOn.value, { capOn.value = it }, info = stringResource(R.string.settings_search_keyboard_cap_info))
             }
             StackDimmed(!capOn.value) {
                 SettingsPreferenceGroup {
                     KeyboardCoverColorRow(color = capColor.value, cornerRadiusPercent = capCorner.value, arrow = capArrow.value, onColorChange = { capColor.value = it })
                     DraftSwitchRow(stringResource(R.string.settings_search_keyboard_cap_arrow), capArrow.value, { capArrow.value = it }, info = stringResource(R.string.settings_search_keyboard_cap_arrow_info))
+                    DraftSwitchRow(stringResource(R.string.settings_search_scope_in_cap), scopeInCap.value, { scopeInCap.value = it }, info = stringResource(R.string.settings_search_scope_in_cap_info))
                 }
                 CornersSection(capCorner.value, { capCorner.value = it })
             }
@@ -334,7 +338,11 @@ fun SettingsSearchFullScreen(
                         }
                         if (typing) {
                             Column(Modifier.fillMaxWidth().stackElement("keyboard")) {
-                                if (capOn.value) com.bisc.flauncher.ui.home.search.KeyboardCapStrip(capColor.value, capCorner.value, capArrow.value)
+                                if (capOn.value) com.bisc.flauncher.ui.home.search.KeyboardCapStrip(
+                                    capColor.value, capCorner.value, capArrow.value,
+                                    // What it looks like with a narrowed search.
+                                    note = if (scopeInCap.value) ({ com.bisc.flauncher.ui.home.search.ScopeNote(stringResource(R.string.search_scope_sample), {}, inCap = capColor.value) }) else null
+                                )
                                 KeyboardSketch()
                             }
                         }

@@ -1,5 +1,15 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.AlignHorizontalCenter
+import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.heightIn
@@ -185,12 +195,13 @@ internal fun ColumnScope.WidgetParts(
                 onCornerChange = { onRow(row.copy(cornerRadiusPercent = it)) },
                 cornerInfo = stringResource(R.string.settings_widgets_corner_hint)
             )
-            if (showEdgeToEdge) SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_edge_label)) {
+            if (showEdgeToEdge) SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_edge_label), icon = Icons.Filled.Fullscreen) {
                 SettingsPreference(
                     icon = null,
                     title = stringResource(R.string.settings_widgets_edge_to_edge_label),
                     info = stringResource(R.string.settings_widgets_edge_to_edge_summary),
                     onClick = { onRow(row.copy(edgeToEdge = !row.edgeToEdge)) },
+                    checked = row.edgeToEdge,
                     trailing = { Switch(checked = row.edgeToEdge, onCheckedChange = { onRow(row.copy(edgeToEdge = it)) }) }
                 )
             }
@@ -202,7 +213,7 @@ internal fun ColumnScope.WidgetParts(
         }
         if (isBuiltIn && (row.payload == WidgetKind.WEATHER || row.payload == WidgetKind.NOTES)) {
             SettingsPreferenceGroup(
-                title = stringResource(R.string.settings_widget_paging_mode),
+                title = stringResource(R.string.settings_widget_paging_mode), icon = Icons.Filled.ViewCarousel,
                 info = stringResource(R.string.settings_widget_paging_mode_row_info)
             ) {
                 RadioPreference(stringResource(R.string.settings_widget_paging_gesture), false, row.pagingButtons, { onRow(row.copy(pagingButtons = it)) })
@@ -219,7 +230,7 @@ internal fun ColumnScope.WidgetParts(
         }
         if (isBuiltIn && row.payload == WidgetKind.WEATHER) {
             val context = androidx.compose.ui.platform.LocalContext.current
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_weather_source_label)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_weather_source_label), icon = Icons.Filled.Cloud) {
                 SettingsPreference(
                     icon = null,
                     title = stringResource(R.string.extensions_weather_find),
@@ -231,26 +242,27 @@ internal fun ColumnScope.WidgetParts(
         }
         if (isBuiltIn && row.payload == WidgetKind.MUSIC) {
             val musicSources by viewModel.musicSources.collectAsState()
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_music_sources)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_music_sources), icon = Icons.Filled.MusicNote) {
                 MusicSourcesRow(sources = musicSources, apps = browsableApps, loadIcon = viewModel::loadIcon, onSave = viewModel::setMusicSources)
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_music_cover_label)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_music_cover_label), icon = Icons.Filled.Album) {
                 SettingsPreference(
                     icon = null,
                     title = stringResource(R.string.settings_music_cover_rounded),
                     info = stringResource(R.string.settings_music_cover_rounded_info),
                     onClick = { onCover(!coverRounded) },
+                    checked = coverRounded,
                     trailing = { Switch(checked = coverRounded, onCheckedChange = { onCover(it) }) }
                 )
             }
         }
         if (isBuiltIn && row.payload == WidgetKind.CLOCK) {
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_style_label)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_style_label), icon = Icons.Filled.Schedule) {
                 ClockStyle.entries.forEach { style ->
                     RadioPreference(clockStyleLabel(style), style, row.clockStyle, { onRow(row.copy(clockStyle = it)) })
                 }
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_alignment_label)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_alignment_label), icon = Icons.Filled.AlignHorizontalCenter) {
                 ClockAlignment.entries.forEach { alignment ->
                     RadioPreference(clockAlignmentLabel(alignment), alignment, row.clockAlignment, { onRow(row.copy(clockAlignment = it)) })
                 }
@@ -268,7 +280,7 @@ internal fun ColumnScope.WidgetParts(
                 automaticSeed = android.graphics.Color.WHITE,
                 onChange = { onRow(row.withAppearance(row.appearance().copy(contentColor = it))) }
             )
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_actions_label)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_actions_label), icon = Icons.Filled.TouchApp) {
                 // Same order as on the widget: the time on top, the date below it.
                 SettingsPreference(
                     icon = null,
@@ -283,12 +295,12 @@ internal fun ColumnScope.WidgetParts(
                     onClick = { pickingActionTypeFor = ClockActionSlot.DATE }
                 )
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_time_format_label)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_time_format_label), icon = Icons.Filled.AccessTime) {
                 ClockTimeFormat.entries.forEach { format ->
                     RadioPreference(clockTimeFormatLabel(format), format, row.clockTimeFormat, { onRow(row.copy(clockTimeFormat = it)) })
                 }
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_date_format_label)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_date_format_label), icon = Icons.Filled.CalendarToday) {
                 var dateFormatText by remember(row.id) { mutableStateOf(row.clockDateFormat) }
                 OutlinedTextField(
                     value = dateFormatText,
@@ -306,6 +318,7 @@ internal fun ColumnScope.WidgetParts(
                     title = stringResource(R.string.settings_clock_show_next_alarm),
                     info = stringResource(R.string.settings_clock_show_next_alarm_summary),
                     onClick = { onRow(row.copy(clockShowNextAlarm = !row.clockShowNextAlarm)) },
+                    checked = row.clockShowNextAlarm,
                     trailing = { Switch(checked = row.clockShowNextAlarm, onCheckedChange = { onRow(row.copy(clockShowNextAlarm = it)) }) }
                 )
             }

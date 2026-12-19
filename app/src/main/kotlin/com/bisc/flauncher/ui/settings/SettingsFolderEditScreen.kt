@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.TableRows
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import com.bisc.flauncher.ui.stackElement
@@ -330,7 +331,7 @@ internal fun ColumnScope.FolderEditor(
             FolderAddButtons(onAddContent = { viewModel.reserveFolderSlot(folderId, null); showAddChooser = true }, onAddWidget = { showWidgetKindPicker = true })
 
             SettingsPreferenceGroup(
-                title = stringResource(R.string.settings_folder_rows_label),
+                title = stringResource(R.string.settings_folder_rows_label), icon = Icons.Filled.TableRows,
                 info = stringResource(R.string.settings_folder_rows_info)
             ) {
                 FolderRowsEditor(

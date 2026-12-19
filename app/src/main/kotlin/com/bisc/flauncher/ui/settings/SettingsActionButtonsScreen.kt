@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Bolt
 import com.bisc.flauncher.data.model.face
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxSize
@@ -164,7 +165,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_elements_actionbutton_action_label)) {
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_elements_actionbutton_action_label), icon = Icons.Filled.Bolt) {
                 RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_panel), ActionButtonActionType.PANEL, button.actionType, { t -> set { it.copy(actionType = t, actionPageId = null) } })
                 RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_dock), ActionButtonActionType.DOCK, button.actionType, { t -> set { it.copy(actionType = t, actionPageId = null) } })
                 RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_page), ActionButtonActionType.PAGE, button.actionType, { t -> set { it.copy(actionType = t) } })

@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Key
 import androidx.core.net.toUri
 import android.Manifest
 import android.app.Activity
@@ -83,7 +85,7 @@ internal fun PermissionGroups(viewModel: SettingsViewModel, purposeVisible: Bool
     }
 
     run {
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_permissions_launcher_group)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_permissions_launcher_group), icon = Icons.Filled.Home) {
             PermissionRow(
                 purposeVisible = purposeVisible,
                 title = stringResource(R.string.settings_section_default_launcher),
@@ -99,7 +101,7 @@ internal fun PermissionGroups(viewModel: SettingsViewModel, purposeVisible: Bool
                 onClick = { if (!shortcuts) requestDefault() }
             )
         }
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_permissions_access_group)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_permissions_access_group), icon = Icons.Filled.Key) {
             PermissionRow(
                 purposeVisible = purposeVisible,
                 title = stringResource(R.string.settings_permissions_contacts),

@@ -288,6 +288,7 @@ fun ColorPickerRow(
         summary = summary,
         info = info,
         leading = null,
+        treeText = summary?.let { "$title: $it" } ?: title,
         onClick = { open = true },
         trailing = {
             androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {

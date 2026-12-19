@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.foundation.verticalScroll
 
 import android.content.Intent
@@ -150,7 +151,7 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
                 trailing = null
             )
         }
-        SettingsPreferenceGroup(title = stringResource(R.string.packs_installed)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.packs_installed), icon = Icons.Filled.Wallpaper) {
             SettingsPreference(
                 icon = null,
                 title = stringResource(R.string.packs_plain),

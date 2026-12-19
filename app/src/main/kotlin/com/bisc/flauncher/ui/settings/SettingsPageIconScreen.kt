@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -68,7 +70,7 @@ fun SettingsPageIconScreen(pageId: Long, navController: NavController, onBack: (
             }
         }
 
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_page_icon_symbol_label)) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_page_icon_symbol_label), icon = Icons.Filled.Star) {
             PageIconGlyph.entries.forEach { candidate ->
                 RadioPreference(pageIconGlyphLabel(candidate), candidate, glyph, { update(newGlyph = it) })
             }

@@ -223,6 +223,23 @@ private val MIGRATION_71_72 = object : Migration(71, 72) {
     }
 }
 
+/** Pages get a place on the page map: the swipeable ones in a row around Home, as they were. */
+private val MIGRATION_72_73 = object : Migration(72, 73) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE launcher_pages ADD COLUMN mapX INTEGER")
+        db.execSQL("ALTER TABLE launcher_pages ADD COLUMN mapY INTEGER")
+        db.execSQL("ALTER TABLE launcher_pages ADD COLUMN edgeImmediate INTEGER NOT NULL DEFAULT 0")
+        val row = mutableListOf<Pair<Long, Boolean>>()
+        db.query("SELECT id, isHome FROM launcher_pages WHERE kind = 'ROWS' ORDER BY orderIndex, id").use { c ->
+            while (c.moveToNext()) row += c.getLong(0) to (c.getInt(1) != 0)
+        }
+        val home = row.indexOfFirst { it.second }.coerceAtLeast(0)
+        row.forEachIndexed { index, (id, _) ->
+            db.execSQL("UPDATE launcher_pages SET mapX = ?, mapY = 0 WHERE id = ?", arrayOf<Any>(index - home, id))
+        }
+    }
+}
+
 private val MIGRATION_63_64 = object : Migration(63, 64) {
     override fun migrate(db: SupportSQLiteDatabase) {
         val rows = mutableListOf<Triple<Long, Long, String>>()
@@ -254,7 +271,7 @@ object AppModule {
             .addMigrations(
                 MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30, MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33,
                 MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_60_61, MIGRATION_61_62,
-                MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72
+                MIGRATION_62_63, MIGRATION_63_64, MIGRATION_64_65, MIGRATION_65_66, MIGRATION_66_67, MIGRATION_67_68, MIGRATION_68_69, MIGRATION_69_70, MIGRATION_70_71, MIGRATION_71_72, MIGRATION_72_73
             )
             // Only a last resort now for jumps with no migration path above (e.g. a much older install
             // skipping several versions at once, or a version older than 27). Every future version bump

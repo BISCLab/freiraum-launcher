@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.OpenInNew
 import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -134,7 +136,7 @@ internal fun ElementAppGroup(
     var picking by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val system = androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.settings_elements_app_default)
     val sharedLabel = installedAppLabel(shared) ?: system
-    SettingsPreferenceGroup(title = title) {
+    SettingsPreferenceGroup(title = title, icon = androidx.compose.material.icons.Icons.Filled.OpenInNew) {
         SettingsPreference(
             icon = null,
             title = installedAppLabel(own) ?: (likeAll ?: system),

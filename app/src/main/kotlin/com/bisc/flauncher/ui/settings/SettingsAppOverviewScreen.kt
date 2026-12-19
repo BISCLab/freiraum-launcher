@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.AlignHorizontalLeft
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Arrangement
@@ -111,7 +112,7 @@ fun SettingsAppOverviewScreen(
             draftKeys = listOf("handedness") + page.keys
         ) {
             PageStackOptions(page, LauncherPageKind.APP_LIST, navController, home) {
-                SettingsPreferenceGroup(title = stringResource(R.string.settings_app_overview_alignment_label)) {
+                SettingsPreferenceGroup(title = stringResource(R.string.settings_app_overview_alignment_label), icon = Icons.Filled.AlignHorizontalLeft) {
                     HandednessPreviews(selected = handedness.value, onSelect = { handedness.value = it })
                 }
             }

@@ -1,5 +1,9 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.BorderStyle
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.FormatColorFill
+import androidx.compose.material.icons.filled.RoundedCorner
 import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -97,7 +101,7 @@ internal fun TileFaceEditor(
     var choosingSymbol by remember { mutableStateOf(false) }
 
     // 1. What the tile shows.
-    SettingsPreferenceGroup(title = stringResource(R.string.tile_kind_title)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.tile_kind_title), icon = Icons.Filled.Dashboard) {
         val options = listOf(TileKind.CONTENT to R.string.tile_kind_content, TileKind.SYMBOL to R.string.tile_kind_symbol, TileKind.LETTER to R.string.tile_kind_letter)
             .filter { it.first in kinds }
         Box(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp)) {
@@ -193,7 +197,7 @@ internal fun SurfaceLookSection(
     // Tiles from before the border had its own switch keep theirs through every change.
     val set = { f: TileFace -> onChange(if (f.border == null) f.copy(border = face.hasBorder) else f) }
 
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_element_fill_label), info = fillInfo) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_element_fill_label), icon = Icons.Filled.FormatColorFill, info = fillInfo) {
         // Like every element's fill, with "Automatic" between: the category's or the accent color.
         FillChoiceRow(stringResource(R.string.element_fill_mode_none), null, !face.hasFill) { set(face.copy(surface = TileSurface.NONE)) }
         FillChoiceRow(stringResource(R.string.settings_element_color_auto_hint), androidx.compose.ui.graphics.SolidColor(autoSurface), face.surface == TileSurface.AUTO) {
@@ -218,12 +222,13 @@ internal fun SurfaceLookSection(
             )
         }
     }
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_element_border_label)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_element_border_label), icon = Icons.Filled.BorderStyle) {
         val setBorder = { on: Boolean -> onChange(face.copy(border = on, surface = if (face.surface == TileSurface.OUTLINE) TileSurface.NONE else face.surface)) }
         SettingsPreference(
             icon = null,
             title = stringResource(R.string.settings_element_border_label),
             onClick = { setBorder(!face.hasBorder) },
+            checked = face.hasBorder,
             trailing = { Switch(checked = face.hasBorder, onCheckedChange = { setBorder(it) }) }
         )
         if (face.hasBorder) {
@@ -256,7 +261,7 @@ internal fun SurfaceLookSection(
             )
         }
     }
-    SettingsPreferenceGroup(title = stringResource(R.string.looks_tab_corners)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.looks_tab_corners), icon = Icons.Filled.RoundedCorner) {
         val own = face.ownCornerPercent
         if (cornersFollowApps) {
             val setFollow = { follow: Boolean -> set(face.copy(corners = null, cornerPercent = if (follow) null else own ?: 56)) }
@@ -265,6 +270,7 @@ internal fun SurfaceLookSection(
                 title = stringResource(R.string.tile_corners_like_apps),
                 summary = stringResource(R.string.tile_corners_like_apps_summary),
                 onClick = { setFollow(own != null) },
+                checked = own == null,
                 trailing = { Switch(checked = own == null, onCheckedChange = { setFollow(it) }) }
             )
         }

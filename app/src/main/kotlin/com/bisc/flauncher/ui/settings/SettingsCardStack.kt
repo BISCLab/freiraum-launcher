@@ -1313,7 +1313,8 @@ internal fun StackShowSwitch(title: String, checked: Boolean, onChange: (Boolean
             summary = summary,
             enabled = enabled,
             onClick = { onChange(!checked) },
-            trailing = { androidx.compose.material3.Switch(checked = checked, enabled = enabled, onCheckedChange = onChange) }
+            trailing = { androidx.compose.material3.Switch(checked = checked, enabled = enabled, onCheckedChange = onChange) },
+            treeText = title.takeIf { checked }
         )
     }
 }

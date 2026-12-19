@@ -1,0 +1,6 @@
+- Seiten liegen jetzt auf einer Karte: links, rechts, oben und unten um den Start
+- Neuer Seiten-Bildschirm: Seiten ziehen, ablegen, mit + hinzufügen
+- Endlos seitwärts und hoch und runter, Panorama gleitet mit
+- Wischzonen: Bereiche pro Wischrichtung mit eigener Aufgabe
+- Einstellungen als Baum: Überschriften klappen auf, zeigen ihre Werte
+- Bild als Füllung kommt sicher an, mit Vorschau

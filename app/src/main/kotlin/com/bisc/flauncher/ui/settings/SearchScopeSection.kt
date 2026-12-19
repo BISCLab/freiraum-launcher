@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -51,7 +53,7 @@ fun SearchScopeSection(entry: String, scope: Set<SearchCategory>?, onChange: (Se
     val order by viewModel.searchCategoryOrder.collectAsState()
     val modes by viewModel.searchCategoryModes.collectAsState()
     val kinds = order.filter { modes[it]?.off != true }
-    SettingsPreferenceGroup(title = stringResource(R.string.search_scope_label), info = stringResource(R.string.search_scope_info)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.search_scope_label), icon = Icons.Filled.Search, info = stringResource(R.string.search_scope_info)) {
         RadioPreference(stringResource(R.string.search_scope_all), true, scope == null, onSelect = { onChange(null) })
         RadioPreference(stringResource(R.string.search_scope_pick), false, scope == null, onSelect = {
             if (scope == null) onChange(SearchScopes.default(entry) ?: setOf(SearchCategory.APPS))

@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.TableRows
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.MaterialTheme
@@ -161,7 +162,7 @@ internal fun ColumnScope.DockContent(pageId: Long, navController: NavController,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
     }
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_panel_rows_label)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_panel_rows_label), icon = Icons.Filled.TableRows) {
         FolderRowsEditor(
             rowShape = rowShape,
             maxColumns = 5,
