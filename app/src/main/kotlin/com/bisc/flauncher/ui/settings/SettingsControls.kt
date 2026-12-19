@@ -392,12 +392,9 @@ fun ElementAppearanceSection(
     showBorder: Boolean = true,
     corner: Int? = null,
     onCornerChange: (Int) -> Unit = {},
-    cornerInfo: String? = null,
-    /** For "All parts" itself: a color of its own or adapting to the background, nothing to follow. */
-    forAllParts: Boolean = false
+    cornerInfo: String? = null
 ) {
-    val adaptSummary = stringResource(R.string.color_follows_background)
-    val resetLabel = stringResource(if (forAllParts) R.string.settings_element_color_auto_hint else R.string.color_back_to_all)
+    val resetLabel = stringResource(R.string.color_back_to_all)
     var colorEditorOpen by remember { mutableStateOf(false) }
     // "Picture" chosen before there is one: where to take it from shows, nothing changes yet.
     var choosingPicture by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -460,11 +457,10 @@ fun ElementAppearanceSection(
         )
         if (appearance.borderEnabled) {
             BorderWidthSlider(appearance.borderWidth, { onAppearanceChange(appearance.copy(borderWidth = it)) })
-            // Without its own, the color it really is drawn in: the one of "Everything" or the adapting one.
+            // Without its own, the color it really is drawn in.
             ColorPickerRow(
                 withAlpha = true,
                 title = stringResource(R.string.settings_element_border_color),
-                summary = if (appearance.borderColor == null) (if (forAllParts) adaptSummary else followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.border)) else null,
                 color = appearance.borderColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).borderColor.toArgb(),
                 onColorChange = { onAppearanceChange(appearance.copy(borderColor = it)) },
                 onReset = if (appearance.borderColor != null) ({ onAppearanceChange(appearance.copy(borderColor = null)) }) else null,
@@ -478,7 +474,6 @@ fun ElementAppearanceSection(
         ColorPickerRow(
             withAlpha = true,
             title = stringResource(R.string.settings_element_text_color_label),
-            summary = if (appearance.contentColor == null) (if (forAllParts) adaptSummary else followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.content)) else null,
             color = appearance.contentColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).contentColor.toArgb(),
             onColorChange = { onAppearanceChange(appearance.copy(contentColor = it)) },
             onReset = if (appearance.contentColor != null) ({ onAppearanceChange(appearance.copy(contentColor = null)) }) else null,
@@ -613,7 +608,6 @@ fun CaptionsRows(
             ColorPickerRow(
                 withAlpha = true,
                 title = stringResource(R.string.settings_element_text_color_label),
-                summary = if (appearance.contentColor == null) followsSummary(com.bisc.flauncher.ui.home.dock.BaseColors.content) else null,
                 color = appearance.contentColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).contentColor.toArgb(),
                 onColorChange = { onAppearanceChange(appearance.copy(contentColor = it)) },
                 onReset = if (appearance.contentColor != null) ({ onAppearanceChange(appearance.copy(contentColor = null)) }) else null,
@@ -1052,8 +1046,3 @@ fun AreaSymbol(icon: androidx.compose.ui.graphics.vector.ImageVector, area: com.
     ) { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(size * 0.55f)) }
 }
 
-/** Where a part's border or text color comes from while it has none of its own: the color set under
- *  "Everything", or, without one there, the one that adapts to the background. */
-@Composable
-private fun followsSummary(everything: Int?): String =
-    stringResource(if (everything != null) R.string.color_follows_all else R.string.color_follows_background)

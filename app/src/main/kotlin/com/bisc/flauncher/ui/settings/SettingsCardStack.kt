@@ -147,8 +147,6 @@ class StackElement(
     /** "Automatic" or "Own look" with a reset under the sample; null = neither. */
     val ownLook: Boolean? = null,
     val onResetLook: () -> Unit = {},
-    /** Said instead of "Automatic" while [ownLook] is false, e.g. "Like all folders". */
-    val autoLabel: String? = null,
     /** In lists of many (apps, folders): its own picture instead of the number. */
     val leading: (@Composable () -> Unit)? = null,
     /** A heading over it in the list, shown where it changes from the one before. */
@@ -342,7 +340,6 @@ fun SettingsCardStackScreen(
     var stateId by rememberSaveable { mutableStateOf(elements.find { it.id == startElement }?.state) }
     val selected = elements.find { it.id == selectedId } ?: elements.first()
     val host = remember { StackSubPageHost() }
-    val colorPanel = remember { ColorPanelHost() }
     val markers = remember { StackMarkers() }
     markers.ghosted = elements.filter { !it.shown }.map { it.id }.toSet()
     // The levels gone through, for Back; opening one already on the way goes back to it.
@@ -376,7 +373,7 @@ fun SettingsCardStackScreen(
     }
 
     SettingsSubScreen(title = title, navController = navController, onBack = onBack, onSave = draft::save, onDiscard = draft::discard, dirty = draft.dirty, scrollable = false) {
-        androidx.compose.runtime.CompositionLocalProvider(LocalPreviewName provides previewName, LocalListName provides listName, LocalCollection provides collection, LocalColorPanelHost provides colorPanel) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalPreviewName provides previewName, LocalListName provides listName, LocalCollection provides collection) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val columns = when {
                 maxWidth >= 840.dp -> 3
@@ -436,7 +433,6 @@ fun SettingsCardStackScreen(
                         selected = selected,
                         changed = draft.changed(selected.draftKeys),
                         showAdjust = adjustSeen,
-                        panel = colorPanel.content,
                         onOpen = open,
                         modifier = modifier,
                         canClose = history.isNotEmpty(),
@@ -458,7 +454,6 @@ fun SettingsCardStackScreen(
                 Column(Modifier.weight(0.8f)) { WideColumn(StackCard.ELEMENTS, selected, changed) { list() } }
                 Column(Modifier.weight(1.2f)) {
                     WideColumn(StackCard.ADJUST, selected, changed) { adjust() }
-                    colorPanel.content?.invoke()
                 }
             }
         }
@@ -509,8 +504,6 @@ private fun LevelStack(
     selected: StackElement,
     changed: Boolean,
     showAdjust: Boolean,
-    /** An open color panel: the preview opens above it, the other heads step aside; while typing it gets all the room. */
-    panel: (@Composable () -> Unit)?,
     /** Whether a tap on the open head can go back. */
     canClose: Boolean,
     onOpen: (StackCard) -> Unit,
@@ -518,8 +511,7 @@ private fun LevelStack(
     modifier: Modifier,
     content: @Composable (StackCard) -> Unit
 ) {
-    val shown = if (panel != null && StackCard.SCREEN in cards) StackCard.SCREEN else current
-    val typing = panel != null && imeBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    val shown = current
     val off = animationsOff()
     val spec: androidx.compose.animation.core.AnimationSpec<Float> = if (off) snap() else tween(420, easing = androidx.compose.animation.core.FastOutSlowInEasing)
     // The height of the open body, for measuring the others at full size while they unfold.
@@ -528,8 +520,8 @@ private fun LevelStack(
         cards.forEachIndexed { index, c ->
             androidx.compose.runtime.key(c) {
                 val open = c == shown
-                val unfolded by animateFloatAsState(if (open && !typing) 1f else 0f, spec, label = "level")
-                val head = !typing && (if (panel != null) open else (c != StackCard.ADJUST || showAdjust || open))
+                val unfolded by animateFloatAsState(if (open) 1f else 0f, spec, label = "level")
+                val head = c != StackCard.ADJUST || showAdjust || open
                 androidx.compose.animation.AnimatedVisibility(
                     visible = head,
                     enter = if (off) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.expandVertically(tween(320)) + androidx.compose.animation.fadeIn(tween(320)),
@@ -552,16 +544,6 @@ private fun LevelStack(
                         }
                 ) { Box(Modifier.padding(top = 6.dp)) { content(c) } }
             }
-        }
-        androidx.compose.animation.AnimatedVisibility(
-            visible = panel != null,
-            enter = androidx.compose.animation.slideInVertically { it } + androidx.compose.animation.fadeIn(),
-            exit = androidx.compose.animation.slideOutVertically { it } + androidx.compose.animation.fadeOut()
-        ) {
-            // Kept while it slides away.
-            val last = remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
-            if (panel != null) last.value = panel
-            Box(Modifier.padding(top = 8.dp)) { last.value?.invoke() }
         }
     }
 }
@@ -1276,22 +1258,23 @@ private fun AdjustCard(element: StackElement, changed: Boolean, host: StackSubPa
 /** Number, name and, where there is one, the part in small with "Automatic" or "Own look". */
 @Composable
 private fun AdjustHead(element: StackElement, changed: Boolean, showTitle: Boolean = true) {
-    if (!showTitle && element.ownLook == null) return
+    if (!showTitle && element.ownLook != true) return
     Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showTitle) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val lead = element.leading
             if (lead != null) Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) { lead() } else NumberBadge(element.number, 28.dp, dot = changed)
             Text(element.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.weight(1f).marqueeWhenCut())
         }
-        element.ownLook?.let { own ->
+        // Only a look of its own is worth a line, with the way back to the design's.
+        if (element.ownLook == true) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (own) stringResource(R.string.settings_look_custom) else element.autoLabel ?: stringResource(R.string.settings_look_automatic),
+                    stringResource(R.string.settings_look_custom),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
-                if (own) AutoResetChip(onClick = element.onResetLook, label = stringResource(R.string.settings_look_reset))
+                AutoResetChip(onClick = element.onResetLook, label = stringResource(R.string.settings_look_reset))
             }
         }
     }
@@ -1327,11 +1310,4 @@ internal fun StackDimmed(dimmed: Boolean, content: @Composable ColumnScope.() ->
         verticalArrangement = Arrangement.spacedBy(20.dp),
         content = content
     )
-}
-
-/** How far the keyboard reaches up, 0 when it is closed. */
-@Composable
-private fun imeBottom(density: androidx.compose.ui.unit.Density): Int {
-    val ime = androidx.compose.foundation.layout.WindowInsets.ime
-    return ime.getBottom(density)
 }

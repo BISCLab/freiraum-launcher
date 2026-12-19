@@ -92,37 +92,26 @@ import com.bisc.flauncher.data.model.asBrush
 import com.bisc.flauncher.ui.theme.defaultBoxFillColorFor
 import kotlin.math.roundToInt
 
-/** Where a card stack shows an open color panel: below its preview, so what is colored stays in view. */
-class ColorPanelHost {
-    var owner: Any? = null
-    var content by mutableStateOf<(@Composable () -> Unit)?>(null)
-}
-
-val LocalColorPanelHost = staticCompositionLocalOf<ColorPanelHost?> { null }
-
 /**
- * Shows [panel] while it is composed: inside a card stack under the preview, elsewhere slid up from
- * the bottom over the page, which stays visible behind it. [onDismiss] runs on a tap beside it.
+ * Shows [panel] while it is composed, slid up from the bottom. Everything behind it is dimmed and,
+ * where the phone can, blurred, so only the panel is in front. [onDismiss] runs on a tap beside it.
  */
 @Composable
 internal fun ColorPanelPlacement(onDismiss: () -> Unit, panel: @Composable (inDialog: Boolean) -> Unit) {
-    val host = LocalColorPanelHost.current
-    if (host != null) {
-        val latest = rememberUpdatedState(panel)
-        val token = remember { Any() }
-        DisposableEffect(host) {
-            host.owner = token
-            host.content = { latest.value(false) }
-            onDispose { if (host.owner === token) { host.owner = null; host.content = null } }
-        }
-        return
-    }
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         val view = LocalView.current
-        SideEffect { (view.parent as? DialogWindowProvider)?.window?.setDimAmount(0.12f) }
+        SideEffect {
+            (view.parent as? DialogWindowProvider)?.window?.let { window ->
+                window.setDimAmount(0.6f)
+                if (android.os.Build.VERSION.SDK_INT >= 31) {
+                    window.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                    window.attributes = window.attributes.apply { blurBehindRadius = 48 }
+                }
+            }
+        }
         val shown = remember { MutableTransitionState(false) }.apply { targetState = true }
         Box(
             // Above the keyboard, so a typed hex code stays in view.

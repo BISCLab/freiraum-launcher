@@ -210,54 +210,7 @@ internal fun ColumnScope.FolderEditor(
     val usages = rememberUsages(GridItemType.FOLDER, folderId.toString(), homeViewModel)
 
     StackTabs(listOf(
-        StackTab(stringResource(R.string.stack_el_folder), TabIcons.Folder) {
-            OutlinedTextField(
-                value = name.value,
-                onValueChange = { name.value = it },
-                label = { Text(stringResource(R.string.settings_folder_name_label)) },
-                singleLine = true,
-                shape = SettingsTextFieldShape,
-                modifier = Modifier.fillMaxWidth()
-            )
-            UsagesGroup(usages, navController, GridItemType.FOLDER, folderId.toString(), homeViewModel)
-            SettingsPreferenceGroup {
-                SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_folder_delete), onClick = { confirmingDelete = true }, trailing = null)
-            }
-        },
-        StackTab(stringResource(R.string.stack_el_folder_icon), TabIcons.Symbol) {
-            PartIntro(stringResource(R.string.settings_folder_tile_info))
-            TileFaceEditor(
-                face = face.value,
-                onChange = { face.value = it },
-                autoSurface = com.bisc.flauncher.ui.home.folderAutoSurface(),
-                letter = name.value,
-                content = items.filter { it.type == GridItemType.APP }.take(4).map { com.bisc.flauncher.ui.home.TileContent.App(android.content.ComponentName.unflattenFromString(it.payload)) },
-                contentSummary = stringResource(R.string.tile_content_folder),
-                viewModel = viewModel
-            )
-        },
-        StackTab(stringResource(R.string.stack_el_folder_window), TabIcons.Window) {
-            // Like all folders or its own, with the way back.
-            SettingsPreferenceGroup {
-                SettingsPreference(
-                    icon = null,
-                    title = stringResource(if (win.own) R.string.settings_look_custom else R.string.settings_folder_look_like_all),
-                    summary = stringResource(R.string.stack_all_folders_summary),
-                    onClick = null,
-                    trailing = if (win.own) ({ AutoResetChip(onClick = { window.value = win.copy(own = false, look = all.look.value, corner = null) }, label = stringResource(R.string.folder_like_all)) }) else null
-                )
-            }
-            ElementAppearanceSection(appearance = look, onAppearanceChange = { window.value = win.copy(own = true, look = it) }, corner = shownCorner, onCornerChange = { window.value = win.copy(own = true, corner = it) })
-            CaptionsSection(
-                showLabels = showLabels,
-                onShowLabelsChange = { window.value = win.copy(labels = it) },
-                appearance = look,
-                onAppearanceChange = { window.value = win.copy(own = true, look = it) },
-                title = stringResource(R.string.settings_captions_label)
-            )
-        },
         StackTab(stringResource(R.string.section_content), TabIcons.Content) {
-            PartIntro(stringResource(R.string.section_folder_content_where))
             // The folder itself, live: tap a part to work on it, the empty tile adds something.
             FolderLivePreview(
                 look = look,
@@ -279,12 +232,8 @@ internal fun ColumnScope.FolderEditor(
                 itemIcon = { item, size -> FolderItemIcon(item, size, folders, itemsByFolder, viewModel::loadIcon, viewModel::loadPackIcon, actionButtons) },
                 highlightRow = highlightRow
             )
-            Text(
-                stringResource(R.string.settings_folder_live_hint),
-                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
+            // The how-to behind a bulb, adding behind one plus.
+            ContentToolbar(stringResource(R.string.settings_folder_live_hint)) { viewModel.reserveFolderSlot(folderId, null); showAddChooser = true }
 
             val selected = items.find { it.id == selectedId }
             if (selected != null) {
@@ -328,18 +277,56 @@ internal fun ColumnScope.FolderEditor(
                     onClose = { selectedId = null }
                 )
             }
-            FolderAddButtons(onAddContent = { viewModel.reserveFolderSlot(folderId, null); showAddChooser = true }, onAddWidget = { showWidgetKindPicker = true })
-
+            // How the content is laid out: the rows, and names under the apps.
             SettingsPreferenceGroup(
-                title = stringResource(R.string.settings_folder_rows_label), icon = Icons.Filled.TableRows,
+                title = stringResource(R.string.folder_layout), icon = Icons.Filled.TableRows,
                 info = stringResource(R.string.settings_folder_rows_info)
             ) {
+                CaptionsRows(showLabels, { window.value = win.copy(labels = it) }, look, { window.value = win.copy(own = true, look = it) })
                 FolderRowsEditor(
                     rowShape = rowShape,
                     maxColumns = com.bisc.flauncher.data.model.MAX_FOLDER_ROW_COLUMNS,
                     actualRows = com.bisc.flauncher.ui.home.folderSlotRows(iconItems, rowShape, keepEmptyRows = true).size,
                     onFocusRow = { highlightRow = it }
                 ) { viewModel.setFolderRowColumns(folderId, it) }
+            }
+        },
+        StackTab(stringResource(R.string.stack_el_folder_window), TabIcons.Window) {
+            // A look of its own, with the way back to the design's.
+            if (win.own) SettingsPreferenceGroup {
+                SettingsPreference(
+                    icon = null,
+                    title = stringResource(R.string.settings_look_custom),
+                    onClick = null,
+                    trailing = { AutoResetChip(onClick = { window.value = win.copy(own = false, look = all.look.value, corner = null) }, label = stringResource(R.string.folder_like_all)) }
+                )
+            }
+            ElementAppearanceSection(appearance = look, onAppearanceChange = { window.value = win.copy(own = true, look = it) }, corner = shownCorner, onCornerChange = { window.value = win.copy(own = true, corner = it) })
+        },
+        StackTab(stringResource(R.string.stack_el_folder_icon), TabIcons.Symbol) {
+            PartIntro(stringResource(R.string.settings_folder_tile_info))
+            TileFaceEditor(
+                face = face.value,
+                onChange = { face.value = it },
+                autoSurface = com.bisc.flauncher.ui.home.folderAutoSurface(),
+                letter = name.value,
+                content = items.filter { it.type == GridItemType.APP }.take(4).map { com.bisc.flauncher.ui.home.TileContent.App(android.content.ComponentName.unflattenFromString(it.payload)) },
+                contentSummary = stringResource(R.string.tile_content_folder),
+                viewModel = viewModel
+            )
+        },
+        StackTab(stringResource(R.string.stack_el_folder), TabIcons.Folder) {
+            OutlinedTextField(
+                value = name.value,
+                onValueChange = { name.value = it },
+                label = { Text(stringResource(R.string.settings_folder_name_label)) },
+                singleLine = true,
+                shape = SettingsTextFieldShape,
+                modifier = Modifier.fillMaxWidth()
+            )
+            UsagesGroup(usages, navController, GridItemType.FOLDER, folderId.toString(), homeViewModel)
+            SettingsPreferenceGroup {
+                SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_folder_delete), onClick = { confirmingDelete = true }, trailing = null)
             }
         }
     ), start = startTab)
@@ -364,6 +351,7 @@ internal fun ColumnScope.FolderEditor(
             onAddWebsiteClick = { showAddChooser = false; showWebsitePicker = true },
             onAddActionButtonClick = { showAddChooser = false; showActionButtonPicker = true },
             onAddCategory = { id -> viewModel.addCategoryToFolder(folderId, id) },
+            onAddWidgetClick = { showAddChooser = false; showWidgetKindPicker = true },
             onDismiss = { showAddChooser = false }
         )
     }

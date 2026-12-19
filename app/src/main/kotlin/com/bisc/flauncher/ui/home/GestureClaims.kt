@@ -60,7 +60,10 @@ fun resolveSwipe(
     val hasPage = map?.neighbor(pageId, direction.mapDirection, endless) != null
     val gesture = direction.gesture
     val asSet = gesture?.let { g -> gestureActions[g]?.takeIf { it.type != com.bisc.flauncher.data.model.GestureActionType.NONE }?.let { SwipeResult.Action(it) } } ?: SwipeResult.Nothing
-    val zone = zones.zonesFor(pageId, direction).actionAt(x, y)
+    val directionZones = zones.zonesFor(pageId, direction)
+    // A page lying that way takes the whole screen; another target goes through areas.
+    if (hasPage && directionZones.bands.size == 1 && directionZones.bands[0].split == null) return SwipeResult.ToPage
+    val zone = directionZones.actionAt(x, y)
     return when (zone.kind) {
         com.bisc.flauncher.data.model.ZoneKind.AUTO -> when {
             hasPage -> SwipeResult.ToPage

@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.FolderOpen
 import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -75,9 +76,12 @@ internal fun rememberFolderTemplateDraft(draft: StackDraft, viewModel: SettingsV
 
 private const val OPEN = "open"
 
+/** The folders' shared behavior, first in the list. */
+internal const val BEHAVIOR = "behavior"
+
 /**
- * Every folder in one card stack, shown closed and opened: ⓪ "All folders" (the window every folder
- * without its own follows, and what goes away while one is open), then each folder with its four
+ * Every folder in one card stack, shown closed and opened: ⓪ how all folders behave (captions,
+ * and what goes away while one is open), then each folder with its four
  * tabs. Several folders can be changed and saved at once.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -101,7 +105,6 @@ fun SettingsFolderScreen(
     val nested = remember(folderItems) {
         folderItems.filter { it.type == GridItemType.FOLDER }.mapNotNull { it.payload.toLongOrNull() }.toSet()
     }
-    val following = folders.count { !it.appearanceOverrideEnabled && !it.borderOverrideEnabled }
     val storedLook by viewModel.folderCardAppearance.collectAsState()
     val storedLabels by viewModel.folderShowLabels.collectAsState()
     fun name(f: Folder) = DraftField(stack, folderKey(f.id) + ":name", f.name).value
@@ -109,32 +112,25 @@ fun SettingsFolderScreen(
     fun window(f: Folder) = DraftField(stack, folderKey(f.id) + ":window", f.windowEdit(storedLook, storedLabels)).value
 
     val elements = buildList {
+        // How every folder behaves; their look comes with the design or is set per folder.
         add(StackElement(
-            id = "all", number = 0,
-            title = stringResource(R.string.stack_el_all_folders),
-            summary = pluralStringResource(R.plurals.settings_folder_template_following, following, following, folders.size),
+            id = BEHAVIOR, number = 0,
+            title = stringResource(R.string.folders_behavior),
+            summary = listOfNotNull(
+                stringResource(R.string.settings_element_show_labels_label).takeIf { all.labels.value },
+                stringResource(R.string.settings_folder_hide_status_bar).takeIf { all.hideStatus.value },
+                stringResource(R.string.settings_folder_hide_dock).takeIf { all.hideDock.value }
+            ).joinToString(" · ").ifBlank { stringResource(R.string.tree_all_off) },
             draftKeys = all.keys,
             state = OPEN,
         ) {
-            PartIntro(stringResource(R.string.settings_folder_global_intro))
-            StackTabs(listOf(
-                StackTab(stringResource(R.string.stack_el_folder_window), TabIcons.Window) {
-                    ElementAppearanceSection(appearance = all.look.value, onAppearanceChange = { all.look.value = it }, corner = all.corner.value, onCornerChange = { all.corner.value = it })
-                    CaptionsSection(
-                        showLabels = all.labels.value,
-                        onShowLabelsChange = { all.labels.value = it },
-                        appearance = all.look.value,
-                        onAppearanceChange = { all.look.value = it },
-                        title = stringResource(R.string.settings_captions_label)
-                    )
-                },
-                StackTab(stringResource(R.string.settings_folder_while_open), TabIcons.FolderOpen) {
-                    SettingsPreferenceGroup {
-                        DraftSwitchRow(stringResource(R.string.settings_folder_hide_status_bar), all.hideStatus.value, { all.hideStatus.value = it })
-                        DraftSwitchRow(stringResource(R.string.settings_folder_hide_dock), all.hideDock.value, { all.hideDock.value = it }, info = stringResource(R.string.settings_folder_hide_dock_summary))
-                    }
-                }
-            ))
+            SettingsPreferenceGroup {
+                DraftSwitchRow(stringResource(R.string.settings_element_show_labels_label), all.labels.value, { all.labels.value = it })
+            }
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_folder_while_open), icon = androidx.compose.material.icons.Icons.Filled.FolderOpen) {
+                DraftSwitchRow(stringResource(R.string.settings_folder_hide_status_bar), all.hideStatus.value, { all.hideStatus.value = it })
+                DraftSwitchRow(stringResource(R.string.settings_folder_hide_dock), all.hideDock.value, { all.hideDock.value = it }, info = stringResource(R.string.settings_folder_hide_dock_summary))
+            }
         })
         folders.forEachIndexed { i, f ->
             val items = itemsByFolder[f.id].orEmpty()
@@ -239,9 +235,10 @@ fun SettingsFolderScreen(
 @Composable
 fun SettingsFolderEditScreen(folderId: Long, navController: NavController, onBack: () -> Unit, startElement: String? = null) {
     val tab = when (startElement) {
-        "icon" -> 1
-        "window" -> 2
-        "content" -> 3
+        "content" -> 0
+        "window" -> 1
+        "icon" -> 2
+        "folder" -> 3
         else -> 0
     }
     SettingsFolderScreen(navController, onBack, startElement = folderKey(folderId), startTab = tab)

@@ -2,6 +2,9 @@ package com.bisc.flauncher.ui.settings
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import com.bisc.flauncher.R
@@ -54,4 +57,32 @@ internal fun rememberLookSummary(): (com.bisc.flauncher.data.model.ElementAppear
     val automatic = stringResource(R.string.looks_follows_short)
     val own = stringResource(R.string.settings_look_custom)
     return { look -> if (look != null) own else automatic }
+}
+
+/** The search field widget in the Dock's place: its field and the bar around it, each with the
+ *  way back to the design's look. */
+@Composable
+internal fun DockSearchWidgetOptions(draft: com.bisc.flauncher.data.model.SearchBarLook, onChange: (com.bisc.flauncher.data.model.SearchBarLook) -> Unit) {
+    SettingsTree {
+        TreeFrame(stringResource(R.string.settings_app_grid_search_field), androidx.compose.material.icons.Icons.Filled.Search, { null }, null, null, startOpen = false, keepComposed = true) {
+            TreeBranchBody {
+                item(40.dp) {
+                    if (draft.field != null) SettingsPreferenceGroup {
+                        SettingsPreference(icon = null, title = stringResource(R.string.color_back_to_all), summary = stringResource(R.string.search_fields_reset_summary), onClick = { onChange(draft.copy(field = null)) })
+                    }
+                    SearchFieldLookOptions(draft, onChange)
+                }
+            }
+        }
+        TreeFrame(stringResource(R.string.search_panel_title), androidx.compose.material.icons.Icons.Filled.ViewAgenda, { null }, null, null, startOpen = false, keepComposed = true) {
+            TreeBranchBody {
+                item(40.dp) {
+                    if (draft.panel != null) SettingsPreferenceGroup {
+                        SettingsPreference(icon = null, title = stringResource(R.string.color_back_to_all), summary = stringResource(R.string.search_fields_reset_summary), onClick = { onChange(draft.copy(panel = null)) })
+                    }
+                    SearchPanelOptions(draft, onChange)
+                }
+            }
+        }
+    }
 }

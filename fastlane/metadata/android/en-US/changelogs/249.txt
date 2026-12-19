@@ -1,0 +1,7 @@
+• Pages as a cross around the start screen, no shelf. Hold to edit: red cross removes, house makes it the start
+• Pages, gestures and swipe zones in one screen, with preview and target list
+• What a swipe opens slides in like a page change
+• No more white veil when swiping to the app list
+• Folders: content first, one + for everything incl. widgets
+• Search field widget in the Dock's place
+• Color menu over a dimmed page

@@ -139,13 +139,11 @@ internal fun searchedFromCount(kind: SearchCategory, viewModel: SettingsViewMode
     }
 
 /**
- * Every search field: the same size and place everywhere, each place with its own look and bar.
- * The Text search and the App grid have theirs in their stacks; the one in place of the Dock is set
- * here. For all of them at once: Colors & shapes.
+ * Every search field: the same size and place everywhere, each place with its own look and bar,
+ * set in its own stack. The one in the Dock's place is set on its page.
  */
 @Composable
-fun SettingsSearchFieldsScreen(navController: NavController, onBack: () -> Unit, open: String? = null, viewModel: SettingsViewModel = hiltViewModel()) {
-    var editing by remember { mutableStateOf(open) }
+fun SettingsSearchFieldsScreen(navController: NavController, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     @Composable
     fun Link(title: String, summary: String?, onClick: () -> Unit) {
         SettingsPreference(icon = null, title = title, summary = summary, onClick = onClick, trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) })
@@ -158,64 +156,9 @@ fun SettingsSearchFieldsScreen(navController: NavController, onBack: () -> Unit,
         return lookSummary(look.field) + " · " + bar
     }
     SettingsSubScreen(title = stringResource(R.string.search_fields_title), navController = navController, onBack = onBack) {
-        Text(stringResource(R.string.search_fields_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SettingsPreferenceGroup(title = stringResource(R.string.search_fields_places), icon = Icons.Filled.Place) {
             Link(stringResource(R.string.looks_where_text_search), placeSummary(com.bisc.flauncher.data.model.SearchBars.TEXT)) { navController.navigate("settings/search/field") }
             Link(stringResource(R.string.looks_where_app_grid), placeSummary(com.bisc.flauncher.data.model.SearchBars.GRID)) { navController.navigate("settings/app_grid/search_field") }
-            Link(stringResource(R.string.search_place_dock), placeSummary(com.bisc.flauncher.data.model.SearchBars.DOCK)) { editing = com.bisc.flauncher.data.model.SearchBars.DOCK }
-        }
-        SettingsPreferenceGroup(title = stringResource(R.string.search_fields_all), icon = Icons.Filled.SelectAll) {
-            Link(stringResource(R.string.search_fields_all_fields), null) { navController.navigate("settings/appearance/colors/part_SEARCH_BAR") }
-            Link(stringResource(R.string.search_fields_all_bars), null) { navController.navigate("settings/appearance/colors/part_SEARCH_PANEL") }
-        }
-    }
-    editing?.let { place ->
-        val saved by viewModel.searchBarLook(place).collectAsState()
-        var draft by rememberDraft(saved)
-        val background by viewModel.globalBackground.collectAsState()
-        val dark = com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark(com.bisc.flauncher.data.model.ElementAppearance(fillMode = com.bisc.flauncher.data.model.ElementFillMode.NONE), background)
-        androidx.compose.runtime.CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides dark) {
-            SettingsEditPage(
-                title = stringResource(R.string.search_place_dock),
-                onDismiss = { editing = null; if (open != null) onBack() },
-                onSave = { viewModel.setSearchBarLook(place, draft) },
-                dirty = draft != saved,
-                header = {
-                    // The page's bottom in small, with the field as it will look.
-                    androidx.compose.foundation.layout.Box(
-                        androidx.compose.ui.Modifier.fillMaxWidth().height(120.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
-                        contentAlignment = androidx.compose.ui.Alignment.BottomCenter
-                    ) {
-                        com.bisc.flauncher.ui.home.dock.BackgroundFill(background, androidx.compose.ui.Modifier.matchParentSize())
-                        com.bisc.flauncher.ui.home.search.SearchBar(draft, atBottom = true, edgeSpace = 12.dp, fieldElement = null, panelElement = null) { ink ->
-                            com.bisc.flauncher.ui.home.search.SearchFieldHint(stringResource(R.string.search_field_hint), ink)
-                        }
-                    }
-                }
-            ) {
-                SettingsTree {
-                    TreeFrame(stringResource(R.string.settings_app_grid_search_field), Icons.Filled.Search, { null }, null, null, startOpen = false, keepComposed = true) {
-                        TreeBranchBody {
-                            item(40.dp) {
-                                if (draft.field != null) SettingsPreferenceGroup {
-                                    SettingsPreference(icon = null, title = stringResource(R.string.color_back_to_all), summary = stringResource(R.string.search_fields_reset_summary), onClick = { draft = draft.copy(field = null) })
-                                }
-                                SearchFieldLookOptions(draft) { draft = it }
-                            }
-                        }
-                    }
-                    TreeFrame(stringResource(R.string.search_panel_title), Icons.Filled.ViewAgenda, { null }, null, null, startOpen = false, keepComposed = true) {
-                        TreeBranchBody {
-                            item(40.dp) {
-                                if (draft.panel != null) SettingsPreferenceGroup {
-                                    SettingsPreference(icon = null, title = stringResource(R.string.color_back_to_all), summary = stringResource(R.string.search_fields_reset_summary), onClick = { draft = draft.copy(panel = null) })
-                                }
-                                SearchPanelOptions(draft) { draft = it }
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 }

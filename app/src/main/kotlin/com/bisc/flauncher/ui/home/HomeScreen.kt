@@ -213,6 +213,9 @@ fun HomeScreen(
     }
     val appListOrigin = com.bisc.flauncher.ui.rememberOpenOrigin(appListOpen)
     val appGridOrigin = com.bisc.flauncher.ui.rememberOpenOrigin(appGridOpen)
+    // Opened by a swipe, they slide in from that side like a page change.
+    val appListFrom = com.bisc.flauncher.ui.rememberOpenFrom(appListOpen)
+    val appGridFrom = com.bisc.flauncher.ui.rememberOpenFrom(appGridOpen)
     val searchOrigin = com.bisc.flauncher.ui.rememberOpenOrigin(searchOpen)
     HideKeyboardWithSearch(searchOpen)
     // How far a back swipe has gone (Android 14+): the open overlay shrinks with the finger.
@@ -384,12 +387,12 @@ fun HomeScreen(
                                 when (val result = swipeOn(page.id, direction, start)) {
                                     SwipeResult.Dock -> dockExpanded = true
                                     SwipeResult.Panel -> viewModel.openOverview()
-                                    is SwipeResult.Action -> viewModel.executeAction(result.action, context, openPageById, openSettingsFromGesture)
+                                    is SwipeResult.Action -> { com.bisc.flauncher.ui.SwipeOrigin.record(direction); viewModel.executeAction(result.action, context, openPageById, openSettingsFromGesture) }
                                     SwipeResult.ToPage, SwipeResult.Nothing -> Unit
                                 }
                             },
-                            onTwoFingerSwipeUp = { viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.TWO_FINGER_SWIPE_UP, context, openPageById, openSettingsFromGesture) },
-                            onTwoFingerSwipeDown = { viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.TWO_FINGER_SWIPE_DOWN, context, openPageById, openSettingsFromGesture) },
+                            onTwoFingerSwipeUp = { com.bisc.flauncher.ui.SwipeOrigin.record(com.bisc.flauncher.data.model.SwipeDirection.UP); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.TWO_FINGER_SWIPE_UP, context, openPageById, openSettingsFromGesture) },
+                            onTwoFingerSwipeDown = { com.bisc.flauncher.ui.SwipeOrigin.record(com.bisc.flauncher.data.model.SwipeDirection.DOWN); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.TWO_FINGER_SWIPE_DOWN, context, openPageById, openSettingsFromGesture) },
                             onPinchIn = { viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.PINCH_IN, context, openPageById, openSettingsFromGesture) },
                             topSafeZonePx = edgeSafeZonePx,
                             bottomSafeZonePx = edgeSafeZonePx,
@@ -488,8 +491,8 @@ fun HomeScreen(
     AnimatedVisibility(
         visible = appListOpen,
         modifier = Modifier.fillMaxSize().then(backGestureModifier),
-        enter = com.bisc.flauncher.ui.zoomIn(overlayMotion, appListOrigin),
-        exit = com.bisc.flauncher.ui.zoomOut(overlayMotion, appListOrigin)
+        enter = com.bisc.flauncher.ui.openIn(overlayMotion, appListOrigin, appListFrom),
+        exit = com.bisc.flauncher.ui.openOut(overlayMotion, appListOrigin, appListFrom)
     ) {
         AppListPageBody(viewModel, appOverviewBackground, immersiveSearch, appListAccentColor, cornerRadiusPercent, returnHome)
     }
@@ -497,8 +500,8 @@ fun HomeScreen(
     AnimatedVisibility(
         visible = appGridOpen,
         modifier = Modifier.fillMaxSize().then(backGestureModifier),
-        enter = com.bisc.flauncher.ui.zoomIn(overlayMotion, appGridOrigin),
-        exit = com.bisc.flauncher.ui.zoomOut(overlayMotion, appGridOrigin)
+        enter = com.bisc.flauncher.ui.openIn(overlayMotion, appGridOrigin, appGridFrom),
+        exit = com.bisc.flauncher.ui.openOut(overlayMotion, appGridOrigin, appGridFrom)
     ) {
         AppGridPageBody(viewModel, appGridBackground, appGridHideStatusBar, iconSizeScale, cornerRadiusPercent)
     }

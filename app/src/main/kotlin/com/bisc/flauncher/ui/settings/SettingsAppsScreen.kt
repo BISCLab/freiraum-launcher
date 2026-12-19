@@ -114,7 +114,7 @@ fun SettingsAppsScreen(
     val elements = buildList {
         add(StackElement(
             id = "all", number = 0,
-            title = stringResource(R.string.stack_all_apps),
+            title = stringResource(R.string.settings_icons_label),
             summary = stringResource(R.string.stack_all_apps_summary),
             draftKeys = all.keys,
         ) { AllAppsOptions(all, viewModel) })

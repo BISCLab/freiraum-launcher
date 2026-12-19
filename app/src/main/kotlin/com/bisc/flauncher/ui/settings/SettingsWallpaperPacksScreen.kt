@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Panorama
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.foundation.verticalScroll
 
@@ -149,6 +150,13 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
                 summary = stringResource(R.string.packs_add_summary),
                 onClick = { importLauncher.launch(arrayOf("*/*")) },
                 trailing = null
+            )
+        }
+        SettingsPreferenceGroup {
+            SettingsPreference(
+                icon = Icons.Filled.Panorama,
+                title = stringResource(R.string.appearance_quick_background),
+                onClick = { navController.navigate("settings/appearance/background") }
             )
         }
         SettingsPreferenceGroup(title = stringResource(R.string.packs_installed), icon = Icons.Filled.Wallpaper) {

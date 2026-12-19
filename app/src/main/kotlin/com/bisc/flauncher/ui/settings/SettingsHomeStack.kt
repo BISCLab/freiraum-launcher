@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.foundation.layout.ColumnScope
@@ -106,6 +107,7 @@ fun SettingsHomeStackScreen(
     val showsPanel = draft.field("shows_panel", pageId !in withoutDockPanel.second) { home.setPageShowsPanel(pageId, it) }
     val standIns by home.pageDockStandIns.collectAsState()
     val standIn = draft.field("dock_stand_in", standIns[pageId] ?: DockStandIn.NONE) { home.setPageDockStandIn(pageId, it) }
+    val dockSearchLook = draft.field("dock_search_look", home.searchBarLook(com.bisc.flauncher.data.model.SearchBars.DOCK).collectAsState().value) { home.setSearchBarLook(com.bisc.flauncher.data.model.SearchBars.DOCK, it) }
     var addingRow by remember { mutableStateOf(false) }
     // Room left on the page as stored, counted like adding a row counts it; unknown = allowed.
     val freeUnits by androidx.compose.runtime.produceState<Int?>(null, pageId, savedOthers) { value = home.freeRowUnits(pageId) }
@@ -293,12 +295,8 @@ fun SettingsHomeStackScreen(
         dock?.let { row ->
             // Every page, Home too, decides for itself whether the Dock is on it.
             val here = showsDock.value
-            val inPlace = standIn.value.takeIf { !(row.enabled && here) } ?: DockStandIn.NONE
-            val offSummary = when (inPlace) {
-                DockStandIn.SEARCH -> stringResource(R.string.dock_stand_in_search_summary)
-                DockStandIn.BLANK -> stringResource(R.string.dock_stand_in_blank_summary)
-                DockStandIn.NONE -> off
-            }
+            val inPlace = standIn.value.takeIf { !(row.enabled && here) && it == DockStandIn.SEARCH } ?: DockStandIn.NONE
+            val offSummary = if (inPlace == DockStandIn.SEARCH) stringResource(R.string.dock_search_widget) else off
             if (!isHome) add(StackElement(
                 id = "dock", number = others.size + 2,
                 title = stringResource(R.string.settings_home_dock_label),
@@ -308,10 +306,7 @@ fun SettingsHomeStackScreen(
                 anchor = Offset(0.92f, 0f),
             ) {
                 StackShowSwitch(stringResource(R.string.stack_on_this_page), showsDock.value, { showsDock.value = it }, summary = stringResource(R.string.stack_from_start_page))
-                if (!(row.enabled && here)) DockStandInChoice(standIn.value) { standIn.value = it }
-                if (!(row.enabled && here) && standIn.value == DockStandIn.SEARCH) SettingsPreferenceGroup {
-                    LinkRow(stringResource(R.string.search_place_dock_edit), null, "settings/search/fields/dock")
-                }
+                if (!(row.enabled && here)) DockPlaceWidget(standIn.value == DockStandIn.SEARCH) { standIn.value = if (it) DockStandIn.SEARCH else DockStandIn.NONE }
                 SettingsPreferenceGroup {
                     LinkRow(stringResource(R.string.stack_set_up_dock), null, "settings/pages/$homeId/home/layout/dock")
                 }
@@ -328,10 +323,7 @@ fun SettingsHomeStackScreen(
                     showsDock.value = on
                     if (on && !row.enabled) dockEdit.value = row.copy(enabled = true).edit()
                 })
-                if (!(row.enabled && here)) DockStandInChoice(standIn.value) { standIn.value = it }
-                if (!(row.enabled && here) && standIn.value == DockStandIn.SEARCH) SettingsPreferenceGroup {
-                    LinkRow(stringResource(R.string.search_place_dock_edit), null, "settings/search/fields/dock")
-                }
+                if (!(row.enabled && here)) DockPlaceWidget(standIn.value == DockStandIn.SEARCH) { standIn.value = if (it) DockStandIn.SEARCH else DockStandIn.NONE }
                 StackDimmed(!row.enabled) {
                     StackTabs(listOf(
                         StackTab(stringResource(R.string.section_content), TabIcons.Content) { DockContent(homeId, navController, home, row.appearance(), row.cornerRadiusPercent) },
@@ -344,6 +336,21 @@ fun SettingsHomeStackScreen(
                             }
                         }
                     ), start = tabFor("dock"))
+                }
+            })
+        }
+        // The search field widget in the Dock's place, set up right here.
+        if (dock != null && !(dock.enabled && showsDock.value) && standIn.value == DockStandIn.SEARCH) {
+            add(StackElement(
+                id = "dock_search", number = others.size + 3,
+                title = stringResource(R.string.dock_search_widget),
+                summary = stringResource(R.string.dock_search_widget_where),
+                draftKeys = listOf("dock_search_look", "dock_stand_in"),
+                anchor = Offset(0.5f, 0.97f),
+            ) {
+                DockSearchWidgetOptions(dockSearchLook.value) { dockSearchLook.value = it }
+                SettingsPreferenceGroup {
+                    SettingsPreference(icon = Icons.Filled.Delete, title = stringResource(R.string.dock_search_widget_remove), onClick = { standIn.value = DockStandIn.NONE }, trailing = null)
                 }
             })
         }
@@ -573,13 +580,12 @@ private fun HomeReplica(
     }
 }
 
-/** What a page shows where the Dock would be, while the Dock is not on it. */
+/** The Dock's place while the Dock is not on the page: empty (the rows grow into it) or with the
+ *  search field widget in it. */
 @Composable
-private fun DockStandInChoice(current: DockStandIn, onChange: (DockStandIn) -> Unit) {
-    SettingsPreferenceGroup(title = stringResource(R.string.dock_stand_in_title), icon = Icons.Filled.SwapHoriz) {
-        RadioPreference(stringResource(R.string.dock_stand_in_none), DockStandIn.NONE, current, onSelect = onChange)
-        RadioPreference(stringResource(R.string.dock_stand_in_search), DockStandIn.SEARCH, current, onSelect = onChange)
-        RadioPreference(stringResource(R.string.dock_stand_in_blank), DockStandIn.BLANK, current, onSelect = onChange)
+private fun DockPlaceWidget(inserted: Boolean, onChange: (Boolean) -> Unit) {
+    if (inserted) return
+    SettingsPreferenceGroup {
+        SettingsPreference(icon = Icons.Filled.Add, title = stringResource(R.string.dock_search_widget_add), onClick = { onChange(true) }, trailing = null)
     }
-    PartIntro(stringResource(R.string.dock_stand_in_info))
 }

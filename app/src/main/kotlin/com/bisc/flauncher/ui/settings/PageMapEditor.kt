@@ -1,6 +1,8 @@
 package com.bisc.flauncher.ui.settings
 
-import android.widget.Toast
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,8 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,8 +29,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,7 +58,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,15 +82,14 @@ private val SCREEN_H = 92.dp
 private val CELL_H = 112.dp
 private val GAP = 12.dp
 
-/** A page lifted off the map or the shelf, and where the finger is, in window coordinates. */
+/** A page lifted off the map, and where the finger is, in window coordinates. */
 private data class MapDrag(val page: LauncherPage, val pointer: Offset, val moved: Float)
 
 /**
- * The pages laid out as they lie around Home, with the shelf below for pages that have no place.
- * Tap a page to set it up; hold it to move it to another place or onto the shelf, or to make it the
- * start. A "+" next to a page adds one there.
+ * The pages as a cross around Home. Tap a page to set it up, a "+" at the end of an arm to add one.
+ * Hold a page to edit: the pages wiggle, a red cross takes one off, the house makes it the start,
+ * and while still held it can be dragged to the end of another arm.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Unit) {
     val map by home.pageMap.collectAsState()
@@ -102,14 +98,13 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
-    val slop = LocalViewConfiguration.current.touchSlop
     var drag by remember { mutableStateOf<MapDrag?>(null) }
+    var editing by remember { mutableStateOf(false) }
     var editorCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var viewportCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var gridCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    var shelfCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    var menuFor by remember { mutableStateOf<Long?>(null) }
     var addingAt by remember { mutableStateOf<MapSpot?>(null) }
+    var removing by remember { mutableStateOf<LauncherPage?>(null) }
 
     val (min, max) = map.bounds()
     // One free ring around the pages, for the "+" places.
@@ -120,7 +115,6 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
     val open = map.openSpots()
     val stepX = with(density) { (CELL_W + GAP).toPx() }
     val stepY = with(density) { (CELL_H + GAP).toPx() }
-    val shelf = map.shelf.filter { it.kind != LauncherPageKind.SEARCH }
 
     fun spotAt(root: Offset): MapSpot? {
         val viewport = viewportCoords?.takeIf { it.isAttached } ?: return null
@@ -133,19 +127,11 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
         if (c >= cols || r >= rows) return null
         return MapSpot(originX + c, originY + r)
     }
-    fun overShelf(root: Offset) = shelfCoords?.takeIf { it.isAttached }?.boundsInWindow()?.contains(root) == true
-    val target = drag?.let { d -> spotAt(d.pointer)?.takeIf { map.canPlace(it, d.page.id) } }
-    val shelfTargeted = drag?.let { d -> map.spotOf(d.page.id) != null && !d.page.isHome && overShelf(d.pointer) } == true
+    val target = drag?.let { d -> spotAt(d.pointer)?.takeIf { it != map.spotOf(d.page.id) && map.canPlace(it, d.page.id) } }
 
-    fun drop(d: MapDrag) {
-        val spot = spotAt(d.pointer)
-        when {
-            overShelf(d.pointer) && map.spotOf(d.page.id) != null -> scope.launch {
-                val gone = home.unplacePage(d.page.id)
-                if (gone > 1) Toast.makeText(context, context.resources.getQuantityString(R.plurals.pages_cut_off, gone - 1, gone - 1), Toast.LENGTH_SHORT).show()
-            }
-            spot != null && map.canPlace(spot, d.page.id) -> home.placePage(d.page.id, spot)
-        }
+    fun remove(page: LauncherPage) {
+        // A Widgets page goes with its widgets, so it asks first; the single pages only leave the cross.
+        if (page.kind == LauncherPageKind.ROWS) removing = page else home.unplacePage(page.id)
     }
 
     // While a page is held at the edge of the map, the map scrolls along.
@@ -166,12 +152,19 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
             delay(16)
         }
     }
+    // The wiggle while editing, shared by all pages.
+    val wiggle by androidx.compose.animation.core.rememberInfiniteTransition(label = "wiggle").animateFloat(
+        initialValue = -1.6f, targetValue = 1.6f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(130), androidx.compose.animation.core.RepeatMode.Reverse),
+        label = "wiggleAngle"
+    )
 
     fun Modifier.liftable(page: LauncherPage, coords: () -> LayoutCoordinates?): Modifier = pointerInput(page.id) {
         detectDragGesturesAfterLongPress(
             onDragStart = { pos ->
                 val c = coords()?.takeIf { it.isAttached } ?: return@detectDragGesturesAfterLongPress
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                editing = true
                 drag = MapDrag(page, c.localToWindow(pos), 0f)
             },
             onDrag = { change, amount ->
@@ -181,102 +174,70 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
             onDragEnd = {
                 val d = drag
                 drag = null
-                if (d != null) { if (d.moved < slop) menuFor = page.id else drop(d) }
+                val spot = d?.let { spotAt(it.pointer) }
+                if (d != null && spot != null && spot != map.spotOf(d.page.id) && map.canPlace(spot, d.page.id)) home.placePage(d.page.id, spot)
             },
             onDragCancel = { drag = null }
         )
     }
 
     Box(Modifier.fillMaxWidth().onGloballyPositioned { editorCoords = it }) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            BoxWithConstraints(
+        BoxWithConstraints(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+        ) {
+            val gridW = CELL_W * cols + GAP * (cols - 1)
+            val gridH = CELL_H * rows + GAP * (rows - 1)
+            val sidePad = ((maxWidth - gridW) / 2).coerceAtLeast(16.dp)
+            // Home in view when the map is wider or taller than the screen.
+            LaunchedEffect(cols, rows) {
+                val homeX = (-originX) * stepX + with(density) { (sidePad + CELL_W / 2).toPx() }
+                hScroll.scrollTo((homeX - with(density) { maxWidth.toPx() } / 2).roundToInt().coerceAtLeast(0))
+                val homeY = (-originY) * stepY + with(density) { (16.dp + CELL_H / 2).toPx() }
+                vScroll.scrollTo((homeY - with(density) { 460.dp.toPx() } / 2).roundToInt().coerceAtLeast(0))
+            }
+            Box(
                 Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .heightIn(max = 460.dp)
+                    .onGloballyPositioned { viewportCoords = it }
+                    .verticalScroll(vScroll, enabled = drag == null)
+                    .horizontalScroll(hScroll, enabled = drag == null)
+                    .padding(horizontal = sidePad, vertical = 16.dp)
             ) {
-                val gridW = CELL_W * cols + GAP * (cols - 1)
-                val gridH = CELL_H * rows + GAP * (rows - 1)
-                val sidePad = ((maxWidth - gridW) / 2).coerceAtLeast(16.dp)
-                // Home in view when the map is wider or taller than the screen.
-                LaunchedEffect(cols, rows) {
-                    val homeX = (-originX) * stepX + with(density) { (sidePad + CELL_W / 2).toPx() }
-                    hScroll.scrollTo((homeX - with(density) { maxWidth.toPx() } / 2).roundToInt().coerceAtLeast(0))
-                    val homeY = (-originY) * stepY + with(density) { (16.dp + CELL_H / 2).toPx() }
-                    vScroll.scrollTo((homeY - with(density) { 420.dp.toPx() } / 2).roundToInt().coerceAtLeast(0))
-                }
-                Box(
-                    Modifier
-                        .heightIn(max = 420.dp)
-                        .onGloballyPositioned { viewportCoords = it }
-                        .verticalScroll(vScroll, enabled = drag == null)
-                        .horizontalScroll(hScroll, enabled = drag == null)
-                        .padding(horizontal = sidePad, vertical = 16.dp)
-                ) {
-                    Box(Modifier.size(gridW, gridH).onGloballyPositioned { gridCoords = it }) {
-                        for (r in 0 until rows) for (c in 0 until cols) {
-                            val spot = MapSpot(originX + c, originY + r)
-                            val page = map.pageAt(spot)
-                            val cellOffset = Modifier.offset((CELL_W + GAP) * c, (CELL_H + GAP) * r)
-                            when {
-                                page != null -> {
-                                    var tileCoords by remember(page.id) { mutableStateOf<LayoutCoordinates?>(null) }
-                                    Box(cellOffset.onGloballyPositioned { tileCoords = it }) {
-                                        MapTile(
-                                            page, pageLabel(page, allPages),
-                                            modifier = Modifier
-                                                .alpha(if (drag?.page?.id == page.id) 0.3f else 1f)
-                                                .then(if (page.isHome) Modifier else Modifier.liftable(page) { tileCoords })
-                                                .clickable { onOpenPage(page) }
-                                        )
-                                        PageMenu(page, expanded = menuFor == page.id, onDismiss = { menuFor = null }, onSetHome = { menuFor = null; home.setHomePage(page.id) }, onShelve = {
-                                            menuFor = null
-                                            scope.launch {
-                                                val gone = home.unplacePage(page.id)
-                                                if (gone > 1) Toast.makeText(context, context.resources.getQuantityString(R.plurals.pages_cut_off, gone - 1, gone - 1), Toast.LENGTH_SHORT).show()
-                                            }
-                                        })
-                                    }
+                Box(Modifier.size(gridW, gridH).onGloballyPositioned { gridCoords = it }) {
+                    for (r in 0 until rows) for (c in 0 until cols) {
+                        val spot = MapSpot(originX + c, originY + r)
+                        val page = map.pageAt(spot)
+                        val cellOffset = Modifier.offset((CELL_W + GAP) * c, (CELL_H + GAP) * r)
+                        when {
+                            page != null -> {
+                                var tileCoords by remember(page.id) { mutableStateOf<LayoutCoordinates?>(null) }
+                                Box(cellOffset.onGloballyPositioned { tileCoords = it }) {
+                                    MapTile(
+                                        page, pageLabel(page, allPages),
+                                        modifier = Modifier
+                                            .alpha(if (drag?.page?.id == page.id) 0.3f else 1f)
+                                            .graphicsLayer { rotationZ = if (editing && !page.isHome && drag?.page?.id != page.id) wiggle * (if ((c + r) % 2 == 0) 1f else -1f) else 0f }
+                                            .then(if (page.isHome) Modifier else Modifier.liftable(page) { tileCoords })
+                                            .clickable { if (editing) editing = false else onOpenPage(page) },
+                                        onRemove = if (editing && !page.isHome) ({ remove(page) }) else null,
+                                        onMakeStart = if (editing && !page.isHome && page.kind == LauncherPageKind.ROWS) ({ home.setHomePage(page.id) }) else null
+                                    )
                                 }
-                                spot == target -> DropCell(cellOffset)
-                                spot in open && drag == null -> AddCell(cellOffset) { addingAt = spot }
                             }
+                            spot == target -> DropCell(cellOffset)
+                            spot in open && drag == null -> AddCell(cellOffset) { editing = false; addingAt = spot }
                         }
                     }
                 }
             }
-
-            // The shelf: pages without a place, reached by gesture, Dock or link.
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(if (shelfTargeted) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer)
-                    .onGloballyPositioned { shelfCoords = it }
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(stringResource(R.string.pages_shelf), style = MaterialTheme.typography.titleSmall)
-                if (shelf.isEmpty()) {
-                    Text(
-                        stringResource(R.string.pages_shelf_empty),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else FlowRow(horizontalArrangement = Arrangement.spacedBy(GAP), verticalArrangement = Arrangement.spacedBy(GAP)) {
-                    shelf.forEach { page ->
-                        var tileCoords by remember(page.id) { mutableStateOf<LayoutCoordinates?>(null) }
-                        MapTile(
-                            page, pageLabel(page, allPages),
-                            modifier = Modifier
-                                .onGloballyPositioned { tileCoords = it }
-                                .alpha(if (drag?.page?.id == page.id) 0.3f else 1f)
-                                .liftable(page) { tileCoords }
-                                .clickable { onOpenPage(page) }
-                        )
-                    }
-                }
-            }
+            // Leaving the edit mode.
+            if (editing && drag == null) androidx.compose.material3.TextButton(
+                onClick = { editing = false },
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)
+            ) { Text(stringResource(R.string.pages_edit_done)) }
         }
 
         // The lifted page follows the finger above everything.
@@ -298,7 +259,6 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
 
     addingAt?.let { spot ->
         AddPageSheet(
-            spot = spot,
             pages = allPages,
             onMap = { map.spotOf(it.id) != null },
             onPickWidgets = {
@@ -309,11 +269,19 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
             onDismiss = { addingAt = null }
         )
     }
+    removing?.let { page ->
+        com.bisc.flauncher.ui.home.ConfirmRemoveDialog(
+            label = pageLabel(page, allPages),
+            onConfirm = { removing = null; home.removePage(context, page) },
+            onDismiss = { removing = null }
+        )
+    }
 }
 
-/** A page as a small screen: its symbol on its color, Home with a house, its name below. */
+/** A page as a small screen: its symbol on its color, Home with a house, its name below. While
+ *  editing, a red cross to take it off and an open house to make it the start. */
 @Composable
-private fun MapTile(page: LauncherPage, label: String, modifier: Modifier = Modifier) {
+private fun MapTile(page: LauncherPage, label: String, modifier: Modifier = Modifier, onRemove: (() -> Unit)? = null, onMakeStart: (() -> Unit)? = null) {
     val glyph = page.iconGlyph?.let { runCatching { PageIconGlyph.valueOf(it) }.getOrNull() } ?: PageIconGlyph.forPageKind(page.kind)
     val bg = page.iconBackgroundColor?.let { Color(it) } ?: com.bisc.flauncher.ui.home.dock.pageDefaultColor(page, glyph)
     val tint = page.iconColor?.let { Color(it) } ?: Color.White
@@ -327,6 +295,16 @@ private fun MapTile(page: LauncherPage, label: String, modifier: Modifier = Modi
                 Modifier.align(Alignment.TopStart).padding(5.dp).size(20.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center
             ) { Icon(Icons.Filled.Home, contentDescription = stringResource(R.string.pages_start_badge), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(13.dp)) }
+            if (onMakeStart != null) Box(
+                Modifier.align(Alignment.TopStart).padding(4.dp).size(26.dp).clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)).clickable(onClick = onMakeStart),
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.Outlined.Home, contentDescription = stringResource(R.string.pages_set_start), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp)) }
+            if (onRemove != null) Box(
+                Modifier.align(Alignment.TopEnd).padding(4.dp).size(26.dp).clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.error).clickable(onClick = onRemove),
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.pages_remove_from_cross), tint = MaterialTheme.colorScheme.onError, modifier = Modifier.size(16.dp)) }
         }
         Spacer(Modifier.height(4.dp))
         Text(
@@ -355,24 +333,11 @@ private fun DropCell(modifier: Modifier) {
     )
 }
 
-/** Held without moving: what else can be done with the page. */
-@Composable
-private fun PageMenu(page: LauncherPage, expanded: Boolean, onDismiss: () -> Unit, onSetHome: () -> Unit, onShelve: () -> Unit) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        if (page.kind == LauncherPageKind.ROWS) DropdownMenuItem(
-            text = { Text(stringResource(R.string.pages_set_start)) },
-            leadingIcon = { Icon(Icons.Filled.Home, contentDescription = null) },
-            onClick = onSetHome
-        )
-        DropdownMenuItem(text = { Text(stringResource(R.string.pages_to_shelf)) }, onClick = onShelve)
-    }
-}
-
-/** What goes on a free place: a new Widgets page, or one of the single pages from the shelf. */
+/** What goes on a free place: a new Widgets page, a Widgets page that has no place, or one of the
+ *  single pages. The one way onto the cross. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AddPageSheet(
-    spot: MapSpot,
     pages: List<LauncherPage>,
     onMap: (LauncherPage) -> Boolean,
     onPickWidgets: () -> Unit,
@@ -391,6 +356,13 @@ private fun AddPageSheet(
                         if (placed) stringResource(R.string.pages_on_map_already) else null,
                         !placed
                     ) { onPickPage(page) }
+                }
+            }
+            // Widgets pages that lost their place keep their widgets and can come back.
+            val loose = pages.filter { it.kind == LauncherPageKind.ROWS && !it.isHome && !onMap(it) }
+            if (loose.isNotEmpty()) SettingsPreferenceGroup(title = stringResource(R.string.pages_add_existing), fold = false) {
+                loose.forEach { page ->
+                    KindRow(PageIconGlyph.forPageKind(LauncherPageKind.ROWS), pageLabel(page, pages), null, true) { onPickPage(page) }
                 }
             }
         }

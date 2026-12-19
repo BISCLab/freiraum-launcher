@@ -266,9 +266,7 @@ class PageContentRepository @Inject constructor(
     suspend fun removePage(page: LauncherPage): List<PageRow>? {
         if (page.isHome || page.kind != LauncherPageKind.ROWS) return null
         val rows = rowDao.getForPage(page.id)
-        map().cutOffWithout(page.id).filter { it != page.id }.forEach { id ->
-            pageDao.getById(id)?.let { pageDao.update(it.copy(mapX = null, mapY = null)) }
-        }
+        closeGap(page.id)
         pageDao.delete(page)
         renumberByMap()
         return rows
@@ -281,18 +279,31 @@ class PageContentRepository @Inject constructor(
     /** Puts [pageId] on [spot] of the map, if it may go there; the swipeable order follows the map. */
     suspend fun placePage(pageId: Long, spot: com.bisc.flauncher.data.model.MapSpot): Boolean {
         val page = pageDao.getById(pageId) ?: return false
-        if (page.isHome || !map().canPlace(spot, pageId)) return false
-        pageDao.update(page.copy(mapX = spot.x, mapY = spot.y))
+        if (page.isHome) return false
+        val after = map().afterMove(spot, pageId) ?: return false
+        after.forEach { (id, at) ->
+            pageDao.getById(id)?.takeIf { it.mapX != at.x || it.mapY != at.y }?.let { pageDao.update(it.copy(mapX = at.x, mapY = at.y)) }
+        }
         renumberByMap()
         return true
     }
 
-    /** Takes [pageId] off the map, with every page that would lose its way to Home; returns how many. */
-    suspend fun unplacePage(pageId: Long): Int {
-        val cut = map().cutOffWithout(pageId)
-        cut.forEach { id -> pageDao.getById(id)?.let { pageDao.update(it.copy(mapX = null, mapY = null)) } }
+    /** Takes [pageId] off the map; the pages further out on its arm move one step in. */
+    suspend fun unplacePage(pageId: Long) {
+        closeGap(pageId)
         renumberByMap()
-        return cut.size
+    }
+
+    private suspend fun closeGap(pageId: Long) {
+        val map = map()
+        val spot = map.spotOf(pageId) ?: return
+        if (spot == com.bisc.flauncher.data.model.MapSpot.HOME) return
+        pageDao.getById(pageId)?.let { pageDao.update(it.copy(mapX = null, mapY = null)) }
+        map.outwardOf(spot).forEach { page ->
+            val at = map.spotOf(page.id) ?: return@forEach
+            val inner = at.inward()
+            pageDao.getById(page.id)?.let { pageDao.update(it.copy(mapX = inner.x, mapY = inner.y)) }
+        }
     }
 
     /** A new, empty Widgets page right next to [pageId] on the map (to the right if free), for rows
@@ -322,17 +333,17 @@ class PageContentRepository @Inject constructor(
         return newId
     }
 
-    /** Makes the Widgets page [pageId] the start: the map moves so it sits in the middle. */
+    /** Makes the Widgets page [pageId] the start: it and the old start swap places, so the cross stays. */
     suspend fun setHomePage(pageId: Long) {
         val all = pageDao.getAllOnce()
         val next = all.find { it.id == pageId }?.takeIf { it.kind == LauncherPageKind.ROWS && !it.isHome } ?: return
         val spot = map().spotOf(pageId) ?: return
         all.forEach { page ->
-            val moved = page.copy(
-                isHome = page.id == next.id,
-                mapX = page.mapX?.minus(spot.x)?.takeIf { page.mapY != null },
-                mapY = page.mapY?.minus(spot.y)?.takeIf { page.mapX != null }
-            )
+            val moved = when {
+                page.id == next.id -> page.copy(isHome = true, mapX = 0, mapY = 0)
+                page.isHome -> page.copy(isHome = false, mapX = spot.x, mapY = spot.y)
+                else -> page
+            }
             if (moved != page) pageDao.update(moved)
         }
         renumberByMap()

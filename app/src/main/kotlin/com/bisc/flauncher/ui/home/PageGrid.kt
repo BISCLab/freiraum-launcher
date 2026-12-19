@@ -36,7 +36,7 @@ fun dockOnPage(dock: PageRow?, pageId: Long, pagesWithoutDock: Set<Long>): Boole
 
 /** What a page shows in the Dock's place: its [standIn] where the Dock is not on it, else nothing. */
 fun standInOnPage(dock: PageRow?, dockOn: Boolean, standIn: com.bisc.flauncher.data.model.DockStandIn?): com.bisc.flauncher.data.model.DockStandIn =
-    if (dock != null && !dockOn) standIn ?: com.bisc.flauncher.data.model.DockStandIn.NONE else com.bisc.flauncher.data.model.DockStandIn.NONE
+    if (dock != null && !dockOn && standIn == com.bisc.flauncher.data.model.DockStandIn.SEARCH) standIn else com.bisc.flauncher.data.model.DockStandIn.NONE
 
 /** Whether a page keeps the Dock's room: the Dock is on it, or something stands in for it. The one
  *  rule for counting rows (PageContentRepository), drawing them (home screen, replica) and sizing

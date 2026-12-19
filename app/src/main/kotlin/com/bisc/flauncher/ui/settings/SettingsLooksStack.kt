@@ -88,14 +88,6 @@ class PartLooksViewModel @Inject constructor(private val store: PartLookStore) :
         if (arrows != null) _arrows.value = arrows
         store.save(mapOf(part to look), mapOf(part to corner), arrows = arrows)
     }
-
-    /** "All parts": the edits on every part, and one corner for all. */
-    fun saveAll(edits: List<LookEdit>, corner: Int?) {
-        _allParts.value = _allParts.value?.let { now -> edits.fold(now) { look, e -> e.applyTo(look) } }
-        _looks.value = _looks.value.mapValues { (_, look) -> edits.fold(look) { l, e -> e.applyTo(l) } }
-        if (corner != null) _corners.value = _corners.value.mapValues { (part, _) -> if (part.isWidget) minOf(corner, ShapePreset.ROUND.widgets) else corner }
-        store.saveAll(edits, corner)
-    }
 }
 
 internal fun ShapePart.where() = when (this) {
@@ -142,7 +134,6 @@ private fun ShapePart.home(homeId: Long): String? = when (this) {
     else -> null
 }
 
-private const val ALL = "all"
 
 /** One line of the list: a part or a single widget, box or folder, and the page it is set on. */
 private class LookEntry(
@@ -177,22 +168,15 @@ fun SettingsLooksStackScreen(
     if (savedLooks.isEmpty() || savedCorners.isEmpty()) return
     val allSaved = savedAll ?: return
 
-    // "All parts": the changes in the order they were made, and one corner for all.
-    val edits = stack.field("edits", emptyList<LookEdit>()) {}
-    val allCorner = stack.field<Int?>("all_corner", null) {}
-    stack.saveTogether("looks") { viewModel.saveAll(edits.value, allCorner.value) }
+    val all = allSaved
     // Back from a part's own page: what was changed there shows here.
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
-        if (!stack.dirty) viewModel.reload()
+        viewModel.reload()
         onPauseOrDispose { }
     }
-    fun edited(look: ElementAppearance) = edits.value.fold(look) { now, e -> e.applyTo(now) }
-    val all = edited(allSaved)
-    fun add(edit: LookEdit) { edits.value = edits.value + edit }
-    // As drawn: every part with the changes on, without colors of its own in those of all parts.
-    val draftLooks = savedLooks.mapValues { (_, look) -> edited(look).let { it.copy(borderColor = it.borderColor ?: all.borderColor, contentColor = it.contentColor ?: all.contentColor) } }
-    val commonCorner = savedCorners.filterKeys { !it.isWidget }.values.distinct().singleOrNull() ?: savedCorners.getValue(ShapePart.DOCK)
-    val draftCorners = allCorner.value?.let { c -> savedCorners.mapValues { (part, _) -> if (part.isWidget) minOf(c, ShapePreset.ROUND.widgets) else c } } ?: savedCorners
+    // As drawn: every part, without colors of its own in those of the design.
+    val draftLooks = savedLooks.mapValues { (_, look) -> look.copy(borderColor = look.borderColor ?: all.borderColor, contentColor = look.contentColor ?: all.contentColor) }
+    val draftCorners = savedCorners
 
     // Everything there is, one by one.
     val rowsByPage by home.rowsByPage.collectAsState()
@@ -203,7 +187,6 @@ fun SettingsLooksStackScreen(
     val panelFolderId by androidx.compose.runtime.produceState<Long?>(null) { value = home.panelWidgetFolderId() }
     val folderCard by home.folderCardAppearance.collectAsState()
     val appGridBar by home.appGridBarAppearance.collectAsState()
-    val dockField by home.searchBarLook(com.bisc.flauncher.data.model.SearchBars.DOCK).collectAsState()
     val scrollBubble by home.appListScrollBubbleAppearance.collectAsState()
     val homeId = allPages.find { it.isHome }?.id ?: -1L
     val pageNames = allPages.associate { it.id to com.bisc.flauncher.ui.pageLabel(it, allPages) }
@@ -232,25 +215,24 @@ fun SettingsLooksStackScreen(
     rowsByPage.toSortedMap(compareBy { id -> allPages.indexOfFirst { it.id == id } }).forEach { (pageId, rows) ->
         rows.filter { it.type == com.bisc.flauncher.data.model.PageRowType.WIDGET || it.type == com.bisc.flauncher.data.model.PageRowType.SYSTEM_WIDGET || it.type == com.bisc.flauncher.data.model.PageRowType.ELEMENT_BOX }.forEach { row ->
             val box = row.type == com.bisc.flauncher.data.model.PageRowType.ELEMENT_BOX
-            list += LookEntry("row_${row.id}", rowLabel(row), pageNames[pageId].orEmpty(), sWidgets, edited(row.appearance()), allCorner.value?.let { if (box) it else minOf(it, ShapePreset.ROUND.widgets) } ?: row.cornerRadiusPercent,
+            list += LookEntry("row_${row.id}", rowLabel(row), pageNames[pageId].orEmpty(), sWidgets, row.appearance(), row.cornerRadiusPercent,
                 if (box) "settings/pages/$pageId/rows/${row.id}/elementbox" else "settings/pages/$pageId/rows/${row.id}")
         }
     }
     val inPanel = stringResource(R.string.looks_in_panel)
     panelWidgets.forEach { item ->
-        panelFolderId?.let { fid -> list += LookEntry("item_${item.id}", folderWidgetLabel(item, home), inPanel, sWidgets, edited(item.appearance()), allCorner.value?.let { minOf(it, ShapePreset.ROUND.widgets) } ?: item.cornerRadiusPercent, "settings/folder/$fid/widget/${item.id}") }
+        panelFolderId?.let { fid -> list += LookEntry("item_${item.id}", folderWidgetLabel(item, home), inPanel, sWidgets, item.appearance(), item.cornerRadiusPercent, "settings/folder/$fid/widget/${item.id}") }
     }
     folders.forEach { folder ->
         folderItems[folder.id].orEmpty().filter { it.type == com.bisc.flauncher.data.model.GridItemType.WIDGET || it.type == com.bisc.flauncher.data.model.GridItemType.SYSTEM_WIDGET }.forEach { item ->
-            list += LookEntry("item_${item.id}", folderWidgetLabel(item, home), stringResource(R.string.looks_in_folder, folder.name), sWidgets, edited(item.appearance()), allCorner.value?.let { minOf(it, ShapePreset.ROUND.widgets) } ?: item.cornerRadiusPercent, "settings/folder/${folder.id}/widget/${item.id}")
+            list += LookEntry("item_${item.id}", folderWidgetLabel(item, home), stringResource(R.string.looks_in_folder, folder.name), sWidgets, item.appearance(), item.cornerRadiusPercent, "settings/folder/${folder.id}/widget/${item.id}")
         }
     }
     shapePart(ShapePart.WIDGET_ARROWS, sWidgets, stringResource(R.string.looks_where_widget_arrows))
-    // Folders: all of them, then each one.
-    list += LookEntry("folders_all", stringResource(R.string.looks_all_folders), stringResource(R.string.looks_where_folders), sFolders, edited(folderCard), draftCorners[ShapePart.FOLDERS], "settings/folder/global")
+    // Folders, each one.
     folders.forEach { folder ->
         val own = folder.appearanceOverrideEnabled || folder.borderOverrideEnabled
-        list += LookEntry("folder_${folder.id}", folder.name, if (own) ownLook else likeAllFolders, sFolders, edited(folder.effectiveAppearance(folderCard)), allCorner.value ?: folder.cornerPercent ?: draftCorners[ShapePart.FOLDERS], "settings/folder/${folder.id}/open")
+        list += LookEntry("folder_${folder.id}", folder.name, if (own) ownLook else likeAllFolders, sFolders, folder.effectiveAppearance(folderCard), folder.cornerPercent ?: draftCorners[ShapePart.FOLDERS], "settings/folder/${folder.id}/open")
     }
     // Search and lists: Text search, then the app list and the app grid.
     shapePart(ShapePart.SEARCH_BAR, sSearch, textSearch)
@@ -263,52 +245,15 @@ fun SettingsLooksStackScreen(
     shapePart(ShapePart.ALPHABET_RAIL, sSearch, appList)
     shapePart(ShapePart.HEADER_LETTERS, sSearch, appList)
     list += LookEntry("scroll_bubble", stringResource(R.string.app_list_scroll_bubble), appList, sSearch,
-        edited(com.bisc.flauncher.ui.home.dock.followBase(scrollBubble, ElementAppearance(fill = ColorFill(color = accent), opacity = 0.92f))), 100, "settings/app_overview/scroll_bubble")
-    list += LookEntry("app_grid_bar", stringResource(R.string.settings_app_grid_search_field), stringResource(R.string.looks_where_app_grid), sSearch, edited(com.bisc.flauncher.ui.home.dock.followBase(appGridBar, rail)), draftCorners[ShapePart.SEARCH_BAR], "settings/app_grid/search_field")
-    list += LookEntry("dock_field", stringResource(R.string.settings_app_grid_search_field), stringResource(R.string.search_place_dock), sSearch, edited(com.bisc.flauncher.ui.home.dock.followBase(dockField.field, rail)), draftCorners[ShapePart.SEARCH_BAR], "settings/search/fields/dock")
+        com.bisc.flauncher.ui.home.dock.followBase(scrollBubble, ElementAppearance(fill = ColorFill(color = accent), opacity = 0.92f)), 100, "settings/app_overview/scroll_bubble")
+    list += LookEntry("app_grid_bar", stringResource(R.string.settings_app_grid_search_field), stringResource(R.string.looks_where_app_grid), sSearch, com.bisc.flauncher.ui.home.dock.followBase(appGridBar, rail), draftCorners[ShapePart.SEARCH_BAR], "settings/app_grid/search_field")
     // The Categories page and the menus.
     shapePart(ShapePart.CATEGORY_FIELD, sCategories, categoriesPage)
     shapePart(ShapePart.CATEGORY_CHIPS, sCategories, categoriesPage)
     shapePart(ShapePart.CATEGORY_CARDS, sCategories, categoriesPage)
     shapePart(ShapePart.MENUS, sMenus, stringResource(R.string.looks_where_menus))
 
-    // How many parts look different from "All parts" now.
-    fun filled(look: ElementAppearance) = look.copy(borderColor = look.borderColor ?: all.borderColor, contentColor = look.contentColor ?: all.contentColor)
-    val differ = list.count { entry -> entry.look?.let { filled(it) != all } == true }
-
     val elements = buildList {
-        add(StackElement(
-            id = ALL, number = 0,
-            title = stringResource(R.string.looks_all),
-            summary = stringResource(R.string.looks_all_summary),
-            draftKeys = listOf(edits.key, allCorner.key)
-        ) {
-            PartIntro(stringResource(R.string.looks_all_intro))
-            SettingsPreferenceGroup {
-                // Borders in the accent color on every part, or off again on every part.
-                val accentBorders = all.borderEnabled && all.borderColor == accent
-                DraftSwitchRow(
-                    stringResource(R.string.looks_accent_borders),
-                    accentBorders,
-                    { on -> add(LookEdit(setOf(LookField.BORDER_ON, LookField.BORDER_COLOR), all.copy(borderEnabled = on, borderColor = if (on) accent else null))) },
-                    summary = stringResource(R.string.looks_accent_borders_summary)
-                )
-                // Parts that look different: all of them exactly like this.
-                if (differ > 0) SettingsPreference(
-                    icon = null,
-                    title = stringResource(R.string.looks_all_same),
-                    summary = androidx.compose.ui.res.pluralStringResource(R.plurals.looks_parts_differ, differ, differ),
-                    onClick = { add(LookEdit.whole(all)) },
-                    trailing = null
-                )
-            }
-            ElementAppearanceSection(
-                all, { add(LookEdit.between(all, it)) },
-                corner = allCorner.value ?: commonCorner, onCornerChange = { allCorner.value = it },
-                cornerInfo = stringResource(R.string.looks_all_corner_intro),
-                forAllParts = true
-            )
-        })
         var number = 1
         list.forEach { e ->
             val part = ShapePart.entries.find { "part_${it.name}" == e.id }
@@ -326,7 +271,6 @@ fun SettingsLooksStackScreen(
     // The overview: "All parts" on top, then every part in its own look, by where it is.
     val titles = elements.associate { it.id to it.title }
     val twice = list.groupingBy { titles[it.id] }.eachCount().filterValues { it > 1 }.keys
-    val allWord = CloudWord(ALL, titles.getValue(ALL), all, allCorner.value ?: commonCorner, "buttons", 3)
     val groups = list.groupBy { it.section }.map { (section, entries) ->
         section to entries.map { e ->
             val title = titles[e.id].orEmpty()
@@ -353,7 +297,7 @@ fun SettingsLooksStackScreen(
         ) { _, markers ->
             Box(Modifier.fillMaxSize()) {
                 com.bisc.flauncher.ui.home.dock.BackgroundFill(stack.shownBackground(background), Modifier.fillMaxSize())
-                LookCloud(allWord, groups) { markers.chooseRequest = it }
+                LookCloud(groups) { markers.chooseRequest = it }
             }
         }
     }
@@ -380,7 +324,7 @@ private class CloudWord(val id: String, val title: String, val look: ElementAppe
 /** Every part as a word in its own look, gently floating, grouped by where it is; a tap opens it. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun LookCloud(allWord: CloudWord, groups: List<Pair<String, List<CloudWord>>>, onTap: (String) -> Unit) {
+private fun LookCloud(groups: List<Pair<String, List<CloudWord>>>, onTap: (String) -> Unit) {
     val wave = androidx.compose.animation.core.rememberInfiniteTransition(label = "cloud")
     val t = wave.animateFloat(
         0f, (2 * Math.PI).toFloat(),
@@ -400,7 +344,6 @@ private fun LookCloud(allWord: CloudWord, groups: List<Pair<String, List<CloudWo
         verticalArrangement = Arrangement.spacedBy(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Floating(allWord)
         Text(
             stringResource(R.string.looks_cloud_hint),
             style = MaterialTheme.typography.labelMedium,

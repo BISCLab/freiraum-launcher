@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import com.bisc.flauncher.data.model.GestureAction
+import androidx.compose.material.icons.filled.AllInclusive
 import androidx.compose.material.icons.filled.Swipe
 import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -74,15 +76,28 @@ import com.bisc.flauncher.ui.home.dock.defaultColor
 import com.bisc.flauncher.ui.pageLabel
 import kotlinx.coroutines.launch
 
+/** Where tapping a page on the cross leads: its own settings. */
+internal fun openPageSettings(navController: NavController, page: LauncherPage) {
+    navController.navigate(when {
+        page.kind == LauncherPageKind.ROWS && page.isHome -> "settings/pages/${page.id}/home"
+        page.kind == LauncherPageKind.ROWS -> "settings/pages/${page.id}"
+        page.kind == LauncherPageKind.APP_LIST -> "settings/app_overview"
+        page.kind == LauncherPageKind.SEARCH -> "settings/search/look"
+        page.kind == LauncherPageKind.APP_GRID -> "settings/app_grid"
+        else -> "settings/categories"
+    })
+}
+
 /**
- * The pages as they lie around Home: the map to arrange them on and the shelf for the ones without a
- * place, then how swiping wraps around, and the ways in that are not swiping.
+ * Pages and gestures in one place: the cross of pages around the start screen, where each swipe
+ * leads (with areas), and the other gestures. [start] opens a part: "swipe", "gestures" or "g_NAME".
  */
 @Composable
 fun SettingsPagesScreen(
     navController: NavController,
     onBack: () -> Unit,
-    onOpenPage: (LauncherPage) -> Unit,
+    start: String? = null,
+    onOpenPage: (LauncherPage) -> Unit = { openPageSettings(navController, it) },
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val carouselEndless by viewModel.carouselEndless.collectAsState()
@@ -93,7 +108,7 @@ fun SettingsPagesScreen(
             SettingsGroupLabel(stringResource(R.string.pages_map), info = stringResource(R.string.pages_map_info))
             PageMapEditor(viewModel, onOpenPage)
         }
-        SettingsPreferenceGroup(title = stringResource(R.string.pages_swiping), icon = Icons.Filled.Swipe) {
+        SettingsPreferenceGroup(title = stringResource(R.string.pages_endless), icon = Icons.Filled.AllInclusive) {
             SettingsPreference(
                 icon = Icons.Filled.SwapHoriz,
                 title = stringResource(R.string.pages_endless_horizontal),
@@ -110,25 +125,46 @@ fun SettingsPagesScreen(
                 checked = carouselEndlessVertical,
                 trailing = { Switch(checked = carouselEndlessVertical, onCheckedChange = viewModel::setCarouselEndlessVertical) }
             )
-            SettingsPreference(
-                icon = Icons.Filled.Gesture,
-                title = stringResource(R.string.zones_title),
-                info = stringResource(R.string.zones_info),
-                onClick = { navController.navigate("settings/swipe_zones") },
-                trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
-            )
         }
-        val inUse = rememberGesturesInUse(viewModel)
-        SettingsPreferenceGroup {
-            SettingsPreference(
-                icon = Icons.Filled.Gesture,
-                title = stringResource(R.string.pages_all_gestures),
-                summary = stringResource(R.string.pages_gestures_in_use, inUse, HomeGesture.entries.size),
-                onClick = { navController.navigate("settings/gestures") },
-                trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
-            )
-            CategoriesSetUpRow(navController)
+        SwipeSection(startOpen = start == "swipe")
+        MoreGesturesSection(start)
+    }
+}
+
+/** Every gesture that is not a swipe, each a heading with what it does. */
+@Composable
+private fun MoreGesturesSection(start: String?, settings: SettingsViewModel = hiltViewModel()) {
+    val actions by settings.gestureActions.collectAsState()
+    val apps by settings.labeledApps.collectAsState()
+    val pages by settings.allPages.collectAsState()
+    var picking by remember { mutableStateOf<Pair<HomeGesture, GestureActionType>?>(null) }
+    val gestures = HomeGesture.entries.filter { it != HomeGesture.SWIPE_UP && it != HomeGesture.SWIPE_DOWN }
+    val inUse = gestures.count { (actions[it]?.type ?: GestureActionType.NONE) != GestureActionType.NONE }
+    val summary = stringResource(R.string.pages_gestures_in_use, inUse, gestures.size)
+    TreeFrame(stringResource(R.string.gestures_more), Icons.Filled.Gesture, { summary }, null, null, start?.startsWith("g") == true, keepComposed = false) {
+        gestures.forEach { g ->
+            val action = actions[g] ?: GestureAction.NONE
+            val what = gestureActionSummary(action, pages, apps)
+            TreeFrame(gestureLabel(g), gestureIcon(g), { what }, null, null, start == "g_${g.name}", keepComposed = false) {
+                SettingsPreferenceGroup(fold = false) {
+                    GestureActionType.entries.forEach { type ->
+                        RadioPreference(gestureActionTypeLabel(type), type, action.type, onSelect = {
+                            if (it in PICKED_TYPES) picking = g to it else settings.setGestureAction(g, GestureAction(it))
+                        })
+                    }
+                    if (action.type in PICKED_TYPES) SettingsPreference(
+                        icon = null,
+                        title = what,
+                        summary = stringResource(R.string.gestures_change_target),
+                        onClick = { picking = g to action.type },
+                        trailing = null
+                    )
+                }
+            }
         }
+    }
+    picking?.let { (g, type) ->
+        ActionTargetPicker(type, onPicked = { settings.setGestureAction(g, it); picking = null }, onDismiss = { picking = null })
     }
 }
 
@@ -213,29 +249,5 @@ internal fun UtilityPageIdentityGroup(kind: LauncherPageKind, navController: Nav
                 trailing = { Switch(checked = page.edgeImmediate, onCheckedChange = { viewModel.setPageEdgeImmediate(page.id, it) }) }
             )
         }
-    }
-}
-
-/** With no categories yet: make them from Android's kinds in one go. Else: the way to manage them. */
-@Composable
-private fun CategoriesSetUpRow(navController: NavController, settings: SettingsViewModel = androidx.hilt.navigation.compose.hiltViewModel()) {
-    val categories by settings.categories.collectAsState()
-    val suggestions by settings.androidCategorySuggestions.collectAsState()
-    if (categories.isEmpty() && suggestions.isNotEmpty()) {
-        SettingsPreference(
-            icon = Icons.Filled.AutoAwesome,
-            title = stringResource(R.string.settings_categories_auto_setup),
-            summary = stringResource(R.string.settings_categories_auto_setup_summary, suggestions.size),
-            onClick = settings::setUpCategoriesAutomatically,
-            trailing = null
-        )
-    } else {
-        SettingsPreference(
-            icon = Icons.AutoMirrored.Filled.Label,
-            title = stringResource(R.string.settings_categories_manage),
-            summary = stringResource(R.string.settings_pages_categories_count, categories.size),
-            onClick = { navController.navigate("settings/elements/categories") },
-            trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
-        )
     }
 }

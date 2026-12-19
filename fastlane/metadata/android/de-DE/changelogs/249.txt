@@ -1,0 +1,7 @@
+• Seiten als Kreuz um den Startbildschirm, ohne Ablage. Halten zum Bearbeiten: rotes Kreuz entfernt, Haus macht zum Start
+• Seiten, Gesten und Wischzonen in einem Bildschirm, mit Vorschau und Zielliste
+• Was ein Wischen öffnet, schiebt sich herein wie ein Seitenwechsel
+• Kein weißer Schleier mehr beim Wischen zur App-Liste
+• Ordner: Inhalt zuerst, ein + für alles inkl. Widgets
+• Suchfeld-Widget am Platz des Docks
+• Farbmenü mit abgedunkeltem Hintergrund

@@ -61,6 +61,59 @@ object TouchOrigin {
         else TransformOrigin((x / width).coerceIn(0f, 1f), (y / height).coerceIn(0f, 1f))
 }
 
+/** The way the last swipe on the home screen went, so what it opens can slide in from that side
+ *  like a page change. Kept briefly: an overlay opened by a tap a while later zooms as before. */
+object SwipeOrigin {
+    private var direction: com.bisc.flauncher.data.model.SwipeDirection? = null
+    private var at = 0L
+
+    fun record(d: com.bisc.flauncher.data.model.SwipeDirection) {
+        direction = d
+        at = android.os.SystemClock.uptimeMillis()
+    }
+
+    fun recent(): com.bisc.flauncher.data.model.SwipeDirection? =
+        direction?.takeIf { android.os.SystemClock.uptimeMillis() - at < 700 }
+}
+
+/** The swipe an overlay opened from, captured the moment [open] turns true and kept for its closing. */
+@Composable
+fun rememberOpenFrom(open: Boolean): com.bisc.flauncher.data.model.SwipeDirection? {
+    val from = remember { arrayOfNulls<com.bisc.flauncher.data.model.SwipeDirection>(1) }
+    val wasOpen = remember { booleanArrayOf(false) }
+    if (open && !wasOpen[0]) from[0] = SwipeOrigin.recent()
+    wasOpen[0] = open
+    return from[0]
+}
+
+private val pageSpring = androidx.compose.animation.core.spring<androidx.compose.ui.unit.IntOffset>(
+    dampingRatio = 1f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
+    visibilityThreshold = androidx.compose.ui.unit.IntOffset(1, 1)
+)
+
+/** Opened by a swipe: slides in from where the finger came from, with the page change's spring.
+ *  Opened by a tap: grows out of [origin]. */
+fun openIn(level: MotionLevel, origin: TransformOrigin, from: com.bisc.flauncher.data.model.SwipeDirection?): EnterTransition = when {
+    level == MotionLevel.OFF || from == null -> zoomIn(level, origin)
+    else -> when (from) {
+        com.bisc.flauncher.data.model.SwipeDirection.UP -> androidx.compose.animation.slideInVertically(pageSpring) { it }
+        com.bisc.flauncher.data.model.SwipeDirection.DOWN -> androidx.compose.animation.slideInVertically(pageSpring) { -it }
+        com.bisc.flauncher.data.model.SwipeDirection.LEFT -> androidx.compose.animation.slideInHorizontally(pageSpring) { it }
+        com.bisc.flauncher.data.model.SwipeDirection.RIGHT -> androidx.compose.animation.slideInHorizontally(pageSpring) { -it }
+    }
+}
+
+/** The reverse of [openIn]: back out the way it came. */
+fun openOut(level: MotionLevel, origin: TransformOrigin, from: com.bisc.flauncher.data.model.SwipeDirection?): ExitTransition = when {
+    level == MotionLevel.OFF || from == null -> zoomOut(level, origin)
+    else -> when (from) {
+        com.bisc.flauncher.data.model.SwipeDirection.UP -> androidx.compose.animation.slideOutVertically(pageSpring) { it }
+        com.bisc.flauncher.data.model.SwipeDirection.DOWN -> androidx.compose.animation.slideOutVertically(pageSpring) { -it }
+        com.bisc.flauncher.data.model.SwipeDirection.LEFT -> androidx.compose.animation.slideOutHorizontally(pageSpring) { it }
+        com.bisc.flauncher.data.model.SwipeDirection.RIGHT -> androidx.compose.animation.slideOutHorizontally(pageSpring) { -it }
+    }
+}
+
 /** A page or overlay growing out of [origin]. */
 fun zoomIn(level: MotionLevel, origin: TransformOrigin): EnterTransition = when (level) {
     MotionLevel.FULL -> scaleIn(tween(320, easing = EmphasizedEasing), initialScale = 0.82f, transformOrigin = origin) + fadeIn(tween(200))

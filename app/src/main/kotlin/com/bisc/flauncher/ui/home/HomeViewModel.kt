@@ -165,6 +165,9 @@ class HomeViewModel @Inject constructor(
     fun searchBarLook(place: String): StateFlow<com.bisc.flauncher.data.model.SearchBarLook> = searchBarFlows.getOrPut(place) {
         settingsRepository.searchBarLook(place).stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.SearchBarLook())
     }
+    fun setSearchBarLook(place: String, look: com.bisc.flauncher.data.model.SearchBarLook) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setSearchBarLook(place, look) }
+    }
 
     val pageDockStandIns: StateFlow<Map<Long, com.bisc.flauncher.data.model.DockStandIn>> =
         settingsRepository.pageDockStandIns.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
@@ -1131,7 +1134,9 @@ class HomeViewModel @Inject constructor(
     }
 
     /** Off the map, with the pages that would lose their way to Home; returns how many went. */
-    suspend fun unplacePage(pageId: Long): Int = pageContentRepository.unplacePage(pageId)
+    fun unplacePage(pageId: Long) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.unplacePage(pageId) }
+    }
 
     suspend fun addPageAt(spot: com.bisc.flauncher.data.model.MapSpot): Long? = pageContentRepository.addPageAt(spot)
 

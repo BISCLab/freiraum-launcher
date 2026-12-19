@@ -28,7 +28,6 @@ import com.bisc.flauncher.ui.settings.SettingsAppsScreen
 import com.bisc.flauncher.ui.settings.SettingsPermissionsScreen
 import com.bisc.flauncher.ui.settings.SettingsFolderEditScreen
 import com.bisc.flauncher.ui.settings.SettingsFolderScreen
-import com.bisc.flauncher.ui.settings.SettingsGesturesScreen
 import com.bisc.flauncher.ui.settings.SettingsListScreen
 import com.bisc.flauncher.ui.settings.SettingsPageIconScreen
 import com.bisc.flauncher.ui.settings.SettingsPagesScreen
@@ -344,9 +343,6 @@ class MainActivity : ComponentActivity() {
                         settingsComposable("settings/search/fields") {
                             com.bisc.flauncher.ui.settings.SettingsSearchFieldsScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
-                        settingsComposable("settings/search/fields/dock") {
-                            com.bisc.flauncher.ui.settings.SettingsSearchFieldsScreen(navController = navController, onBack = { navController.popBackStack() }, open = com.bisc.flauncher.data.model.SearchBars.DOCK)
-                        }
                         settingsComposable("settings/search/entries") {
                             com.bisc.flauncher.ui.settings.SettingsSearchEntriesScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
@@ -375,26 +371,7 @@ class MainActivity : ComponentActivity() {
                             com.bisc.flauncher.ui.settings.SettingsSearchBehaviorScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/pages") {
-                            SettingsPagesScreen(
-                                navController = navController,
-                                onBack = { navController.popBackStack() },
-                                onOpenPage = { page ->
-                                    when {
-                                        page.kind == com.bisc.flauncher.data.model.LauncherPageKind.ROWS && page.isHome ->
-                                            navController.navigate("settings/pages/${page.id}/home")
-                                        page.kind == com.bisc.flauncher.data.model.LauncherPageKind.ROWS ->
-                                            navController.navigate("settings/pages/${page.id}")
-                                        page.kind == com.bisc.flauncher.data.model.LauncherPageKind.APP_LIST ->
-                                            navController.navigate("settings/app_overview")
-                                        page.kind == com.bisc.flauncher.data.model.LauncherPageKind.SEARCH ->
-                                            navController.navigate("settings/search/look")
-                                        page.kind == com.bisc.flauncher.data.model.LauncherPageKind.APP_GRID ->
-                                            navController.navigate("settings/app_grid")
-                                        page.kind == com.bisc.flauncher.data.model.LauncherPageKind.CATEGORIES ->
-                                            navController.navigate("settings/categories")
-                                    }
-                                }
-                            )
+                            SettingsPagesScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable(
                             "settings/pages/{pageId}",
@@ -549,16 +526,16 @@ class MainActivity : ComponentActivity() {
                             SettingsPermissionsScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/swipe_zones") {
-                            com.bisc.flauncher.ui.settings.SwipeZonesScreen(navController = navController, onBack = { navController.popBackStack() })
+                            SettingsPagesScreen(navController = navController, onBack = { navController.popBackStack() }, start = "swipe")
                         }
                         settingsComposable("settings/gestures") {
-                            SettingsGesturesScreen(navController = navController, onBack = { navController.popBackStack() })
+                            SettingsPagesScreen(navController = navController, onBack = { navController.popBackStack() }, start = "gestures")
                         }
                         settingsComposable(
                             "settings/gestures/{gesture}",
                             arguments = listOf(navArgument("gesture") { type = NavType.StringType })
                         ) { backStackEntry ->
-                            SettingsGesturesScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "g_" + backStackEntry.arguments?.getString("gesture").orEmpty())
+                            SettingsPagesScreen(navController = navController, onBack = { navController.popBackStack() }, start = "g_" + backStackEntry.arguments?.getString("gesture").orEmpty())
                         }
                         settingsComposable(
                             "settings/apps/edit/{component}",
@@ -590,17 +567,8 @@ class MainActivity : ComponentActivity() {
                         settingsComposable("settings/appearance/colors") {
                             com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
-                        // Colors & shapes opened on one part, e.g. from the search fields.
-                        listOf("part_SEARCH_BAR", "part_SEARCH_PANEL").forEach { element ->
-                            settingsComposable("settings/appearance/colors/$element") {
-                                com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
-                            }
-                        }
                         settingsComposable("settings/appearance/menus") {
                             com.bisc.flauncher.ui.settings.SettingsPartPageScreen(com.bisc.flauncher.ui.settings.ShapePart.MENUS, navController = navController, onBack = { navController.popBackStack() })
-                        }
-                        settingsComposable("settings/appearance/corners") {
-                            com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "all")
                         }
                         settingsComposable("settings/wallpaper_packs") {
                             com.bisc.flauncher.ui.settings.SettingsWallpaperPacksScreen(navController = navController, onBack = { navController.popBackStack() })

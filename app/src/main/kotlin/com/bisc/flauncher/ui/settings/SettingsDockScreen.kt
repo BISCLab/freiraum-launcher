@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.TableRows
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.draw.clip
@@ -300,6 +301,8 @@ internal fun AddElementChooserSheet(
     onAddActionButtonClick: (() -> Unit)? = null,
     /** Puts the picked category in place; the chooser asks which one itself. */
     onAddCategory: ((Long) -> Unit)? = null,
+    /** Where widgets can go too (folders): one more kind. */
+    onAddWidgetClick: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     var pickingCategory by remember { mutableStateOf(false) }
@@ -322,7 +325,8 @@ internal fun AddElementChooserSheet(
         onAddPageLinkClick?.let { SettingsTile(Icons.Filled.ViewCarousel, stringResource(R.string.settings_add_kind_page), onClick = it) },
         onAddContactClick?.let { SettingsTile(Icons.Filled.Person, stringResource(R.string.settings_add_kind_contact), onClick = it) },
         onAddActionButtonClick?.let { SettingsTile(Icons.Filled.Bolt, stringResource(R.string.settings_add_kind_action), onClick = it) },
-        onAddCategory?.let { SettingsTile(Icons.AutoMirrored.Filled.Label, stringResource(R.string.settings_add_kind_category), onClick = { pickingCategory = true }) }
+        onAddCategory?.let { SettingsTile(Icons.AutoMirrored.Filled.Label, stringResource(R.string.settings_add_kind_category), onClick = { pickingCategory = true }) },
+        onAddWidgetClick?.let { SettingsTile(Icons.Filled.Widgets, stringResource(R.string.settings_folder_add_widget), onClick = it) }
     )
     ModalBottomSheet(sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = onDismiss) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {

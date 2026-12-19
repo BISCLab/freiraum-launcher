@@ -171,15 +171,9 @@ fun SettingsAppearanceScreen(
                 trailing = { Switch(checked = lockPortrait, onCheckedChange = viewModel::setLockPortrait) }
             )
         }
-        // Quick setup: much at once, for those who want it. Single parts are set where they are.
-        SettingsPreferenceGroup(
-            title = stringResource(R.string.appearance_colors_forms),
-            icon = Icons.Filled.Bolt,
-            info = stringResource(R.string.appearance_quick_intro)
-        ) {
+        // Every part one by one, each leading to where it is set. Looks for all parts come with a design.
+        SettingsPreferenceGroup {
             SettingsPreference(icon = Icons.Filled.FormatColorFill, title = stringResource(R.string.settings_colors_all), onClick = { onNavigate("appearance/colors") })
-            SettingsPreference(icon = Icons.Filled.Interests, title = stringResource(R.string.settings_icons_label), onClick = { onNavigate("appearance/icons") })
-            SettingsPreference(icon = Icons.Filled.Image, title = stringResource(R.string.appearance_quick_background), onClick = { onNavigate("appearance/background") })
         }
     }
 

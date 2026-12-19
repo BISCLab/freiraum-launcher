@@ -218,7 +218,7 @@
 
     <string name="settings_section_folder">Folder</string>
 <string name="settings_folder_title">Folder</string>
-    <string name="settings_folder_global_label">All folders</string>
+    <string name="settings_folder_global_label">Folder behavior</string>
     <string name="settings_folder_create">Create folder</string>
     <string name="settings_folder_edit_title">Edit folder</string>
     <string name="settings_folder_name_label">Name</string>
@@ -259,7 +259,7 @@
     <string name="settings_gesture_action_notifications">Open notifications</string>
     <string name="settings_gesture_action_quick_settings">Open quick settings</string>
 
-    <string name="settings_section_pages">Pages</string>
+    <string name="settings_section_pages">Pages &amp; gestures</string>
     <string name="settings_section_app_overview">App list</string>
     <string name="settings_pages_home">Home screen</string>
     <string name="settings_home_layout_title">Layout</string>
@@ -670,7 +670,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="welcome_shape_part_alphabet_rail">A–Z rail (App list)</string>
     <string name="welcome_shape_part_search_bar">Search fields (all)</string>
     <string name="welcome_shape_part_search_results">Search results (Text search)</string>
-    <string name="settings_corners_all">Corners (Colors &amp; forms)</string>
     <string name="folder_widget_edit">Edit</string>
     <string name="folder_widget_remove">Remove</string>
     <string name="search_filter_favorites">Favorites</string>
@@ -698,11 +697,11 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_app_grid_rows_auto">As many as fit</string>
     <string name="settings_app_grid_page_dots">Show page dots</string>
     <string name="settings_search_field_position_info">At the top, or right above the keyboard where your thumb reaches it easily.</string>
-    <string name="settings_folder_look_like_all">Like all folders</string>
+    <string name="settings_folder_look_like_all">Design default</string>
     <string name="settings_colors_all">Colors &amp; forms</string>
     <string name="settings_folder_widget_height">Height</string>
-    <string name="settings_folder_live_hint">This is how the folder looks when open. Tap something to change or move it. You only see the dashed fields for adding here, not in the folder itself. The eye at the top right shows it without them.</string>
-    <string name="settings_folder_add_content">App or element</string>
+    <string name="settings_folder_live_hint">This is how the folder looks when open. Tap something to change or move it. You only see the dashed fields for adding here, not in the folder itself. The eye at the top right shows it without them. Changes here apply right away, without saving.</string>
+    <string name="settings_folder_add_content">Add element</string>
     <string name="settings_folder_add_widget">Widget</string>
     <string name="settings_folder_position">Position</string>
     <string name="settings_folder_rows_label">Rows</string>
@@ -740,8 +739,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_reset_auto_short">Automatic</string>
     <string name="settings_reset_global_short">Global</string>
     <string name="settings_look_custom">Own look</string>
-    <string name="settings_look_automatic">Like all parts in Colors &amp; forms</string>
-    <string name="settings_look_reset">Like all parts</string>
+    <string name="settings_look_reset">Design default</string>
     <string name="settings_search_bubble_label">Rail bubble</string>
     <string name="settings_search_legend_search_body">Its results show with every query.</string>
     <string name="settings_search_legend_rail_body">A place in the rail. If only this is on, the results come after a tap there.</string>
@@ -889,10 +887,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <plurals name="packs_picture_count">
         <item quantity="one">%1$d picture</item>
         <item quantity="other">%1$d pictures</item>
-    </plurals>
-    <plurals name="settings_folder_template_following">
-        <item quantity="one">Applies to every folder without a look of its own · %1$d of %2$d follows it</item>
-        <item quantity="other">Applies to every folder without a look of its own · %1$d of %2$d follow it</item>
     </plurals>
     <string name="settings_motion_logo_shape">Logo in the settings changes its shape</string>
     <string name="settings_motion_marquee">Text too long runs through. Off: push it aside with your finger</string>
@@ -1069,7 +1063,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="section_content">Contents</string>
     <string name="section_content_own">What is in the category and in which order. Changes apply right away, no saving needed.</string>
     <string name="section_content_smart">Fills itself automatically by its rule. Changes apply right away, no saving needed.</string>
-    <string name="section_folder_content_where">What the folder holds. Changes here apply right away, without saving.</string>
     <string name="category_color_info">The tile uses this color unless it has its own. The category bar and the chips in the widget show it too.</string>
     <string name="element_tile_info">This is how it looks in the Dock, the Panel, element boxes and folders.</string>
     <string name="hub_content_smart">Automatic · %1$s</string>
@@ -1083,7 +1076,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_categories_order">Order</string>
     <string name="settings_categories_tile_smart">Automatic · %1$d</string>
     <string name="settings_category_pick_elements_title">Add elements</string>
-    <string name="settings_folder_global_intro">How every folder looks that has no look of its own.</string>
     <string name="settings_folder_while_open">While a folder is open</string>
     <string name="settings_search_found_title">Kinds</string>
     <string name="settings_search_found_summary">Which kinds of results there are, their order, and whether they are always searched or only in the bar</string>
@@ -1101,13 +1093,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="stack_page_summary">Alignment, background, status bar, name</string>
     <string name="stack_page_summary_plain">Background, status bar, name</string>
     <string name="replica_zoom">Zoomed %1$dx</string>
-    <string name="dock_stand_in_title">Instead of the Dock</string>
-    <string name="dock_stand_in_none">Nothing, rows grow</string>
-    <string name="dock_stand_in_search">Search field</string>
-    <string name="dock_stand_in_blank">Empty row</string>
-    <string name="dock_stand_in_info">With nothing in its place, the rows and their gaps grow to fill the page. A search field or an empty row keeps the rows as they are with the Dock. The search field opens the Text search.</string>
-    <string name="dock_stand_in_search_summary">Search field instead</string>
-    <string name="dock_stand_in_blank_summary">Empty row instead</string>
     <string name="row_tab_form">Layout</string>
     <string name="icons_tab_look">Look</string>
     <string name="row_tab_row">Row</string>
@@ -1144,7 +1129,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="stack_all_apps">All apps</string>
     <string name="stack_all_apps_summary">Shape, size and icon pack for all</string>
     <string name="pages_start_badge">Start</string>
-    <string name="pages_all_gestures">All gestures</string>
     <string name="pages_gestures_in_use">%1$d of %2$d in use</string>
     <string name="pages_open_with">Open with</string>
     <string name="pages_open_with_change">Tap to change</string>
@@ -1152,17 +1136,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="pages_open_with_all_gestures">Set up all gestures</string>
     <string name="pages_open_with_replace">This gesture opens %1$s now. Open %2$s instead?</string>
     <string name="pages_open_with_replace_ok">Replace</string>
-    <string name="gesture_opens_panel">Opens the Panel</string>
-    <string name="gesture_opens_map_below">To the page below</string>
-    <string name="gesture_opens_map_above">To the page above</string>
-    <string name="gesture_taken_map">On every page there is another page this way. The swipe takes you there.</string>
-    <string name="gesture_partly_map">Where a page lies this way, the swipe takes you there. On the other pages it does what you choose here.</string>
     <string name="settings_gesture_locked_by_map">Leads to the page on the map</string>
-    <string name="stack_set_up_map">Arrange pages</string>
-    <string name="gesture_opens_dock">Opens and closes the Dock</string>
-    <string name="gesture_taken_panel">This gesture opens the Panel. Switch the Panel off to give it something else to do.</string>
-    <string name="gesture_taken_dock">This gesture opens and closes the Dock. Set the Dock to always visible to give it something else to do.</string>
-    <string name="gestures_intro">The gestures work on the start page. Tap a gesture to choose what it does.</string>
     <string name="gestures_change_target">Tap to change</string>
     <string name="pages_way_symbol">Through a symbol</string>
     <string name="pages_way_none">No way yet</string>
@@ -1184,8 +1158,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="stack_usage_none">Not placed anywhere yet</string>
     <string name="stack_usage_row">Row</string>
     <string name="stack_usage_in_folder">In folder</string>
-    <string name="stack_all_folders_summary">The look every folder without its own follows</string>
-    <string name="stack_el_all_folders">All folders</string>
     <string name="stack_el_category">Category</string>
     <string name="stack_el_category_icon">Category icon</string>
     <string name="stack_el_category_card">Card</string>
@@ -1212,10 +1184,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="stack_name_label">Name and symbol</string>
     <string name="stack_page_full">This page is full</string>
     <string name="looks_cloud_hint">Tap a part to change it</string>
-    <string name="looks_all">All parts</string>
-    <string name="looks_all_summary">Changes everything at once</string>
     <string name="looks_tab_corners">Corners</string>
-    <string name="looks_all_corner_intro">Choose how round all parts are. Widgets stay a little less round so nothing gets cut off.</string>
     <string name="looks_section_home">Start page</string>
     <string name="looks_section_folders">Folders</string>
     <string name="looks_section_search">Search and lists</string>
@@ -1249,18 +1218,12 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="looks_where_category_field">The field on the Categories page while you search</string>
     <string name="looks_where_category_chips">The bar with the category symbols on the Categories page</string>
     <string name="looks_where_category_cards">The cards with the apps on the Categories page</string>
-    <string name="looks_accent_borders">Borders in the accent color</string>
-    <string name="looks_accent_borders_summary">Every part gets a border in your accent color</string>
-    <string name="gesture_partly_dock">On pages with the Dock this gesture opens the Dock. On the other pages it does what you choose here.</string>
-    <string name="gesture_partly_panel">On pages with the Panel this gesture opens the Panel. On the other pages it does what you choose here.</string>
     <string name="looks_tab_symbol">Symbol</string>
     <string name="settings_background_image">Picture</string>
     <string name="settings_background_color">Color</string>
     <string name="settings_background_from_gallery">From your gallery</string>
     <string name="settings_background_from_gallery_summary">A photo or picture of your own from the phone</string>
-    <string name="color_follows_all">Like all parts</string>
-    <string name="color_follows_background">Adapts to the background</string>
-    <string name="color_back_to_all">Like all parts</string>
+    <string name="color_back_to_all">Design default</string>
     <string name="anim_section_open">When opening</string>
     <string name="anim_section_swipe">When swiping</string>
     <string name="anim_section_feedback">Feedback</string>
@@ -1290,11 +1253,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="theme_group_info">Launcher content is the Dock, Panel, widgets, folders, search and menus. They get light or dark colors, your background stays. Settings are just these pages and the welcome tour.</string>
     <string name="theme_home">Launcher content</string>
     <string name="theme_settings">Settings</string>
-    <string name="looks_follows_short">Like all parts</string>
-    <string name="folder_like_all">Like all folders</string>
+    <string name="looks_follows_short">Design default</string>
+    <string name="folder_like_all">Design default</string>
     <string name="standard_ai_title">AI app</string>
     <string name="standard_ai_none">None</string>
-    <string name="appearance_colors_forms">Quick setup</string>
     <string name="look_fill_color">Fill color</string>
     <string name="look_border_show">Show border</string>
     <string name="look_text_label">Text</string>
@@ -1305,22 +1267,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="looks_where_categories_page">Categories page</string>
     <string name="looks_in_panel">In the Panel</string>
     <string name="looks_in_folder">In the folder %1$s</string>
-    <string name="looks_all_folders">All folders</string>
-    <string name="looks_all_intro">Optional, for big changes at once: what you change here, every part gets, also those with a look of their own. Each part keeps what you do not change here. Single parts you adjust under One by one.</string>
-    <string name="looks_all_same">All parts exactly like this</string>
-    <plurals name="looks_parts_differ">
-        <item quantity="one">%d part looks different right now</item>
-        <item quantity="other">%d parts look different right now</item>
-    </plurals>
-    <string name="appearance_quick_intro">Here you set colors, forms, icons and the background for everything at once.
-
-Good for: experienced users, a quick start and a big makeover.
-
-New here? Best pick a design under Designs at the top. Then look at the single parts in their menus. That way you get to know them and change them one by one.</string>
-    <string name="appearance_quick_colors">All parts at once, below each one by one</string>
-    <string name="appearance_quick_icons">Shape, size and border of all app icons</string>
     <string name="appearance_quick_background">One background for all</string>
-    <string name="appearance_quick_background_summary">One background for every page at once</string>
     <string name="background_for_all_note">Saving gives every page and the text search this background. Their own pictures and colors are replaced, a panorama is switched off.</string>
     <string name="slider_shade_summary">Makes the picture darker or lighter, so text stays easy to read.</string>
     <string name="slider_darker">Darker</string>
@@ -1418,24 +1365,14 @@ New here? Best pick a design under Designs at the top. Then look at the single p
     <string name="settings_pages_collection_label">App collection</string>
     <string name="settings_pages_collection_info">The same apps in two views: as a list or as a grid. Below each, how you open it.</string>
     <string name="settings_pages_categories_info">Your apps sorted by topic. You set up the categories once.</string>
-    <string name="settings_categories_auto_setup">Set up automatically</string>
-    <string name="settings_categories_auto_setup_summary">%1$d categories by Android kind that fill themselves</string>
-    <string name="settings_pages_categories_count">%1$d categories</string>
     <string name="looks_overview">Overview</string>
-    <string name="appearance_quick_closed_summary">Colors, icons and background for all at once</string>
     <string name="search_panel_title">Search bar</string>
     <string name="search_panel_info">The area around the search field, from edge to edge. On top it reaches behind the status bar, at the bottom down to the screen edge.</string>
     <string name="search_panel_corner_info">Only the two corners facing the page are rounded.</string>
     <string name="looks_where_search_panel">Around every search field</string>
-    <string name="search_place_dock">In place of the Dock</string>
-    <string name="search_place_dock_edit">Style the search field</string>
     <string name="search_fields_title">Search fields</string>
     <string name="search_fields_hub_summary">Look and search bar in every place</string>
-    <string name="search_fields_intro">All search fields are the same size and sit in the same spot. You set the look and the search bar for each place on its own.</string>
     <string name="search_fields_places">Places</string>
-    <string name="search_fields_all">For all at once</string>
-    <string name="search_fields_all_fields">All search fields</string>
-    <string name="search_fields_all_bars">All search bars</string>
     <string name="search_fields_with_bar">with search bar</string>
     <string name="search_fields_without_bar">without search bar</string>
     <string name="search_fields_reset_summary">Its own look goes away.</string>
@@ -1445,19 +1382,12 @@ New here? Best pick a design under Designs at the top. Then look at the single p
     <string name="settings_search_scope_in_cap">Note in the strip</string>
     <string name="settings_search_scope_in_cap_info">When the search looks only in some kinds, the note about it sits in the strip, which gets a little taller for it. The ✕ clears the choice; the rest of the strip still folds the keyboard away.</string>
     <string name="search_scope_sample">Apps, Categories</string>
-    <string name="pages_map">Map</string>
-    <string name="pages_map_info">On the home screen, swipe in a direction to get to the page that lies there. Hold a page to move it, put it on the shelf or make it the start. Pages on the shelf open with a gesture or a button.</string>
-    <string name="pages_shelf">Shelf</string>
-    <string name="pages_shelf_empty">Drag a page here to take it off the map.</string>
+    <string name="pages_map">Page cross</string>
+    <string name="pages_map_info">From the start screen you swipe in any direction to the page lying there, and back the same way. Hold a page: then you can move it, remove it with the red cross or make it the start with the house.</string>
     <string name="pages_add_title">New page</string>
     <string name="pages_kind_widgets">Widgets</string>
     <string name="pages_on_map_already">Already on the map</string>
     <string name="pages_set_start">Make it the start</string>
-    <string name="pages_to_shelf">Put on the shelf</string>
-    <plurals name="pages_cut_off">
-        <item quantity="one">One more page had no way left to the start and is on the shelf now too.</item>
-        <item quantity="other">%d more pages had no way left to the start and are on the shelf now too.</item>
-    </plurals>
     <string name="pages_swiping">Swiping</string>
     <string name="pages_endless_horizontal">Endless sideways</string>
     <string name="pages_endless_horizontal_info">After the last page of a row comes the first again.</string>
@@ -1465,30 +1395,42 @@ New here? Best pick a design under Designs at the top. Then look at the single p
     <string name="pages_endless_vertical_info">After the lowest page of a column comes the top one again.</string>
     <string name="page_edge_immediate">Go on right at the end</string>
     <string name="page_edge_immediate_info">Otherwise, at the end you need a fresh swipe to get to the page next to it. That way you never slide on by accident.</string>
-    <string name="zones_title">Swipe zones</string>
-    <string name="zones_info">Split the screen into areas. Where your finger lands decides what a swipe does, for example the Panel at the top and the page above further down.</string>
+    <string name="zones_info">Where your finger lands decides what a swipe does. For example the Panel at the top, the page above below it.</string>
     <string name="zones_all_pages">All pages</string>
-    <string name="zones_own">Own zones</string>
-    <string name="zones_own_info">This page gets swipe zones of its own. Off: it uses the ones of all pages.</string>
+    <string name="zones_own">Own areas</string>
+    <string name="zones_own_info">This page gets areas of its own. Off: it uses the ones for all pages.</string>
     <string name="zones_reset">Reset</string>
-    <string name="zones_cut_band">Split across</string>
-    <string name="zones_split">Split left and right</string>
-    <string name="zones_unsplit">Join again</string>
-    <string name="zones_remove_band">Remove area</string>
     <string name="zones_swipe_left">Swipe left</string>
     <string name="zones_swipe_right">Swipe right</string>
-    <string name="zones_kind_auto">Automatic</string>
+    <string name="zones_kind_auto">Standard</string>
     <string name="zones_kind_map">Page next to it</string>
     <string name="zones_kind_panel">Panel</string>
     <string name="zones_kind_dock">Dock</string>
-    <string name="zones_kind_action">Action</string>
     <string name="zones_result_page">To the page</string>
     <string name="zones_result_nothing">Nothing</string>
-    <string name="zones_in_use">By swipe zones</string>
     <string name="tree_open">Expanded</string>
     <string name="tree_closed">Collapsed</string>
     <string name="tree_none">None</string>
     <string name="tree_hidden_everywhere">Hidden everywhere</string>
     <string name="tree_choose_icon">Choose another icon</string>
     <string name="tree_all_off">All off</string>
+    <string name="folders_behavior">Behavior</string>
+    <string name="dock_search_widget">Search field widget</string>
+    <string name="dock_search_widget_add">Put in search field widget</string>
+    <string name="dock_search_widget_remove">Remove widget</string>
+    <string name="dock_search_widget_where">In the Dock\'s place</string>
+    <string name="folder_layout">Layout</string>
+    <string name="pages_edit_done">Done</string>
+    <string name="pages_remove_from_cross">Remove</string>
+    <string name="pages_add_existing">Existing page</string>
+    <string name="swipe_split">Split into areas</string>
+    <string name="swipe_cut_across">Split across</string>
+    <string name="swipe_cut_down">Split down</string>
+    <string name="swipe_merge">Merge</string>
+    <string name="swipe_target">Target</string>
+    <string name="swipe_target_area">Target of area %1$d</string>
+    <string name="swipe_page_wins">For another target, split into areas.</string>
+    <string name="swipe_areas_short">Areas</string>
+    <string name="gestures_more">More gestures</string>
+    <string name="pages_endless">Endless</string>
 </resources>

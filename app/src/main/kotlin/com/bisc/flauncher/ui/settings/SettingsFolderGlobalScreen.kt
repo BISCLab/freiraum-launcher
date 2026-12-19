@@ -26,8 +26,8 @@ import com.bisc.flauncher.data.model.ElementFillMode
 import com.bisc.flauncher.data.model.GridItemType
 import com.bisc.flauncher.ui.home.HomeViewModel
 
-/** All folders, the way in from outside: the folders' stack, opened on ⓪. */
+/** The way in from outside: the folders' stack, opened on their behavior. */
 @Composable
 fun SettingsFolderGlobalScreen(navController: NavController, onBack: () -> Unit) {
-    SettingsFolderScreen(navController, onBack, startElement = "all")
+    SettingsFolderScreen(navController, onBack, startElement = BEHAVIOR)
 }

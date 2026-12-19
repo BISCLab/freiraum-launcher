@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.filled.Lightbulb
 import com.bisc.flauncher.ui.home.dock.elementFill
 import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.runtime.setValue
@@ -378,15 +380,6 @@ private fun StepButton(icon: ImageVector, enabled: Boolean, onClick: () -> Unit)
     }
 }
 
-/** The two ways to add something, as two large buttons. */
-@Composable
-internal fun FolderAddButtons(onAddContent: () -> Unit, onAddWidget: () -> Unit) {
-    AddButtons(
-        Icons.Filled.Apps to stringResource(R.string.settings_folder_add_content), onAddContent,
-        Icons.Filled.Widgets to stringResource(R.string.settings_folder_add_widget), onAddWidget
-    )
-}
-
 /** Two buttons side by side to add something, the same under a folder and a category. */
 @Composable
 internal fun AddButtons(
@@ -468,3 +461,32 @@ internal fun FolderRowsEditor(
 
 private fun Modifier.androidx_semantics_label(label: String): Modifier =
     this.then(Modifier.semantics { contentDescription = label })
+
+/** Under a live preview: a bulb that opens how it works, and one plus to add an element. */
+@Composable
+internal fun ContentToolbar(howTo: String, onAdd: () -> Unit) {
+    var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            androidx.compose.material3.IconButton(onClick = { open = !open }) {
+                Icon(
+                    if (open) Icons.Filled.Lightbulb else Icons.Outlined.Lightbulb,
+                    contentDescription = stringResource(R.string.settings_info_button),
+                    tint = if (open) androidx.compose.material3.MaterialTheme.colorScheme.primary else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            androidx.compose.material3.FilledTonalIconButton(onClick = onAdd, modifier = Modifier.size(52.dp)) {
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.settings_add_element_title))
+            }
+        }
+        androidx.compose.animation.AnimatedVisibility(open) {
+            androidx.compose.material3.Text(
+                howTo,
+                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+            )
+        }
+    }
+}

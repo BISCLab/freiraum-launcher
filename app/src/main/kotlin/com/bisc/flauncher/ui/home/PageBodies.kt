@@ -412,7 +412,9 @@ internal fun MapBackground(
     frozen: Boolean
 ) {
     val (lower, upper, fraction) = if (frozen) Triple(state.currentId, null, 0f) else state.between()
-    val lowerBackground = cache[lower] ?: BackgroundConfig()
-    val upperBackground = upper?.takeIf { it != lower }?.let { cache[it] ?: BackgroundConfig() }
+    // App list, grid and categories paint their own ground and slide it in with them; blending
+    // towards a default here showed a white veil while swiping to them.
+    val lowerBackground = cache[lower] ?: upper?.let { cache[it] } ?: BackgroundConfig()
+    val upperBackground = upper?.takeIf { it != lower }?.let { cache[it] }
     com.bisc.flauncher.ui.home.dock.BackgroundCrossfade(lowerBackground, upperBackground, fraction, Modifier.fillMaxSize())
 }

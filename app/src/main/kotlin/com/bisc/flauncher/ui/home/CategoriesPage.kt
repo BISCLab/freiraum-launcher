@@ -623,11 +623,12 @@ fun HomeCategoriesLayer(
     modifier: Modifier = Modifier
 ) {
     val origin = com.bisc.flauncher.ui.rememberOpenOrigin(visible)
+    val from = com.bisc.flauncher.ui.rememberOpenFrom(visible)
     androidx.compose.animation.AnimatedVisibility(
         visible = visible,
         modifier = modifier.fillMaxSize(),
-        enter = com.bisc.flauncher.ui.zoomIn(motion, origin),
-        exit = com.bisc.flauncher.ui.zoomOut(motion, origin)
+        enter = com.bisc.flauncher.ui.openIn(motion, origin, from),
+        exit = com.bisc.flauncher.ui.openOut(motion, origin, from)
     ) {
         CategoriesPageBody(viewModel, hideStatusBar, background, iconSizeScale, onNavigate)
     }
