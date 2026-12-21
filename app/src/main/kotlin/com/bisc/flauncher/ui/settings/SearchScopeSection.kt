@@ -54,10 +54,15 @@ fun SearchScopeSection(entry: String, scope: Set<SearchCategory>?, onChange: (Se
     val modes by viewModel.searchCategoryModes.collectAsState()
     val kinds = order.filter { modes[it]?.off != true }
     SettingsPreferenceGroup(title = stringResource(R.string.search_scope_label), icon = Icons.Filled.Search, info = stringResource(R.string.search_scope_info)) {
-        RadioPreference(stringResource(R.string.search_scope_all), true, scope == null, onSelect = { onChange(null) })
-        RadioPreference(stringResource(R.string.search_scope_pick), false, scope == null, onSelect = {
-            if (scope == null) onChange(SearchScopes.default(entry) ?: setOf(SearchCategory.APPS))
-        })
+        SettingsChoiceRow(
+            title = null,
+            options = listOf(true to stringResource(R.string.search_scope_all), false to stringResource(R.string.search_scope_pick)),
+            selected = scope == null,
+            onSelect = { all ->
+                if (all) onChange(null)
+                else if (scope == null) onChange(SearchScopes.default(entry) ?: setOf(SearchCategory.APPS))
+            }
+        )
     }
     if (scope != null) {
         SettingsPreferenceGroup {

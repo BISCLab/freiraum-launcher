@@ -1,6 +1,8 @@
 package com.bisc.flauncher.ui.settings
 
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.automirrored.filled.Shortcut
+import com.bisc.flauncher.data.model.showsShortcutPicture
 import com.bisc.flauncher.data.model.face
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxSize
@@ -79,7 +81,7 @@ fun SettingsActionButtonsScreen(navController: NavController, onBack: () -> Unit
                 title = s.label,
                 draftKeys = listOf(buttonKey(b.id) + ":item", buttonKey(b.id) + ":face"),
                 anchor = androidx.compose.ui.geometry.Offset(1f, 0f),
-                leading = { ElementTile(s.face(), s.label, 32.dp, MaterialTheme.colorScheme.onSurface, actionButtonActionIcon(s.actionType)) }
+                leading = { com.bisc.flauncher.ui.home.ActionButtonTile(s, 32.dp, RoundedCornerShape(9.dp), MaterialTheme.colorScheme.onSurface) }
             ) { ActionButtonEditor(b, stack, navController, home, viewModel) })
         }
     }
@@ -92,7 +94,7 @@ fun SettingsActionButtonsScreen(navController: NavController, onBack: () -> Unit
         draft = stack,
         home = home,
         elements = elements,
-        items = sorted.map { b -> val s = shown(b); CollectionItem(buttonKey(b.id), s.label) { size, ink -> ElementTile(s.face(), s.label, size, ink, actionButtonActionIcon(s.actionType)) } },
+        items = sorted.map { b -> val s = shown(b); CollectionItem(buttonKey(b.id), s.label) { size, ink -> com.bisc.flauncher.ui.home.ActionButtonTile(s, size, RoundedCornerShape(size * 0.28f), ink) } },
         listAdd = StackListAdd(stringResource(R.string.settings_elements_add_actionbutton)) { adding = true },
         listHeader = { CollectionHeading(stringResource(R.string.settings_elements_actionbuttons_title), stringResource(R.string.stack_buttons_intro)) }
     )
@@ -150,6 +152,9 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
     val allPages by viewModel.allPages.collectAsState()
     var showPagePicker by remember { mutableStateOf(false) }
     var showSettingPicker by remember { mutableStateOf(false) }
+    var pickingShortcutApp by remember { mutableStateOf(false) }
+    val shortcutApp by viewModel.shortcutPickerForApp.collectAsState()
+    val shortcuts by viewModel.availableShortcuts.collectAsState()
     var confirmingDelete by remember { mutableStateOf(false) }
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.ACTION_BUTTON, saved.id.toString(), home)
     fun set(change: (ActionButton) -> ActionButton) { item.value = change(item.value) }
@@ -166,6 +171,17 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
                 )
             }
             SettingsPreferenceGroup(title = stringResource(R.string.settings_elements_actionbutton_action_label), icon = Icons.Filled.Bolt) {
+                RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_shortcut), ActionButtonActionType.SHORTCUT, button.actionType, { t -> set { it.copy(actionType = t, actionPageId = null) } })
+                if (button.actionType == ActionButtonActionType.SHORTCUT) {
+                    SettingsPreference(
+                        icon = null,
+                        leading = { com.bisc.flauncher.ui.home.ActionButtonTile(button.copy(tileFace = null, iconKey = null), 32.dp, RoundedCornerShape(9.dp), MaterialTheme.colorScheme.onSurface) },
+                        title = shortcutName(button) ?: stringResource(R.string.settings_elements_actionbutton_pick_shortcut),
+                        summary = installedAppLabel(button.shortcutPackage),
+                        onClick = { pickingShortcutApp = true },
+                        trailing = null
+                    )
+                }
                 RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_panel), ActionButtonActionType.PANEL, button.actionType, { t -> set { it.copy(actionType = t, actionPageId = null) } })
                 RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_dock), ActionButtonActionType.DOCK, button.actionType, { t -> set { it.copy(actionType = t, actionPageId = null) } })
                 RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_page), ActionButtonActionType.PAGE, button.actionType, { t -> set { it.copy(actionType = t) } })
@@ -197,6 +213,17 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
         },
         StackTab(stringResource(R.string.stack_el_symbol), TabIcons.Symbol) {
             PartIntro(stringResource(R.string.element_tile_info))
+            // An app shortcut brings its own picture; picking a symbol or a letter replaces it.
+            if (button.actionType == ActionButtonActionType.SHORTCUT && button.shortcutId != null) SettingsPreferenceGroup {
+                SettingsPreference(
+                    icon = null,
+                    leading = { com.bisc.flauncher.ui.home.ActionButtonTile(button.copy(tileFace = null, iconKey = null), 32.dp, RoundedCornerShape(9.dp), MaterialTheme.colorScheme.onSurface) },
+                    title = stringResource(R.string.action_shortcut_picture),
+                    summary = stringResource(R.string.action_shortcut_picture_summary),
+                    onClick = { face.value = null; set { it.copy(iconKey = null) } },
+                    trailing = { SelectedMark(button.showsShortcutPicture) }
+                )
+            }
             TileFaceEditor(
                 face = button.face(),
                 onChange = { face.value = it.toJson() },
@@ -224,6 +251,27 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
             onDismiss = { showSettingPicker = false }
         )
     }
+    if (pickingShortcutApp) {
+        val apps by viewModel.labeledApps.collectAsState()
+        com.bisc.flauncher.ui.home.dock.ShortcutSourceAppSheet(
+            apps = com.bisc.flauncher.util.ProfileComponents.ownOnly(apps),
+            loadIcon = viewModel::loadIcon,
+            onAppSelected = { app -> pickingShortcutApp = false; viewModel.selectShortcutSourceApp(app) },
+            onDismiss = { pickingShortcutApp = false }
+        )
+    }
+    shortcutApp?.let { app ->
+        com.bisc.flauncher.ui.home.dock.AppShortcutPickerDialog(
+            appLabel = app.label,
+            shortcuts = shortcuts,
+            loadIcon = viewModel::loadShortcutIcon,
+            onShortcutSelected = { info ->
+                set { it.copy(shortcutPackage = info.`package`, shortcutId = info.id) }
+                viewModel.dismissShortcutPicker()
+            },
+            onDismiss = viewModel::dismissShortcutPicker
+        )
+    }
     if (confirmingDelete) {
         ConfirmRemoveDialog(
             label = button.label,
@@ -239,6 +287,21 @@ internal fun actionButtonActionIcon(type: ActionButtonActionType) = when (type) 
     ActionButtonActionType.PAGE -> Icons.Filled.ViewCarousel
     ActionButtonActionType.ANDROID_SETTING -> Icons.Filled.Settings
     ActionButtonActionType.LAUNCHER_SETTINGS -> Icons.Filled.Tune
+    ActionButtonActionType.SHORTCUT -> Icons.AutoMirrored.Filled.Shortcut
+}
+
+/** The name of the app shortcut a quick action opens, read from its app. */
+@Composable
+private fun shortcutName(button: ActionButton): String? {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val pkg = button.shortcutPackage
+    val id = button.shortcutId
+    val name by androidx.compose.runtime.produceState<String?>(null, pkg, id) {
+        if (pkg != null && id != null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.bisc.flauncher.ui.home.ShortcutIcons.label(context, pkg, id)
+        } ?: id
+    }
+    return name
 }
 
 /** Picks an *existing* [ActionButton] for a row's "+" slot - unlike the Addresses/Links pickers,

@@ -58,9 +58,8 @@ data class PageRow(
     val elementDepth: Float = DEFAULT_EFFECT_DEPTH,
     val elementGlowColor: Int? = null,
     val elementGlowMotion: String? = null,
-    val elementImage: String? = null,
-    val elementImageLuminance: Float = 0.5f,
-    val elementImageShade: Float = 0f,
+    /** See [DepthStyle]; null = relief. */
+    val elementDepthStyle: String? = null,
     // Single-line/pill layout, opt-in on any row (not just the dock's own SEARCH_BAR row) - entries
     // laid out in one non-wrapping line instead of ElementBoxGrid's usual column-wrapped grid, as wide
     // as the row (edgeToEdge decides the side margin) and capped to pillMaxEntries.
@@ -125,11 +124,9 @@ fun PageRow.appearance(): ElementAppearance = ElementAppearance(
     contentColor = elementContentColor,
     effect = elementEffect,
     depth = elementDepth,
+    depthStyle = depthStyleOf(elementDepthStyle),
     glowColor = elementGlowColor,
-    glowMotion = elementGlowMotion?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } },
-    image = elementImage,
-    imageLuminance = elementImageLuminance,
-    imageShade = elementImageShade
+    glowMotion = elementGlowMotion?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } }
 )
 
 /** Writes an [ElementAppearance] back into the flattened style columns. */
@@ -146,9 +143,7 @@ fun PageRow.withAppearance(appearance: ElementAppearance): PageRow = copy(
     elementContentColor = appearance.contentColor,
     elementEffect = appearance.effect,
     elementDepth = appearance.depth,
+    elementDepthStyle = appearance.depthStyle.takeIf { it != DepthStyle.RELIEF }?.name,
     elementGlowColor = appearance.glowColor,
-    elementGlowMotion = appearance.glowMotion?.name,
-    elementImage = appearance.image,
-    elementImageLuminance = appearance.imageLuminance,
-    elementImageShade = appearance.imageShade
+    elementGlowMotion = appearance.glowMotion?.name
 )

@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 /** What an [ActionButton] does when tapped. Unlike a plain [GridItemType.PAGE] link, it can also
  *  trigger the Panel/Dock directly, jump straight into a curated Android settings screen, or open
  *  FLauncher's own Settings - instead of navigating anywhere inside the app's pages. */
-enum class ActionButtonActionType { PAGE, PANEL, DOCK, ANDROID_SETTING, LAUNCHER_SETTINGS }
+enum class ActionButtonActionType { PAGE, PANEL, DOCK, ANDROID_SETTING, LAUNCHER_SETTINGS, SHORTCUT }
 
 /** A global "Action button" Element (see Settings -> Elements -> Action buttons): a named action
  *  (open a page, open the Panel/Dock, open an Android settings screen, or open FLauncher's own
@@ -28,8 +28,15 @@ data class ActionButton(
     val backgroundColor: Int? = null,
     val iconColor: Int? = null,
     // How it looks as a tile, see [TileFace]; null = from iconKey and the colors, see [face].
-    val tileFace: String? = null
+    val tileFace: String? = null,
+    // The app shortcut it opens, only for [ActionButtonActionType.SHORTCUT].
+    val shortcutPackage: String? = null,
+    val shortcutId: String? = null
 )
+
+/** Opens an app shortcut and has no symbol of its own: it shows the shortcut's own picture. */
+val ActionButton.showsShortcutPicture: Boolean
+    get() = actionType == ActionButtonActionType.SHORTCUT && tileFace == null && iconKey == null && shortcutPackage != null && shortcutId != null
 
 /** How it looks as a tile; from before [TileFace], read from its symbol and colors. */
 fun ActionButton.face(): TileFace = TileFace.fromJson(tileFace) ?: TileFace(

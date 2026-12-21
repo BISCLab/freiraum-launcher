@@ -2,11 +2,11 @@ package com.bisc.flauncher.ui.settings
 
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithContent
-import com.bisc.flauncher.ui.marqueeWhenCut
 import com.bisc.flauncher.ui.accessibleOutline
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.filled.ManageSearch
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Close
@@ -78,55 +78,69 @@ import com.bisc.flauncher.R
 import com.bisc.flauncher.ui.theme.noRippleClickable
 import com.bisc.flauncher.util.DefaultLauncherUtil
 
-/** Top-level settings list. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The settings start page, as the launcher's own front door: the logo, the settings search, then
+ * the launcher in four areas, from the whole to its parts: its style, its pages, what is on them
+ * and how you find it. System, how Freiraum fits into the phone, is one row below them.
+ */
 @Composable
 fun SettingsListScreen(navController: NavController, onBack: () -> Unit, onNavigate: (String) -> Unit) {
     val context = LocalContext.current
     val isDefault = DefaultLauncherUtil.isDefaultLauncher(context)
-    val home: com.bisc.flauncher.ui.home.HomeViewModel = androidx.hilt.navigation.compose.hiltViewModel()
-    val allPages by home.allPages.collectAsState()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                windowInsets = settingsTopBarInsets(),
-                // The first page: no arrow, the back gesture leads home.
-                title = { Text(stringResource(R.string.settings_title)) },
-                actions = { SettingsSearchAction(navController) }
-            )
-        },
-    ) { padding ->
+    Scaffold { padding ->
         Box(modifier = Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(modifier = Modifier.widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             AboutHeaderCard(onClick = { onNavigate("about") })
+            SettingsFindBar { navController.navigate(SETTINGS_FIND_ROUTE) { launchSingleTop = true } }
             // With the sections on the left (wide tablets) the same list here would only repeat them.
             if (!settingsTwoPane()) {
-                // The search first and on its own: it is reached from everywhere.
                 SettingsTileGrid(
-                    columns = 1,
-                    tiles = listOf(SettingsTile(Icons.Filled.Search, stringResource(R.string.settings_search_area), stringResource(R.string.settings_card_search_short), area = com.bisc.flauncher.ui.theme.SettingsArea.SEARCH) { onNavigate("search") })
-                )
-                // Three levels, global to specific: Appearance (looks the same everywhere), Pages (each
-                // page and utility page, plus gestures), Apps & elements (the library of apps, folders,
-                // places, links and action buttons) - then System for everything about fitting into the phone.
-                SettingsTileGrid(
-                    title = stringResource(R.string.settings_group_basics),
                     tiles = listOf(
                         SettingsTile(Icons.Filled.Palette, stringResource(R.string.settings_design_title), stringResource(R.string.settings_card_design_short), area = com.bisc.flauncher.ui.theme.SettingsArea.APPEARANCE) { onNavigate("appearance") },
                         SettingsTile(Icons.Filled.ViewCarousel, stringResource(R.string.settings_section_pages), stringResource(R.string.settings_card_pages_short), area = com.bisc.flauncher.ui.theme.SettingsArea.PAGES) { onNavigate("pages") },
                         SettingsTile(Icons.Filled.Apps, stringResource(R.string.settings_section_elements), stringResource(R.string.settings_card_elements_short), area = com.bisc.flauncher.ui.theme.SettingsArea.ELEMENTS) { onNavigate("elements") },
-                        SettingsTile(
-                            Icons.Filled.PhoneAndroid,
-                            stringResource(R.string.settings_system_title),
-                            stringResource(if (isDefault) R.string.settings_card_system_short else R.string.settings_default_launcher_description),
-                            area = com.bisc.flauncher.ui.theme.SettingsArea.SYSTEM
-                        ) { onNavigate("system") }
+                        SettingsTile(Icons.AutoMirrored.Filled.ManageSearch, stringResource(R.string.settings_search_area), stringResource(R.string.settings_card_search_short), area = com.bisc.flauncher.ui.theme.SettingsArea.SEARCH) { onNavigate("search") }
                     )
                 )
+                SettingsPreferenceGroup {
+                    SettingsPreference(
+                        icon = null,
+                        leading = { AreaSymbol(Icons.Filled.PhoneAndroid, com.bisc.flauncher.ui.theme.SettingsArea.SYSTEM, 44.dp) },
+                        title = stringResource(R.string.settings_system_title),
+                        // Not the default launcher yet: that comes first.
+                        summary = stringResource(if (isDefault) R.string.settings_card_system_short else R.string.settings_default_launcher_description),
+                        onClick = { onNavigate("system") }
+                    )
+                }
             }
         }
         }
+    }
+}
+
+/** The settings search as a big field on the start page; a tap opens it with its quick access. */
+@Composable
+private fun SettingsFindBar(onClick: () -> Unit) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .accessibleOutline(shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+        Text(
+            stringResource(R.string.settings_search_settings_hint),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            modifier = Modifier.padding(start = 16.dp)
+        )
     }
 }
 
@@ -323,7 +337,7 @@ private fun settingsAreaIcon(route: String): ImageVector {
         "wallpaper_packs" -> Icons.Filled.Wallpaper
         "pages" -> Icons.Filled.ViewCarousel
         "gestures" -> Icons.Filled.Gesture
-        "search" -> Icons.Filled.Search
+        "search" -> Icons.AutoMirrored.Filled.ManageSearch
         "app_overview" -> androidx.compose.material.icons.Icons.AutoMirrored.Filled.List
         "app_grid" -> androidx.compose.material.icons.Icons.Filled.GridView
         "categories" -> Icons.AutoMirrored.Filled.Label
@@ -464,14 +478,14 @@ fun SettingsPreference(
         ) {
             leading?.invoke()
             Column(modifier = Modifier.padding(start = if (leading != null) 16.dp else 0.dp).weight(1f)) {
-                // One line: a title too long for it runs through now and then instead of breaking a word.
-                Text(
+                // One line: a title too long for it goes smaller onto two lines of the same height.
+                com.bisc.flauncher.ui.FitText(
                     title,
                     style = MaterialTheme.typography.titleMedium.copy(fontFamily = titleFontFamily ?: MaterialTheme.typography.titleMedium.fontFamily),
                     maxLines = 1,
                     softWrap = false,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
-                    modifier = Modifier.marqueeWhenCut()
+                    modifier = Modifier
                 )
                 if (summary != null) {
                     Text(
@@ -519,7 +533,7 @@ fun SettingsPreference(
 }
 
 @Composable
-private fun ChevronIndicator() {
+internal fun ChevronIndicator() {
     Icon(
         Icons.AutoMirrored.Filled.ArrowForwardIos,
         contentDescription = null,

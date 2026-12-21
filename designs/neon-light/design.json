@@ -157,6 +157,26 @@
       "borderWidth": 1.0,
       "borderColor": "#0F000000",
       "contentColor": "#FF14161B"
+    },
+    "dock_search_field": {
+      "style": "COLOR",
+      "fill": "#CCFFFFFF",
+      "fillMode": "SOLID",
+      "opacity": 1.0,
+      "border": true,
+      "borderWidth": 1.0,
+      "borderColor": "#1A000000",
+      "contentColor": "#FF14161B"
+    },
+    "categories_field": {
+      "style": "COLOR",
+      "fill": "#CCFFFFFF",
+      "fillMode": "SOLID",
+      "opacity": 1.0,
+      "border": true,
+      "borderWidth": 1.0,
+      "borderColor": "#1A000000",
+      "contentColor": "#FF14161B"
     }
   },
   "keyboardCapColor": "#FFFFFFFF",
@@ -214,5 +234,18 @@
     "#FFEC4899",
     "#FFF59E0B",
     "#FF14B8A6"
-  ]
+  ],
+  "icons": {
+    "shape": "ROUNDED_SQUARE",
+    "cornerPercent": 44,
+    "fillSmall": false,
+    "border": true,
+    "borderWidth": 1.5,
+    "borderColor": "#FF00C27A",
+    "effect": false,
+    "depth": 0.6,
+    "depthStyle": "RELIEF",
+    "monochrome": false,
+    "dotColor": "#FFEC4899"
+  }
 }

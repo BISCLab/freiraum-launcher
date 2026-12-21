@@ -6,7 +6,6 @@ import androidx.compose.material.icons.filled.FormatColorFill
 import androidx.compose.material.icons.filled.RoundedCorner
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.ui.graphics.toArgb
-import com.bisc.flauncher.ui.marqueeWhenCut
 import com.bisc.flauncher.ui.home.cellShape
 import com.bisc.flauncher.ui.accessibleOutline
 import androidx.compose.foundation.layout.width
@@ -62,7 +61,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -317,7 +315,6 @@ fun <T> RadioPreference(
 fun elementFillModeLabel(mode: ElementFillMode): String = when (mode) {
     ElementFillMode.NONE -> stringResource(R.string.element_fill_mode_none)
     ElementFillMode.COLOR -> stringResource(R.string.element_fill_mode_color)
-    ElementFillMode.IMAGE -> stringResource(R.string.element_fill_mode_image)
 }
 
 /** One choice of a fill in the look of [FillModePreference]: a round sample, null = no fill. */
@@ -345,9 +342,7 @@ fun FillModePreference(
     value: ElementFillMode,
     selected: ElementFillMode,
     onSelect: (ElementFillMode) -> Unit,
-    customFill: Brush? = null,
-    /** The part's picture, for the picture choice. */
-    image: String? = null
+    customFill: Brush? = null
 ) {
     SettingsPreference(
         icon = null,
@@ -363,15 +358,9 @@ fun FillModePreference(
                             ElementFillMode.COLOR -> base
                                 .background(customFill ?: Brush.linearGradient(listOf(Color.White, Color.Black)), CircleShape)
                                 .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                            ElementFillMode.IMAGE -> base
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                         }
                     }
-            ) {
-                if (value == ElementFillMode.IMAGE) PictureSample(image, Modifier.matchParentSize())
-            }
+            )
         },
         trailing = { SelectedMark(value == selected) }
     )
@@ -396,31 +385,19 @@ fun ElementAppearanceSection(
 ) {
     val resetLabel = stringResource(R.string.color_back_to_all)
     var colorEditorOpen by remember { mutableStateOf(false) }
-    // "Picture" chosen before there is one: where to take it from shows, nothing changes yet.
-    var choosingPicture by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-
-    // Fläche: none, a color (tapping it opens the color editor) or a picture.
+    // Fläche: none, or a color (tapping it opens the color editor).
     SettingsPreferenceGroup(title = stringResource(R.string.settings_element_fill_label), icon = Icons.Filled.FormatColorFill) {
-        // A whole screen takes its picture from its background, not from here.
-        ElementFillMode.entries.filter { (allowNone || it != ElementFillMode.NONE) && (showBorder || it != ElementFillMode.IMAGE) }.forEach { mode ->
+        ElementFillMode.entries.filter { allowNone || it != ElementFillMode.NONE }.forEach { mode ->
             FillModePreference(
                 value = mode,
-                selected = if (choosingPicture) ElementFillMode.IMAGE else appearance.fillMode,
+                selected = appearance.fillMode,
                 customFill = appearance.fill.asBrush(),
-                image = appearance.image,
                 onSelect = { selected ->
-                    if (selected == ElementFillMode.IMAGE && appearance.image == null) choosingPicture = true
-                    else {
-                        choosingPicture = false
-                        onAppearanceChange(appearance.copy(fillMode = selected))
-                        if (selected == ElementFillMode.COLOR) colorEditorOpen = true
-                    }
+                    onAppearanceChange(appearance.copy(fillMode = selected))
+                    if (selected == ElementFillMode.COLOR) colorEditorOpen = true
                 }
             )
         }
-    }
-    if (choosingPicture || appearance.fillMode == ElementFillMode.IMAGE) {
-        PictureFillOptions(appearance, corner) { choosingPicture = false; onAppearanceChange(it) }
     }
     if (colorEditorOpen) {
         // Color, gradient and how see-through, shown at once; Back puts the fill back as it was.
@@ -443,31 +420,17 @@ fun ElementAppearanceSection(
     }
 
     // Rahmen: on or off, then its width and color.
-    if (showBorder) SettingsPreferenceGroup(title = stringResource(R.string.settings_element_border_label), icon = Icons.Filled.BorderStyle) {
-        SettingsPreference(
-            icon = null,
-            title = stringResource(R.string.look_border_show),
-            onClick = { onAppearanceChange(appearance.copy(borderEnabled = !appearance.borderEnabled)) },
-            trailing = {
-                Switch(
-                    checked = appearance.borderEnabled,
-                    onCheckedChange = { onAppearanceChange(appearance.copy(borderEnabled = it)) }
-                )
-            }
-        )
-        if (appearance.borderEnabled) {
-            BorderWidthSlider(appearance.borderWidth, { onAppearanceChange(appearance.copy(borderWidth = it)) })
-            // Without its own, the color it really is drawn in.
-            ColorPickerRow(
-                withAlpha = true,
-                title = stringResource(R.string.settings_element_border_color),
-                color = appearance.borderColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).borderColor.toArgb(),
-                onColorChange = { onAppearanceChange(appearance.copy(borderColor = it)) },
-                onReset = if (appearance.borderColor != null) ({ onAppearanceChange(appearance.copy(borderColor = null)) }) else null,
-                resetLabel = resetLabel
-            )
-        }
-    }
+    if (showBorder) BorderSection(
+        enabled = appearance.borderEnabled,
+        onEnabled = { onAppearanceChange(appearance.copy(borderEnabled = it)) },
+        width = appearance.borderWidth,
+        onWidth = { onAppearanceChange(appearance.copy(borderWidth = it)) },
+        // Without its own, the color it really is drawn in.
+        color = appearance.borderColor ?: com.bisc.flauncher.ui.home.dock.resolveElementColors(appearance).borderColor.toArgb(),
+        onColor = { onAppearanceChange(appearance.copy(borderColor = it)) },
+        onResetColor = if (appearance.borderColor != null) ({ onAppearanceChange(appearance.copy(borderColor = null)) }) else null,
+        resetLabel = resetLabel
+    )
 
     // Schrift: the color of text and symbols on it.
     SettingsPreferenceGroup(title = stringResource(R.string.look_text_label), icon = Icons.Filled.TextFields) {
@@ -488,15 +451,46 @@ fun ElementAppearanceSection(
     if (corner != null) CornersSection(corner, onCornerChange, cornerInfo)
 }
 
+/** The one border block of every part: on or off, then how wide and which color. */
+@Composable
+fun BorderSection(
+    enabled: Boolean,
+    onEnabled: (Boolean) -> Unit,
+    width: Float,
+    onWidth: (Float) -> Unit,
+    color: Int,
+    onColor: (Int) -> Unit,
+    onResetColor: (() -> Unit)? = null,
+    resetLabel: String? = null,
+    summary: String? = null,
+    colorSummary: String? = null
+) {
+    SettingsPreferenceGroup(title = stringResource(R.string.settings_element_border_label), icon = Icons.Filled.BorderStyle) {
+        DraftSwitchRow(stringResource(R.string.look_border_show), enabled, onEnabled, summary = summary)
+        if (enabled) {
+            BorderWidthSlider(width, onWidth)
+            ColorPickerRow(
+                withAlpha = true,
+                title = stringResource(R.string.settings_element_border_color),
+                summary = colorSummary,
+                color = color,
+                onColorChange = onColor,
+                onReset = onResetColor,
+                resetLabel = resetLabel
+            )
+        }
+    }
+}
+
 /**
  * What a part shows over its fill, as a small table: 3D and the glowing border, each switched on its
  * own (both on = both), each with its settings right below it - how deep the 3D is, the glow's color
  * (own or accent) and how it moves. "Like the design" is offered only while a design with effects
- * is applied.
+ * is applied. App icons use it too, without the glowing border and the design's choice ([forIcons]).
  */
 @Composable
-fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementAppearance) -> Unit) {
-    val design = com.bisc.flauncher.ui.theme.LocalDesignEffects.current
+fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementAppearance) -> Unit, forIcons: Boolean = false) {
+    val design = com.bisc.flauncher.ui.theme.LocalDesignEffects.current?.takeIf { !forIcons }
     val designHasEffects = design != null && (design.depth > 0f || design.glowBorder)
     val shown = if (!designHasEffects && appearance.effect == ElementEffect.DESIGN) ElementEffect.NONE else appearance.effect
     val likeDesign = shown == ElementEffect.DESIGN
@@ -508,7 +502,7 @@ fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementApp
         glow -> ElementEffect.GLOW
         else -> ElementEffect.NONE
     }))
-    SettingsPreferenceGroup(title = stringResource(R.string.look_effect_label), icon = Icons.Filled.AutoAwesome, info = stringResource(R.string.look_effect_info)) {
+    SettingsPreferenceGroup(title = stringResource(R.string.look_effect_label), icon = Icons.Filled.AutoAwesome, info = stringResource(if (forIcons) R.string.look_effect_info_icons else R.string.look_effect_info)) {
         if (designHasEffects) DraftSwitchRow(
             stringResource(R.string.look_effect_design),
             likeDesign,
@@ -517,8 +511,22 @@ fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementApp
         )
         if (!likeDesign) {
             DraftSwitchRow(stringResource(R.string.look_effect_depth), depthOn, { set(it, glowOn) }, summary = stringResource(R.string.look_effect_depth_summary))
-            if (depthOn) DepthSlider(appearance.depth, { onAppearanceChange(appearance.copy(depth = it)) })
-            DraftSwitchRow(stringResource(R.string.look_effect_glow), glowOn, { set(depthOn, it) }, summary = stringResource(R.string.look_effect_glow_summary))
+            if (depthOn) {
+                SettingsChoiceRow(
+                    title = stringResource(R.string.look_effect_depth_style),
+                    options = listOf(
+                        com.bisc.flauncher.data.model.DepthStyle.RELIEF to stringResource(R.string.look_effect_style_relief),
+                        com.bisc.flauncher.data.model.DepthStyle.SOFT to stringResource(R.string.look_effect_style_soft),
+                        com.bisc.flauncher.data.model.DepthStyle.PRESSED to stringResource(R.string.look_effect_style_pressed)
+                    ),
+                    selected = appearance.depthStyle,
+                    onSelect = { onAppearanceChange(appearance.copy(depthStyle = it)) },
+                    info = stringResource(R.string.look_effect_depth_style_info),
+                    below = true
+                )
+                DepthSlider(appearance.depth, { onAppearanceChange(appearance.copy(depth = it)) })
+            }
+            if (!forIcons) DraftSwitchRow(stringResource(R.string.look_effect_glow), glowOn, { set(depthOn, it) }, summary = stringResource(R.string.look_effect_glow_summary))
             if (glowOn) {
                 val accent = MaterialTheme.colorScheme.primary.toArgb()
                 ColorPickerRow(
@@ -597,13 +605,7 @@ fun CaptionsRows(
     onAppearanceChange: (ElementAppearance) -> Unit
 ) {
     run {
-        SettingsPreference(
-            icon = null,
-            title = stringResource(R.string.settings_element_show_labels_label),
-            onClick = { onShowLabelsChange(!showLabels) },
-            checked = showLabels,
-            trailing = { Switch(checked = showLabels, onCheckedChange = onShowLabelsChange) }
-        )
+        DraftSwitchRow(stringResource(R.string.settings_element_show_labels_label), showLabels, onShowLabelsChange)
         if (showLabels) {
             ColorPickerRow(
                 withAlpha = true,
@@ -771,10 +773,15 @@ fun SettingsFixedDialog(
 }
 
 
-/** A row that picks one of two or three short options right in place. */
+/**
+ * Picks one of two or three short options right in place. The rule for every menu: this bar when
+ * the options are short and need no description, a list of [RadioPreference] rows when one needs a
+ * description or there are more than three. Without a [title] the bar sits alone under the group's
+ * heading.
+ */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, info: String? = null, below: Boolean = false) {
+fun <T> SettingsChoiceRow(title: String?, options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, info: String? = null, below: Boolean = false) {
     // Each option as wide as the longest one, so none is cut, in any language.
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelLarge
@@ -783,9 +790,10 @@ fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selecte
     val needed = segment * options.size
     // Room beside the title: about half the row. Four or more options, or labels too long, go below it.
     val rowWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.coerceAtMost(com.bisc.flauncher.ui.MaxContentWidth) - 64.dp
-    if (options.size >= 4 || below || needed > rowWidth * 0.55f) {
-        Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {
-            SettingsPreference(icon = null, title = title, info = info, onClick = null, trailing = null, treeText = "$title: ${options.firstOrNull { it.first == selected }?.second.orEmpty()}")
+    val chosen = options.firstOrNull { it.first == selected }?.second.orEmpty()
+    if (title == null || options.size >= 4 || below || needed > rowWidth * 0.55f) {
+        Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).then(if (title == null) Modifier.treeRow(chosen).padding(top = 16.dp) else Modifier)) {
+            if (title != null) SettingsPreference(icon = null, title = title, info = info, onClick = null, trailing = null, treeText = "$title: $chosen")
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
                 options.forEachIndexed { index, (value, label) ->
                     SegmentedButton(
@@ -793,7 +801,7 @@ fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selecte
                         onClick = { onSelect(value) },
                         shape = SegmentedButtonDefaults.itemShape(index, options.size),
                         icon = {},
-                        label = { Text(label, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Clip, modifier = Modifier.marqueeWhenCut()) }
+                        label = { com.bisc.flauncher.ui.FitText(label, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Clip, modifier = Modifier) }
                     )
                 }
             }
@@ -805,7 +813,7 @@ fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selecte
         title = title,
         info = info,
         onClick = null,
-        treeText = "$title: ${options.firstOrNull { it.first == selected }?.second.orEmpty()}",
+        treeText = "$title: $chosen",
         trailing = {
             SingleChoiceSegmentedButtonRow(modifier = Modifier.width(needed)) {
                 options.forEachIndexed { index, (value, label) ->
@@ -814,7 +822,7 @@ fun <T> SettingsChoiceRow(title: String, options: List<Pair<T, String>>, selecte
                         onClick = { onSelect(value) },
                         shape = SegmentedButtonDefaults.itemShape(index, options.size),
                         icon = {},
-                        label = { Text(label, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Clip, modifier = Modifier.marqueeWhenCut()) }
+                        label = { com.bisc.flauncher.ui.FitText(label, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Clip, modifier = Modifier) }
                     )
                 }
             }
@@ -869,9 +877,9 @@ fun SettingsTileGrid(tiles: List<SettingsTile>, columns: Int = 2, title: String?
                             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
                         }
                         tile.badge?.let {
-                            Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1,
+                            com.bisc.flauncher.ui.FitText(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
-                                textAlign = if (small) androidx.compose.ui.text.style.TextAlign.Center else null, modifier = Modifier.marqueeWhenCut())
+                                textAlign = if (small) androidx.compose.ui.text.style.TextAlign.Center else null, modifier = Modifier)
                         }
                     }
                 }

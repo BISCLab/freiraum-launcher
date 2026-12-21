@@ -69,14 +69,17 @@
   "elements": {
     "search_field": {
       "style": "COLOR",
-      "fill": "#FF34373F",
+      "fill": "#FF25272D",
       "fill2": "#FF1D1F25",
-      "fillMode": "GRADIENT",
+      "fillMode": "SOLID",
       "direction": "TOP_TO_BOTTOM",
       "opacity": 1.0,
       "border": false,
       "borderWidth": 1.0,
-      "contentColor": "#FFECEEF3"
+      "contentColor": "#FFECEEF3",
+      "effect": "DEPTH",
+      "depth": 0.7,
+      "depthStyle": "PRESSED"
     },
     "search_category_rail": {
       "style": "COLOR",
@@ -124,14 +127,17 @@
     },
     "app_list_search_field": {
       "style": "COLOR",
-      "fill": "#FF34373F",
+      "fill": "#FF25272D",
       "fill2": "#FF1D1F25",
-      "fillMode": "GRADIENT",
+      "fillMode": "SOLID",
       "direction": "TOP_TO_BOTTOM",
       "opacity": 1.0,
       "border": false,
       "borderWidth": 1.0,
-      "contentColor": "#FFECEEF3"
+      "contentColor": "#FFECEEF3",
+      "effect": "DEPTH",
+      "depth": 0.7,
+      "depthStyle": "PRESSED"
     },
     "search_alphabet_rail": {
       "style": "COLOR",
@@ -157,14 +163,17 @@
     },
     "app_grid_search_bar": {
       "style": "COLOR",
-      "fill": "#FF34373F",
+      "fill": "#FF25272D",
       "fill2": "#FF1D1F25",
-      "fillMode": "GRADIENT",
+      "fillMode": "SOLID",
       "direction": "TOP_TO_BOTTOM",
       "opacity": 1.0,
       "border": false,
       "borderWidth": 1.0,
-      "contentColor": "#FFECEEF3"
+      "contentColor": "#FFECEEF3",
+      "effect": "DEPTH",
+      "depth": 0.7,
+      "depthStyle": "PRESSED"
     },
     "widget_arrow": {
       "style": "COLOR",
@@ -187,6 +196,34 @@
       "border": false,
       "borderWidth": 1.0,
       "contentColor": "#FFECEEF3"
+    },
+    "dock_search_field": {
+      "style": "COLOR",
+      "fill": "#FF25272D",
+      "fill2": "#FF1D1F25",
+      "fillMode": "SOLID",
+      "direction": "TOP_TO_BOTTOM",
+      "opacity": 1.0,
+      "border": false,
+      "borderWidth": 1.0,
+      "contentColor": "#FFECEEF3",
+      "effect": "DEPTH",
+      "depth": 0.7,
+      "depthStyle": "PRESSED"
+    },
+    "categories_field": {
+      "style": "COLOR",
+      "fill": "#FF25272D",
+      "fill2": "#FF1D1F25",
+      "fillMode": "SOLID",
+      "direction": "TOP_TO_BOTTOM",
+      "opacity": 1.0,
+      "border": false,
+      "borderWidth": 1.0,
+      "contentColor": "#FFECEEF3",
+      "effect": "DEPTH",
+      "depth": 0.7,
+      "depthStyle": "PRESSED"
     }
   },
   "keyboardCapColor": "#FF1D1F25",
@@ -206,7 +243,8 @@
       "rail",
       "search",
       "widgets"
-    ]
+    ],
+    "depthStyle": "RELIEF"
   },
   "categoryColors": [
     "#FF5B93FF",
@@ -215,5 +253,18 @@
     "#FFB388FF",
     "#FFFFC857",
     "#FF4FC3F7"
-  ]
+  ],
+  "icons": {
+    "shape": "SQUIRCLE",
+    "cornerPercent": 44,
+    "fillSmall": true,
+    "border": false,
+    "borderWidth": 1.0,
+    "borderColor": "#CCFFFFFF",
+    "effect": true,
+    "depth": 0.7,
+    "depthStyle": "RELIEF",
+    "monochrome": false,
+    "dotColor": "#FFE5484D"
+  }
 }

@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.FormatPaint
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Panorama
@@ -435,5 +436,28 @@ internal fun PanoramaSection(config: BackgroundConfig, onChange: (BackgroundConf
         SettingsPreferenceGroup {
             ShadeSlider((config.shade * 100).roundToInt(), { onChange(config.copy(shade = it / 100f)) })
         }
+    }
+}
+
+/** Shown above a page's background while the applied design gives every page its color: which
+ *  color, and the way back to each page's own background (the design stays). Nothing otherwise. */
+@Composable
+internal fun DesignPageColorNote(color: Int?, onDrop: () -> Unit) {
+    if (color == null) return
+    SettingsPreferenceGroup(title = stringResource(R.string.design_page_color_title), icon = androidx.compose.material.icons.Icons.Filled.FormatPaint) {
+        SettingsPreference(
+            icon = null,
+            title = stringResource(R.string.design_page_color_summary),
+            onClick = null,
+            trailing = {
+                androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier.size(28.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(androidx.compose.ui.graphics.Color(color))
+                        .border(1.dp, androidx.compose.material3.MaterialTheme.colorScheme.outline, androidx.compose.foundation.shape.CircleShape)
+                )
+            }
+        )
+        SettingsPreference(icon = null, title = stringResource(R.string.design_page_color_drop), summary = stringResource(R.string.design_page_color_drop_summary), onClick = onDrop)
     }
 }

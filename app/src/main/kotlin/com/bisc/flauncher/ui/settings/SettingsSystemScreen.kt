@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -106,42 +105,20 @@ fun SettingsSystemScreen(
 
         // Changes how everything looks, so it stands near the top where it is found.
         SettingsPreferenceGroup(title = stringResource(R.string.settings_accessibility_label), icon = Icons.Filled.Accessibility) {
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.settings_accessibility_mode),
-                summary = stringResource(R.string.settings_accessibility_mode_summary),
-                onClick = { viewModel.setAccessibilityMode(!accessibilityMode) },
-                checked = accessibilityMode,
-                trailing = { Switch(checked = accessibilityMode, onCheckedChange = viewModel::setAccessibilityMode) }
-            )
+            DraftSwitchRow(stringResource(R.string.settings_accessibility_mode), accessibilityMode, viewModel::setAccessibilityMode, summary = stringResource(R.string.settings_accessibility_mode_summary))
         }
         SettingsPreferenceGroup(title = stringResource(R.string.settings_lock_label), icon = Icons.Filled.Lock) {
             val secure = SettingsLock.deviceSecure(context)
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.settings_lock_switch),
-                summary = stringResource(if (secure) R.string.settings_lock_summary else R.string.settings_lock_needs_screen_lock),
-                onClick = if (secure) ({
+            DraftSwitchRow(
+                stringResource(R.string.settings_lock_switch),
+                settingsLocked && secure,
+                {
                     // Turned on from inside the open settings: they stay open until left.
                     SettingsLock.unlocked = true
-                    viewModel.setSettingsLocked(!settingsLocked)
-                }) else null,
-                checked = settingsLocked && secure,
-                trailing = {
-                    Switch(checked = settingsLocked && secure, enabled = secure, onCheckedChange = {
-                        SettingsLock.unlocked = true
-                        viewModel.setSettingsLocked(it)
-                    })
-                }
-            )
-        }
-        // The widgets that come along, and what each one needs to work.
-        SettingsPreferenceGroup(title = stringResource(R.string.extensions_widgets_title), icon = Icons.Filled.Widgets) {
-            SettingsPreference(
-                icon = androidx.compose.material.icons.Icons.Filled.Widgets,
-                title = stringResource(R.string.widgets_setup),
-                summary = stringResource(R.string.widgets_summary),
-                onClick = { navController.navigate("settings/system/widgets") }
+                    viewModel.setSettingsLocked(it)
+                },
+                enabled = secure,
+                summary = stringResource(if (secure) R.string.settings_lock_summary else R.string.settings_lock_needs_screen_lock)
             )
         }
         SettingsTileGrid(
@@ -160,13 +137,7 @@ fun SettingsSystemScreen(
         )
         // Turns every "?" tip button across the settings on or off (see LocalShowSettingsTips).
         SettingsPreferenceGroup(title = stringResource(R.string.settings_tips_label), icon = Icons.Filled.Lightbulb) {
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.settings_tips_show),
-                onClick = { viewModel.setShowSettingsTips(!showSettingsTips) },
-                checked = showSettingsTips,
-                trailing = { Switch(checked = showSettingsTips, onCheckedChange = viewModel::setShowSettingsTips) }
-            )
+            DraftSwitchRow(stringResource(R.string.settings_tips_show), showSettingsTips, viewModel::setShowSettingsTips)
         }
         SettingsTileGrid(
             title = stringResource(R.string.settings_backup_label),

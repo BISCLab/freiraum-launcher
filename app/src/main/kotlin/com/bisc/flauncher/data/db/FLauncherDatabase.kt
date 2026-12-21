@@ -25,8 +25,12 @@ import com.bisc.flauncher.data.model.SavedMapTarget
         PinnedContact::class, ActionButton::class,
         com.bisc.flauncher.data.model.Category::class, com.bisc.flauncher.data.model.CategoryMember::class
     ],
-    version = 73,
-    exportSchema = true
+    version = 77,
+    exportSchema = true,
+    autoMigrations = [
+        androidx.room.AutoMigration(from = 75, to = 76, spec = DropPartPictures::class),
+        androidx.room.AutoMigration(from = 76, to = 77)
+    ]
 )
 @TypeConverters(Converters::class)
 abstract class FLauncherDatabase : RoomDatabase() {
@@ -45,3 +49,17 @@ abstract class FLauncherDatabase : RoomDatabase() {
     abstract fun actionButtonDao(): ActionButtonDao
     abstract fun categoryDao(): CategoryDao
 }
+
+/** Pictures as the fill of a part are gone: their columns go too. */
+@androidx.room.DeleteColumn.Entries(
+    androidx.room.DeleteColumn(tableName = "page_rows", columnName = "elementImage"),
+    androidx.room.DeleteColumn(tableName = "page_rows", columnName = "elementImageLuminance"),
+    androidx.room.DeleteColumn(tableName = "page_rows", columnName = "elementImageShade"),
+    androidx.room.DeleteColumn(tableName = "folders", columnName = "elementImage"),
+    androidx.room.DeleteColumn(tableName = "folders", columnName = "elementImageLuminance"),
+    androidx.room.DeleteColumn(tableName = "folders", columnName = "elementImageShade"),
+    androidx.room.DeleteColumn(tableName = "folder_items", columnName = "elementImage"),
+    androidx.room.DeleteColumn(tableName = "folder_items", columnName = "elementImageLuminance"),
+    androidx.room.DeleteColumn(tableName = "folder_items", columnName = "elementImageShade")
+)
+class DropPartPictures : androidx.room.migration.AutoMigrationSpec

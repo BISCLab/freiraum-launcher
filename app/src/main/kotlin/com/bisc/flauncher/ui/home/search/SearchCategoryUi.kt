@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.MusicNote
@@ -56,6 +57,8 @@ val SearchCategory.defaultColor: Color
         SearchCategory.WEBSITES -> Color(0xFFA142F4)
         SearchCategory.PLACES -> Color(0xFFEA4335)
         SearchCategory.SHORTCUTS -> Color(0xFF26A69A)
+        SearchCategory.ACTIONS -> Color(0xFF5C6BC0)
+        SearchCategory.WIDGETS -> Color(0xFF8D6E63)
         SearchCategory.LABELS -> Color(0xFFAFB42B)
         SearchCategory.LAUNCHER_SETTINGS -> Color(0xFF0758F5)
         SearchCategory.WEB -> Color(0xFF00ACC1)
@@ -73,6 +76,8 @@ val SearchCategory.icon: ImageVector
         SearchCategory.LAUNCHER_SETTINGS -> Icons.Filled.Tune
         SearchCategory.PLACES -> Icons.Filled.Place
         SearchCategory.SHORTCUTS -> Icons.AutoMirrored.Filled.Shortcut
+        SearchCategory.ACTIONS -> Icons.Filled.Bolt
+        SearchCategory.WIDGETS -> Icons.Filled.Widgets
         SearchCategory.LABELS -> Icons.AutoMirrored.Filled.Label
         SearchCategory.WEB -> Icons.Filled.Language
         SearchCategory.AI -> Icons.Filled.AutoAwesome
@@ -91,6 +96,8 @@ val SearchCategory.filterLabelRes: Int
         SearchCategory.LAUNCHER_SETTINGS -> R.string.search_filter_launcher_settings
         SearchCategory.PLACES -> R.string.search_filter_maps
         SearchCategory.SHORTCUTS -> R.string.search_filter_shortcuts
+        SearchCategory.ACTIONS -> R.string.search_filter_actions
+        SearchCategory.WIDGETS -> R.string.search_filter_widgets
         SearchCategory.LABELS -> R.string.settings_pages_categories
         SearchCategory.WEB -> R.string.search_filter_web
         SearchCategory.AI -> R.string.search_filter_ai
@@ -109,6 +116,8 @@ val SearchCategory.settingsLabelRes: Int
         SearchCategory.LAUNCHER_SETTINGS -> R.string.settings_search_include_launcher_settings
         SearchCategory.PLACES -> R.string.settings_search_include_maps
         SearchCategory.SHORTCUTS -> R.string.settings_search_include_shortcuts
+        SearchCategory.ACTIONS -> R.string.settings_search_include_actions
+        SearchCategory.WIDGETS -> R.string.settings_search_include_widgets
         SearchCategory.LABELS -> R.string.settings_search_include_labels
         SearchCategory.WEB -> R.string.settings_search_include_web
         SearchCategory.AI -> R.string.settings_search_include_ai

@@ -24,21 +24,24 @@ class NowPlayingListenerService : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
-        notificationDots.set(emptySet())
+        notificationDots.set(emptyMap())
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) = publishDots()
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) = publishDots()
 
-    /** Only what a person would clear: no ongoing ones such as music or a running timer. */
+    /** Only what a person would clear: no ongoing ones such as music or a running timer. A group's
+     *  summary is not one more; a notification that stands for several (say 3 new messages) counts as
+     *  that many. */
     private fun publishDots() {
         val active = runCatching { activeNotifications }.getOrNull() ?: return
         notificationDots.set(
             active.asSequence()
                 .filter { it.isClearable && !it.isOngoing && it.packageName != packageName }
-                .map { it.packageName }
-                .toSet()
+                .filter { it.notification.flags and android.app.Notification.FLAG_GROUP_SUMMARY == 0 }
+                .groupingBy { it.packageName }
+                .fold(0) { sum, sbn -> sum + sbn.notification.number.coerceAtLeast(1) }
         )
     }
 }

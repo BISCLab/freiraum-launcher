@@ -317,15 +317,23 @@ class PageContentRepository @Inject constructor(
         }
         spot?.let { addPageAt(it) }?.let { return it }
         val newId = pageDao.insert(LauncherPage(orderIndex = (pageDao.maxOrderIndex() ?: -1) + 1))
-        settingsRepository.setPageHideStatusBar(newId, true)
+        startsBare(newId)
         return newId
+    }
+
+    /** How a new Widgets page starts: without the status bar, and without the Dock and the Panel,
+     *  which only the start screen has from the beginning; each page can switch them on. */
+    private suspend fun startsBare(pageId: Long) {
+        settingsRepository.setPageHideStatusBar(pageId, true)
+        settingsRepository.setPageShowsDock(pageId, false)
+        settingsRepository.setPageShowsPanel(pageId, false)
     }
 
     /** A new, empty Widgets page on [spot], with Home's background. */
     suspend fun addPageAt(spot: com.bisc.flauncher.data.model.MapSpot): Long? {
         if (!map().canPlace(spot)) return null
         val newId = pageDao.insert(LauncherPage(orderIndex = (pageDao.maxOrderIndex() ?: -1) + 1, mapX = spot.x, mapY = spot.y))
-        settingsRepository.setPageHideStatusBar(newId, true)
+        startsBare(newId)
         pageDao.getHomePage()?.let { home ->
             settingsRepository.pageBackgroundOverride(home.id).first()?.let { settingsRepository.setPageBackgroundConfig(newId, it) }
         }
@@ -338,6 +346,7 @@ class PageContentRepository @Inject constructor(
         val all = pageDao.getAllOnce()
         val next = all.find { it.id == pageId }?.takeIf { it.kind == LauncherPageKind.ROWS && !it.isHome } ?: return
         val spot = map().spotOf(pageId) ?: return
+        val old = all.find { it.isHome }
         all.forEach { page ->
             val moved = when {
                 page.id == next.id -> page.copy(isHome = true, mapX = 0, mapY = 0)
@@ -345,6 +354,22 @@ class PageContentRepository @Inject constructor(
                 else -> page
             }
             if (moved != page) pageDao.update(moved)
+        }
+        // The Dock and the Panel belong to the start screen: they move along with their contents, and
+        // the two pages swap whether they show them and what stands in for the Dock.
+        if (old != null) {
+            rowDao.getForPage(old.id)
+                .filter { it.type == PageRowType.SEARCH_BAR || it.type == PageRowType.PANEL }
+                .forEach { rowDao.update(it.copy(pageId = next.id)) }
+            val withoutDock = settingsRepository.pagesWithoutDock.first()
+            val withoutPanel = settingsRepository.pagesWithoutPanel.first()
+            val standIns = settingsRepository.pageDockStandIns.first()
+            settingsRepository.setPageShowsDock(next.id, old.id !in withoutDock)
+            settingsRepository.setPageShowsDock(old.id, next.id !in withoutDock)
+            settingsRepository.setPageShowsPanel(next.id, old.id !in withoutPanel)
+            settingsRepository.setPageShowsPanel(old.id, next.id !in withoutPanel)
+            settingsRepository.setPageDockStandIn(next.id, standIns[old.id] ?: com.bisc.flauncher.data.model.DockStandIn.NONE)
+            settingsRepository.setPageDockStandIn(old.id, standIns[next.id] ?: com.bisc.flauncher.data.model.DockStandIn.NONE)
         }
         renumberByMap()
     }
@@ -754,6 +779,21 @@ class PageContentRepository @Inject constructor(
 
     suspend fun setDockRowColumns(row: PageRow, rows: List<Int>) {
         rowDao.update(row.withDockRows(rows))
+    }
+
+    /** The rows of the Dock or the Panel, read fresh so nothing else of the row is lost. */
+    suspend fun setRowShapeById(rowId: Long, rows: List<Int>) {
+        val row = rowDao.getById(rowId) ?: return
+        rowDao.update(if (row.type == PageRowType.SEARCH_BAR) row.withDockRows(rows) else row.withPanelRows(rows))
+    }
+
+    /** New rows for the Dock or the Panel and new slots for its entries, by id, in one go. */
+    suspend fun applyRowLayout(rowId: Long, rows: List<Int>?, slots: Map<Long, Int>) {
+        if (rows != null) setRowShapeById(rowId, rows)
+        if (slots.isEmpty()) return
+        entryDao.entriesForRow(rowId).forEach { entry ->
+            slots[entry.id]?.takeIf { it != entry.orderIndex }?.let { entryDao.update(entry.copy(orderIndex = it)) }
+        }
     }
 
     suspend fun setRowDockVisibilityMode(row: PageRow, mode: com.bisc.flauncher.data.model.DockVisibilityMode) {

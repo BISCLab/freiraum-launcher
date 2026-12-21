@@ -1,0 +1,7 @@
+• Soft UI: 3D as relief, soft or pressed for every part
+• App icons with 3D, one-color icons in own colors
+• Notification dots with the number and their own color
+• Designs can bring a page color and icon looks; new Neumorphism designs
+• One content editor for folders, Panel, Dock and boxes
+• Dock and Panel per page; quick actions open app shortcuts
+• New settings start page, clearer names everywhere

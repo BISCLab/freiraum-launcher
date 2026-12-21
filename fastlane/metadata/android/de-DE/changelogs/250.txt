@@ -1,0 +1,7 @@
+• Soft UI: 3D als Relief, weich oder eingedrückt für jedes Teil
+• App-Icons mit 3D, einfarbige Icons in eigenen Farben
+• Benachrichtigungspunkte mit Anzahl und eigener Farbe
+• Designs bringen Seitenfarbe und Icon-Aussehen mit; neue Neumorphismus-Designs
+• Ein Inhaltseditor für Ordner, Panel, Dock und Boxen
+• Dock und Panel pro Seite; Schnellaktionen öffnen App-Verknüpfungen
+• Neue Einstellungs-Startseite, klarere Namen überall

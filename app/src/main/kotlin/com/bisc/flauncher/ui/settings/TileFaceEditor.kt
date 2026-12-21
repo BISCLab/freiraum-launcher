@@ -1,10 +1,8 @@
 package com.bisc.flauncher.ui.settings
 
-import androidx.compose.material.icons.filled.BorderStyle
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.FormatColorFill
 import androidx.compose.material.icons.filled.RoundedCorner
-import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
@@ -38,7 +36,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -222,27 +219,16 @@ internal fun SurfaceLookSection(
             )
         }
     }
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_element_border_label), icon = Icons.Filled.BorderStyle) {
-        val setBorder = { on: Boolean -> onChange(face.copy(border = on, surface = if (face.surface == TileSurface.OUTLINE) TileSurface.NONE else face.surface)) }
-        SettingsPreference(
-            icon = null,
-            title = stringResource(R.string.settings_element_border_label),
-            onClick = { setBorder(!face.hasBorder) },
-            checked = face.hasBorder,
-            trailing = { Switch(checked = face.hasBorder, onCheckedChange = { setBorder(it) }) }
-        )
-        if (face.hasBorder) {
-            BorderWidthSlider(face.borderWidth ?: 1.5f, { onChange(face.copy(borderWidth = it, border = true)) })
-            AutomaticColorPicker(
-                withAlpha = true,
-                title = stringResource(R.string.settings_element_border_color),
-                custom = face.borderColor,
-                automaticSeed = onSurface.copy(alpha = 0.6f).toArgb(),
-                onChange = { onChange(face.copy(borderColor = it, border = true)) },
-                ownGroup = false
-            )
-        }
-    }
+    BorderSection(
+        enabled = face.hasBorder,
+        onEnabled = { on -> onChange(face.copy(border = on, surface = if (face.surface == TileSurface.OUTLINE) TileSurface.NONE else face.surface)) },
+        width = face.borderWidth ?: 1.5f,
+        onWidth = { onChange(face.copy(borderWidth = it, border = true)) },
+        color = face.borderColor ?: onSurface.copy(alpha = 0.6f).toArgb(),
+        onColor = { onChange(face.copy(borderColor = it, border = true)) },
+        onResetColor = if (face.borderColor != null) ({ onChange(face.copy(borderColor = null, border = true)) }) else null,
+        colorSummary = if (face.borderColor == null) stringResource(R.string.settings_element_color_auto_hint) else null
+    )
     if (editingFill) {
         // The same panel as every element's fill: one color or a gradient, and how see-through.
         val start = remember { face }
@@ -265,14 +251,7 @@ internal fun SurfaceLookSection(
         val own = face.ownCornerPercent
         if (cornersFollowApps) {
             val setFollow = { follow: Boolean -> set(face.copy(corners = null, cornerPercent = if (follow) null else own ?: 56)) }
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.tile_corners_like_apps),
-                summary = stringResource(R.string.tile_corners_like_apps_summary),
-                onClick = { setFollow(own != null) },
-                checked = own == null,
-                trailing = { Switch(checked = own == null, onCheckedChange = { setFollow(it) }) }
-            )
+            DraftSwitchRow(stringResource(R.string.tile_corners_like_apps), own == null, { setFollow(it) }, summary = stringResource(R.string.tile_corners_like_apps_summary))
         }
         if (own != null || !cornersFollowApps) {
             CornerPercentPicker(percent = own ?: defaultCorner, onChange = { set(face.copy(corners = null, cornerPercent = it)) })

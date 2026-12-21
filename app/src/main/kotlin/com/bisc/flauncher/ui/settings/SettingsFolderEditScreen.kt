@@ -1,25 +1,17 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
 import androidx.compose.material.icons.filled.TableRows
-import androidx.compose.foundation.layout.width
-import androidx.compose.runtime.CompositionLocalProvider
-import com.bisc.flauncher.ui.stackElement
 import com.bisc.flauncher.data.model.face
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.core.graphics.toColorInt
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,20 +22,14 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Widgets
@@ -53,8 +39,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import com.bisc.flauncher.data.model.PageRow
 import com.bisc.flauncher.data.model.asWidgetRow
 import com.bisc.flauncher.data.model.withWidgetRow
 import androidx.compose.material3.OutlinedTextField
@@ -64,39 +48,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.bisc.flauncher.R
-import com.bisc.flauncher.data.model.FolderIconMode
 import com.bisc.flauncher.data.model.GridItemType
 import com.bisc.flauncher.data.model.appearance
 import com.bisc.flauncher.data.model.IconPackIcon
-import com.bisc.flauncher.data.model.RowEntry
 import com.bisc.flauncher.data.model.borderAppearance
 import com.bisc.flauncher.data.model.contentAppearance
 import com.bisc.flauncher.data.model.rows
-import androidx.compose.material.icons.automirrored.filled.Shortcut
-import androidx.compose.material.icons.filled.CreateNewFolder
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Place
-import com.bisc.flauncher.ui.home.FolderIcon
-import com.bisc.flauncher.ui.home.dock.AddMapTargetDialog
-import com.bisc.flauncher.ui.home.dock.AddWebsiteDialog
-import com.bisc.flauncher.ui.home.dock.AppShortcutPickerDialog
-import com.bisc.flauncher.ui.home.dock.ShortcutSourceAppSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -139,29 +109,9 @@ internal fun ColumnScope.FolderEditor(
 
     val itemsByFolder = remember(folderItems) { folderItems.groupBy { it.folderId } }
     val items = itemsByFolder[folderId].orEmpty()
-    val browsableApps by viewModel.labeledApps.collectAsState()
     val savedMapTargets by viewModel.savedMapTargets.collectAsState()
     val pinnedWebsites by viewModel.pinnedWebsites.collectAsState()
-    val shortcutAppPickerOpen by viewModel.shortcutAppPickerOpen.collectAsState()
-    val shortcutPickerForApp by viewModel.shortcutPickerForApp.collectAsState()
-    val availableShortcuts by viewModel.availableShortcuts.collectAsState()
-    var showAppPicker by remember { mutableStateOf(false) }
-    var showFolderPicker by remember { mutableStateOf(false) }
-    var showMapTargetPicker by remember { mutableStateOf(false) }
-    var showAddMapTargetDialog by remember { mutableStateOf(false) }
-    var showWebsitePicker by remember { mutableStateOf(false) }
-    var showAddWebsiteDialog by remember { mutableStateOf(false) }
-    var showAddChooser by remember { mutableStateOf(false) }
-    var showActionButtonPicker by remember { mutableStateOf(false) }
     val actionButtons by viewModel.actionButtons.collectAsState()
-    var pendingRemoval by remember { mutableStateOf<com.bisc.flauncher.data.model.FolderItem?>(null) }
-    var showWidgetKindPicker by remember { mutableStateOf(false) }
-    var sizingWidgetKind by remember { mutableStateOf<String?>(null) }
-    var sizingWidgetSpanY by remember { androidx.compose.runtime.mutableIntStateOf(1) }
-    var selectedId by remember(folderId) { mutableStateOf<Long?>(null) }
-    // A row tapped in the row list lights up in the folder for a moment.
-    var highlightRow by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(highlightRow) { if (highlightRow != null) { kotlinx.coroutines.delay(1400); highlightRow = null } }
     val systemWidgetPickerForFolder by homeViewModel.systemWidgetPickerOpenForFolder.collectAsState()
     val pendingBindIntent by homeViewModel.pendingBindIntent.collectAsState()
     val pendingConfigureIntent by homeViewModel.pendingConfigureIntent.collectAsState()
@@ -190,7 +140,8 @@ internal fun ColumnScope.FolderEditor(
             if (folder.cornerPercent != null) viewModel.setFolderOwnCorner(folderId, null)
         } else {
             val d = e.look
-            val fillChanged = d.fillMode != savedLook.fillMode || d.fill != savedLook.fill || d.opacity != savedLook.opacity || d.contentColor != savedLook.contentColor || d.effect != savedLook.effect || d.depth != savedLook.depth
+            // Everything but the border: fill, text color and the whole effect.
+            val fillChanged = d.copy(borderEnabled = savedLook.borderEnabled, borderColor = savedLook.borderColor, borderWidth = savedLook.borderWidth) != savedLook
             val borderChanged = d.borderEnabled != savedLook.borderEnabled || d.borderColor != savedLook.borderColor || d.borderWidth != savedLook.borderWidth
             if (fillChanged) viewModel.setFolderAppearance(folderId, d)
             if (borderChanged) viewModel.setFolderBorderAppearance(folderId, d)
@@ -201,7 +152,6 @@ internal fun ColumnScope.FolderEditor(
     val win = window.value
     val shownCorner = win.corner ?: all.corner.value
 
-    val (widgetItems, iconItems) = items.partition { it.isWidget() }
     // Like all folders: the look of all folders as drafted right now.
     val look = if (win.own) win.look else all.look.value
     val showLabels = win.labels
@@ -211,85 +161,22 @@ internal fun ColumnScope.FolderEditor(
 
     StackTabs(listOf(
         StackTab(stringResource(R.string.section_content), TabIcons.Content) {
-            // The folder itself, live: tap a part to work on it, the empty tile adds something.
-            FolderLivePreview(
-                look = look,
-                widgets = widgetItems,
-                gridItems = iconItems,
+            // The folder itself, live: tap a part to work on it, a + adds something right there.
+            FolderContentEditor(
+                folderId = folderId,
+                items = items,
                 rowShape = rowShape,
+                look = look,
+                cornerPercent = shownCorner,
                 showLabels = showLabels,
-                selectedId = selectedId,
-                onSelect = { selectedId = if (selectedId == it.id) null else it.id },
-                onAdd = { slot -> viewModel.reserveFolderSlot(folderId, slot); showAddChooser = true },
-                widgetIcon = ::folderWidgetIcon,
-                widgetLabel = { folderWidgetLabel(it, homeViewModel) },
-                itemLabel = { item ->
-                    com.bisc.flauncher.ui.home.entryLabel(
-                        RowEntry(id = item.id, pageRowId = 0L, orderIndex = item.orderIndex, type = item.type, payload = item.payload),
-                        folders, savedMapTargets, pinnedWebsites, emptyList(), emptyList(), viewModel::resolveLabel, actionButtons
-                    )
-                },
-                itemIcon = { item, size -> FolderItemIcon(item, size, folders, itemsByFolder, viewModel::loadIcon, viewModel::loadPackIcon, actionButtons) },
-                highlightRow = highlightRow
+                howTo = stringResource(R.string.canvas_howto_widgets),
+                navController = navController,
+                viewModel = viewModel,
+                homeViewModel = homeViewModel,
+                widgetFit = { editing -> com.bisc.flauncher.ui.home.folderWidgetMaxSpan(folder, items, editing, showLabels) }
             )
-            // The how-to behind a bulb, adding behind one plus.
-            ContentToolbar(stringResource(R.string.settings_folder_live_hint)) { viewModel.reserveFolderSlot(folderId, null); showAddChooser = true }
-
-            val selected = items.find { it.id == selectedId }
-            if (selected != null) {
-                val isWidget = selected.isWidget()
-                val siblings = if (isWidget) widgetItems else iconItems
-                val position = siblings.indexOfFirst { it.id == selected.id }
-                val cellCount = com.bisc.flauncher.ui.home.folderSlotRows(iconItems, rowShape, keepEmptyRows = true).sumOf { it.size } + rowShape.ifEmpty { listOf(4) }.last()
-                val widgetRowCount = com.bisc.flauncher.ui.home.folderSlotRows(iconItems, rowShape, keepEmptyRows = true).size
-                val isBuiltIn = selected.type == GridItemType.WIDGET
-                val minSpan = if (isBuiltIn) com.bisc.flauncher.data.model.WidgetKind.minSpan(selected.payload) else 1
-                val maxSpan = if (isWidget) maxOf(
-                    minOf(
-                        if (isBuiltIn) com.bisc.flauncher.data.model.WidgetKind.maxSpan(selected.payload) else MAX_FOLDER_APP_WIDGET_SPAN,
-                        com.bisc.flauncher.ui.home.folderWidgetMaxSpan(folder, items, selected, showLabels)
-                    ),
-                    selected.spanY,
-                    minSpan
-                ) else 1
-                FolderSelectionBar(
-                    title = if (isWidget) folderWidgetLabel(selected, homeViewModel) else com.bisc.flauncher.ui.home.entryLabel(
-                        RowEntry(id = selected.id, pageRowId = 0L, orderIndex = selected.orderIndex, type = selected.type, payload = selected.payload),
-                        folders, savedMapTargets, pinnedWebsites, emptyList(), emptyList(), viewModel::resolveLabel, actionButtons
-                    ),
-                    isWidget = isWidget,
-                    span = selected.spanY,
-                    canGrow = selected.spanY < maxSpan,
-                    canShrink = selected.spanY > minSpan,
-                    onSpan = { viewModel.updateFolderItem(selected.copy(spanY = it)) },
-                    // Widgets swap with their neighbour; apps and elements step through the cells, empty ones too.
-                    canMoveBack = if (isWidget) com.bisc.flauncher.ui.home.canMoveWidget(widgetItems, selected, -1, widgetRowCount) else selected.orderIndex > 0,
-                    canMoveOn = if (isWidget) com.bisc.flauncher.ui.home.canMoveWidget(widgetItems, selected, 1, widgetRowCount) else selected.orderIndex < cellCount - 1,
-                    onMove = { delta ->
-                        if (isWidget) {
-                            homeViewModel.saveFolderItems(com.bisc.flauncher.ui.home.moveWidgetStep(widgetItems, selected, delta, widgetRowCount))
-                        } else {
-                            viewModel.moveFolderItemToSlot(selected, selected.orderIndex + delta)
-                        }
-                    },
-                    onOpenSettings = if (isWidget) ({ navController.navigate("settings/folder/$folderId/widget/${selected.id}") }) else null,
-                    onRemove = { pendingRemoval = selected },
-                    onClose = { selectedId = null }
-                )
-            }
-            // How the content is laid out: the rows, and names under the apps.
-            SettingsPreferenceGroup(
-                title = stringResource(R.string.folder_layout), icon = Icons.Filled.TableRows,
-                info = stringResource(R.string.settings_folder_rows_info)
-            ) {
-                CaptionsRows(showLabels, { window.value = win.copy(labels = it) }, look, { window.value = win.copy(own = true, look = it) })
-                FolderRowsEditor(
-                    rowShape = rowShape,
-                    maxColumns = com.bisc.flauncher.data.model.MAX_FOLDER_ROW_COLUMNS,
-                    actualRows = com.bisc.flauncher.ui.home.folderSlotRows(iconItems, rowShape, keepEmptyRows = true).size,
-                    onFocusRow = { highlightRow = it }
-                ) { viewModel.setFolderRowColumns(folderId, it) }
-            }
+            // Names under the apps.
+            CaptionsSection(showLabels, { window.value = win.copy(labels = it) }, look, { window.value = win.copy(own = true, look = it) })
         },
         StackTab(stringResource(R.string.stack_el_folder_window), TabIcons.Window) {
             // A look of its own, with the way back to the design's.
@@ -331,167 +218,12 @@ internal fun ColumnScope.FolderEditor(
         }
     ), start = startTab)
 
-    pendingRemoval?.let { item ->
-        com.bisc.flauncher.ui.home.ConfirmRemoveDialog(
-            label = if (item.isWidget()) folderWidgetLabel(item, homeViewModel) else com.bisc.flauncher.ui.home.entryLabel(
-                RowEntry(id = item.id, pageRowId = 0L, orderIndex = item.orderIndex, type = item.type, payload = item.payload),
-                folders, savedMapTargets, pinnedWebsites, emptyList(), emptyList(), viewModel::resolveLabel, actionButtons
-            ),
-            onConfirm = { viewModel.removeFolderItem(item); pendingRemoval = null; if (selectedId == item.id) selectedId = null },
-            onDismiss = { pendingRemoval = null }
-        )
-    }
-
-    if (showAddChooser) {
-        AddElementChooserSheet(
-            onAddAppClick = { showAddChooser = false; showAppPicker = true },
-            onAddFolderClick = { showAddChooser = false; showFolderPicker = true },
-            onAddShortcutClick = { showAddChooser = false; viewModel.openFolderShortcutAppPicker(folderId) },
-            onAddMapTargetClick = { showAddChooser = false; showMapTargetPicker = true },
-            onAddWebsiteClick = { showAddChooser = false; showWebsitePicker = true },
-            onAddActionButtonClick = { showAddChooser = false; showActionButtonPicker = true },
-            onAddCategory = { id -> viewModel.addCategoryToFolder(folderId, id) },
-            onAddWidgetClick = { showAddChooser = false; showWidgetKindPicker = true },
-            onDismiss = { showAddChooser = false }
-        )
-    }
-    if (showActionButtonPicker) {
-        ActionButtonPickerSheet(
-            buttons = actionButtons,
-            onSelect = { button -> viewModel.addActionButtonToFolder(folderId, button.id); showActionButtonPicker = false },
-            onDismiss = { showActionButtonPicker = false }
-        )
-    }
-
-    if (showWidgetKindPicker) {
-        FolderWidgetKindSheet(
-            onKindSelected = { kind ->
-                showWidgetKindPicker = false
-                sizingWidgetSpanY = com.bisc.flauncher.data.model.WidgetKind.defaultSpan(kind)
-                sizingWidgetKind = kind
-            },
-            onMoreSelected = {
-                showWidgetKindPicker = false
-                homeViewModel.openSystemWidgetPickerForFolder(folderId)
-            },
-            onDismiss = { showWidgetKindPicker = false }
-        )
-    }
-
     systemWidgetPickerForFolder?.let { targetFolderId ->
         val providers = remember(targetFolderId) { homeViewModel.installedSystemWidgetProviders() }
         com.bisc.flauncher.ui.home.SystemWidgetPickerSheet(
             providers = providers,
             onProviderSelected = { provider -> homeViewModel.startAddSystemWidgetToFolder(targetFolderId, provider) },
             onDismiss = homeViewModel::dismissSystemWidgetPicker
-        )
-    }
-
-    sizingWidgetKind?.let { kind ->
-        FolderWidgetSizeSheet(
-            row = newWidgetPreviewRow(0, kind, sizingWidgetSpanY),
-            spanY = sizingWidgetSpanY,
-            minSpan = com.bisc.flauncher.data.model.WidgetKind.minSpan(kind),
-            maxSpan = minOf(
-                com.bisc.flauncher.data.model.WidgetKind.maxSpan(kind),
-                folder?.let { com.bisc.flauncher.ui.home.folderWidgetMaxSpan(it, items, null, globalShowLabels) } ?: MAX_FOLDER_APP_WIDGET_SPAN
-            ).coerceAtLeast(com.bisc.flauncher.data.model.WidgetKind.minSpan(kind)),
-            onSpanChange = { sizingWidgetSpanY = it },
-            onSave = {
-                viewModel.addWidgetToFolder(folderId, kind, sizingWidgetSpanY)
-                sizingWidgetKind = null
-            },
-            onDismiss = { sizingWidgetKind = null }
-        )
-    }
-
-    if (showAppPicker) {
-        ShortcutSourceAppSheet(
-            apps = browsableApps,
-            loadIcon = viewModel::loadIcon,
-            onAppSelected = { app -> viewModel.addAppToFolder(folderId, app); showAppPicker = false },
-            onDismiss = { showAppPicker = false }
-        )
-    }
-
-    if (showFolderPicker) {
-        val alreadyInside = remember(items) {
-            items.filter { it.type == GridItemType.FOLDER }.mapNotNull { it.payload.toLongOrNull() }.toSet()
-        }
-        // Only one level of folder nesting is allowed - a folder already nested somewhere else, or
-        // one that already has folder children of its own, is excluded here. That also rules out
-        // every possible cycle: a cycle needs at least two levels of nesting to close on itself.
-        val nestedFolderIds = remember(itemsByFolder) {
-            itemsByFolder.values.flatten().filter { it.type == GridItemType.FOLDER }.mapNotNull { it.payload.toLongOrNull() }.toSet()
-        }
-        val foldersWithFolderChildren = remember(itemsByFolder) {
-            itemsByFolder.filterValues { folderItems -> folderItems.any { it.type == GridItemType.FOLDER } }.keys
-        }
-        FolderPickerDialog(
-            folders = folders.filter {
-                it.id != folderId && it.id !in alreadyInside && it.id !in nestedFolderIds && it.id !in foldersWithFolderChildren
-            },
-            folderItemsByFolder = itemsByFolder,
-            loadIcon = viewModel::loadIcon,
-            onPick = { picked -> viewModel.addExistingFolderToFolder(folderId, picked.id); showFolderPicker = false },
-            onDismiss = { showFolderPicker = false }
-        )
-    }
-
-    if (shortcutAppPickerOpen) {
-        ShortcutSourceAppSheet(
-            apps = com.bisc.flauncher.util.ProfileComponents.ownOnly(browsableApps),
-            loadIcon = viewModel::loadIcon,
-            onAppSelected = viewModel::selectShortcutSourceApp,
-            onDismiss = viewModel::dismissShortcutAppPicker
-        )
-    }
-
-    shortcutPickerForApp?.let { app ->
-        AppShortcutPickerDialog(
-            appLabel = app.label,
-            shortcuts = availableShortcuts,
-            loadIcon = viewModel::loadShortcutIcon,
-            onShortcutSelected = { info -> viewModel.addShortcutToFolder(info) },
-            onDismiss = viewModel::dismissShortcutPicker
-        )
-    }
-
-    if (showMapTargetPicker) {
-        SavedMapTargetPickerSheet(
-            targets = savedMapTargets,
-            onSelect = { target -> viewModel.addMapTargetToFolder(folderId, target.id); showMapTargetPicker = false },
-            onAddNew = { showMapTargetPicker = false; showAddMapTargetDialog = true },
-            onDismiss = { showMapTargetPicker = false }
-        )
-    }
-
-    if (showAddMapTargetDialog) {
-        AddMapTargetDialog(
-            onSave = { label, lat, lon, address ->
-                viewModel.addNewMapTargetToFolder(folderId, label, lat, lon, address)
-                showAddMapTargetDialog = false
-            },
-            onDismiss = { showAddMapTargetDialog = false }
-        )
-    }
-
-    if (showWebsitePicker) {
-        SavedWebsitePickerSheet(
-            websites = pinnedWebsites,
-            onSelect = { website -> viewModel.addWebsiteToFolder(folderId, website.id); showWebsitePicker = false },
-            onAddNew = { showWebsitePicker = false; showAddWebsiteDialog = true },
-            onDismiss = { showWebsitePicker = false }
-        )
-    }
-
-    if (showAddWebsiteDialog) {
-        AddWebsiteDialog(
-            onSave = { label, url ->
-                viewModel.addNewWebsiteToFolder(folderId, label, url)
-                showAddWebsiteDialog = false
-            },
-            onDismiss = { showAddWebsiteDialog = false }
         )
     }
 
@@ -513,103 +245,26 @@ internal fun ColumnScope.FolderEditor(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun FolderWidgetKindSheet(onKindSelected: (String) -> Unit, onMoreSelected: () -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = onDismiss) {
-        androidx.compose.foundation.layout.Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            listOf(
-                com.bisc.flauncher.data.model.WidgetKind.CLOCK,
-                com.bisc.flauncher.data.model.WidgetKind.MUSIC,
-                com.bisc.flauncher.data.model.WidgetKind.WEATHER,
-                com.bisc.flauncher.data.model.WidgetKind.NOTES,
-                com.bisc.flauncher.data.model.WidgetKind.CATEGORIES
-            ).forEach { kind ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onKindSelected(kind) }
-                        .padding(horizontal = 4.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(imageVector = folderWidgetKindIcon(kind), contentDescription = null)
-                    Text(folderWidgetKindLabel(kind), modifier = Modifier.padding(start = 16.dp))
-                }
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onMoreSelected)
-                    .padding(horizontal = 4.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(imageVector = Icons.Filled.Widgets, contentDescription = null)
-                Text(stringResource(R.string.picker_widget_more), modifier = Modifier.padding(start = 16.dp))
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun FolderWidgetSizeSheet(
-    row: com.bisc.flauncher.data.model.PageRow,
-    spanY: Int,
-    minSpan: Int,
-    maxSpan: Int,
-    onSpanChange: (Int) -> Unit,
-    onSave: () -> Unit,
-    onDismiss: () -> Unit,
-    onRemove: (() -> Unit)? = null
-) {
-    ModalBottomSheet(sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = onDismiss) {
-        // The preview scrolls when it's taller than the sheet; the buttons below always stay reachable.
-        androidx.compose.foundation.layout.Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f, fill = false)
-                .verticalScroll(androidx.compose.foundation.rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(stringResource(R.string.settings_rows_size_title), style = MaterialTheme.typography.titleLarge)
-            com.bisc.flauncher.ui.home.WidgetSizeEditor(row = row.copy(spanY = spanY), minSpan = minSpan, maxSpan = maxSpan, onSpanChange = onSpanChange)
-        }
-        androidx.compose.foundation.layout.Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            TextButton(onClick = onSave, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.settings_rows_save))
-            }
-            if (onRemove != null) {
-                TextButton(onClick = onRemove, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.settings_rows_remove), color = MaterialTheme.colorScheme.error)
-                }
-            }
-        }
-    }
-}
-
 /** Largest an app widget in a folder can be, in rows - less if the folder would no longer fit the screen. */
 private const val MAX_FOLDER_APP_WIDGET_SPAN = 6
 
-internal fun folderWidgetIcon(item: com.bisc.flauncher.data.model.FolderItem) =
-    if (item.type == GridItemType.WIDGET) folderWidgetKindIcon(item.payload) else Icons.Filled.Widgets
+internal fun folderWidgetIcon(item: com.bisc.flauncher.data.model.FolderItem) = when (item.type) {
+    GridItemType.WIDGET -> folderWidgetKindIcon(item.payload)
+    GridItemType.ELEMENT_BOX -> ELEMENT_BOX_ICON
+    else -> Icons.Filled.Widgets
+}
 
 @Composable
 internal fun folderWidgetLabel(item: com.bisc.flauncher.data.model.FolderItem, homeViewModel: com.bisc.flauncher.ui.home.HomeViewModel): String {
     if (item.type == GridItemType.WIDGET) return folderWidgetKindLabel(item.payload)
+    if (item.type == GridItemType.ELEMENT_BOX) return stringResource(R.string.settings_rows_add_element_box)
     val context = androidx.compose.ui.platform.LocalContext.current
     return remember(item.payload) {
         item.payload.toIntOrNull()?.let(homeViewModel::getSystemWidgetInfo)?.loadLabel(context.packageManager)
     } ?: stringResource(R.string.settings_folder_widget_app_widget)
 }
 
-private fun folderWidgetKindIcon(kind: String) = when (kind) {
+internal fun folderWidgetKindIcon(kind: String) = when (kind) {
     com.bisc.flauncher.data.model.WidgetKind.CLOCK -> Icons.Filled.Schedule
     com.bisc.flauncher.data.model.WidgetKind.MUSIC -> Icons.Filled.MusicNote
     com.bisc.flauncher.data.model.WidgetKind.WEATHER -> Icons.Filled.Cloud
@@ -619,7 +274,7 @@ private fun folderWidgetKindIcon(kind: String) = when (kind) {
 }
 
 @Composable
-private fun folderWidgetKindLabel(kind: String): String = when (kind) {
+internal fun folderWidgetKindLabel(kind: String): String = when (kind) {
     com.bisc.flauncher.data.model.WidgetKind.CLOCK -> stringResource(R.string.picker_widget_clock)
     com.bisc.flauncher.data.model.WidgetKind.MUSIC -> stringResource(R.string.picker_widget_music)
     com.bisc.flauncher.data.model.WidgetKind.WEATHER -> stringResource(R.string.picker_widget_weather)
@@ -748,6 +403,12 @@ fun SettingsFolderWidgetEditScreen(
     if (item != null) seen = true
     LaunchedEffect(item == null) { if (item == null && seen) onBack() }
     if (item == null || folder == null) return
+    if (item.type == GridItemType.ELEMENT_BOX) {
+        val boxes by viewModel.boxFolders.collectAsState()
+        val box = boxes[item.payload.toLongOrNull()] ?: return
+        FolderBoxEditor(item = item, box = box, navController = navController, onBack = onBack, viewModel = viewModel)
+        return
+    }
     val isBuiltIn = item.type == GridItemType.WIDGET
     val minSpan = if (isBuiltIn) com.bisc.flauncher.data.model.WidgetKind.minSpan(item.payload) else 1
     // Its own height always counts as possible, so it can always be made smaller again.

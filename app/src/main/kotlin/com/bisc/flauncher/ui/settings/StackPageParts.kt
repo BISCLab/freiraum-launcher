@@ -92,6 +92,10 @@ internal fun ColumnScope.PageStackOptions(
     before: @Composable ColumnScope.() -> Unit = {}
 ) {
     before()
+    // While the design gives every page its color, the page's own background waits underneath.
+    val designColor = com.bisc.flauncher.ui.theme.LocalDesignPageColor.current
+    DesignPageColorNote(designColor, home::dropDesignPageColor)
+    StackDimmed(designColor != null) {
     val slot = page.slot
     val panoramaField = page.panorama
     // Start pages: one picture across all of them, or each its own.
@@ -115,6 +119,7 @@ internal fun ColumnScope.PageStackOptions(
         onGlobalShadeChange = { page.shade.value = it },
         groupTitle = stringResource(R.string.settings_section_global_background)
     )
+    }
     SettingsPreferenceGroup(title = stringResource(R.string.settings_statusbar_label), icon = Icons.Filled.SignalCellularAlt) {
         DraftSwitchRow(stringResource(R.string.settings_statusbar_hide_page), page.hideStatus.value, { page.hideStatus.value = it })
     }
@@ -127,9 +132,9 @@ internal fun ColumnScope.PageStackOptions(
 
 /** A switch row bound to a draft value. */
 @Composable
-internal fun DraftSwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, info: String? = null, enabled: Boolean = true, summary: String? = null) {
+internal fun DraftSwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, info: String? = null, enabled: Boolean = true, summary: String? = null, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
     SettingsPreference(
-        icon = null,
+        icon = icon,
         title = title,
         summary = summary,
         info = info,

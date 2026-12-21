@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import com.bisc.flauncher.data.model.ElementAppearance
 import com.bisc.flauncher.data.model.ElementFillMode
 import com.bisc.flauncher.data.model.asBrush
-import com.bisc.flauncher.data.model.shadedImageLuminance
 
 data class ElementColors(
     val background: Brush,
@@ -30,15 +29,13 @@ data class ElementColors(
     /** What the part shows over its fill, see [com.bisc.flauncher.ui.theme.designGlow]. */
     val effect: com.bisc.flauncher.data.model.ElementEffect = com.bisc.flauncher.data.model.ElementEffect.DESIGN,
     val depth: Float = com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH,
+    val depthStyle: com.bisc.flauncher.data.model.DepthStyle = com.bisc.flauncher.data.model.DepthStyle.RELIEF,
     val glowColor: Int? = null,
-    val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null,
-    /** The picture the part is filled with, drawn by [elementFill]; null = [background]. */
-    val image: String? = null,
-    val imageShade: Float = 0f
+    val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null
 )
 
-/** How bright the part's fill is: its picture with the shade taken in, else its colors. */
-private fun ElementAppearance.fillLuminance(): Float = if (picture() != null) shadedImageLuminance() else when (fill.mode) {
+/** How bright the part's fill is. */
+private fun ElementAppearance.fillLuminance(): Float = when (fill.mode) {
     com.bisc.flauncher.data.model.FillMode.SOLID -> Color(fill.color).luminance()
     com.bisc.flauncher.data.model.FillMode.GRADIENT -> (Color(fill.color).luminance() + Color(fill.secondaryColor).luminance()) / 2f
 }
@@ -89,12 +86,7 @@ fun resolveElementColors(appearance: ElementAppearance, surfaceDark: Boolean): E
         borderWidth = maxOf(appearance.borderWidth, 2f)
     )
     val filled = look.fillMode != ElementFillMode.NONE
-    val picture = look.picture()
-    val solidBackground = when {
-        !filled -> Color.Transparent
-        picture != null -> look.shadedImageLuminance().let { Color(it, it, it) }
-        else -> Color(look.fill.color)
-    }
+    val solidBackground = if (filled) Color(look.fill.color) else Color.Transparent
     val alpha = if (filled) look.opacity.coerceIn(0f, 1f) else 0f
     val isLight = !look.readsDark(surfaceDark)
     val autoBorder = if (isLight) Color.Black.copy(alpha = 0.3f) else Color.White.copy(alpha = if (look.fillMode == ElementFillMode.NONE) 0.3f else 0.2f)
@@ -111,13 +103,9 @@ fun resolveElementColors(appearance: ElementAppearance, surfaceDark: Boolean): E
         showBorder = look.borderEnabled,
         effect = look.effect,
         depth = look.depth,
+        depthStyle = look.depthStyle,
         glowColor = look.glowColor,
-        glowMotion = look.glowMotion,
-        image = picture,
-        imageShade = look.imageShade
+        glowMotion = look.glowMotion
     )
 }
-
-/** The picture a part shows, when it is filled with one. */
-fun ElementAppearance.picture(): String? = image.takeIf { fillMode == ElementFillMode.IMAGE }
 

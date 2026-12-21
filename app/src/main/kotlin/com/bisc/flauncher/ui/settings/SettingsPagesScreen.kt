@@ -3,7 +3,6 @@ package com.bisc.flauncher.ui.settings
 import com.bisc.flauncher.data.model.GestureAction
 import androidx.compose.material.icons.filled.AllInclusive
 import androidx.compose.material.icons.filled.Swipe
-import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.foundation.background
@@ -32,7 +31,6 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Gesture
-import androidx.compose.material3.Switch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -89,8 +87,9 @@ internal fun openPageSettings(navController: NavController, page: LauncherPage) 
 }
 
 /**
- * Pages and gestures in one place: the cross of pages around the start screen, where each swipe
- * leads (with areas), and the other gestures. [start] opens a part: "swipe", "gestures" or "g_NAME".
+ * Pages and gestures in one place: the cross of pages around the start screen with endless paging
+ * right under it, the swipes of all Widgets pages, and the other gestures. [start] opens a part:
+ * "swipe", "gestures" or "g_NAME".
  */
 @Composable
 fun SettingsPagesScreen(
@@ -98,73 +97,75 @@ fun SettingsPagesScreen(
     onBack: () -> Unit,
     start: String? = null,
     onOpenPage: (LauncherPage) -> Unit = { openPageSettings(navController, it) },
-    viewModel: HomeViewModel = hiltViewModel()
+    viewModel: HomeViewModel = hiltViewModel(),
+    settings: SettingsViewModel = hiltViewModel()
 ) {
-    val carouselEndless by viewModel.carouselEndless.collectAsState()
-    val carouselEndlessVertical by viewModel.carouselEndlessVertical.collectAsState()
+    val endlessX by viewModel.carouselEndless.collectAsState()
+    val endlessY by viewModel.carouselEndlessVertical.collectAsState()
 
     SettingsSubScreen(title = stringResource(R.string.settings_section_pages), navController = navController, onBack = onBack) {
-        Column(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SettingsGroupLabel(stringResource(R.string.pages_map), info = stringResource(R.string.pages_map_info))
-            PageMapEditor(viewModel, onOpenPage)
+            PageMapEditor(viewModel, onOpenPage, endlessX, endlessY)
+            // Between the pages: what comes after the last one.
+            SettingsPreferenceGroup {
+                SettingsPreference(
+                    icon = Icons.Filled.AllInclusive,
+                    title = stringResource(R.string.pages_endless),
+                    summary = stringResource(when {
+                        endlessX && endlessY -> R.string.pages_endless_both
+                        endlessX -> R.string.pages_endless_h
+                        endlessY -> R.string.pages_endless_v
+                        else -> R.string.pages_endless_off
+                    }),
+                    info = stringResource(R.string.pages_endless_info),
+                    onClick = null,
+                    trailing = {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            androidx.compose.material3.FilledTonalIconToggleButton(checked = endlessX, onCheckedChange = viewModel::setCarouselEndless) {
+                                Icon(Icons.Filled.SwapHoriz, contentDescription = stringResource(R.string.pages_endless_horizontal))
+                            }
+                            androidx.compose.material3.FilledTonalIconToggleButton(checked = endlessY, onCheckedChange = viewModel::setCarouselEndlessVertical) {
+                                Icon(Icons.Filled.SwapVert, contentDescription = stringResource(R.string.pages_endless_vertical))
+                            }
+                        }
+                    }
+                )
+            }
         }
-        SettingsPreferenceGroup(title = stringResource(R.string.pages_endless), icon = Icons.Filled.AllInclusive) {
-            SettingsPreference(
-                icon = Icons.Filled.SwapHoriz,
-                title = stringResource(R.string.pages_endless_horizontal),
-                info = stringResource(R.string.pages_endless_horizontal_info),
-                onClick = { viewModel.setCarouselEndless(!carouselEndless) },
-                checked = carouselEndless,
-                trailing = { Switch(checked = carouselEndless, onCheckedChange = viewModel::setCarouselEndless) }
-            )
-            SettingsPreference(
-                icon = Icons.Filled.SwapVert,
-                title = stringResource(R.string.pages_endless_vertical),
-                info = stringResource(R.string.pages_endless_vertical_info),
-                onClick = { viewModel.setCarouselEndlessVertical(!carouselEndlessVertical) },
-                checked = carouselEndlessVertical,
-                trailing = { Switch(checked = carouselEndlessVertical, onCheckedChange = viewModel::setCarouselEndlessVertical) }
-            )
+        val swipes = swipeSummary(viewModel, settings)
+        TreeFrame(stringResource(R.string.swipe_title), SwipeIcon, { swipes }, null, stringResource(R.string.swipe_info), start == "swipe", keepComposed = false) {
+            SwipeEditor(null, viewModel, settings)
         }
-        SwipeSection(startOpen = start == "swipe")
-        MoreGesturesSection(start)
+        MoreGesturesSection(start, settings)
     }
 }
 
-/** Every gesture that is not a swipe, each a heading with what it does. */
+/** Every gesture that is not a swipe, one row each with what it does; a tap opens the targets. */
 @Composable
-private fun MoreGesturesSection(start: String?, settings: SettingsViewModel = hiltViewModel()) {
+private fun MoreGesturesSection(start: String?, settings: SettingsViewModel) {
     val actions by settings.gestureActions.collectAsState()
     val apps by settings.labeledApps.collectAsState()
     val pages by settings.allPages.collectAsState()
-    var picking by remember { mutableStateOf<Pair<HomeGesture, GestureActionType>?>(null) }
+    var open by remember { mutableStateOf(start?.removePrefix("g_")?.let { n -> HomeGesture.entries.find { it.name == n } }) }
     val gestures = HomeGesture.entries.filter { it != HomeGesture.SWIPE_UP && it != HomeGesture.SWIPE_DOWN }
     val inUse = gestures.count { (actions[it]?.type ?: GestureActionType.NONE) != GestureActionType.NONE }
     val summary = stringResource(R.string.pages_gestures_in_use, inUse, gestures.size)
-    TreeFrame(stringResource(R.string.gestures_more), Icons.Filled.Gesture, { summary }, null, null, start?.startsWith("g") == true, keepComposed = false) {
-        gestures.forEach { g ->
-            val action = actions[g] ?: GestureAction.NONE
-            val what = gestureActionSummary(action, pages, apps)
-            TreeFrame(gestureLabel(g), gestureIcon(g), { what }, null, null, start == "g_${g.name}", keepComposed = false) {
-                SettingsPreferenceGroup(fold = false) {
-                    GestureActionType.entries.forEach { type ->
-                        RadioPreference(gestureActionTypeLabel(type), type, action.type, onSelect = {
-                            if (it in PICKED_TYPES) picking = g to it else settings.setGestureAction(g, GestureAction(it))
-                        })
-                    }
-                    if (action.type in PICKED_TYPES) SettingsPreference(
-                        icon = null,
-                        title = what,
-                        summary = stringResource(R.string.gestures_change_target),
-                        onClick = { picking = g to action.type },
-                        trailing = null
-                    )
-                }
+    TreeFrame(stringResource(R.string.gestures_more), Icons.Filled.Gesture, { summary }, null, stringResource(R.string.gestures_more_info), start?.startsWith("g") == true, keepComposed = false) {
+        SettingsPreferenceGroup {
+            gestures.forEach { g ->
+                SettingsPreference(
+                    icon = gestureIcon(g),
+                    title = gestureLabel(g),
+                    summary = gestureActionSummary(actions[g] ?: GestureAction.NONE, pages, apps),
+                    onClick = { open = g },
+                    trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+                )
             }
         }
     }
-    picking?.let { (g, type) ->
-        ActionTargetPicker(type, onPicked = { settings.setGestureAction(g, it); picking = null }, onDismiss = { picking = null })
+    open?.let { g ->
+        GestureTargetSheet(gestureLabel(g), actions[g] ?: GestureAction.NONE, onPick = { settings.setGestureAction(g, it); open = null }, onDismiss = { open = null })
     }
 }
 
@@ -240,14 +241,7 @@ internal fun UtilityPageIdentityGroup(kind: LauncherPageKind, navController: Nav
         )
         // Pages that scroll in themselves: at the end, on at once or only with a fresh swipe.
         if (kind == LauncherPageKind.APP_LIST || kind == LauncherPageKind.APP_GRID || kind == LauncherPageKind.CATEGORIES) {
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.page_edge_immediate),
-                info = stringResource(R.string.page_edge_immediate_info),
-                onClick = { viewModel.setPageEdgeImmediate(page.id, !page.edgeImmediate) },
-                checked = page.edgeImmediate,
-                trailing = { Switch(checked = page.edgeImmediate, onCheckedChange = { viewModel.setPageEdgeImmediate(page.id, it) }) }
-            )
+            DraftSwitchRow(stringResource(R.string.page_edge_immediate), page.edgeImmediate, { viewModel.setPageEdgeImmediate(page.id, it) }, info = stringResource(R.string.page_edge_immediate_info))
         }
     }
 }

@@ -1,5 +1,8 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.AdsClick
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowUp
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowDown
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -223,11 +226,11 @@ internal fun GestureActionTypeSheet(
 
 internal fun gestureIcon(gesture: HomeGesture) = when (gesture) {
     HomeGesture.LONG_PRESS -> Icons.Filled.TouchApp
-    HomeGesture.DOUBLE_TAP -> Icons.Filled.TouchApp
+    HomeGesture.DOUBLE_TAP -> Icons.Filled.AdsClick
     HomeGesture.SWIPE_UP -> Icons.Filled.SwipeUp
     HomeGesture.SWIPE_DOWN -> Icons.Filled.SwipeDown
-    HomeGesture.TWO_FINGER_SWIPE_UP -> Icons.Filled.SwipeUp
-    HomeGesture.TWO_FINGER_SWIPE_DOWN -> Icons.Filled.SwipeDown
+    HomeGesture.TWO_FINGER_SWIPE_UP -> Icons.Filled.KeyboardDoubleArrowUp
+    HomeGesture.TWO_FINGER_SWIPE_DOWN -> Icons.Filled.KeyboardDoubleArrowDown
     HomeGesture.PINCH_IN -> Icons.Filled.Pinch
 }
 

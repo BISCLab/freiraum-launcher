@@ -2,7 +2,6 @@ package com.bisc.flauncher.ui.settings
 
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Star
-import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.core.net.toUri
 import androidx.core.content.edit
 import androidx.compose.ui.semantics.contentDescription
@@ -321,14 +320,9 @@ private fun CategoryModeRow(
                 .padding(start = 10.dp, end = 4.dp, top = 2.dp, bottom = 2.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // One line; a longer name runs through now and then, so it can be read in full.
-                androidx.compose.foundation.layout.Box(
-                    Modifier
-                        .weight(1f, fill = false)
-                        .clip(androidx.compose.ui.graphics.RectangleShape)
-                        .marqueeWhenCut()
-                ) {
-                    Text(
+                // One line; a longer name goes smaller onto two lines of the same height.
+                androidx.compose.foundation.layout.Box(Modifier.weight(1f, fill = false)) {
+                    com.bisc.flauncher.ui.FitText(
                         stringResource(category.settingsLabelRes),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (off) 0.5f else 1f),

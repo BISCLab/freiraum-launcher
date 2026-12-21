@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.filled.ManageSearch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -26,7 +27,8 @@ enum class SettingsArea(private val light: Long, private val dark: Long, val ico
     // too, for those who tell colors apart badly.
     APPEARANCE(0xFFC2185B, 0xFFF48FB1, androidx.compose.material.icons.Icons.Filled.Palette),
     PAGES(0xFF1565C0, 0xFF90CAF9, androidx.compose.material.icons.Icons.Filled.ViewCarousel),
-    SEARCH(0xFFB45309, 0xFFFFB74D, androidx.compose.material.icons.Icons.Filled.Search),
+    // A magnifier with lines: the plain one stands for searching the settings.
+    SEARCH(0xFFB45309, 0xFFFFB74D, androidx.compose.material.icons.Icons.AutoMirrored.Filled.ManageSearch),
     ELEMENTS(0xFF2E7D32, 0xFFA5D6A7, androidx.compose.material.icons.Icons.Filled.Apps),
     SYSTEM(0xFF546E7A, 0xFFB0BEC5, androidx.compose.material.icons.Icons.Filled.PhoneAndroid),
     /** The start page: no area of its own. */

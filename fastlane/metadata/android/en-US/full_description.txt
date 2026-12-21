@@ -6,13 +6,13 @@
 <li>Pages and gestures in one place: a preview shows where each swipe leads; split the screen into areas for each swipe direction, each with its own job</li>
 <li>Pages are built from rows: element boxes and widgets on a tidy row grid</li>
 <li>Panorama: one wide picture across all start pages that moves along while you swipe</li>
-<li>A Dock at the bottom and a pull-down Panel at the top, shown on every page</li>
+<li>A Dock at the bottom and a pull-down Panel at the top, switched on or off per page</li>
 <li>Text search reachable from every page, each way in can look only for some kinds; App list and App grid as one app collection; a Categories page that can set itself up</li>
 </ul>
 
 <p><b>Elements</b></p>
 <ul>
-<li>Everything you can tap is an element: apps, folders, places, links, contacts, shortcuts, action buttons and categories. Set it up once, then place it in the Dock, the Panel, element boxes, folders or categories</li>
+<li>Everything you can tap is an element: apps, folders, places, links, contacts, shortcuts, quick actions and categories. Set it up once, then place it in the Dock, the Panel, element boxes, folders or categories</li>
 <li>"Add to …" puts an element on a page, into a folder or into a category</li>
 <li>One browser and one map app for all links, places and the web and map search; each link or place can still have its own</li>
 <li>"Add to home screen" from other apps, for example a website from the browser</li>
@@ -45,13 +45,14 @@
 
 <p><b>Look and feel</b></p>
 <ul>
-<li>Light and dark mode, accent color, corner shapes, icon packs and themed icons (Android 13+)</li>
-<li>Fill (color, gradient or a picture of its own), border, text color, corners and effect for every part, with live previews</li>
+<li>Light and dark mode, accent color, corner shapes and icon packs</li>
+<li>App icons: shape, border, 3D and one-color icons (Android 13+) in the system's colors or your own; notification dots with the number and a color of their own</li>
+<li>Fill (color or gradient), border, text color, corners and effect for every part, with live previews</li>
 <li>Every search field the same size and in the same spot, in a search bar from edge to edge that can be switched off</li>
-<li>Effects per part: none, 3D, a glowing border or both, with or without a design</li>
-<li>Modern light and dark in the app, more designs like Neon and 3D to download; when applying, you choose what to take over: colors, shapes, effects</li>
+<li>Effects per part: none, 3D, a glowing border or both, with or without a design; 3D as relief, soft (soft UI) or pressed in</li>
+<li>Modern light and dark in the app, more designs like Minimalism, Neon, 3D and Neumorphism to download; a design can bring a page color and the look of the icons; when applying, you choose what to take over: colors, shapes, effects</li>
 <li>Wallpapers to download, with pictures for every page and the lock screen</li>
-<li>Keyboard bezel over the keyboard and a charging animation</li>
+<li>Keyboard strip over the keyboard and a charging animation</li>
 <li>Seven gestures: swipe up and down, double tap, long press, two fingers up and down, pinch</li>
 <li>Tablets: held sideways, pages show their rows in two columns</li>
 </ul>
@@ -67,7 +68,7 @@
 <p><b>Permissions</b></p>
 <ul>
 <li>Contacts (optional): to find and place contacts</li>
-<li>Notification access (optional): for the music widget and notification dots; only which apps have notifications is seen, never their content</li>
+<li>Notification access (optional): for the music widget and notification dots; only which apps have notifications and how many is seen, never their content</li>
 <li>Expand status bar: for gestures that open the notifications or quick settings</li>
 <li>Set wallpaper: to put a wallpaper's picture on the lock screen, only when you ask for it</li>
 <li>Request delete packages: to uninstall an app from its menu; Android asks you to confirm</li>

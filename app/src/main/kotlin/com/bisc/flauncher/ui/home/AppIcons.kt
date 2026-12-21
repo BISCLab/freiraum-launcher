@@ -7,6 +7,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.Modifier
+import com.bisc.flauncher.ui.theme.depthEffect
 import com.bisc.flauncher.data.settings.IconShape
 import com.bisc.flauncher.util.AppIconLoader
 import kotlinx.coroutines.Dispatchers
@@ -41,4 +46,43 @@ fun rememberAppIcon(componentName: ComponentName?, load: (ComponentName) -> Imag
         value = withContext(Dispatchers.Default) { load(componentName) }
     }
     return loaded
+}
+
+/** The 3D set for all app icons around this icon [bitmap]: shadows behind it, reaching past its
+ *  edges, and on it (sheen, or shadows inside when pressed). [style] is for a preview of a choice;
+ *  by default the one in use. Nothing while icons have no 3D. Put it on the icon itself, before any
+ *  clip, so the shadow can reach out. */
+@Composable
+fun Modifier.iconEffect(bitmap: ImageBitmap?, style: com.bisc.flauncher.data.settings.IconStyle? = null): Modifier {
+    val loader = LocalAppIconLoader.current ?: return this
+    val revision = loader.revision
+    val shown = style ?: loader.style
+    if (bitmap == null || !shown.effect) return this
+    val dark = LocalSurfaceIsDark.current ?: (androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < 0.5f)
+    val layers = remember(bitmap, shown.depth, shown.depthStyle, dark, revision) { loader.effectLayers(bitmap, shown, dark) }
+    return this
+        .drawBehind {
+            val under = layers.under ?: return@drawBehind
+            val reach = size.width * layers.margin
+            drawImage(
+                under,
+                dstOffset = androidx.compose.ui.unit.IntOffset(-reach.toInt(), -reach.toInt()),
+                dstSize = androidx.compose.ui.unit.IntSize((size.width + reach * 2).toInt(), (size.height + reach * 2).toInt())
+            )
+        }
+        .drawWithContent {
+            drawContent()
+            layers.over?.let { drawImage(it, dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())) }
+        }
+}
+
+/** The same 3D for a tile beside the app icons (a place, a link, a quick action, a folder), drawn
+ *  from its [shape], so it looks like the icons around it. */
+@Composable
+fun Modifier.iconTileEffect(shape: androidx.compose.ui.graphics.Shape, style: com.bisc.flauncher.data.settings.IconStyle? = null): Modifier {
+    val loader = LocalAppIconLoader.current ?: return this
+    @Suppress("UNUSED_VARIABLE") val revision = loader.revision
+    val shown = style ?: loader.style
+    if (!shown.effect) return this
+    return this.then(Modifier.depthEffect(shape, shown.depth, shown.depthStyle, edge = false))
 }

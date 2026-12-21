@@ -144,7 +144,7 @@ fun SettingsCategoriesPageScreen(
             StackDimmed(!side) {
                 SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_side_layout), icon = Icons.Filled.ViewSidebar, info = stringResource(R.string.settings_categories_side_layout_info)) {
                     SettingsChoiceRow(
-                        title = stringResource(R.string.settings_categories_side_layout),
+                        title = stringResource(R.string.folder_layout),
                         options = listOf(false to stringResource(R.string.settings_categories_side_grid), true to stringResource(R.string.settings_categories_side_list)),
                         selected = sideList.value,
                         onSelect = { sideList.value = it }

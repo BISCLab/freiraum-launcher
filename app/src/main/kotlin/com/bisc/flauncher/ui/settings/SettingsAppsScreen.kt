@@ -1,5 +1,8 @@
 package com.bisc.flauncher.ui.settings
 
+import com.bisc.flauncher.ui.home.iconEffect
+import com.bisc.flauncher.ui.home.notificationDot
+
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.graphics.Color
@@ -162,15 +165,23 @@ fun SettingsAppsScreen(
             val iconScale by home.iconSizeScale.collectAsState()
             Box(Modifier.fillMaxSize()) {
                 com.bisc.flauncher.ui.home.dock.BackgroundFill(stack.shownBackground(background), Modifier.fillMaxSize())
+                // The dots as drafted; without any notification right now, one app shows an example.
+                val realDots = com.bisc.flauncher.ui.home.LocalNotificationDots.current
+                val dots = if (!all.dots.value) emptyMap() else realDots.ifEmpty { apps.firstOrNull()?.let { mapOf(it.componentName.packageName to 3) }.orEmpty() }
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.bisc.flauncher.ui.home.LocalNotificationDots provides dots,
+                    com.bisc.flauncher.ui.home.LocalNotificationDotLook provides all.dotLook.value
+                ) {
                 // The apps as in a grid, each in its drafted shape, size, pack and name.
                 ElementGrid(apps, { appKey(it) == selected }, 56.dp * iconScale) { app ->
                     val key = app.componentName.flattenToString()
                     val d = DraftField(stack, appKey(app), (overrides[key] ?: AppOverride(key)).draft()).value
                     ElementCell(d.label.ifBlank { app.label }, ink) {
                         Box(Modifier.stackElement(appKey(app))) {
-                            AppShapeIcon(app, d.shape ?: all.shape.value, overrides[key]?.iconPackDrawable != null, all.pack.value, viewModel, Modifier.size(56.dp * iconScale * ((d.size ?: all.size.value) / 100f)), all.style.value)
+                            AppShapeIcon(app, d.shape ?: all.shape.value, overrides[key]?.iconPackDrawable != null, all.pack.value, viewModel, Modifier.size(56.dp * iconScale * ((d.size ?: all.size.value) / 100f)), all.style.value, all.themed.value)
                         }
                     }
+                }
                 }
             }
         }
@@ -192,14 +203,16 @@ private fun appSummary(override: AppOverride?): String? {
 
 /** This app's icon in [shape], drawn as the launcher draws it; its own pack icon stays as it is. */
 @Composable
-private fun AppShapeIcon(app: AppInfo, shape: IconShape, ownIcon: Boolean, pack: String?, viewModel: SettingsViewModel, modifier: Modifier, style: com.bisc.flauncher.data.settings.IconStyle? = null) {
+private fun AppShapeIcon(app: AppInfo, shape: IconShape, ownIcon: Boolean, pack: String?, viewModel: SettingsViewModel, modifier: Modifier, style: com.bisc.flauncher.data.settings.IconStyle? = null, themed: Boolean? = null) {
     val own = com.bisc.flauncher.ui.home.rememberAppIcon(app.componentName, viewModel::loadIcon)
-    val bitmap by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, shape, pack, ownIcon, style) {
+    val bitmap by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, shape, pack, ownIcon, style, themed) {
         value = if (ownIcon) null else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { if (style != null) viewModel.iconLoader.render(app.componentName, shape, pack, style) else viewModel.iconLoader.render(app.componentName, shape, pack) }.getOrNull()
+            runCatching { if (style != null) viewModel.iconLoader.render(app.componentName, shape, pack, style, themed) else viewModel.iconLoader.render(app.componentName, shape, pack) }.getOrNull()
         }
     }
-    (if (ownIcon) own else bitmap ?: own)?.let { Image(it, contentDescription = null, modifier = modifier) }
+    (if (ownIcon) own else bitmap ?: own)?.let {
+        Image(it, contentDescription = null, modifier = modifier.notificationDot(app.componentName.packageName).iconEffect(it, style))
+    }
 }
 
 /** One app's options in two tabs: the app (name, categories, where it shows, a search code,

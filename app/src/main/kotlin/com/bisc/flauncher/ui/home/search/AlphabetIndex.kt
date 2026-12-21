@@ -3,6 +3,7 @@ package com.bisc.flauncher.ui.home.search
 import com.bisc.flauncher.ui.home.dock.elementFill
 import com.bisc.flauncher.ui.stackElement
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -106,9 +107,9 @@ fun AlphabetIndex(
                     .width(RAIL_BAR_WIDTH)
                     .fillMaxHeight()
                     .stackElement("az_index")
-                    .then(Modifier.designGlow(RoundedCornerShape(railBarCorner), "rail", ownEdge = railColors.showBorder, effect = railColors.effect, depth = railColors.depth, glowColor = railColors.glowColor, glowMotion = railColors.glowMotion))
+                    .then(Modifier.designGlow(RoundedCornerShape(railBarCorner), "rail", ownEdge = railColors.showBorder, effect = railColors.effect, depth = railColors.depth, glowColor = railColors.glowColor, glowMotion = railColors.glowMotion, depthStyle = railColors.depthStyle))
                     .clip(RoundedCornerShape(railBarCorner))
-                    .then(Modifier.elementFill(railColors.box, railColors.boxAlpha, railColors.image, railColors.imageShade))
+                    .then(Modifier.background(railColors.box, RectangleShape, railColors.boxAlpha))
                     .then(
                         if (railColors.showBorder) Modifier.border(railColors.borderWidth, railColors.border, RoundedCornerShape(railBarCorner))
                         else Modifier

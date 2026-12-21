@@ -5,7 +5,6 @@ import androidx.compose.material.icons.filled.AutoMode
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Style
-import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.bisc.flauncher.ui.stackElement
@@ -163,7 +162,7 @@ fun SettingsCategoriesScreen(
                 ReorderableList(items = categories, key = { it.id }, onReorder = viewModel::reorderCategories, itemHeight = SettingsRowHeight, dividers = true) { category ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         CategoryBadge(category)
-                        Text(category.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut())
+                        com.bisc.flauncher.ui.FitText(category.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier)
                     }
                 }
             }
@@ -713,13 +712,11 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
                     manual.value = on
                 }
                 SettingsPreferenceGroup {
-                    SettingsPreference(
-                        icon = null,
-                        title = stringResource(R.string.settings_category_manual_order),
-                        summary = stringResource(if (draft.manualOrder) R.string.settings_category_manual_order_on else R.string.settings_category_manual_order_off),
-                        onClick = { setManual(!draft.manualOrder) },
-                        checked = draft.manualOrder,
-                        trailing = { androidx.compose.material3.Switch(checked = draft.manualOrder, onCheckedChange = { setManual(it) }) }
+                    DraftSwitchRow(
+                        stringResource(R.string.settings_category_manual_order),
+                        draft.manualOrder,
+                        { setManual(it) },
+                        summary = stringResource(if (draft.manualOrder) R.string.settings_category_manual_order_on else R.string.settings_category_manual_order_off)
                     )
                 }
             }
@@ -858,13 +855,13 @@ internal fun CategoryAppsPicker(
                             ) { Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(12.dp)) }
                         }
                     }
-                    Text(
+                    com.bisc.flauncher.ui.FitText(
                         app.label,
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Clip,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 4.dp).marqueeWhenCut()
+                        modifier = Modifier.padding(top = 4.dp)
                     )
                 }
             }
@@ -908,7 +905,7 @@ private fun CategoryElementsSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(memberTypeIcon(type), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp))
-                        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).marqueeWhenCut(), maxLines = 1, overflow = TextOverflow.Clip)
+                        com.bisc.flauncher.ui.FitText(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Clip)
                         Checkbox(checked = checked, onCheckedChange = { onToggle(type, payload, it) })
                     }
                 }
@@ -970,7 +967,7 @@ fun ElementCategoriesDialog(
     val own = categories.filter { it.smartRule == null }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut()) },
+        title = { com.bisc.flauncher.ui.FitText(title, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier) },
         text = {
             Column(modifier = Modifier.heightIn(max = com.bisc.flauncher.ui.sheetMaxHeight()).verticalScroll(rememberScrollState())) {
                 if (own.isEmpty()) {
@@ -984,7 +981,7 @@ fun ElementCategoriesDialog(
                     ) {
                         CategoryBadge(category, 28.dp)
                         Spacer(Modifier.width(12.dp))
-                        Text(category.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).marqueeWhenCut(), maxLines = 1, overflow = TextOverflow.Clip)
+                        com.bisc.flauncher.ui.FitText(category.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Clip)
                         Checkbox(checked = checked, onCheckedChange = { onToggle(category.id, it) })
                     }
                 }
@@ -1015,9 +1012,16 @@ internal fun CategoryWidgetSettings(
     fun set(new: com.bisc.flauncher.data.model.CategoryWidgetConfig) = onChange(new)
 
     SettingsPreferenceGroup(title = stringResource(R.string.widget_categories_chip_style), icon = Icons.Filled.Style, info = stringResource(R.string.widget_categories_chip_style_info)) {
-        RadioPreference(stringResource(R.string.widget_categories_chip_both), com.bisc.flauncher.data.model.CategoryChipStyle.SYMBOL_AND_NAME, config.chipStyle, { set(config.copy(chipStyle = it)) })
-        RadioPreference(stringResource(R.string.widget_categories_chip_name), com.bisc.flauncher.data.model.CategoryChipStyle.NAME, config.chipStyle, { set(config.copy(chipStyle = it)) })
-        RadioPreference(stringResource(R.string.widget_categories_chip_symbol), com.bisc.flauncher.data.model.CategoryChipStyle.SYMBOL, config.chipStyle, { set(config.copy(chipStyle = it)) })
+        SettingsChoiceRow(
+            title = null,
+            options = listOf(
+                com.bisc.flauncher.data.model.CategoryChipStyle.SYMBOL_AND_NAME to stringResource(R.string.widget_categories_chip_both),
+                com.bisc.flauncher.data.model.CategoryChipStyle.NAME to stringResource(R.string.widget_categories_chip_name),
+                com.bisc.flauncher.data.model.CategoryChipStyle.SYMBOL to stringResource(R.string.widget_categories_chip_symbol)
+            ),
+            selected = config.chipStyle,
+            onSelect = { set(config.copy(chipStyle = it)) }
+        )
     }
     SettingsPreferenceGroup(title = stringResource(R.string.widget_categories_which), icon = Icons.Filled.Checklist, info = stringResource(R.string.widget_categories_which_info)) {
         if (resolved.isEmpty()) {

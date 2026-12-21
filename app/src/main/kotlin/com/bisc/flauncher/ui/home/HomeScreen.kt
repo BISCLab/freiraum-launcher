@@ -306,6 +306,11 @@ fun HomeScreen(
                 button.androidSettingAction?.let { action -> launchSettingsShortcut(context, action) }
             }
             com.bisc.flauncher.data.model.ActionButtonActionType.LAUNCHER_SETTINGS -> onNavigateToSettings("settings")
+            com.bisc.flauncher.data.model.ActionButtonActionType.SHORTCUT -> {
+                val pkg = button.shortcutPackage
+                val id = button.shortcutId
+                if (pkg != null && id != null) viewModel.launchShortcut(pkg, id)
+            }
         }
     }
     val currentActionButtonClick by androidx.compose.runtime.rememberUpdatedState(onActionButtonClick)
@@ -440,19 +445,7 @@ fun HomeScreen(
         }
 
         // Stays while it fades out, so closing darkens back as smoothly as opening.
-        if (folderOpen || scrimAlpha > 0f) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = scrimAlpha))
-                    .clickable(
-                        enabled = folderOpen,
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() },
-                        onClick = viewModel::closeAllFolders
-                    )
-            )
-        }
+        if (folderOpen || scrimAlpha > 0f) FolderScrim({ scrimAlpha }, folderOpen, viewModel::closeAllFolders)
 
         // Charging animation above the pages, below overlays and dock.
         HomeChargingGlow(viewModel)
@@ -529,7 +522,8 @@ fun HomeScreen(
             cornerRadiusPercent = cornerRadiusPercent,
             homeId = pages.find { it.isHome }?.id,
             onNavigateToSettings = onNavigateToSettings,
-            onContactActions = { contact -> contactActionsFor = contact }
+            onContactActions = { contact -> contactActionsFor = contact },
+            openPageById = openPageById
         )
     }
 
@@ -563,6 +557,22 @@ fun HomeScreen(
 /** The open folder over the home screen. It grows out of where it was tapped and, when closed,
  *  shrinks back there the same way before it goes; kept out of [HomeScreen] so that one stays
  *  small enough for Android to load. */
+/** The backdrop of an open folder; tapping it closes the folders. */
+@Composable
+private fun FolderScrim(alpha: () -> Float, open: Boolean, onClose: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .folderScrim(alpha, com.bisc.flauncher.ui.theme.LocalDesignPageColor.current)
+            .clickable(
+                enabled = open,
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() },
+                onClick = onClose
+            )
+    )
+}
+
 @Composable
 private fun HomeFolderOverlay(
     viewModel: HomeViewModel,
@@ -578,6 +588,7 @@ private fun HomeFolderOverlay(
     val folders by viewModel.folders.collectAsState()
     val actionButtons by viewModel.actionButtons.collectAsState()
     val folderItemsByFolder by viewModel.folderItemsByFolder.collectAsState()
+    val boxFolders by viewModel.boxFolders.collectAsState()
     val savedMapTargets by viewModel.savedMapTargets.collectAsState()
     val pinnedWebsites by viewModel.pinnedWebsites.collectAsState()
     val folderCardAppearance by viewModel.folderCardAppearance.collectAsState()
@@ -612,6 +623,10 @@ private fun HomeFolderOverlay(
             alpha = appear.value
             transformOrigin = folderOrigin
         }) {
+        // On a design's page color the folder's shadows follow that color, not the page below.
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalSurfaceIsDark provides folderSurfaceDark(com.bisc.flauncher.ui.theme.LocalDesignPageColor.current, LocalSurfaceIsDark.current)
+        ) {
         FolderView(
             folder = folder,
             items = folderItemsByFolder[folderId].orEmpty(),
@@ -630,18 +645,7 @@ private fun HomeFolderOverlay(
                     actionButtons.find { it.id == item.payload.toLongOrNull() }?.let(onActionButtonClick)
                     return@FolderView
                 }
-                when (item.type) {
-                    GridItemType.APP -> ComponentName.unflattenFromString(item.payload)?.let { launchApp(context, it) }
-                    GridItemType.SHORTCUT -> viewModel.launchFolderShortcut(item.payload)
-                    GridItemType.MAP_TARGET -> item.payload.toLongOrNull()
-                        ?.let { id -> savedMapTargets.find { it.id == id } }
-                        ?.let { target -> launchMapTarget(context, target) }
-                    GridItemType.WEBSITE -> item.payload.toLongOrNull()
-                        ?.let { id -> pinnedWebsites.find { it.id == id } }
-                        ?.let { website -> openWebsite(context, website) }
-                    GridItemType.CATEGORY -> item.payload.toLongOrNull()?.let { LauncherCategories.open(it) }
-                    GridItemType.FOLDER, GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET, GridItemType.PAGE, GridItemType.CONTACT, GridItemType.ACTION_BUTTON -> Unit
-                }
+                openFolderEntry(item, context, viewModel, savedMapTargets, pinnedWebsites)
                 viewModel.closeAllFolders()
                 viewModel.closeOverview()
             },
@@ -657,9 +661,34 @@ private fun HomeFolderOverlay(
                 viewModel.closeOverview()
                 onNavigateToSettings("settings/folder/${item.folderId}/widget/${item.id}")
             },
-            showLabels = if (folder.showLabelsOverrideEnabled) folder.showLabels else folderShowLabels
+            showLabels = if (folder.showLabelsOverrideEnabled) folder.showLabels else folderShowLabels,
+            boxes = boxFolders
         )
         }
+        }
+    }
+}
+
+/** Opens what an element in a folder or in an Element-Box stands for: an app, a shortcut, a place,
+ *  a link or a category. Folders and action buttons are opened by the caller. */
+private fun openFolderEntry(
+    item: com.bisc.flauncher.data.model.FolderItem,
+    context: android.content.Context,
+    viewModel: HomeViewModel,
+    savedMapTargets: List<com.bisc.flauncher.data.model.SavedMapTarget>,
+    pinnedWebsites: List<com.bisc.flauncher.data.model.PinnedWebsite>
+) {
+    when (item.type) {
+        GridItemType.APP -> ComponentName.unflattenFromString(item.payload)?.let { launchApp(context, it) }
+        GridItemType.SHORTCUT -> viewModel.launchFolderShortcut(item.payload)
+        GridItemType.MAP_TARGET -> item.payload.toLongOrNull()
+            ?.let { id -> savedMapTargets.find { it.id == id } }
+            ?.let { target -> launchMapTarget(context, target) }
+        GridItemType.WEBSITE -> item.payload.toLongOrNull()
+            ?.let { id -> pinnedWebsites.find { it.id == id } }
+            ?.let { website -> openWebsite(context, website) }
+        GridItemType.CATEGORY -> item.payload.toLongOrNull()?.let { LauncherCategories.open(it) }
+        GridItemType.FOLDER, GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET, GridItemType.ELEMENT_BOX, GridItemType.PAGE, GridItemType.CONTACT, GridItemType.ACTION_BUTTON -> Unit
     }
 }
 
@@ -673,7 +702,8 @@ private fun HomeSearchOverlay(
     cornerRadiusPercent: Int,
     homeId: Long?,
     onNavigateToSettings: (String) -> Unit,
-    onContactActions: (com.bisc.flauncher.data.model.ContactInfo) -> Unit
+    onContactActions: (com.bisc.flauncher.data.model.ContactInfo) -> Unit,
+    openPageById: (Long) -> Unit
 ) {
     val context = LocalContext.current
     val searchAppearance by viewModel.searchAppearance.collectAsState()
@@ -713,6 +743,8 @@ private fun HomeSearchOverlay(
     val searchAiApps by viewModel.searchAiApps.collectAsState()
     val categoryColors by viewModel.categoryColors.collectAsState()
     val converterResult by viewModel.converterResult.collectAsState()
+    val actionHits = com.bisc.flauncher.ui.home.search.rememberActionHits(viewModel, searchQuery, activeSearchCategories)
+    val widgetHits = com.bisc.flauncher.ui.home.search.rememberWidgetHits(viewModel, searchQuery, activeSearchCategories)
     SearchOverlay(
         query = searchQuery,
         appResults = searchResults,
@@ -787,6 +819,21 @@ private fun HomeSearchOverlay(
         onShortcutClick = { shortcut ->
             viewModel.launchShortcut(shortcut)
             viewModel.closeSearch()
+        },
+        actionResults = actionHits,
+        onActionClick = { button ->
+            viewModel.closeSearch()
+            viewModel.requestActionButton(button)
+        },
+        widgetResults = widgetHits,
+        // To where the widget lies: its folder, its page, or the Panel on a page that has it.
+        onWidgetClick = { hit ->
+            viewModel.closeSearch()
+            if (hit.folderId != null) viewModel.openFolder(hit.folderId)
+            else hit.pageId?.let { pageId ->
+                openPageById(pageId)
+                if (hit.panel) viewModel.openOverview()
+            }
         },
         onRefreshContactsPermission = viewModel::refreshContactsPermission,
         onWebCommand = { viewModel.runWebSearchCommand(context, it) },
@@ -966,7 +1013,21 @@ private fun androidx.compose.foundation.layout.BoxScope.HomePanelLayer(
     val allPages by viewModel.allPages.collectAsState()
     val pinnedContacts by viewModel.pinnedContacts.collectAsState()
     val actionButtons by viewModel.actionButtons.collectAsState()
+    val boxFolders by viewModel.boxFolders.collectAsState()
     val resolveLabel = viewModel::resolveLabel
+    // An Element-Box among the Panel's widgets: its elements open like those in a folder.
+    val panelBox: @Composable (com.bisc.flauncher.data.model.FolderItem) -> Unit = { item ->
+        PanelBox(
+            item = item, boxes = boxFolders, folders = folders, folderItemsByFolder = folderItemsByFolder,
+            savedMapTargets = savedMapTargets, pinnedWebsites = pinnedWebsites,
+            loadIcon = viewModel::loadIcon, loadPackIcon = viewModel::loadPackIcon, resolveLabel = resolveLabel, actionButtons = actionButtons,
+            onItemClick = { entry ->
+                if (entry.type == GridItemType.ACTION_BUTTON) actionButtons.find { it.id == entry.payload.toLongOrNull() }?.let(onActionButtonClick)
+                else openFolderEntry(entry, context, viewModel, savedMapTargets, pinnedWebsites)
+            },
+            onFolderClick = { entry -> entry.payload.toLongOrNull()?.let(viewModel::openFolder) }
+        )
+    }
     // Dims the actual home screen behind the Panel instead of replacing it outright - a scrim keeps
     // the real home screen (and its wallpaper) visible but dimmed underneath, like a standard modal
     // backdrop, instead of painting over the entire screen with a flat color.
@@ -1061,7 +1122,7 @@ private fun androidx.compose.foundation.layout.BoxScope.HomePanelLayer(
                             val widgetsByRow = widgetsAbove(panelWidgets, panelRowShape.size)
                             var from = 0
                             panelRowShape.forEachIndexed { rowIndex, cols ->
-                            PanelWidgets(widgetsByRow[rowIndex], onExecuteAction = { action -> viewModel.executeAction(action, context, openPageById, openSettingsFromGesture) }, onTouch = { panelHeld = it })
+                            PanelWidgets(widgetsByRow[rowIndex], onExecuteAction = { action -> viewModel.executeAction(action, context, openPageById, openSettingsFromGesture) }, onTouch = { panelHeld = it }, box = panelBox)
                                 GridEntries(
                                     entries = panelEntries.filter { it.orderIndex in from until from + cols }.map { it.copy(orderIndex = it.orderIndex - from) },
                                     columns = 1,
@@ -1098,7 +1159,7 @@ private fun androidx.compose.foundation.layout.BoxScope.HomePanelLayer(
                                 )
                             from += cols
                             }
-                            PanelWidgets(widgetsByRow[panelRowShape.size], onExecuteAction = { action -> viewModel.executeAction(action, context, openPageById, openSettingsFromGesture) }, onTouch = { panelHeld = it })
+                            PanelWidgets(widgetsByRow[panelRowShape.size], onExecuteAction = { action -> viewModel.executeAction(action, context, openPageById, openSettingsFromGesture) }, onTouch = { panelHeld = it }, box = panelBox)
                             }
                         }
                     }

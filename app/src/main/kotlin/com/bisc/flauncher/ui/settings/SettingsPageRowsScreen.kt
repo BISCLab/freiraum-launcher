@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.ViewDay
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -72,7 +73,16 @@ import com.bisc.flauncher.ui.home.WidgetSizeEditor
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PageRowAdding(pageId: Long, viewModel: HomeViewModel, open: Boolean, onDone: () -> Unit) {
+internal fun PageRowAdding(
+    pageId: Long,
+    viewModel: HomeViewModel,
+    open: Boolean,
+    onDone: () -> Unit,
+    /** Switches the Dock on for this page, where it is off. */
+    onDock: (() -> Unit)? = null,
+    /** Switches the Panel on for this page, where it is off. */
+    onPanel: (() -> Unit)? = null
+) {
     val systemWidgetPickerOpenForPage by viewModel.systemWidgetPickerOpenForPage.collectAsState()
     val pendingBindIntent by viewModel.pendingBindIntent.collectAsState()
     val pendingConfigureIntent by viewModel.pendingConfigureIntent.collectAsState()
@@ -103,6 +113,8 @@ internal fun PageRowAdding(pageId: Long, viewModel: HomeViewModel, open: Boolean
                 onDone()
                 viewModel.addElementBox(pageId)
             },
+            onDock = onDock?.let { dock -> { onDone(); dock() } },
+            onPanel = onPanel?.let { panel -> { onDone(); panel() } },
             onDismiss = onDone
         )
     }
@@ -154,6 +166,8 @@ internal fun AddRowSheet(
     onWidgetKindSelected: (String) -> Unit,
     onMoreWidgetsSelected: () -> Unit,
     onElementBoxSelected: () -> Unit,
+    onDock: (() -> Unit)? = null,
+    onPanel: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     ModalBottomSheet(sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = onDismiss) {
@@ -162,11 +176,14 @@ internal fun AddRowSheet(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            // The start screen's Dock and Panel, where this page has them off.
+            if (onDock != null) SettingsPreference(icon = Icons.Filled.ViewDay, title = stringResource(R.string.settings_home_dock_label), summary = stringResource(R.string.add_row_show_here), onClick = onDock, trailing = null)
+            if (onPanel != null) SettingsPreference(icon = Icons.Filled.Dashboard, title = stringResource(R.string.settings_home_panel_label), summary = stringResource(R.string.add_row_show_here), onClick = onPanel, trailing = null)
             listOf(WidgetKind.CLOCK, WidgetKind.MUSIC, WidgetKind.WEATHER, WidgetKind.NOTES, WidgetKind.CATEGORIES, WidgetKind.SPACER).forEach { kind ->
                 SettingsPreference(icon = widgetKindIcon(kind), title = widgetKindLabel(kind), onClick = { onWidgetKindSelected(kind) }, trailing = null)
             }
             SettingsPreference(icon = Icons.Filled.Widgets, title = stringResource(R.string.picker_widget_more), onClick = onMoreWidgetsSelected, trailing = null)
-            SettingsPreference(icon = Icons.Filled.Apps, title = stringResource(R.string.settings_rows_add_element_box), onClick = onElementBoxSelected, trailing = null)
+            SettingsPreference(icon = ELEMENT_BOX_ICON, title = stringResource(R.string.settings_rows_add_element_box), onClick = onElementBoxSelected, trailing = null)
         }
     }
 }

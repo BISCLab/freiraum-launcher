@@ -7,6 +7,7 @@ import com.bisc.flauncher.ui.home.dock.shownBorderColor
 import com.bisc.flauncher.data.model.TileKind
 import com.bisc.flauncher.data.model.TileFace
 import com.bisc.flauncher.data.model.face
+import com.bisc.flauncher.data.model.showsShortcutPicture
 import com.bisc.flauncher.ui.forAppName
 import android.content.ComponentName
 import androidx.compose.foundation.Image
@@ -376,7 +377,7 @@ fun GridEntries(
                     iconSizeScale = iconSizeScale
                 )
             }
-            GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET -> Unit
+            GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET, GridItemType.ELEMENT_BOX -> Unit
         }
         }
     }
@@ -445,6 +446,7 @@ internal fun actionButtonDefaultIcon(type: com.bisc.flauncher.data.model.ActionB
     com.bisc.flauncher.data.model.ActionButtonActionType.DOCK -> Icons.Filled.Apps
     com.bisc.flauncher.data.model.ActionButtonActionType.ANDROID_SETTING -> Icons.Filled.Settings
     com.bisc.flauncher.data.model.ActionButtonActionType.LAUNCHER_SETTINGS -> Icons.Filled.Tune
+    com.bisc.flauncher.data.model.ActionButtonActionType.SHORTCUT -> Icons.AutoMirrored.Filled.Shortcut
     else -> Icons.Filled.ViewCarousel
 }
 
@@ -505,7 +507,7 @@ internal fun AppIconCell(
     ) {
         menu?.Menu?.invoke()
         if (bitmap != null) {
-            Image(bitmap = bitmap, contentDescription = label, modifier = Modifier.size(56.dp * effectiveIconSizeScale).notificationDot(componentName?.packageName))
+            Image(bitmap = bitmap, contentDescription = label, modifier = Modifier.size(56.dp * effectiveIconSizeScale).notificationDot(componentName?.packageName).iconEffect(bitmap))
         } else {
             Spacer(
                 modifier = Modifier
@@ -527,7 +529,7 @@ private fun ShortcutCell(payload: String, onClick: () -> Unit, showLabel: Boolea
         modifier = Modifier.clickable(onClick = onClick).padding(4.dp)
     ) {
         val icon = rememberShortcutIcon(payload)
-        if (icon != null) androidx.compose.foundation.Image(icon, contentDescription = null, modifier = Modifier.size(56.dp * iconSizeScale))
+        if (icon != null) androidx.compose.foundation.Image(icon, contentDescription = null, modifier = Modifier.size(56.dp * iconSizeScale).iconEffect(icon))
         else Icon(imageVector = Icons.AutoMirrored.Filled.Shortcut, contentDescription = null, modifier = Modifier.size(56.dp * iconSizeScale))
         if (showLabel) {
             Spacer(Modifier.height(8.dp))
@@ -662,10 +664,20 @@ private fun ContactCell(
 /** An action button's tile at [size], as it shows in folders. */
 @Composable
 internal fun ActionButtonFace(button: com.bisc.flauncher.data.model.ActionButton?, size: androidx.compose.ui.unit.Dp) {
-    TileFaceView(
+    ActionButtonTile(button, size, elementCellShape(LocalIconShape.current), androidx.compose.material3.LocalContentColor.current)
+}
+
+/** A quick action as a tile: its symbol, or for an app shortcut without one, the shortcut's own
+ *  picture, the same as the shortcut shows in a folder. */
+@Composable
+internal fun ActionButtonTile(button: com.bisc.flauncher.data.model.ActionButton?, size: androidx.compose.ui.unit.Dp, shape: Shape, around: Color) {
+    val picture = rememberShortcutIcon(
+        if (button?.showsShortcutPicture == true) "${button.shortcutPackage}|${button.shortcutId}" else ""
+    )
+    if (picture != null) androidx.compose.foundation.Image(picture, contentDescription = null, modifier = Modifier.size(size).iconEffect(picture))
+    else TileFaceView(
         button?.face() ?: TileFace(kind = TileKind.SYMBOL), UNSET_APP_SLOT_COLOR, button?.label.orEmpty(),
-        modifier = Modifier.size(size), shape = elementCellShape(LocalIconShape.current),
-        around = androidx.compose.material3.LocalContentColor.current, defaultSymbol = actionButtonDefaultIcon(button?.actionType)
+        modifier = Modifier.size(size), shape = shape, around = around, defaultSymbol = actionButtonDefaultIcon(button?.actionType)
     )
 }
 
@@ -682,10 +694,7 @@ private fun ActionButtonCell(
             .clickable(enabled = button != null, onClick = onClick)
             .padding(4.dp)
     ) {
-        TileFaceView(
-            button?.face() ?: TileFace(kind = TileKind.SYMBOL), UNSET_APP_SLOT_COLOR, button?.label.orEmpty(),
-            modifier = Modifier.size(56.dp * iconSizeScale), shape = elementCellShape(LocalIconShape.current), around = labelColor, defaultSymbol = actionButtonDefaultIcon(button?.actionType)
-        )
+        ActionButtonTile(button, 56.dp * iconSizeScale, elementCellShape(LocalIconShape.current), labelColor)
         if (showLabel) {
             Spacer(Modifier.height(8.dp))
             GridLabel(button?.label.orEmpty(), color = labelColor)
@@ -826,7 +835,8 @@ fun PillRowEntries(
         entries.forEach { entry ->
             key(entry.id) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(modifier = Modifier.size(DockDimens.shownIconSize).clip(itemShape), contentAlignment = Alignment.Center) {
+                // The icons' 3D drawn from the place's shape, before the clip so the shadow reaches out.
+                Box(modifier = Modifier.size(DockDimens.shownIconSize).iconTileEffect(itemShape).clip(itemShape), contentAlignment = Alignment.Center) {
                     when (entry.type) {
                         GridItemType.APP -> {
                             val componentName = remember(entry.payload) { ComponentName.unflattenFromString(entry.payload) }
@@ -922,7 +932,13 @@ fun PillRowEntries(
                         GridItemType.ACTION_BUTTON -> {
                             val buttonId = remember(entry.payload) { entry.payload.toLongOrNull() }
                             val button = actionButtons.find { it.id == buttonId }
-                            TileFaceView(
+                            val picture = rememberShortcutIcon(
+                                if (button?.showsShortcutPicture == true) "${button.shortcutPackage}|${button.shortcutId}" else ""
+                            )
+                            if (picture != null) androidx.compose.foundation.Image(
+                                picture, contentDescription = null,
+                                modifier = Modifier.fillMaxSize().clickable { button?.let(onActionButtonClick) }
+                            ) else TileFaceView(
                                 button?.face() ?: TileFace(kind = TileKind.SYMBOL), UNSET_APP_SLOT_COLOR, button?.label.orEmpty(),
                                 modifier = Modifier.fillMaxSize().clickable(enabled = button != null) { button?.let(onActionButtonClick) },
                                 shape = androidx.compose.ui.graphics.RectangleShape,
@@ -930,7 +946,7 @@ fun PillRowEntries(
                             )
                         }
                         GridItemType.CATEGORY -> CategoryPillIcon(LauncherCategories.find(entry.payload.toLongOrNull())?.category, Modifier.fillMaxSize())
-                        GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET -> Unit
+                        GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET, GridItemType.ELEMENT_BOX -> Unit
                     }
                 }
                 if (showLabels) {
@@ -1014,5 +1030,5 @@ internal fun entryLabel(
     GridItemType.CONTACT -> pinnedContacts.find { it.contactId == entry.payload.toLongOrNull() }?.displayName.orEmpty()
     GridItemType.ACTION_BUTTON -> actionButtons.find { it.id == entry.payload.toLongOrNull() }?.label.orEmpty()
     GridItemType.CATEGORY -> LauncherCategories.find(entry.payload.toLongOrNull())?.category?.name.orEmpty()
-    GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET -> ""
+    GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET, GridItemType.ELEMENT_BOX -> ""
 }

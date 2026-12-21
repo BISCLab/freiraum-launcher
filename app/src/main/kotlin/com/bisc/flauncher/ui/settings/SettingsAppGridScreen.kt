@@ -139,8 +139,12 @@ fun SettingsAppGridScreen(
             anchor = Offset(0.5f, 0.5f)
         ) {
             SettingsPreferenceGroup(title = stringResource(R.string.settings_app_grid_direction), icon = Icons.Filled.SwapVert) {
-                RadioPreference(stringResource(R.string.settings_app_grid_vertical), false, horizontal.value, onSelect = { horizontal.value = it })
-                RadioPreference(stringResource(R.string.settings_app_grid_horizontal), true, horizontal.value, onSelect = { horizontal.value = it })
+                SettingsChoiceRow(
+                    title = null,
+                    options = listOf(false to stringResource(R.string.settings_app_grid_vertical), true to stringResource(R.string.settings_app_grid_horizontal)),
+                    selected = horizontal.value,
+                    onSelect = { horizontal.value = it }
+                )
                 if (horizontal.value) {
                     val r = rows.value
                     // Below 3 comes "as many as fit".
@@ -199,8 +203,12 @@ fun SettingsAppGridScreen(
             }
             StackDimmed(chosenFolders.isEmpty()) {
                 SettingsPreferenceGroup(title = stringResource(R.string.settings_app_grid_folders_placement), icon = Icons.Filled.Folder) {
-                    RadioPreference(stringResource(R.string.settings_app_grid_folders_top), false, alphabetical.value, onSelect = { alphabetical.value = it })
-                    RadioPreference(stringResource(R.string.settings_app_grid_folders_alphabetical), true, alphabetical.value, onSelect = { alphabetical.value = it })
+                    SettingsChoiceRow(
+                        title = null,
+                        options = listOf(false to stringResource(R.string.settings_app_grid_folders_top), true to stringResource(R.string.settings_app_grid_folders_alphabetical)),
+                        selected = alphabetical.value,
+                        onSelect = { alphabetical.value = it }
+                    )
                     DraftSwitchRow(stringResource(R.string.settings_app_grid_hide_folder_apps), hideFolderApps.value, { hideFolderApps.value = it })
                 }
             }

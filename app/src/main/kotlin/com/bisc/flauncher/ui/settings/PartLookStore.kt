@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import com.bisc.flauncher.data.model.withBoxLook
 import com.bisc.flauncher.data.db.FolderDao
 import com.bisc.flauncher.data.db.FolderItemDao
 import com.bisc.flauncher.data.db.PageRowDao
@@ -155,6 +156,10 @@ class PartLookStore @Inject constructor(
         looks[ShapePart.WIDGETS]?.let { look ->
             folderItemDao.updateAll(folderItemDao.observeAll().first().filter { it.isWidget() }.map { it.withAppearance(look) })
         }
+        // Element-Boxes in folders and the Panel keep their look in a folder of their own.
+        looks[ShapePart.ELEMENT_BOXES]?.let { look ->
+            folderDao.observeAll().first().filter { it.boxOnly }.forEach { folderDao.update(it.withBoxLook(look)) }
+        }
         if (looks.keys.any { it in CATEGORY_PARTS }) {
             val now = settings.categoriesPageLook.first()
             settings.setCategoriesPageLook(now.copy(
@@ -165,7 +170,7 @@ class PartLookStore @Inject constructor(
         }
         if (ownFolders && ShapePart.FOLDERS in looks) {
             folderDao.observeAll().first()
-                .filter { it.appearanceOverrideEnabled || it.borderOverrideEnabled }
+                .filter { !it.boxOnly && (it.appearanceOverrideEnabled || it.borderOverrideEnabled) }
                 .forEach { folderDao.update(it.copy(appearanceOverrideEnabled = false, borderOverrideEnabled = false)) }
         }
     }
@@ -188,7 +193,10 @@ class PartLookStore @Inject constructor(
         corners[ShapePart.KEYBOARD_STRIP]?.let { settings.setSearchKeyboardCapCornerRadiusPercent(it) }
         corners[ShapePart.MENUS]?.let { settings.setMenuCornerPercent(it) }
         corners[ShapePart.FOLDERS]?.let { settings.setFolderCornerPercent(it) }
-        corners[ShapePart.ELEMENT_BOXES]?.let { settings.setNewPartCorner(widget = false, corner = it) }
+        corners[ShapePart.ELEMENT_BOXES]?.let { corner ->
+            settings.setNewPartCorner(widget = false, corner = corner)
+            folderDao.observeAll().first().filter { it.boxOnly }.forEach { folderDao.update(it.copy(cornerPercent = corner)) }
+        }
         corners[ShapePart.WIDGETS]?.let { corner ->
             settings.setNewPartCorner(widget = true, corner = corner)
             folderItemDao.updateAll(folderItemDao.observeAll().first().filter { it.isWidget() }.map { it.copy(cornerRadiusPercent = corner) })
@@ -204,7 +212,7 @@ class PartLookStore @Inject constructor(
             ))
         }
         if (ownFolders && ShapePart.FOLDERS in corners) {
-            folderDao.observeAll().first().filter { it.cornerPercent != null }.forEach { folderDao.update(it.copy(cornerPercent = null)) }
+            folderDao.observeAll().first().filter { !it.boxOnly && it.cornerPercent != null }.forEach { folderDao.update(it.copy(cornerPercent = null)) }
         }
     }
 

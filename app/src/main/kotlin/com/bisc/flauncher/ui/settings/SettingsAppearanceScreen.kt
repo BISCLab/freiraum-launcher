@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.ScreenLockPortrait
 import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.ui.unit.dp
@@ -34,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.padding
@@ -68,27 +68,42 @@ fun SettingsAppearanceScreen(
     val settingsThemeMode by viewModel.settingsThemeMode.collectAsState()
     val fontPreference by viewModel.fontPreference.collectAsState()
     val accentColor by viewModel.accentColor.collectAsState()
-    val lockPortrait by viewModel.lockPortrait.collectAsState()
     var confirmingTheme by remember { mutableStateOf<ThemePreference?>(null) }
     var accentPickerOpen by remember { mutableStateOf(false) }
 
+    var accentOpen by remember { mutableStateOf(false) }
+    var themeOpen by remember { mutableStateOf(false) }
+    var fontOpen by remember { mutableStateOf(false) }
+    val lockPortrait by viewModel.lockPortrait.collectAsState()
+
+    // Every setting as one tile under its own name, all the same size, so the page fits on one
+    // screen. The details open on top.
     SettingsSubScreen(title = stringResource(R.string.settings_design_title), navController = navController, onBack = onBack) {
-        // Ready-made looks first: a design for everything, wallpapers and themes for the background.
         val designs by designsViewModel.designs.collectAsState()
         val packs by packsViewModel.packs.collectAsState()
         SettingsTileGrid(
-            title = stringResource(R.string.appearance_ready_made),
-            info = stringResource(R.string.appearance_ready_made_info),
             tiles = listOf(
                 SettingsTile(androidx.compose.material.icons.Icons.Filled.AutoAwesome, stringResource(R.string.designs_title),
                     badge = androidx.compose.ui.res.pluralStringResource(R.plurals.extensions_available, designs.size, designs.size)) { onNavigate("appearance/designs") },
                 SettingsTile(androidx.compose.material.icons.Icons.Filled.Wallpaper, stringResource(R.string.packs_title),
-                    badge = androidx.compose.ui.res.pluralStringResource(R.plurals.extensions_available, packs.size, packs.size)) { onNavigate("wallpaper_packs") }
+                    badge = androidx.compose.ui.res.pluralStringResource(R.plurals.extensions_available, packs.size, packs.size)) { onNavigate("wallpaper_packs") },
+                SettingsTile(Icons.Filled.Palette, stringResource(R.string.settings_accent_label)) { accentOpen = true },
+                SettingsTile(Icons.Filled.Contrast, stringResource(R.string.theme_group), badge = themeLabel(theme)) { themeOpen = true },
+                SettingsTile(Icons.Filled.FontDownload, stringResource(R.string.settings_font_label), badge = fontLabel(fontPreference)) { fontOpen = true },
+                SettingsTile(androidx.compose.material.icons.Icons.Filled.Animation, stringResource(R.string.settings_motion_label),
+                    badge = motionSummary(viewModel)) { onNavigate("appearance/animations") },
+                SettingsTile(androidx.compose.material.icons.Icons.Filled.StayCurrentPortrait, stringResource(R.string.settings_statusbar_label),
+                    badge = statusBarSummary(viewModel)) { onNavigate("appearance/statusbar") },
+                SettingsTile(androidx.compose.material.icons.Icons.Filled.ScreenLockPortrait, stringResource(R.string.settings_lock_portrait_short),
+                    badge = stringResource(if (lockPortrait) R.string.lock_portrait_on else R.string.lock_portrait_off)) { viewModel.setLockPortrait(!lockPortrait) }
             )
         )
+    }
+
+    if (accentOpen) AppearanceSheet(onDismiss = { accentOpen = false }) {
         SettingsPreferenceGroup(
             title = stringResource(R.string.settings_accent_label), icon = Icons.Filled.Palette,
-            info = stringResource(R.string.settings_accent_global_info)
+            info = stringResource(R.string.settings_accent_global_info), fold = false
         ) {
             // The settings keep their area colors; the accent is for the launcher's own parts. The
             // frame around the swatches shows the chosen one at once.
@@ -98,8 +113,10 @@ fun SettingsAppearanceScreen(
                 AccentPalette(selected = accentColor, onSelect = viewModel::setAccentColor, onCustom = { accentPickerOpen = true })
             }
         }
-        // Light or dark: the launcher's parts and these settings, each on its own.
-        SettingsPreferenceGroup(title = stringResource(R.string.theme_group), icon = Icons.Filled.Contrast, info = stringResource(R.string.theme_group_info)) {
+    }
+    // Light or dark: the launcher's parts and these settings, each on its own.
+    if (themeOpen) AppearanceSheet(onDismiss = { themeOpen = false }) {
+        SettingsPreferenceGroup(title = stringResource(R.string.theme_group), icon = Icons.Filled.Contrast, info = stringResource(R.string.theme_group_info), fold = false) {
             SettingsChoiceRow(
                 title = stringResource(R.string.theme_home),
                 options = listOf(
@@ -119,8 +136,11 @@ fun SettingsAppearanceScreen(
                 onSelect = viewModel::setSettingsThemeMode
             )
         }
-        // The fonts side by side, each written in itself.
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_font_label), icon = Icons.Filled.FontDownload) {
+    }
+
+    // The fonts side by side, each written in itself.
+    if (fontOpen) AppearanceSheet(onDismiss = { fontOpen = false }) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_font_label), icon = Icons.Filled.FontDownload, fold = false) {
             Row(
                 modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
@@ -139,41 +159,18 @@ fun SettingsAppearanceScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text("Aa", fontFamily = family, style = MaterialTheme.typography.headlineSmall)
-                        Text(
+                        com.bisc.flauncher.ui.FitText(
                             fontLabel(font),
                             fontFamily = family,
                             style = MaterialTheme.typography.labelMedium,
                             maxLines = 1,
                             softWrap = false,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
-                            modifier = Modifier.padding(top = 4.dp).marqueeWhenCut()
+                            modifier = Modifier.padding(top = 4.dp)
                         )
                     }
                 }
             }
-        }
-        SettingsTileGrid(
-            title = stringResource(R.string.settings_display_motion_label),
-            tiles = listOf(
-                SettingsTile(androidx.compose.material.icons.Icons.Filled.StayCurrentPortrait, stringResource(R.string.settings_statusbar_label),
-                    badge = statusBarSummary(viewModel)) { onNavigate("appearance/statusbar") },
-                SettingsTile(androidx.compose.material.icons.Icons.Filled.Animation, stringResource(R.string.settings_motion_label),
-                    badge = motionSummary(viewModel)) { onNavigate("appearance/animations") }
-            )
-        )
-        SettingsPreferenceGroup {
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.settings_lock_portrait),
-                summary = stringResource(R.string.settings_lock_portrait_summary),
-                onClick = { viewModel.setLockPortrait(!lockPortrait) },
-                checked = lockPortrait,
-                trailing = { Switch(checked = lockPortrait, onCheckedChange = viewModel::setLockPortrait) }
-            )
-        }
-        // Every part one by one, each leading to where it is set. Looks for all parts come with a design.
-        SettingsPreferenceGroup {
-            SettingsPreference(icon = Icons.Filled.FormatColorFill, title = stringResource(R.string.settings_colors_all), onClick = { onNavigate("appearance/colors") })
         }
     }
 
@@ -229,3 +226,19 @@ private fun fontLabel(font: FontPreference): String = stringResource(
         FontPreference.ROUNDED -> R.string.settings_font_rounded
     }
 )
+
+/** The details of a tile on the Appearance page, sliding up over it. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun AppearanceSheet(onDismiss: () -> Unit, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
+        androidx.compose.foundation.layout.Column(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp),
+            content = content
+        )
+    }
+}

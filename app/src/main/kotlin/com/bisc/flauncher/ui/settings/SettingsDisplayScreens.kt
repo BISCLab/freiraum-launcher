@@ -1,7 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
 import androidx.compose.foundation.background
-import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
@@ -86,7 +85,7 @@ internal fun motionSummary(viewModel: SettingsViewModel): String {
     val context = LocalContext.current
     if (systemAnimationsOff(context)) return stringResource(R.string.settings_motion_summary_system_off)
     if (level == MotionLevel.OFF) return stringResource(R.string.settings_motion_summary_off)
-    val each = listOf(prefs.appZoom, prefs.overlayZoom, prefs.folderZoom, prefs.pageDepth, prefs.backGesture, prefs.settingsSlide, prefs.gestureRipples, prefs.logoShape, prefs.marquee)
+    val each = listOf(prefs.appZoom, prefs.overlayZoom, prefs.folderZoom, prefs.pageDepth, prefs.backGesture, prefs.settingsSlide, prefs.gestureRipples, prefs.logoShape)
     return stringResource(R.string.settings_motion_summary_on, each.count { it }, each.size)
 }
 
@@ -190,14 +189,14 @@ private fun StatusBarTile(place: StatusPlace, modifier: Modifier) {
             if (shown) Box(Modifier.fillMaxWidth().height(7.dp).background(ink))
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(
+            com.bisc.flauncher.ui.FitText(
                 place.label,
                 style = MaterialTheme.typography.labelLarge,
                 color = ink,
                 maxLines = 1,
                 softWrap = false,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
-                modifier = Modifier.marqueeWhenCut()
+                modifier = Modifier
             )
             Text(stringResource(if (shown) R.string.statusbar_shown else R.string.statusbar_hidden), style = MaterialTheme.typography.bodySmall, color = ink.copy(alpha = 0.8f), maxLines = 1)
         }

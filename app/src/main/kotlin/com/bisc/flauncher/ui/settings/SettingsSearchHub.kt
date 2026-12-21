@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.SelectAll
@@ -31,14 +32,16 @@ import com.bisc.flauncher.data.model.SearchCategory
 import com.bisc.flauncher.data.model.SearchScopes
 
 /**
- * The search as an area of its own: what it finds (the kinds, and from where they are searched),
- * how its page looks, and how it behaves.
+ * The search as a function, not a page: what it finds, how it looks, and the keyboard it comes
+ * with. Each part once, under the name it has everywhere.
  */
 @Composable
 fun SettingsSearchHubScreen(navController: NavController, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val modes by viewModel.searchCategoryModes.collectAsState()
     val autoOpen by viewModel.searchKeyboardAutoOpen.collectAsState()
     val noLearning by viewModel.searchKeyboardNoLearning.collectAsState()
+    val gridLook by viewModel.searchBarLook(com.bisc.flauncher.data.model.SearchBars.GRID).collectAsState()
+    val lookSummary = rememberLookSummary()
     @Composable
     fun Link(title: String, summary: String?, route: String) {
         SettingsPreference(
@@ -50,23 +53,26 @@ fun SettingsSearchHubScreen(navController: NavController, onBack: () -> Unit, vi
         )
     }
     SettingsSubScreen(title = stringResource(R.string.settings_search_area), navController = navController, onBack = onBack) {
-        Text(stringResource(R.string.search_hub_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_what), icon = Icons.Filled.Search) {
+        // What it finds, and where it hands a search on.
+        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_content), icon = Icons.Filled.Search) {
             val on = modes.count { it.value.search }
             val onlyRail = modes.count { !it.value.search && it.value.rail }
             Link(stringResource(R.string.settings_search_found_title), stringResource(R.string.search_hub_kinds_summary, on, onlyRail), "settings/search/behavior")
             Link(stringResource(R.string.search_hub_entries), stringResource(R.string.search_hub_entries_summary), "settings/search/entries")
-        }
-        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_page), icon = Icons.Filled.Brush) {
-            Link(stringResource(R.string.search_hub_look), stringResource(R.string.search_hub_look_summary), "settings/search/look")
-            Link(stringResource(R.string.search_fields_title), stringResource(R.string.search_fields_hub_summary), "settings/search/fields")
-        }
-        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_behavior), icon = Icons.Filled.Tune) {
-            DraftSwitchRow(stringResource(R.string.settings_search_keyboard_auto_open), autoOpen, viewModel::setSearchKeyboardAutoOpen, summary = stringResource(R.string.settings_search_keyboard_auto_open_summary))
-            DraftSwitchRow(stringResource(R.string.settings_keyboard_no_learning), noLearning, viewModel::setSearchKeyboardNoLearning, summary = stringResource(R.string.settings_keyboard_no_learning_summary))
             Link(stringResource(R.string.search_section_favorites), null, "settings/search/favorites")
             Link(stringResource(R.string.settings_search_web_engines), null, "settings/search/web")
             Link(stringResource(R.string.settings_search_web_ai), null, "settings/search/ai")
+        }
+        // How it looks, wherever a search field is.
+        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_display), icon = Icons.Filled.Brush) {
+            Link(stringResource(R.string.search_hub_look), stringResource(R.string.search_hub_look_summary), "settings/search/look")
+            Link(stringResource(R.string.search_hub_grid_field), lookSummary(gridLook.field), "settings/app_grid/search_field")
+        }
+        // The keyboard that comes with it.
+        SettingsPreferenceGroup(title = stringResource(R.string.search_hub_keyboard), icon = Icons.Filled.Keyboard) {
+            DraftSwitchRow(stringResource(R.string.settings_search_keyboard_auto_open), autoOpen, viewModel::setSearchKeyboardAutoOpen, summary = stringResource(R.string.settings_search_keyboard_auto_open_summary))
+            DraftSwitchRow(stringResource(R.string.settings_keyboard_no_learning), noLearning, viewModel::setSearchKeyboardNoLearning, summary = stringResource(R.string.settings_keyboard_no_learning_summary))
+            Link(stringResource(R.string.settings_search_keyboard_label), stringResource(R.string.search_hub_keyboard_strip_summary), "settings/search/keyboard")
         }
     }
 }
@@ -137,28 +143,3 @@ internal fun searchedFromCount(kind: SearchCategory, viewModel: SettingsViewMode
         val scope by viewModel.searchScope(entry).collectAsState()
         scope == null || kind in scope!!
     }
-
-/**
- * Every search field: the same size and place everywhere, each place with its own look and bar,
- * set in its own stack. The one in the Dock's place is set on its page.
- */
-@Composable
-fun SettingsSearchFieldsScreen(navController: NavController, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
-    @Composable
-    fun Link(title: String, summary: String?, onClick: () -> Unit) {
-        SettingsPreference(icon = null, title = title, summary = summary, onClick = onClick, trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) })
-    }
-    val lookSummary = rememberLookSummary()
-    @Composable
-    fun placeSummary(place: String): String {
-        val look by viewModel.searchBarLook(place).collectAsState()
-        val bar = if (look.panelShown) stringResource(R.string.search_fields_with_bar) else stringResource(R.string.search_fields_without_bar)
-        return lookSummary(look.field) + " · " + bar
-    }
-    SettingsSubScreen(title = stringResource(R.string.search_fields_title), navController = navController, onBack = onBack) {
-        SettingsPreferenceGroup(title = stringResource(R.string.search_fields_places), icon = Icons.Filled.Place) {
-            Link(stringResource(R.string.looks_where_text_search), placeSummary(com.bisc.flauncher.data.model.SearchBars.TEXT)) { navController.navigate("settings/search/field") }
-            Link(stringResource(R.string.looks_where_app_grid), placeSummary(com.bisc.flauncher.data.model.SearchBars.GRID)) { navController.navigate("settings/app_grid/search_field") }
-        }
-    }
-}

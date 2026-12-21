@@ -35,9 +35,14 @@ import com.bisc.flauncher.data.design.DesignEffects
 import com.bisc.flauncher.data.design.EffectMotion
 import com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH
 import com.bisc.flauncher.data.model.ElementEffect
+import com.bisc.flauncher.data.model.DepthStyle
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import com.bisc.flauncher.ui.LocalMotion
 import com.bisc.flauncher.ui.MotionLevel
+
+/** The applied design's page color, shown on every page instead of its own background; null = none. */
+val LocalDesignPageColor = staticCompositionLocalOf<Int?> { null }
 
 /** The applied design's effects; null when none is applied (the normal, calm look). */
 val LocalDesignEffects = staticCompositionLocalOf<DesignEffects?> { null }
@@ -98,7 +103,7 @@ private fun rememberGlowAngle(effects: DesignEffects): State<Float> {
 fun Modifier.designGlow(shape: Shape, target: String, colors: com.bisc.flauncher.ui.home.dock.ElementColors?): Modifier =
     designGlow(
         shape, target, ownEdge = colors?.showBorder == true, effect = colors?.effect ?: ElementEffect.DESIGN, depth = colors?.depth ?: DEFAULT_EFFECT_DEPTH,
-        glowColor = colors?.glowColor, glowMotion = colors?.glowMotion
+        glowColor = colors?.glowColor, glowMotion = colors?.glowMotion, depthStyle = colors?.depthStyle ?: DepthStyle.RELIEF
     )
 
 @Composable
@@ -112,7 +117,9 @@ fun Modifier.designGlow(
     /** The part's own glow color; null = the design's colors, or the accent. */
     glowColor: Int? = null,
     /** The part's own glow motion; null = the design's, or once. */
-    glowMotion: EffectMotion? = null
+    glowMotion: EffectMotion? = null,
+    /** How the part's own 3D looks; under the design, the design's. */
+    depthStyle: DepthStyle = DepthStyle.RELIEF
 ): Modifier {
     val design = LocalDesignEffects.current
     val withDepth = when (effect) {
@@ -126,7 +133,8 @@ fun Modifier.designGlow(
         ElementEffect.NONE, ElementEffect.DEPTH -> false
     }
     val amount = if (effect == ElementEffect.DESIGN) design?.depth ?: 0f else depth
-    val relief = if (withDepth && amount > 0f) Modifier.designRelief(shape, amount, edge = !ownEdge) else Modifier
+    val style = if (effect == ElementEffect.DESIGN) design?.depthStyle ?: DepthStyle.RELIEF else depthStyle
+    val relief = if (withDepth && amount > 0f) Modifier.depthEffect(shape, amount, style, edge = !ownEdge) else Modifier
     if (!withGlow) return this.then(relief)
     // The part's own color, else the design's glow, else the accent.
     val accent = androidx.compose.material3.MaterialTheme.colorScheme.primary
@@ -173,22 +181,81 @@ fun Modifier.designGlow(
 }
 
 /**
- * The relief of a surface of [shape]: a soft shadow that falls below it (only outside the shape, so
- * a see-through surface stays clean), a light edge on top that turns dark towards the bottom, and
- * a faint sheen over the upper part. Nothing moves, so it is drawn once and costs nothing after.
+ * The 3D effect of a surface of [shape], in one of three [style]s. Nothing moves, so it is drawn
+ * once and costs nothing after. Shadows fall only outside the shape (or, pressed, only inside), so
+ * a see-through surface stays clean.
+ * - Relief: a soft shadow below, a light edge on top that turns dark towards the bottom, and a faint
+ *   sheen over the upper part.
+ * - Soft: a dark shadow to the lower right and a light one to the upper left, nothing on the
+ *   surface itself; on a page of the same color the part seems to rise out of it.
+ * - Pressed: the same two shadows inside the edge, so the part seems pressed into the page.
+ * Also used for the tiles beside app icons, so they match the icons' effect.
  */
+@Composable
+fun Modifier.depthEffect(shape: Shape, depth: Float, style: DepthStyle, edge: Boolean = true): Modifier {
+    // On a dark page a white highlight would glow: it is kept faint there, the shadow stronger.
+    val darkPage = com.bisc.flauncher.ui.home.LocalSurfaceIsDark.current
+        ?: (androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < 0.5f)
+    return when (style) {
+        DepthStyle.RELIEF -> designRelief(shape, depth, edge)
+        DepthStyle.SOFT -> softRaised(shape, depth, darkPage)
+        DepthStyle.PRESSED -> softPressed(shape, depth, darkPage)
+    }
+}
+
+/** The two soft shadows' colors and reach, the same for surfaces, tiles and icons. */
+internal object SoftShadow {
+    fun dark(depth: Float, darkPage: Boolean): Int = android.graphics.Color.argb(((if (darkPage) 150 else 60) * depth).toInt().coerceIn(0, 255), 0, 0, 0)
+    fun light(depth: Float, darkPage: Boolean): Int = android.graphics.Color.argb(((if (darkPage) 22 else 235) * depth).toInt().coerceIn(0, 255), 255, 255, 255)
+    /** How far the shadows reach and how far they are pushed out, in dp. */
+    fun blurDp(depth: Float) = 6f + 10f * depth
+    fun offsetDp(depth: Float) = 2f + 5f * depth
+}
+
+private fun DrawScope.shadowPaint(color: Int, blur: Float, dx: Float, dy: Float) = androidx.compose.ui.graphics.Paint().apply {
+    asFrameworkPaint().apply {
+        this.color = android.graphics.Color.TRANSPARENT
+        setShadowLayer(blur, dx, dy, color)
+    }
+}
+
+private fun Modifier.softRaised(shape: Shape, depth: Float, darkPage: Boolean): Modifier = this.drawBehind {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val path = Path().apply { addOutline(outline) }
+    val blur = SoftShadow.blurDp(depth).dp.toPx()
+    val offset = SoftShadow.offsetDp(depth).dp.toPx()
+    clipPath(path, clipOp = androidx.compose.ui.graphics.ClipOp.Difference) {
+        drawContext.canvas.drawOutline(outline, shadowPaint(SoftShadow.dark(depth, darkPage), blur, offset, offset))
+        drawContext.canvas.drawOutline(outline, shadowPaint(SoftShadow.light(depth, darkPage), blur, -offset, -offset))
+    }
+}
+
+private fun Modifier.softPressed(shape: Shape, depth: Float, darkPage: Boolean): Modifier = this.drawWithContent {
+    drawContent()
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val path = Path().apply { addOutline(outline) }
+    val blur = (SoftShadow.blurDp(depth) * 0.6f).dp.toPx()
+    val offset = (SoftShadow.offsetDp(depth) * 0.8f).dp.toPx()
+    // A frame around the shape: its shadow falls inwards over the edge.
+    val margin = blur + offset * 2f
+    val frame = Path().apply {
+        fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd
+        addRect(androidx.compose.ui.geometry.Rect(-margin, -margin, size.width + margin, size.height + margin))
+        addOutline(outline)
+    }
+    clipPath(path) {
+        drawContext.canvas.drawPath(frame, shadowPaint(SoftShadow.dark(depth, darkPage), blur, offset, offset))
+        drawContext.canvas.drawPath(frame, shadowPaint(SoftShadow.light(depth, darkPage), blur, -offset, -offset))
+    }
+}
+
+/** The relief: shadow below, lit edge, sheen. */
 private fun Modifier.designRelief(shape: Shape, depth: Float, edge: Boolean = true): Modifier = this
     .drawBehind {
         val outline = shape.createOutline(size, layoutDirection, this)
         val path = Path().apply { addOutline(outline) }
-        val paint = androidx.compose.ui.graphics.Paint().apply {
-            asFrameworkPaint().apply {
-                color = android.graphics.Color.TRANSPARENT
-                setShadowLayer(14.dp.toPx() * depth, 0f, 6.dp.toPx() * depth, android.graphics.Color.argb((110 * depth).toInt(), 0, 0, 0))
-            }
-        }
         clipPath(path, clipOp = androidx.compose.ui.graphics.ClipOp.Difference) {
-            drawContext.canvas.drawOutline(outline, paint)
+            drawContext.canvas.drawOutline(outline, shadowPaint(android.graphics.Color.argb((110 * depth).toInt(), 0, 0, 0), 14.dp.toPx() * depth, 0f, 6.dp.toPx() * depth))
         }
     }
     .drawWithContent {

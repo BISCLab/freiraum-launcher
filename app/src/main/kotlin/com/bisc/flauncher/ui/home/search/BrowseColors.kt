@@ -1,7 +1,5 @@
 package com.bisc.flauncher.ui.home.search
 
-import com.bisc.flauncher.data.model.shadedImageLuminance
-import com.bisc.flauncher.ui.home.dock.picture
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -37,8 +35,7 @@ data class RailColors(
     val depth: Float = com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH,
     val glowColor: Int? = null,
     val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null,
-    val image: String? = null,
-    val imageShade: Float = 0f
+    val depthStyle: com.bisc.flauncher.data.model.DepthStyle = com.bisc.flauncher.data.model.DepthStyle.RELIEF
 )
 
 val LocalRailColors = compositionLocalOf { automaticRailColors(false) }
@@ -64,12 +61,11 @@ fun automaticRailAppearance(surfaceIsDark: Boolean): ElementAppearance =
 /** Rail colors resolved from a custom appearance. */
 fun customRailColors(appearance: ElementAppearance, surfaceIsDark: Boolean): RailColors {
     val c = resolveElementColors(appearance, surfaceIsDark)
-    return RailColors(c.background, c.backgroundAlpha, c.borderColor, c.borderWidth, c.showBorder, c.contentColor, c.effect, c.depth, c.glowColor, c.glowMotion, c.image, c.imageShade)
+    return RailColors(c.background, c.backgroundAlpha, c.borderColor, c.borderWidth, c.showBorder, c.contentColor, c.effect, c.depth, c.glowColor, c.glowMotion, c.depthStyle)
 }
 
-/** How bright a part's own fill is: its picture with the shade, else its colors. */
-fun ElementAppearance.ownFillLuminance(): Float =
-    if (picture() != null) shadedImageLuminance() else fill.averageLuminance()
+/** How bright a part's own fill is. */
+fun ElementAppearance.ownFillLuminance(): Float = fill.averageLuminance()
 
 internal fun ColorFill.averageLuminance(): Float = when (mode) {
     FillMode.SOLID -> Color(color).luminance()

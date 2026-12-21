@@ -52,7 +52,7 @@ class AppIconLoader @Inject constructor(
     }
 
     // Declared before init: the collectors started there may clear it right away.
-    private data class RenderKey(val component: ComponentName, val shape: IconShape, val pack: String?, val style: IconStyle)
+    private data class RenderKey(val component: ComponentName, val shape: IconShape, val pack: String?, val style: IconStyle, val themed: Boolean?)
 
     private val renderCache = LruCache<RenderKey, ImageBitmap>(96)
 
@@ -106,6 +106,9 @@ class AppIconLoader @Inject constructor(
                     clearCache()
                 }
             }
+        }
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            settingsRepository.theme.collect { effectDark = it.isDark(context) }
         }
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             settingsRepository.iconStyle.collect { style ->
@@ -177,6 +180,8 @@ class AppIconLoader @Inject constructor(
             }
         }
         cache.put(componentName, resolved)
+        // Worked out here, off the main thread, so the icon draws with it at once.
+        if (globalStyle.effect) effectLayers(resolved, globalStyle, effectDark)
         return resolved
     }
 
@@ -204,12 +209,12 @@ class AppIconLoader @Inject constructor(
 
     /** A rendering made before, without any work; null if there is none yet. */
     fun peekRender(componentName: ComponentName, shape: IconShape, iconPack: String?, style: IconStyle = globalStyle): ImageBitmap? =
-        renderCache.get(RenderKey(componentName, shape, iconPack, style))
+        renderCache.get(RenderKey(componentName, shape, iconPack, style, null))
 
     /** An app's icon exactly as the launcher draws it with [shape] and [iconPack] (null = the apps'
      *  own icons), for the settings' previews of a choice. Kept, so showing it again is instant. */
-    fun render(componentName: ComponentName, shape: IconShape, iconPack: String?, style: IconStyle = globalStyle): ImageBitmap? {
-        val key = RenderKey(componentName, shape, iconPack, style)
+    fun render(componentName: ComponentName, shape: IconShape, iconPack: String?, style: IconStyle = globalStyle, themed: Boolean? = null): ImageBitmap? {
+        val key = RenderKey(componentName, shape, iconPack, style, themed)
         renderCache.get(key)?.let { return it }
         if (ProfileComponents.isProfile(componentName)) {
             return loadProfileIcon(componentName, shape, iconPack, forPreview = true, style = style)?.also { renderCache.put(key, it) }
@@ -217,7 +222,7 @@ class AppIconLoader @Inject constructor(
         val fromPack = iconPack?.let { pack -> packDrawableFor(pack, componentName)?.let { loadPackIcon(pack, it) } }
         val result = fromPack ?: run {
             val drawable = runCatching { context.packageManager.getActivityIcon(componentName) }.getOrNull() ?: return null
-            renderMasked(drawable, shape, style).asImageBitmap()
+            renderMasked(drawable, shape, style, themed).asImageBitmap()
         }
         renderCache.put(key, result)
         return result
@@ -232,6 +237,36 @@ class AppIconLoader @Inject constructor(
                 }
             }
         }.awaitAll()
+    }
+
+    // ---- 3D on icons: shadows worked out from each icon's own outline, so they fit any icon,
+    // also one from an icon pack. Drawn around the icon by Modifier.iconEffect. ----
+
+    /** Whether the launcher is dark, for how strong the light shadow may be. */
+    @Volatile
+    private var effectDark: Boolean = false
+
+    /** The icon style in use, for the 3D around icons and the tiles beside them. */
+    val style: IconStyle get() = globalStyle
+
+    /** While icons show in one color of their own: the surface and the symbol color, which the
+     *  tiles beside them take too; null otherwise. */
+    val monoColors: Pair<Int, Int>? get() {
+        val surface = globalStyle.monoSurface ?: return null
+        return if (themedDark != null) surface to (globalStyle.monoSymbol ?: android.graphics.Color.BLACK) else null
+    }
+
+    private data class EffectKey(val bitmap: ImageBitmap, val depth: Float, val depthStyle: com.bisc.flauncher.data.model.DepthStyle, val dark: Boolean)
+
+    private val effectCache = object : LruCache<EffectKey, IconEffectLayers>(12 * 1024) {
+        override fun sizeOf(key: EffectKey, value: IconEffectLayers): Int = value.sizeKb
+    }
+
+    /** The shadows of [bitmap] with [style]'s 3D, on a [dark] page; kept, so it is worked out once. */
+    fun effectLayers(bitmap: ImageBitmap, style: IconStyle, dark: Boolean): IconEffectLayers {
+        val key = EffectKey(bitmap, style.depth, style.depthStyle, dark)
+        effectCache.get(key)?.let { return it }
+        return IconEffects.render(bitmap.asAndroidBitmap(), style.depth, style.depthStyle, dark).also { effectCache.put(key, it) }
     }
 
     fun clearCache() {
@@ -315,17 +350,23 @@ class AppIconLoader @Inject constructor(
         return if (n == 0L) android.graphics.Color.WHITE else android.graphics.Color.rgb((r / n).toInt(), (g / n).toInt(), (b / n).toInt())
     }
 
-    private fun renderMasked(drawable: Drawable, shape: IconShape, style: IconStyle = globalStyle): Bitmap {
+    /** [themed] for a preview of the one-color choice; null = as it is set. */
+    private fun renderMasked(drawable: Drawable, shape: IconShape, style: IconStyle = globalStyle, themed: Boolean? = null): Bitmap {
         val output = createBitmap(ICON_SIZE_PX, ICON_SIZE_PX, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(output)
         val path = shapePath(shape, style)
         canvas.clipPath(path)
-        val dark = themedDark
+        val dark = when (themed) {
+            null -> themedDark
+            true -> effectDark.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
+            false -> null
+        }
         val monochrome = if (dark != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) (drawable as? AdaptiveIconDrawable)?.monochrome else null
         if (dark != null && monochrome != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Themed icon: the app's one-color icon on a system-tinted background, like the system launcher.
-            val bg = context.getColor(if (dark) android.R.color.system_neutral1_800 else android.R.color.system_accent1_100)
-            val fg = context.getColor(if (dark) android.R.color.system_accent1_100 else android.R.color.system_accent1_700)
+            // One-color icon: the app's symbol on a surface, in the system's colors like the system
+            // launcher, or in colors of its own.
+            val bg = style.monoSurface ?: context.getColor(if (dark) android.R.color.system_neutral1_800 else android.R.color.system_accent1_100)
+            val fg = style.monoSymbol ?: context.getColor(if (dark) android.R.color.system_accent1_100 else android.R.color.system_accent1_700)
             canvas.drawColor(bg)
             monochrome.mutate().apply {
                 setTint(fg)
@@ -350,7 +391,8 @@ class AppIconLoader @Inject constructor(
             val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                 this.style = android.graphics.Paint.Style.STROKE
                 color = style.borderColor
-                strokeWidth = ICON_SIZE_PX * 0.035f * style.borderWidth.coerceIn(1, 3)
+                // An icon shows at about 56 dp; twice the width, as half is cut off.
+                strokeWidth = ICON_SIZE_PX * 2f * style.borderWidth.coerceIn(0.5f, 6f) / 56f
             }
             canvas.drawPath(path, paint)
         }

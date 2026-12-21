@@ -53,7 +53,7 @@ def design_preview(d):
     dark = d.get("theme") == "DARK"
     fx = d.get("effects") or {}
     accent = css_color(d.get("accent") or "#FF0758F5")
-    ground = "#0c0d11" if dark else "#eef0f5"
+    ground = css_color(d["pageColor"]) if d.get("pageColor") else ("#0c0d11" if dark else "#eef0f5")
     blobs = fx.get("blobColors") or []
     spots = ",".join(
         f"radial-gradient(circle at {x}% {y}%, {css_color(c, 0.55 * float(fx.get('blobStrength', 1)))} 0, transparent 55%)"
@@ -64,10 +64,21 @@ def design_preview(d):
     ring = f"linear-gradient(120deg,{','.join(css_color(c) for c in glow)})" if fx.get("glowBorder") and glow else None
 
     depth = float(fx.get("depth", 0))
-    relief = (
-        f";box-shadow:0 {6 * depth:.1f}px {14 * depth:.1f}px rgba(0,0,0,{0.43 * depth:.2f}),"
-        f"inset 0 1.25px 0 rgba(255,255,255,{0.55 * depth:.2f}),inset 0 -1.25px 0 rgba(0,0,0,{0.28 * depth:.2f})"
-    ) if depth > 0 else ""
+    # Soft: a dark shadow down right and a light one up left, as on surfaces in the page color.
+    shade, light = ("rgba(0,0,0,0.55)", "rgba(255,255,255,0.07)") if dark else ("rgba(163,177,198,0.75)", "rgba(255,255,255,0.9)")
+    if depth <= 0:
+        relief = ""
+    elif fx.get("depthStyle") == "SOFT":
+        o, b = 1 + 3 * depth, 3 + 6 * depth
+        relief = f";box-shadow:{o:.1f}px {o:.1f}px {b:.1f}px {shade},-{o:.1f}px -{o:.1f}px {b:.1f}px {light}"
+    elif fx.get("depthStyle") == "PRESSED":
+        o, b = 1 + 2 * depth, 2 + 4 * depth
+        relief = f";box-shadow:inset {o:.1f}px {o:.1f}px {b:.1f}px {shade},inset -{o:.1f}px -{o:.1f}px {b:.1f}px {light}"
+    else:
+        relief = (
+            f";box-shadow:0 {6 * depth:.1f}px {14 * depth:.1f}px rgba(0,0,0,{0.43 * depth:.2f}),"
+            f"inset 0 1.25px 0 rgba(255,255,255,{0.55 * depth:.2f}),inset 0 -1.25px 0 rgba(0,0,0,{0.28 * depth:.2f})"
+        )
 
     base_border = d.get("baseBorderColor")
     corners = d.get("corners") or {}

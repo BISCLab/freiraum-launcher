@@ -2,9 +2,6 @@ package com.bisc.flauncher.ui.settings
 
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Language
-import com.bisc.flauncher.ui.marqueeWhenCut
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
@@ -85,12 +81,6 @@ fun SettingsSearchWebScreen(navController: NavController, onBack: () -> Unit, pa
     var editingEngine by remember { mutableStateOf<WebEngine?>(null) }
     var addingAi by remember { mutableStateOf(false) }
     var iconFor by remember { mutableStateOf<CommandChoice?>(null) }
-    var pendingIconId by remember { mutableStateOf<String?>(null) }
-    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        val id = pendingIconId
-        pendingIconId = null
-        if (uri != null && id != null) scope.launch { SearchIconStore.save(context, id, uri) }
-    }
     fun tint(category: SearchCategory) = categoryColors[category]?.let { Color(it) } ?: category.defaultColor
 
     val query = stringResource(R.string.settings_search_web_preview_query)
@@ -155,7 +145,7 @@ fun SettingsSearchWebScreen(navController: NavController, onBack: () -> Unit, pa
                     choice = choice,
                     subtitle = if (engine == engines.firstOrNull()) stringResource(R.string.settings_search_web_default) + " · " + engine.host else engine.host,
                     accent = engine == engines.firstOrNull(),
-                    onIcon = { iconFor = choice },
+                    onIcon = if (iconPacks.isNotEmpty() || choice?.ownIcon == true) ({ iconFor = choice }) else null,
                     onEdit = if (engine.isPreset) null else ({ editingEngine = engine }),
                     onRemove = if (engines.size > 1) ({
                         SearchIconStore.remove(context, SearchIconStore.engineId(engine.id))
@@ -196,7 +186,7 @@ fun SettingsSearchWebScreen(navController: NavController, onBack: () -> Unit, pa
                         choice = choice,
                         subtitle = stringResource(if (first) R.string.settings_search_web_default else R.string.settings_search_web_choice),
                         accent = first,
-                        onIcon = { iconFor = choice },
+                        onIcon = if (iconPacks.isNotEmpty() || choice?.ownIcon == true) ({ iconFor = choice }) else null,
                         onEdit = null,
                         onRemove = {
                             SearchIconStore.remove(context, choice.iconId)
@@ -354,11 +344,6 @@ fun SettingsSearchWebScreen(navController: NavController, onBack: () -> Unit, pa
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp, bottom = 6.dp)
                     )
-                    IconSourceRow(Icons.Filled.Image, stringResource(R.string.settings_search_web_icon_pick)) {
-                        pendingIconId = choice.iconId
-                        iconFor = null
-                        imagePicker.launch(arrayOf("image/*"))
-                    }
                     if (iconPacks.isNotEmpty()) {
                         IconSourceRow(Icons.Filled.Apps, stringResource(R.string.settings_search_web_icon_pack)) {
                             iconFor = null
@@ -395,7 +380,7 @@ fun SettingsSearchWebScreen(navController: NavController, onBack: () -> Unit, pa
     }
 }
 
-/** One way to get a symbol: photo, icon pack, or back to the standard one. */
+/** One way to get a symbol: from the icon pack, or back to the standard one. */
 @Composable
 private fun IconSourceRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     Row(
@@ -412,13 +397,13 @@ private fun IconSourceRow(icon: androidx.compose.ui.graphics.vector.ImageVector,
     }
 }
 
-/** An engine or app in its list: the symbol to tap for a picture, name, a line below, edit and remove. */
+/** An engine or app in its list: the symbol to tap for another icon, name, a line below, edit and remove. */
 @Composable
-private fun ChoiceRow(choice: CommandChoice?, subtitle: String, accent: Boolean, onIcon: () -> Unit, onEdit: (() -> Unit)?, onRemove: (() -> Unit)?) {
+private fun ChoiceRow(choice: CommandChoice?, subtitle: String, accent: Boolean, onIcon: (() -> Unit)?, onEdit: (() -> Unit)?, onRemove: (() -> Unit)?) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(modifier = Modifier.clip(CircleShape).clickable(onClick = onIcon).padding(4.dp)) {
+        Box(modifier = Modifier.clip(CircleShape).then(if (onIcon != null) Modifier.clickable(onClick = onIcon) else Modifier).padding(4.dp)) {
             if (choice != null) CommandBadge(choice, 38.dp)
-            Box(
+            if (onIcon != null) Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .size(16.dp)
@@ -428,13 +413,13 @@ private fun ChoiceRow(choice: CommandChoice?, subtitle: String, accent: Boolean,
             ) { Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(10.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         Column(modifier = Modifier.weight(1f).padding(start = 10.dp)) {
-            Text(choice?.label.orEmpty(), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut())
-            Text(
+            com.bisc.flauncher.ui.FitText(choice?.label.orEmpty(), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier)
+            com.bisc.flauncher.ui.FitText(
                 subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = if (accent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut()
+                overflow = TextOverflow.Clip, modifier = Modifier
             )
         }
         onEdit?.let {

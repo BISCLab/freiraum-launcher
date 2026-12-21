@@ -9,4 +9,9 @@ package com.bisc.flauncher.data.model
  * - a global Element like [CONTACT]/[MAP_TARGET]/[WEBSITE] (see Settings -> Elements -> Action
  *  buttons), distinct from a plain [PAGE] link because its action can also be "open the Panel" or
  *  "open the Dock", not just navigate to a page. */
-enum class GridItemType { APP, SHORTCUT, MAP_TARGET, WEBSITE, WIDGET, SYSTEM_WIDGET, FOLDER, PAGE, CONTACT, ACTION_BUTTON, CATEGORY }
+enum class GridItemType { APP, SHORTCUT, MAP_TARGET, WEBSITE, WIDGET, SYSTEM_WIDGET, FOLDER, PAGE, CONTACT, ACTION_BUTTON, CATEGORY, ELEMENT_BOX }
+
+/** A widget inside a folder or the Panel: a built-in one, one from Android, or an Element-Box, whose
+ *  payload is the [Folder.boxOnly] folder holding what it shows. Widgets are stacked between the
+ *  rows of apps; everything else sits in a cell of those rows. */
+val GridItemType.isWidget: Boolean get() = this == GridItemType.WIDGET || this == GridItemType.SYSTEM_WIDGET || this == GridItemType.ELEMENT_BOX

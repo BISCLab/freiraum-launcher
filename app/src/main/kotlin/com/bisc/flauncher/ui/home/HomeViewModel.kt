@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.home
 
+import com.bisc.flauncher.data.model.underDesign
+
 import androidx.core.net.toUri
 import com.bisc.flauncher.util.foldForSearch
 import com.bisc.flauncher.util.matchesAllWordStarts
@@ -25,6 +27,7 @@ import com.bisc.flauncher.data.model.GestureAction
 import com.bisc.flauncher.data.model.GestureActionType
 import com.bisc.flauncher.data.model.GridConstants
 import com.bisc.flauncher.data.model.GridItemType
+import com.bisc.flauncher.data.model.isWidget
 import com.bisc.flauncher.data.model.HomeGesture
 import com.bisc.flauncher.data.model.LauncherPageKind
 import com.bisc.flauncher.data.model.AppGridBarPosition
@@ -193,7 +196,8 @@ class HomeViewModel @Inject constructor(
     // are global-only now (a color-to-(cached) global-image crossfade never showed the flicker a
     // custom-image-to-custom-image one did).
     val globalBackground: StateFlow<BackgroundConfig> =
-        settingsRepository.globalBackground.stateIn(viewModelScope, SharingStarted.Eagerly, BackgroundConfig())
+        combine(settingsRepository.globalBackground, settingsRepository.designPageColor) { global, design -> global.underDesign(design) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, BackgroundConfig())
 
     val appListSearchButtonAppearance: StateFlow<ElementAppearance?> =
         settingsRepository.appListSearchButtonAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -758,13 +762,26 @@ class HomeViewModel @Inject constructor(
     val panelWidgets: StateFlow<List<com.bisc.flauncher.data.model.FolderItem>> =
         combine(settingsRepository.panelWidgetFolderId, folderRepository.folderItems) { id, items ->
             if (id == null) emptyList()
-            else items.filter { it.folderId == id && (it.type == GridItemType.WIDGET || it.type == GridItemType.SYSTEM_WIDGET) }.sortedBy { it.orderIndex }
+            else items.filter { it.folderId == id && it.type.isWidget }.sortedBy { it.orderIndex }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** What each Element-Box in a folder or the Panel shows. */
+    val boxFolders: StateFlow<Map<Long, Folder>> =
+        folderRepository.boxFolders.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     suspend fun panelWidgetFolderId(): Long = folderRepository.panelWidgetFolderId()
 
     fun addPanelWidget(kind: String, spanY: Int) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addWidgetToFolder(folderRepository.panelWidgetFolderId(), kind, spanY) }
+    }
+
+    /** An Element-Box in the Panel; [onAdded] gets the Panel's folder and the new item, to open its editor. */
+    fun addPanelElementBox(onAdded: (folderId: Long, itemId: Long) -> Unit) {
+        viewModelScope.launch {
+            val folderId = folderRepository.panelWidgetFolderId()
+            val itemId = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { folderRepository.addElementBoxToFolder(folderId) }
+            onAdded(folderId, itemId)
+        }
     }
 
     val folders: StateFlow<List<Folder>> =
@@ -938,6 +955,10 @@ class HomeViewModel @Inject constructor(
 
     fun launchShortcut(shortcut: PinnedShortcut) {
         shortcutRepository.launch(shortcut)
+    }
+
+    fun launchShortcut(packageName: String, shortcutId: String) {
+        shortcutRepository.launch(packageName, shortcutId)
     }
 
     // ---- Contacts ----
@@ -1174,7 +1195,7 @@ class HomeViewModel @Inject constructor(
             val slot = panoramaSlotOf(pageId, map)
             if (slot != null && panorama.isPanorama) panorama.copy(panoramaSlot = slot)
             else override ?: global.copy(shade = shade ?: global.shade, panorama = false)
-        }.distinctUntilChanged()
+        }.combine(settingsRepository.designPageColor) { config, design -> config.underDesign(design) }.distinctUntilChanged()
 
     val panoramaBackground: StateFlow<BackgroundConfig> =
         settingsRepository.panoramaBackground.stateIn(viewModelScope, SharingStarted.Eagerly, BackgroundConfig(source = com.bisc.flauncher.data.model.BackgroundSource.IMAGE))
@@ -1207,10 +1228,16 @@ class HomeViewModel @Inject constructor(
         combine(
             settingsRepository.searchBackgroundOverride,
             settingsRepository.globalBackground,
-            settingsRepository.searchGlobalShade
-        ) { override, global, shade ->
-            override ?: global.copy(shade = shade ?: global.shade, panorama = false)
+            settingsRepository.searchGlobalShade,
+            settingsRepository.designPageColor
+        ) { override, global, shade, design ->
+            (override ?: global.copy(shade = shade ?: global.shade, panorama = false)).underDesign(design)
         }.stateIn(viewModelScope, SharingStarted.Eagerly, BackgroundConfig())
+
+    /** Back to each page's own background while the design stays. */
+    fun dropDesignPageColor() {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setDesignPageColor(null) }
+    }
 
     fun setPageBackgroundConfig(pageId: Long, config: BackgroundConfig) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setPageBackgroundConfig(pageId, config) }
@@ -1296,11 +1323,53 @@ class HomeViewModel @Inject constructor(
      *  goes into exactly that slot (its orderIndex), instead of after the last entry. */
     private val pendingRowSlots = mutableMapOf<Long, Int>()
 
-    fun reserveRowSlot(pageRowId: Long, slot: Int) {
-        pendingRowSlots[pageRowId] = slot
+    /** Rows the Dock or Panel gets once the entry for a slot of its new row is really added. */
+    private val pendingRowShapes = mutableMapOf<Long, List<Int>>()
+
+    fun reserveRowSlot(pageRowId: Long, slot: Int?, grownRows: List<Int>? = null) {
+        if (slot == null) pendingRowSlots.remove(pageRowId) else pendingRowSlots[pageRowId] = slot
+        if (grownRows == null) pendingRowShapes.remove(pageRowId) else pendingRowShapes[pageRowId] = grownRows
     }
 
-    private fun takeRowSlot(pageRowId: Long): Int? = pendingRowSlots.remove(pageRowId)
+    private suspend fun takeRowSlot(pageRowId: Long): Int? {
+        pendingRowShapes.remove(pageRowId)?.let { pageContentRepository.setRowShapeById(pageRowId, it) }
+        return pendingRowSlots.remove(pageRowId)
+    }
+
+    /** New rows and places in a folder, from its content editor. */
+    fun applyFolderLayout(folderId: Long, rows: List<Int>?, orderIndexes: Map<Long, Int>) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.applyLayout(folderId, rows, orderIndexes) }
+    }
+
+    /** New rows and slots in the Dock or the Panel, with the Panel's widgets in [widgetFolderId]. */
+    fun applyRowLayout(rowId: Long, rows: List<Int>?, slots: Map<Long, Int>, widgetFolderId: Long? = null, widgetIndexes: Map<Long, Int> = emptyMap()) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
+            pageContentRepository.applyRowLayout(rowId, rows, slots)
+            if (widgetFolderId != null) folderRepository.applyLayout(widgetFolderId, null, widgetIndexes)
+        }
+    }
+
+    /** The next widget added to [folderId] goes to [index], after the rows and places given are written. */
+    fun reserveFolderWidgetPlace(folderId: Long, rows: List<Int>?, orderIndexes: Map<Long, Int>, index: Int, spanY: Int?) =
+        folderRepository.reserveWidgetPlace(folderId, com.bisc.flauncher.data.repository.FolderRepository.WidgetPlace(spanY) {
+            folderRepository.applyLayout(folderId, rows, orderIndexes)
+            index
+        })
+
+    /** Same for the Panel: its rows and entries live in [rowId], its widgets in [widgetFolderId]. */
+    fun reservePanelWidgetPlace(rowId: Long, widgetFolderId: Long, rows: List<Int>?, slots: Map<Long, Int>, widgetIndexes: Map<Long, Int>, index: Int, spanY: Int?) =
+        folderRepository.reserveWidgetPlace(widgetFolderId, com.bisc.flauncher.data.repository.FolderRepository.WidgetPlace(spanY) {
+            pageContentRepository.applyRowLayout(rowId, rows, slots)
+            folderRepository.applyLayout(widgetFolderId, null, widgetIndexes)
+            index
+        })
+
+    /** A place for an app widget, kept until one is picked from the list, else forgotten. */
+    private var stagedAppWidgetPlace: Pair<Long, () -> Unit>? = null
+
+    fun stageAppWidgetPlace(folderId: Long, reserve: () -> Unit) {
+        stagedAppWidgetPlace = folderId to reserve
+    }
 
     fun saveRow(row: PageRow) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.saveRow(row) }
@@ -1539,6 +1608,7 @@ class HomeViewModel @Inject constructor(
     fun dismissSystemWidgetPicker() {
         _systemWidgetPickerOpenForPage.value = null
         _systemWidgetPickerOpenForFolder.value = null
+        stagedAppWidgetPlace = null
     }
 
     /** Where a newly added app widget goes: a page (as its own row) or a folder (as a folder widget). */
@@ -1549,8 +1619,16 @@ class HomeViewModel @Inject constructor(
 
     fun startAddSystemWidget(pageId: Long, provider: AppWidgetProviderInfo) = startAddSystemWidget(SystemWidgetTarget.Page(pageId), provider)
 
-    fun startAddSystemWidgetToFolder(folderId: Long, provider: AppWidgetProviderInfo) =
+    fun startAddSystemWidgetToFolder(folderId: Long, provider: AppWidgetProviderInfo) {
+        stagedAppWidgetPlace?.takeIf { it.first == folderId }?.second?.invoke()
+        stagedAppWidgetPlace = null
         startAddSystemWidget(SystemWidgetTarget.Folder(folderId), provider)
+    }
+
+    /** An app widget that did not come: its reserved place is let go. */
+    private fun forgetWidgetPlace(target: SystemWidgetTarget) {
+        if (target is SystemWidgetTarget.Folder) folderRepository.reserveWidgetPlace(target.folderId, null)
+    }
 
     private fun startAddSystemWidget(target: SystemWidgetTarget, provider: AppWidgetProviderInfo) {
         dismissSystemWidgetPicker()
@@ -1572,6 +1650,7 @@ class HomeViewModel @Inject constructor(
         if (!granted) {
             widgetHostManager.deleteId(pending.appWidgetId)
             inFlightSystemWidget = null
+            forgetWidgetPlace(pending.target)
             return
         }
         proceedAfterBind(pending.target, pending.appWidgetId, pending.provider)
@@ -1597,6 +1676,7 @@ class HomeViewModel @Inject constructor(
         inFlightSystemWidget = null
         if (!success) {
             widgetHostManager.deleteId(pending.appWidgetId)
+            forgetWidgetPlace(pending.target)
             return
         }
         placeSystemWidget(pending.target, pending.appWidgetId)
@@ -1659,6 +1739,11 @@ class HomeViewModel @Inject constructor(
             pageContentRepository.addFolderEntry(pageRowId, folderId, orderIndex = takeRowSlot(pageRowId))
             onCreated(folderId)
         }
+    }
+
+    /** A widget of the Panel removed from its content editor. */
+    fun removePanelWidget(item: FolderItem) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.removeFolderItem(item) }
     }
 
     fun reorderFolderItems(orderedItems: List<FolderItem>) {

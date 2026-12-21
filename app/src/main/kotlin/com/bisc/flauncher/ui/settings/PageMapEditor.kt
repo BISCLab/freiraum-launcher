@@ -6,7 +6,12 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.drag
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +33,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AllInclusive
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
+import com.bisc.flauncher.data.model.MapDirection
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -71,27 +80,28 @@ import com.bisc.flauncher.data.model.MapSpot
 import com.bisc.flauncher.ui.home.HomeViewModel
 import com.bisc.flauncher.ui.home.dock.PageIconGlyph
 import com.bisc.flauncher.ui.home.dock.PageIconGlyphImage
-import com.bisc.flauncher.ui.marqueeWhenCut
 import com.bisc.flauncher.ui.pageLabel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-private val CELL_W = 64.dp
-private val SCREEN_H = 92.dp
-private val CELL_H = 112.dp
-private val GAP = 12.dp
+private val CELL_W = 72.dp
+private val SCREEN_H = 100.dp
+private val CELL_H = 122.dp
+private val GAP = 20.dp
+private val BADGE = 22.dp
 
 /** A page lifted off the map, and where the finger is, in window coordinates. */
 private data class MapDrag(val page: LauncherPage, val pointer: Offset, val moved: Float)
 
 /**
- * The pages as a cross around Home. Tap a page to set it up, a "+" at the end of an arm to add one.
- * Hold a page to edit: the pages wiggle, a red cross takes one off, the house makes it the start,
- * and while still held it can be dragged to the end of another arm.
+ * The pages as a cross around Home, tied to their neighbors by a line. Tap a page to set it up, a "+"
+ * at the end of an arm to add one. "Edit" (or holding a page) lets the pages wiggle: a red cross
+ * takes one off, the house makes it the start, and a page can be dragged to the end of another arm.
+ * With endless paging on, a loop sits at both ends of the row or column it joins.
  */
 @Composable
-internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Unit) {
+internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Unit, endlessX: Boolean = false, endlessY: Boolean = false) {
     val map by home.pageMap.collectAsState()
     val allPages by home.allPages.collectAsState()
     val scope = rememberCoroutineScope()
@@ -152,33 +162,32 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
             delay(16)
         }
     }
-    // The wiggle while editing, shared by all pages.
-    val wiggle by androidx.compose.animation.core.rememberInfiniteTransition(label = "wiggle").animateFloat(
-        initialValue = -1.6f, targetValue = 1.6f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(130), androidx.compose.animation.core.RepeatMode.Reverse),
-        label = "wiggleAngle"
-    )
+    // The wiggle while editing, shared by all pages; it does not run otherwise.
+    val wiggle = if (editing) wiggleAngle() else null
 
+    // Held long, or at once while editing; one gesture detector for both, so turning editing on
+    // by holding a page does not cut off the drag it starts.
+    val editingNow by androidx.compose.runtime.rememberUpdatedState(editing)
     fun Modifier.liftable(page: LauncherPage, coords: () -> LayoutCoordinates?): Modifier = pointerInput(page.id) {
-        detectDragGesturesAfterLongPress(
-            onDragStart = { pos ->
-                val c = coords()?.takeIf { it.isAttached } ?: return@detectDragGesturesAfterLongPress
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                editing = true
-                drag = MapDrag(page, c.localToWindow(pos), 0f)
-            },
-            onDrag = { change, amount ->
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            val lifted = if (editingNow) awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+                else awaitLongPressOrCancellation(down.id)
+            val c = coords()?.takeIf { it.isAttached }
+            if (lifted == null || c == null) return@awaitEachGesture
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            editing = true
+            drag = MapDrag(page, c.localToWindow(lifted.position), 0f)
+            val ended = drag(lifted.id) { change ->
+                val amount = change.positionChange()
                 change.consume()
                 drag = drag?.let { it.copy(pointer = it.pointer + amount, moved = it.moved + amount.getDistance()) }
-            },
-            onDragEnd = {
-                val d = drag
-                drag = null
-                val spot = d?.let { spotAt(it.pointer) }
-                if (d != null && spot != null && spot != map.spotOf(d.page.id) && map.canPlace(spot, d.page.id)) home.placePage(d.page.id, spot)
-            },
-            onDragCancel = { drag = null }
-        )
+            }
+            val d = drag
+            drag = null
+            val spot = d?.let { spotAt(it.pointer) }
+            if (ended && d != null && spot != null && spot != map.spotOf(d.page.id) && map.canPlace(spot, d.page.id)) home.placePage(d.page.id, spot)
+        }
     }
 
     Box(Modifier.fillMaxWidth().onGloballyPositioned { editorCoords = it }) {
@@ -198,6 +207,24 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
                 val homeY = (-originY) * stepY + with(density) { (16.dp + CELL_H / 2).toPx() }
                 vScroll.scrollTo((homeY - with(density) { 460.dp.toPx() } / 2).roundToInt().coerceAtLeast(0))
             }
+            Column {
+            // What a tap does, and the way into editing without holding a page.
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp, top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(if (editing) R.string.pages_hint_edit else R.string.pages_hint_tap),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                androidx.compose.material3.FilledTonalButton(onClick = { editing = !editing }) {
+                    Icon(if (editing) Icons.Filled.Check else Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(if (editing) R.string.pages_edit_done else R.string.pages_edit))
+                }
+            }
             Box(
                 Modifier
                     .heightIn(max = 460.dp)
@@ -207,6 +234,18 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
                     .padding(horizontal = sidePad, vertical = 16.dp)
             ) {
                 Box(Modifier.size(gridW, gridH).onGloballyPositioned { gridCoords = it }) {
+                    // The lines between neighbors, under the pages.
+                    val line = MaterialTheme.colorScheme.outline
+                    for (r in 0 until rows) for (c in 0 until cols) {
+                        val spot = MapSpot(originX + c, originY + r)
+                        if (map.pageAt(spot) == null) continue
+                        if (map.pageAt(spot.next(MapDirection.RIGHT)) != null) Box(
+                            Modifier.offset((CELL_W + GAP) * c + CELL_W, (CELL_H + GAP) * r + SCREEN_H / 2 - 2.dp).size(GAP, 4.dp).clip(CircleShape).background(line)
+                        )
+                        if (map.pageAt(spot.next(MapDirection.DOWN)) != null) Box(
+                            Modifier.offset((CELL_W + GAP) * c + CELL_W / 2 - 2.dp, (CELL_H + GAP) * r + CELL_H).size(4.dp, GAP).clip(CircleShape).background(line)
+                        )
+                    }
                     for (r in 0 until rows) for (c in 0 until cols) {
                         val spot = MapSpot(originX + c, originY + r)
                         val page = map.pageAt(spot)
@@ -219,7 +258,7 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
                                         page, pageLabel(page, allPages),
                                         modifier = Modifier
                                             .alpha(if (drag?.page?.id == page.id) 0.3f else 1f)
-                                            .graphicsLayer { rotationZ = if (editing && !page.isHome && drag?.page?.id != page.id) wiggle * (if ((c + r) % 2 == 0) 1f else -1f) else 0f }
+                                            .graphicsLayer { rotationZ = if (wiggle != null && !page.isHome && drag?.page?.id != page.id) wiggle.value * (if ((c + r) % 2 == 0) 1f else -1f) else 0f }
                                             .then(if (page.isHome) Modifier else Modifier.liftable(page) { tileCoords })
                                             .clickable { if (editing) editing = false else onOpenPage(page) },
                                         onRemove = if (editing && !page.isHome) ({ remove(page) }) else null,
@@ -231,13 +270,25 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
                             spot in open && drag == null -> AddCell(cellOffset) { editing = false; addingAt = spot }
                         }
                     }
+                    // Endless paging: a loop at both ends of the row and the column it joins.
+                    fun cellOf(spot: MapSpot) = (spot.x - originX) to (spot.y - originY)
+                    val row = map.lineThrough(MapSpot.HOME, horizontal = true)
+                    if (endlessX && row.size >= 2) {
+                        val (c1, r1) = cellOf(row.first())
+                        val (c2, r2) = cellOf(row.last())
+                        LoopBadge(Modifier.offset((CELL_W + GAP) * c1 - BADGE / 2, (CELL_H + GAP) * r1 + SCREEN_H / 2 - BADGE / 2))
+                        LoopBadge(Modifier.offset((CELL_W + GAP) * c2 + CELL_W - BADGE / 2, (CELL_H + GAP) * r2 + SCREEN_H / 2 - BADGE / 2))
+                    }
+                    val column = map.lineThrough(MapSpot.HOME, horizontal = false)
+                    if (endlessY && column.size >= 2) {
+                        val (c1, r1) = cellOf(column.first())
+                        val (c2, r2) = cellOf(column.last())
+                        LoopBadge(Modifier.offset((CELL_W + GAP) * c1 + CELL_W / 2 - BADGE / 2, (CELL_H + GAP) * r1 - BADGE / 2 - 2.dp))
+                        LoopBadge(Modifier.offset((CELL_W + GAP) * c2 + CELL_W / 2 - BADGE / 2, (CELL_H + GAP) * r2 + CELL_H + 2.dp))
+                    }
                 }
             }
-            // Leaving the edit mode.
-            if (editing && drag == null) androidx.compose.material3.TextButton(
-                onClick = { editing = false },
-                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp)
-            ) { Text(stringResource(R.string.pages_edit_done)) }
+            }
         }
 
         // The lifted page follows the finger above everything.
@@ -287,7 +338,8 @@ private fun MapTile(page: LauncherPage, label: String, modifier: Modifier = Modi
     val tint = page.iconColor?.let { Color(it) } ?: Color.White
     Column(modifier.width(CELL_W), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.size(CELL_W, SCREEN_H).clip(RoundedCornerShape(14.dp)).background(bg),
+            Modifier.size(CELL_W, SCREEN_H).clip(RoundedCornerShape(14.dp)).background(bg)
+                .then(if (page.isHome) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp)) else Modifier),
             contentAlignment = Alignment.Center
         ) {
             PageIconGlyphImage(glyph = glyph, tint = tint, modifier = Modifier.size(26.dp))
@@ -307,11 +359,28 @@ private fun MapTile(page: LauncherPage, label: String, modifier: Modifier = Modi
             ) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.pages_remove_from_cross), tint = MaterialTheme.colorScheme.onError, modifier = Modifier.size(16.dp)) }
         }
         Spacer(Modifier.height(4.dp))
-        Text(
+        com.bisc.flauncher.ui.FitText(
             label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Clip,
-            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().marqueeWhenCut()
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
     }
+}
+
+@Composable
+private fun wiggleAngle(): androidx.compose.runtime.State<Float> =
+    androidx.compose.animation.core.rememberInfiniteTransition(label = "wiggle").animateFloat(
+        initialValue = -1.6f, targetValue = 1.6f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(130), androidx.compose.animation.core.RepeatMode.Reverse),
+        label = "wiggleAngle"
+    )
+
+/** Endless paging joins the ends here. */
+@Composable
+private fun LoopBadge(modifier: Modifier) {
+    Box(
+        modifier.size(BADGE).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+        contentAlignment = Alignment.Center
+    ) { Icon(Icons.Filled.AllInclusive, contentDescription = stringResource(R.string.pages_endless), tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp)) }
 }
 
 @Composable

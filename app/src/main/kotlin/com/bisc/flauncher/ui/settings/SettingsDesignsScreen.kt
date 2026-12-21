@@ -1,7 +1,8 @@
 package com.bisc.flauncher.ui.settings
 
+import com.bisc.flauncher.ui.theme.depthEffect
+
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Animation
 import androidx.compose.material.icons.filled.Brush
 import com.bisc.flauncher.ui.home.dock.elementFill
 import androidx.compose.foundation.verticalScroll
@@ -201,12 +202,18 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
         }
         val activeEffects = effects
         if (activeEffects != null && activeEffects.glowBorder) {
-            SettingsPreferenceGroup(title = stringResource(R.string.designs_effect_motion), icon = Icons.Filled.Animation) {
-                RadioPreference(stringResource(R.string.designs_effect_still), com.bisc.flauncher.data.design.EffectMotion.STILL, activeEffects.motion, viewModel::setEffectMotion)
-                RadioPreference(stringResource(R.string.designs_effect_once), com.bisc.flauncher.data.design.EffectMotion.ONCE, activeEffects.motion, viewModel::setEffectMotion)
-                RadioPreference(
-                    stringResource(R.string.designs_effect_slow), com.bisc.flauncher.data.design.EffectMotion.SLOW, activeEffects.motion, viewModel::setEffectMotion,
-                    summary = stringResource(R.string.designs_effect_slow_summary)
+            SettingsPreferenceGroup {
+                SettingsChoiceRow(
+                    title = stringResource(R.string.designs_effect_motion),
+                    options = listOf(
+                        com.bisc.flauncher.data.design.EffectMotion.STILL to stringResource(R.string.designs_effect_still),
+                        com.bisc.flauncher.data.design.EffectMotion.ONCE to stringResource(R.string.look_effect_motion_once),
+                        com.bisc.flauncher.data.design.EffectMotion.SLOW to stringResource(R.string.look_effect_motion_slow)
+                    ),
+                    selected = activeEffects.motion,
+                    onSelect = viewModel::setEffectMotion,
+                    info = stringResource(R.string.designs_effect_slow_summary),
+                    below = true
                 )
             }
         }
@@ -360,12 +367,14 @@ private fun DesignSwatch(design: Design) {
 internal fun DesignPreview(design: Design, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(20.dp)
     val dark = design.theme == com.bisc.flauncher.ui.theme.ThemePreference.DARK
-    CompositionLocalProvider(LocalDesignEffects provides design.effects) {
+    // The page in the design's own color, if it brings one.
+    val page = design.pageColor ?: com.bisc.flauncher.ui.theme.backgroundColorFor(dark)
+    CompositionLocalProvider(LocalDesignEffects provides design.effects, com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides dark) {
         Box(
             modifier = modifier
                 .aspectRatio(0.5f)
                 .clip(shape)
-                .background(Color(com.bisc.flauncher.ui.theme.backgroundColorFor(dark)))
+                .background(Color(page))
                 .border(2.dp, MaterialTheme.colorScheme.outline, shape)
         ) {
             DesignBackgroundEffects(Modifier.fillMaxSize())
@@ -373,8 +382,18 @@ internal fun DesignPreview(design: Design, modifier: Modifier = Modifier) {
                 MiniSurface(design.elements["search_field"] ?: design.box, RoundedCornerShape(50), "search", Modifier.fillMaxWidth().height(18.dp))
                 MiniSurface(design.box, RoundedCornerShape(12.dp), "widgets", Modifier.fillMaxWidth().height(60.dp))
                 MiniSurface(design.dock ?: design.box, RoundedCornerShape(14.dp), "dock", Modifier.fillMaxWidth().height(34.dp)) {
+                    // The icons as the design draws them: its shape, its one-color surface, its 3D.
+                    val icons = design.icons
+                    val iconShape = if (icons?.shape == com.bisc.flauncher.data.settings.IconShape.CIRCLE) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(4.dp)
+                    val iconColor = icons?.style?.monoSurface?.takeIf { icons.monochrome == true }?.let { Color(it) } ?: Color(design.accent ?: 0xFF0758F5.toInt()).copy(alpha = 0.7f)
                     Row(modifier = Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        repeat(4) { Box(Modifier.size(14.dp).clip(RoundedCornerShape(4.dp)).background(Color(design.accent ?: 0xFF0758F5.toInt()).copy(alpha = 0.7f))) }
+                        repeat(4) {
+                            Box(
+                                Modifier.size(14.dp)
+                                    .then(if (icons?.style?.effect == true) Modifier.depthEffect(iconShape, icons.style.depth * 0.5f, icons.style.depthStyle, edge = false) else Modifier)
+                                    .clip(iconShape).background(iconColor)
+                            )
+                        }
                     }
                 }
             }

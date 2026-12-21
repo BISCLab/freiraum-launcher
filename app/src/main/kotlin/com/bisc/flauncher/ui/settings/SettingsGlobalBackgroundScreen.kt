@@ -31,10 +31,14 @@ fun SettingsGlobalBackgroundScreen(navController: NavController, onBack: () -> U
             color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = androidx.compose.ui.Modifier.padding(horizontal = 4.dp)
         )
-        BackgroundConfigSection(
-            imageKey = "global",
-            config = draft,
-            onConfigChange = { draft = it }
-        )
+        val designColor = com.bisc.flauncher.ui.theme.LocalDesignPageColor.current
+        DesignPageColorNote(designColor, viewModel::dropDesignPageColor)
+        StackDimmed(designColor != null) {
+            BackgroundConfigSection(
+                imageKey = "global",
+                config = draft,
+                onConfigChange = { draft = it }
+            )
+        }
     }
 }

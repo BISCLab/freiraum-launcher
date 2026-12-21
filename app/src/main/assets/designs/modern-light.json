@@ -153,5 +153,17 @@
     "#FF7B4FD6",
     "#FFC98A12",
     "#FF1C8FB0"
-  ]
+  ],
+  "icons": {
+    "shape": "ROUNDED_SQUARE",
+    "cornerPercent": 44,
+    "fillSmall": false,
+    "border": false,
+    "borderWidth": 1.0,
+    "borderColor": "#CCFFFFFF",
+    "effect": false,
+    "depth": 0.6,
+    "depthStyle": "RELIEF",
+    "monochrome": false
+  }
 }

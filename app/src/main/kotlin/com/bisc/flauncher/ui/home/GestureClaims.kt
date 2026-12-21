@@ -17,8 +17,8 @@ fun gestureOwner(
     // A page lying that way on the map comes first: swiping up shows the one below, down the one above.
     map != null && gesture == HomeGesture.SWIPE_UP && map.neighbor(pageId, com.bisc.flauncher.data.model.MapDirection.DOWN, endlessVertical) != null -> GestureOwner.MAP
     map != null && gesture == HomeGesture.SWIPE_DOWN && map.neighbor(pageId, com.bisc.flauncher.data.model.MapDirection.UP, endlessVertical) != null -> GestureOwner.MAP
-    gesture == HomeGesture.SWIPE_UP && dock?.enabled == true && dock.dockVisibilityMode == DockVisibilityMode.MANUAL && pageId !in pagesWithoutDock -> GestureOwner.DOCK
-    gesture == HomeGesture.SWIPE_DOWN && panel?.enabled == true && pageId !in pagesWithoutPanel -> GestureOwner.PANEL
+    gesture == HomeGesture.SWIPE_UP && dockOnPage(dock, pageId, pagesWithoutDock) && dock?.dockVisibilityMode == DockVisibilityMode.MANUAL -> GestureOwner.DOCK
+    gesture == HomeGesture.SWIPE_DOWN && panelOnPage(panel, pageId, pagesWithoutPanel) -> GestureOwner.PANEL
     else -> null
 }
 
@@ -75,8 +75,8 @@ fun resolveSwipe(
             }
         }
         com.bisc.flauncher.data.model.ZoneKind.MAP -> if (hasPage) SwipeResult.ToPage else asSet
-        com.bisc.flauncher.data.model.ZoneKind.PANEL -> if (panel?.enabled == true && pageId !in pagesWithoutPanel) SwipeResult.Panel else SwipeResult.Nothing
-        com.bisc.flauncher.data.model.ZoneKind.DOCK -> if (dock?.enabled == true && pageId !in pagesWithoutDock) SwipeResult.Dock else SwipeResult.Nothing
+        com.bisc.flauncher.data.model.ZoneKind.PANEL -> if (panelOnPage(panel, pageId, pagesWithoutPanel)) SwipeResult.Panel else SwipeResult.Nothing
+        com.bisc.flauncher.data.model.ZoneKind.DOCK -> if (dockOnPage(dock, pageId, pagesWithoutDock)) SwipeResult.Dock else SwipeResult.Nothing
         com.bisc.flauncher.data.model.ZoneKind.ACTION -> zone.action?.let { SwipeResult.Action(it) } ?: SwipeResult.Nothing
     }
 }

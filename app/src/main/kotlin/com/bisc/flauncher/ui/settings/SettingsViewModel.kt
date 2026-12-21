@@ -190,8 +190,17 @@ class SettingsViewModel @Inject constructor(
 
     fun reserveFolderSlot(folderId: Long, slot: Int?) = folderRepository.reserveSlot(folderId, slot)
 
+    /** New rows and places in a folder, from its content editor. */
+    fun applyFolderLayout(folderId: Long, rows: List<Int>?, orderIndexes: Map<Long, Int>) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.applyLayout(folderId, rows, orderIndexes) }
+    }
+
     val folders: StateFlow<List<com.bisc.flauncher.data.model.Folder>> =
         folderRepository.folders.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** What each Element-Box in a folder or the Panel shows. */
+    val boxFolders: StateFlow<Map<Long, com.bisc.flauncher.data.model.Folder>> =
+        folderRepository.boxFolders.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** With the Panel's folder, for editing its widgets. */
     val allFolders: StateFlow<List<com.bisc.flauncher.data.model.Folder>> =
@@ -253,6 +262,19 @@ class SettingsViewModel @Inject constructor(
 
     fun addWidgetToFolder(folderId: Long, kind: String, spanY: Int) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addWidgetToFolder(folderId, kind, spanY) }
+    }
+
+    /** An Element-Box as a widget of [folderId]; [onAdded] gets the new item, to open its editor. */
+    fun addElementBoxToFolder(folderId: Long, onAdded: (Long) -> Unit) {
+        viewModelScope.launch {
+            val itemId = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { folderRepository.addElementBoxToFolder(folderId) }
+            onAdded(itemId)
+        }
+    }
+
+    /** Saves what an Element-Box in a folder looks like: its look, corners, rows and captions. */
+    fun updateBoxFolder(box: com.bisc.flauncher.data.model.Folder) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.updateBoxFolder(box) }
     }
 
     fun addNewMapTargetToFolder(folderId: Long, label: String, lat: Double, lon: Double, address: String = "") {
@@ -402,6 +424,20 @@ class SettingsViewModel @Inject constructor(
 
     val showNotificationDots: StateFlow<Boolean> =
         repository.showNotificationDots.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    val notificationDotLook: StateFlow<com.bisc.flauncher.data.settings.NotificationDotLook> =
+        repository.notificationDotLook.stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.settings.NotificationDotLook())
+
+    fun setNotificationDotLook(look: com.bisc.flauncher.data.settings.NotificationDotLook) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setNotificationDotLook(look) }
+    }
+
+    val designPageColor: StateFlow<Int?> = repository.designPageColor.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Back to each page's own background while the design stays. */
+    fun dropDesignPageColor() {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setDesignPageColor(null) }
+    }
 
     fun setShowNotificationDots(show: Boolean) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setShowNotificationDots(show) }

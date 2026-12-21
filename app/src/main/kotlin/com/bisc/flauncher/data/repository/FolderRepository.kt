@@ -9,6 +9,8 @@ import com.bisc.flauncher.data.model.FolderIconMode
 import com.bisc.flauncher.data.model.FolderItem
 import com.bisc.flauncher.data.model.GridItemType
 import com.bisc.flauncher.data.model.WidgetKind
+import com.bisc.flauncher.data.model.isWidget
+import com.bisc.flauncher.data.model.withBoxLook
 import com.bisc.flauncher.data.model.withAppearance
 import com.bisc.flauncher.data.model.withBorderAppearance
 import com.bisc.flauncher.data.model.withContentAppearance
@@ -19,6 +21,7 @@ import com.bisc.flauncher.ui.theme.isDark
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class FolderRepository @Inject constructor(
@@ -28,10 +31,13 @@ class FolderRepository @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val widgetHostManager: com.bisc.flauncher.util.SystemWidgetHostManager
 ) {
-    /** Every folder but the one that holds the Panel's widgets. */
+    /** Every folder but the one that holds the Panel's widgets and those that hold Element-Boxes. */
     val folders: Flow<List<Folder>> = kotlinx.coroutines.flow.combine(folderDao.observeAll(), settingsRepository.panelWidgetFolderId) { all, panelId ->
-        if (panelId == null) all else all.filter { it.id != panelId }
+        all.filter { it.id != panelId && !it.boxOnly }
     }
+
+    /** What each Element-Box in a folder or the Panel shows, by the id its item names. */
+    val boxFolders: Flow<Map<Long, Folder>> = folderDao.observeAll().map { all -> all.filter { it.boxOnly }.associateBy { it.id } }
 
     /** Every folder, the Panel's included. */
     val allFolders: Flow<List<Folder>> = folderDao.observeAll()
@@ -97,10 +103,32 @@ class FolderRepository @Inject constructor(
         return generateSequence(0) { it + 1 }.first { it !in used }
     }
 
-    private suspend fun nextWidgetIndex(folderId: Long): Int =
-        (folderItemDao.itemsForFolder(folderId).filter { it.isWidgetItem() }.maxOfOrNull { it.orderIndex } ?: -1) + 1
+    private suspend fun nextWidgetIndex(folderId: Long): Int = takeWidgetPlace(folderId).first
 
-    private fun FolderItem.isWidgetItem() = type == GridItemType.WIDGET || type == GridItemType.SYSTEM_WIDGET
+    /** Where the next widget of [folderId] goes and how tall it is: the place reserved in the
+     *  editor (made ready first), else after the last widget. */
+    private suspend fun takeWidgetPlace(folderId: Long): Pair<Int, Int?> {
+        reservedWidgetPlaces.remove(folderId)?.let { return it.prepare() to it.spanY }
+        return (folderItemDao.itemsForFolder(folderId).filter { it.isWidgetItem() }.maxOfOrNull { it.orderIndex } ?: -1) + 1 to null
+    }
+
+    /** A place picked in the editor for the next widget of a folder. [prepare] makes room (moves
+     *  rows and what is in them) and gives the widget's orderIndex. */
+    class WidgetPlace(val spanY: Int?, val prepare: suspend () -> Int)
+
+    fun reserveWidgetPlace(folderId: Long, place: WidgetPlace?) {
+        if (place == null) reservedWidgetPlaces.remove(folderId) else reservedWidgetPlaces[folderId] = place
+    }
+
+    /** New rows for [folderId] and new places for its items, by id, in one go. */
+    suspend fun applyLayout(folderId: Long, rows: List<Int>?, orderIndexes: Map<Long, Int>) {
+        if (rows != null) setFolderRowColumnsById(folderId, rows)
+        if (orderIndexes.isEmpty()) return
+        val moved = folderItemDao.itemsForFolder(folderId).mapNotNull { item -> orderIndexes[item.id]?.takeIf { it != item.orderIndex }?.let { item.copy(orderIndex = it) } }
+        if (moved.isNotEmpty()) folderItemDao.updateAll(moved)
+    }
+
+    private fun FolderItem.isWidgetItem() = type.isWidget
 
     /** The next app or element added to [folderId] goes to [slot]; null = the first free place. */
     fun reserveSlot(folderId: Long, slot: Int?) {
@@ -131,12 +159,44 @@ class FolderRepository @Inject constructor(
         return folderItemDao.insert(item)
     }
 
+    /** An Element-Box as a widget of [folderId]: what it shows goes into a folder of its own, which
+     *  starts in the look new Element-Boxes get. Returns the new item's id. */
+    suspend fun addElementBoxToFolder(folderId: Long): Long {
+        val isDark = settingsRepository.theme.first().isDark(context)
+        val box = Folder(
+            name = "Element-Box",
+            boxOnly = true,
+            rowColumns = "4",
+            showLabelsOverrideEnabled = true,
+            showLabels = false,
+            cornerPercent = settingsRepository.newPartCorner(widget = false) ?: settingsRepository.defaultCornerRadiusPercent.first()
+        ).withBoxLook(settingsRepository.newPartLook(widget = false, isDark = isDark))
+        val boxId = folderDao.insert(box)
+        return folderItemDao.insert(FolderItem(folderId = folderId, type = GridItemType.ELEMENT_BOX, payload = boxId.toString(), orderIndex = nextWidgetIndex(folderId)))
+    }
+
+    /** Saves an Element-Box's own folder: its look, rows and captions. */
+    suspend fun updateBoxFolder(box: Folder) {
+        if (box.boxOnly) folderDao.update(box)
+    }
+
+    /** The folders the Element-Boxes among [items] show; they go when their box goes. */
+    private suspend fun dropBoxesOf(items: List<FolderItem>) {
+        items.filter { it.type == GridItemType.ELEMENT_BOX }.forEach { item ->
+            item.payload.toLongOrNull()?.let { folderDao.get(it) }?.takeIf { it.boxOnly }?.let { box ->
+                folderItemDao.itemsForFolder(box.id).forEach(::releaseWidget)
+                folderDao.delete(box)
+            }
+        }
+    }
+
     /** An already bound (and configured) app widget, [appWidgetId], as a folder's widget. */
     suspend fun addSystemWidgetToFolder(folderId: Long, appWidgetId: Int, spanY: Int): Long {
         val isDark = settingsRepository.theme.first().isDark(context)
+        val (index, reservedSpan) = takeWidgetPlace(folderId)
         var item = FolderItem(
-            folderId = folderId, type = GridItemType.SYSTEM_WIDGET, payload = appWidgetId.toString(), spanY = spanY,
-            orderIndex = nextWidgetIndex(folderId),
+            folderId = folderId, type = GridItemType.SYSTEM_WIDGET, payload = appWidgetId.toString(), spanY = reservedSpan ?: spanY,
+            orderIndex = index,
             cornerRadiusPercent = settingsRepository.newPartCorner(widget = true) ?: com.bisc.flauncher.ui.theme.DEFAULT_WIDGET_CORNER_RADIUS_PERCENT
         )
         item = item.withAppearance(settingsRepository.newPartLook(widget = true, isDark = isDark))
@@ -198,7 +258,9 @@ class FolderRepository @Inject constructor(
     suspend fun removeFolderItem(item: FolderItem): Boolean {
         folderItemDao.delete(item)
         releaseWidget(item)
-        if (folderItemDao.countForFolder(item.folderId) == 0) {
+        dropBoxesOf(listOf(item))
+        // An empty Element-Box stays: it is filled again in its own editor.
+        if (folderItemDao.countForFolder(item.folderId) == 0 && folderDao.get(item.folderId)?.boxOnly != true) {
             folderDao.get(item.folderId)?.let { folderDao.delete(it) }
             return true
         }
@@ -206,7 +268,9 @@ class FolderRepository @Inject constructor(
     }
 
     suspend fun deleteFolder(folder: Folder) {
-        folderItemDao.observeAll().first().filter { it.folderId == folder.id }.forEach(::releaseWidget)
+        val items = folderItemDao.observeAll().first().filter { it.folderId == folder.id }
+        items.forEach(::releaseWidget)
+        dropBoxesOf(items)
         folderDao.delete(folder)
     }
 
@@ -216,5 +280,6 @@ class FolderRepository @Inject constructor(
 
     companion object {
         private val reservedSlots = java.util.concurrent.ConcurrentHashMap<Long, Int>()
+        private val reservedWidgetPlaces = java.util.concurrent.ConcurrentHashMap<Long, WidgetPlace>()
     }
 }

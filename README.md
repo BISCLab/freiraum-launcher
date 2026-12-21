@@ -16,14 +16,15 @@ tracking, no proprietary libraries. Nothing leaves your phone.
   it into areas for each swipe direction, each with its own job
 - Panorama: one wide picture across all start pages that moves along while you swipe
 - Pages are built from rows: element boxes and widgets on a tidy row grid
-- A Dock at the bottom and a pull-down Panel at the top, shown on every page
+- A Dock at the bottom and a pull-down Panel at the top, switched on or off per page; where the
+  Dock is off, a search field can take its spot
 - Text search reachable from every page, each way in can look only for some kinds (for example apps)
 - App list and App grid: one app collection in two views; a Categories page that can set itself up
 
 ### Elements
 Everything you can tap is an element: set it up once, then place it anywhere (Dock, Panel, element
 boxes, folders, categories).
-- Apps, folders, places, links, contacts, shortcuts and action buttons
+- Apps, folders, places, links, contacts, shortcuts and quick actions
 - "Add to …" in each element's settings puts it on a page, into a folder or into a category, and
   "Where it is" lists every place it is in
 - One browser and one map app for all links, places and the web and map search; each link or place
@@ -50,19 +51,23 @@ boxes, folders, categories).
 - Work profile and private space apps in their own section
 
 ### Look and feel
-- Light and dark mode, accent color, corner shapes, icon packs and themed icons (Android 13+)
-- Fill (color, gradient or a picture of its own), border, text color, corners and effect for
-  every part, with live previews; "All parts" changes everything at once
+- Light and dark mode, accent color, corner shapes and icon packs
+- App icons: shape, border, 3D and one-color icons (Android 13+) in the system's colors or your
+  own; notification dots with the number in them and in a color of their own
+- Fill (color or gradient), border, text color, corners and effect for every part, set right at
+  that part, with live previews
 - Every search field the same size and in the same spot, in a search bar from edge to edge that
   can be switched off; look per place
-- **Effects**: 3D, a glowing border or both, chosen per part, with or without a design; the
-  glow in its own color or the accent, still, once or circling
-- **Designs**: Modern light and dark come with the app; Neon, 3D and more to download or from any
-  other source, see [designs](designs/README.md); when applying, you choose what to take over:
-  colors, shapes, effects
+- **Effects**: 3D, a glowing border or both, chosen per part, with or without a design; 3D as
+  relief, soft (soft UI) or pressed in; the glow in its own color or the accent, still, once or
+  circling
+- **Designs**: Modern light and dark come with the app; Minimalism, Neon, 3D, Neumorphism and more
+  to download or from any other source, see [designs](designs/README.md); a design can bring a page
+  color and the look of the icons; when applying, you choose what to take over: colors, shapes,
+  effects
 - **Wallpapers**: a picture for every page and the lock screen, to download or from any other
   source, see [wallpapers](wallpaper-packs/README.md)
-- Keyboard bezel: a strip over the keyboard in a color of your choice
+- Keyboard strip: a strip over the keyboard in a color of your choice
 - Charging animation
 - Seven gestures (swipe, double tap, long press, two fingers up and down, pinch), each assignable
 
@@ -85,7 +90,7 @@ All optional ones are asked for only when you use the feature.
 | Permission | Why |
 |---|---|
 | `READ_CONTACTS` (optional) | Find and place contacts |
-| Notification access (optional) | Control music in the music widget, and notification dots on app icons; only which apps have notifications is seen, never their content |
+| Notification access (optional) | Control music in the music widget, and notification dots on app icons; only which apps have notifications and how many is seen, never their content |
 | `EXPAND_STATUS_BAR` | Gestures that open the notifications or quick settings |
 | `SET_WALLPAPER` | Put a wallpaper's picture on the lock screen, only when you ask for it |
 | `REQUEST_DELETE_PACKAGES` | Uninstall an app from its menu; Android asks you to confirm |

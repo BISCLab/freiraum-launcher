@@ -39,7 +39,19 @@ data class DesignEffects(
      *  a slight sheen, 0 (off) to 1. Still, so it costs nothing while nothing moves. */
     val depth: Float = 0f,
     /** Where the relief appears; the same names as [targets]. */
-    val depthTargets: Set<String> = emptySet()
+    val depthTargets: Set<String> = emptySet(),
+    /** How the relief looks, see [com.bisc.flauncher.data.model.DepthStyle]. */
+    val depthStyle: com.bisc.flauncher.data.model.DepthStyle = com.bisc.flauncher.data.model.DepthStyle.RELIEF
+)
+
+/** How a design draws every app icon: its shape and the icon style, one-color icons on or off, and
+ *  the dots' color. Fields left out stay as they are. */
+data class DesignIcons(
+    val shape: com.bisc.flauncher.data.settings.IconShape? = null,
+    val style: com.bisc.flauncher.data.settings.IconStyle = com.bisc.flauncher.data.settings.IconStyle(),
+    val monochrome: Boolean? = null,
+    /** The dots' color; null = the accent. */
+    val dotColor: Int? = null
 )
 
 /** A design: only looks, never content and never pictures (those come with wallpaper packs).
@@ -73,6 +85,11 @@ data class Design(
     /** Colors for categories without one of their own, given out in their order. */
     val categoryColors: List<Int>? = null,
     val effects: DesignEffects? = null,
+    /** A plain color every page and the search show instead of their own backgrounds, which stay
+     *  stored; for looks that need the page and the parts in one color (Neumorphism). */
+    val pageColor: Int? = null,
+    /** How every app icon looks; null = icons stay as they are. */
+    val icons: DesignIcons? = null,
     /** Only in the snapshot of the user's own look: every row's and folder item's exact look. */
     val rowAppearances: Map<Long, ElementAppearance>? = null,
     val folderItemAppearances: Map<Long, ElementAppearance>? = null,
@@ -133,6 +150,8 @@ object DesignJson {
             baseContentColor = color(json.optString("baseContentColor")),
             categoryColors = json.optJSONArray("categoryColors")?.let { array -> (0 until array.length()).mapNotNull { color(array.optString(it)) } }?.takeIf { it.isNotEmpty() },
             effects = json.optJSONObject("effects")?.let(::effects),
+            pageColor = color(json.optString("pageColor")),
+            icons = json.optJSONObject("icons")?.let(::icons),
             rowAppearances = json.optJSONObject("rows")?.let { obj -> obj.keys().asSequence().associate { it.toLong() to appearance(obj.getJSONObject(it)) } },
             folderItemAppearances = json.optJSONObject("folderItems")?.let { obj -> obj.keys().asSequence().associate { it.toLong() to appearance(obj.getJSONObject(it)) } },
             rowCorners = json.optJSONObject("rowCorners")?.let { obj -> obj.keys().asSequence().associate { it.toLong() to obj.getInt(it) } },
@@ -164,6 +183,8 @@ object DesignJson {
         design.baseContentColor?.let { put("baseContentColor", hex(it)) }
         design.categoryColors?.let { colors -> put("categoryColors", JSONArray().apply { colors.forEach { put(hex(it)) } }) }
         design.effects?.let { put("effects", effectsJson(it)) }
+        design.pageColor?.let { put("pageColor", hex(it)) }
+        design.icons?.let { put("icons", iconsJson(it)) }
         design.rowAppearances?.let { rows -> put("rows", JSONObject().apply { rows.forEach { (k, v) -> put(k.toString(), appearanceJson(v)) } }) }
         design.folderItemAppearances?.let { items -> put("folderItems", JSONObject().apply { items.forEach { (k, v) -> put(k.toString(), appearanceJson(v)) } }) }
         design.rowCorners?.let { rows -> put("rowCorners", JSONObject().apply { rows.forEach { (k, v) -> put(k.toString(), v) } }) }
@@ -186,7 +207,8 @@ object DesignJson {
         blobColors = colors(json.optJSONArray("blobColors")),
         blobStrength = json.optDouble("blobStrength", 1.0).toFloat().coerceIn(0f, 1f),
         depth = json.optDouble("depth", 0.0).toFloat().coerceIn(0f, 1f),
-        depthTargets = json.optJSONArray("depthTargets")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }.orEmpty()
+        depthTargets = json.optJSONArray("depthTargets")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }.orEmpty(),
+        depthStyle = com.bisc.flauncher.data.model.depthStyleOf(json.optString("depthStyle"))
     )
 
     fun effectsJson(e: DesignEffects) = JSONObject().apply {
@@ -206,6 +228,44 @@ object DesignJson {
         put("blobStrength", e.blobStrength.toDouble())
         put("depth", e.depth.toDouble())
         put("depthTargets", JSONArray(e.depthTargets.toList()))
+        put("depthStyle", e.depthStyle.name)
+    }
+
+    private fun icons(json: JSONObject): DesignIcons {
+        val none = com.bisc.flauncher.data.settings.IconStyle()
+        return DesignIcons(
+            shape = json.optString("shape").let { v -> com.bisc.flauncher.data.settings.IconShape.entries.firstOrNull { it.name == v } },
+            style = com.bisc.flauncher.data.settings.IconStyle(
+                cornerPercent = json.optInt("cornerPercent", none.cornerPercent).coerceIn(0, 100),
+                fillSmall = json.optBoolean("fillSmall", none.fillSmall),
+                border = json.optBoolean("border", none.border),
+                borderWidth = json.optDouble("borderWidth", none.borderWidth.toDouble()).toFloat().coerceIn(0.5f, 6f),
+                borderColor = color(json.optString("borderColor")) ?: none.borderColor,
+                effect = json.optBoolean("effect", none.effect),
+                depth = json.optDouble("depth", none.depth.toDouble()).toFloat().coerceIn(0.1f, 1f),
+                depthStyle = com.bisc.flauncher.data.model.depthStyleOf(json.optString("depthStyle")),
+                monoSymbol = color(json.optString("monoSymbol")),
+                monoSurface = color(json.optString("monoSurface"))
+            ),
+            monochrome = if (json.has("monochrome")) json.optBoolean("monochrome") else null,
+            dotColor = color(json.optString("dotColor"))
+        )
+    }
+
+    private fun iconsJson(i: DesignIcons) = JSONObject().apply {
+        i.shape?.let { put("shape", it.name) }
+        put("cornerPercent", i.style.cornerPercent)
+        put("fillSmall", i.style.fillSmall)
+        put("border", i.style.border)
+        put("borderWidth", i.style.borderWidth.toDouble())
+        put("borderColor", hex(i.style.borderColor))
+        put("effect", i.style.effect)
+        put("depth", i.style.depth.toDouble())
+        put("depthStyle", i.style.depthStyle.name)
+        i.style.monoSymbol?.let { put("monoSymbol", hex(it)) }
+        i.style.monoSurface?.let { put("monoSurface", hex(it)) }
+        i.monochrome?.let { put("monochrome", it) }
+        i.dotColor?.let { put("dotColor", hex(it)) }
     }
 
     private fun appearance(json: JSONObject) = ElementAppearance(
@@ -223,6 +283,7 @@ object DesignJson {
         contentColor = color(json.optString("contentColor")),
         effect = json.optString("effect").let { v -> ElementEffect.entries.firstOrNull { it.name == v } } ?: ElementEffect.DESIGN,
         depth = json.optDouble("depth", DEFAULT_EFFECT_DEPTH.toDouble()).toFloat().coerceIn(0.1f, 1f),
+        depthStyle = com.bisc.flauncher.data.model.depthStyleOf(json.optString("depthStyle")),
         glowColor = color(json.optString("glowColor")),
         glowMotion = json.optString("glowMotion").let { v -> EffectMotion.entries.firstOrNull { it.name == v } }
     )
@@ -240,6 +301,7 @@ object DesignJson {
         a.contentColor?.let { put("contentColor", hex(it)) }
         if (a.effect != ElementEffect.DESIGN) put("effect", a.effect.name)
         if (a.depth != DEFAULT_EFFECT_DEPTH) put("depth", a.depth.toDouble())
+        if (a.depthStyle != com.bisc.flauncher.data.model.DepthStyle.RELIEF) put("depthStyle", a.depthStyle.name)
         a.glowColor?.let { put("glowColor", hex(it)) }
         a.glowMotion?.let { put("glowMotion", it.name) }
     }

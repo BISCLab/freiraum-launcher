@@ -92,13 +92,18 @@ fun TileFaceView(
     /** The symbol when none is set, e.g. a globe for a link. */
     defaultSymbol: androidx.compose.ui.graphics.vector.ImageVector? = null
 ) {
-    val fill = face.surfaceFill(autoSurface)
-    val tint = face.inkOn(autoSurface, around)
+    // Beside one-color icons in own colors, an automatic tile takes their surface and symbol color.
+    val mono = LocalAppIconLoader.current?.let { loader -> loader.revision.let { loader.monoColors } }
+    val auto = mono?.let { Color(it.first) } ?: autoSurface
+    val fill = face.surfaceFill(auto)
+    val tint = if (mono != null && face.symbolColor == null && face.surface == com.bisc.flauncher.data.model.TileSurface.AUTO) Color(mono.second) else face.inkOn(auto, around)
     val tileShape = face.ownCornerPercent?.let { tileCornerShape(it) } ?: shape
     BoxWithConstraints(
         modifier = modifier
+            // The app icons' 3D, so a tile beside them looks alike; a bare symbol has no edge for it.
+            .then(if (fill != null || face.hasBorder) Modifier.iconTileEffect(tileShape) else Modifier)
             .clip(tileShape)
-            .tileSurface(face, autoSurface)
+            .tileSurface(face, auto)
             .then(if (face.hasBorder) Modifier.border((face.borderWidth ?: 1.5f).dp, face.borderColor?.let { Color(it) } ?: around.copy(alpha = 0.6f), tileShape) else Modifier),
         contentAlignment = Alignment.Center
     ) {
@@ -141,7 +146,7 @@ private fun TileContentGrid(items: List<TileContent>, cell: Dp, gap: Dp, tint: C
                     Box(modifier = Modifier.size(cell), contentAlignment = Alignment.Center) {
                         when (item) {
                             is TileContent.App -> rememberAppIcon(item.component, TileIcons.loadAppIcon)?.let {
-                                Image(it, contentDescription = null, modifier = Modifier.size(cell))
+                                Image(it, contentDescription = null, modifier = Modifier.size(cell).iconEffect(it))
                             }
                             is TileContent.Element -> Icon(item.icon, contentDescription = null, tint = tint, modifier = Modifier.size(cell * 0.8f))
                         }

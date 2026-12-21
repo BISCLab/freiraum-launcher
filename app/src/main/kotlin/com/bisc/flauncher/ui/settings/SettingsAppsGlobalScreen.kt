@@ -1,12 +1,11 @@
 package com.bisc.flauncher.ui.settings
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.BorderStyle
+import androidx.compose.material.icons.filled.InvertColors
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.FormatColorFill
 import androidx.compose.material.icons.filled.NotificationsActive
-import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.ColumnScope
 import kotlinx.coroutines.awaitAll
@@ -57,16 +56,18 @@ import com.bisc.flauncher.data.settings.IconShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** What is set for all apps, as a draft in a stack: shape, size, pack, the icon style, themed icons and dots. */
+/** What is set for all apps, as a draft in a stack: shape, size, pack, the icon style, one-color
+ *  icons and the dots with their look. */
 internal class AllAppsDraft(
     val shape: DraftField<IconShape>,
     val size: DraftField<Int>,
     val pack: DraftField<String?>,
     val style: DraftField<com.bisc.flauncher.data.settings.IconStyle>,
     val themed: DraftField<Boolean>,
-    val dots: DraftField<Boolean>
+    val dots: DraftField<Boolean>,
+    val dotLook: DraftField<com.bisc.flauncher.data.settings.NotificationDotLook>
 ) {
-    val keys = listOf("all:shape", "all:size", "all:pack", "all:style", "all:themed", "all:dots")
+    val keys = listOf("all:shape", "all:size", "all:pack", "all:style", "all:themed", "all:dots", "all:dotlook")
 }
 
 @Composable
@@ -76,7 +77,8 @@ internal fun rememberAllAppsDraft(draft: StackDraft, viewModel: SettingsViewMode
     pack = draft.field("all:pack", viewModel.activeIconPack.collectAsState().value, viewModel::selectIconPack),
     style = draft.field("all:style", viewModel.iconStyle.collectAsState().value, viewModel::setIconStyle),
     themed = draft.field("all:themed", viewModel.themedIcons.collectAsState().value, viewModel::setThemedIcons),
-    dots = draft.field("all:dots", viewModel.showNotificationDots.collectAsState().value, viewModel::setShowNotificationDots)
+    dots = draft.field("all:dots", viewModel.showNotificationDots.collectAsState().value, viewModel::setShowNotificationDots),
+    dotLook = draft.field("all:dotlook", viewModel.notificationDotLook.collectAsState().value, viewModel::setNotificationDotLook)
 )
 
 /** Every shape with its name, in the order the tiles show them. */
@@ -101,8 +103,8 @@ internal fun rememberIconSamples(viewModel: SettingsViewModel): List<AppInfo> {
     }
 }
 
-/** ⓪ "All apps" in three tabs: the shape (with how round and how big), the icon pack, and extras
- *  (small icons filled, a border, themed icons, dots). */
+/** ⓪ "All apps" in four tabs: the shape (how round, how big, filled out), the icon pack, the look
+ *  (one-color icons, border, 3D) and the dots. */
 @Composable
 internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsViewModel) {
     val iconPacks by viewModel.iconPacks.collectAsState()
@@ -142,6 +144,10 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
             SettingsPreferenceGroup {
                 IconSizeSlider(all.size.value, { all.size.value = it ?: 100 })
             }
+            // Icons that leave room in the shape get a fill of their own color, so all match.
+            SettingsPreferenceGroup(title = stringResource(R.string.icons_fill_title), icon = Icons.Filled.FormatColorFill) {
+                DraftSwitchRow(stringResource(R.string.icons_fill_small), style.fillSmall, { all.style.value = style.copy(fillSmall = it) }, summary = stringResource(R.string.icons_fill_small_summary))
+            }
         },
         StackTab(stringResource(R.string.settings_section_icon_pack), TabIcons.IconPack) {
             SettingsPreferenceGroup {
@@ -165,44 +171,89 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
                 }
             }
         },
-        StackTab(stringResource(R.string.icons_tab_extras), TabIcons.Extras) {
-            SettingsPreferenceGroup(title = stringResource(R.string.icons_fill_title), icon = Icons.Filled.FormatColorFill) {
-                DraftSwitchRow(stringResource(R.string.icons_fill_small), style.fillSmall, { all.style.value = style.copy(fillSmall = it) }, summary = stringResource(R.string.icons_fill_small_summary))
-            }
-            SettingsPreferenceGroup(title = stringResource(R.string.icons_border_title), icon = Icons.Filled.BorderStyle) {
-                DraftSwitchRow(stringResource(R.string.icons_border), style.border, { all.style.value = style.copy(border = it) }, summary = stringResource(R.string.icons_border_summary))
-                if (style.border) {
-                    SettingsChoiceRow(
-                        title = stringResource(R.string.icons_border_width),
-                        options = listOf(1 to stringResource(R.string.icons_border_thin), 2 to stringResource(R.string.icons_border_medium), 3 to stringResource(R.string.icons_border_thick)),
-                        selected = style.borderWidth,
-                        onSelect = { all.style.value = style.copy(borderWidth = it) }
-                    )
-                    ColorPickerRow(
-                        withAlpha = true,
-                        title = stringResource(R.string.icons_border_color),
-                        color = style.borderColor,
-                        onColorChange = { all.style.value = style.copy(borderColor = it) }
-                    )
-                }
-            }
-            // Themed icons exist from Android 13 on.
+        StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
+            // One-color icons exist from Android 13 on.
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                SettingsPreferenceGroup(title = stringResource(R.string.settings_themed_icons_label), icon = Icons.Filled.AutoAwesome) {
+                SettingsPreferenceGroup(title = stringResource(R.string.settings_themed_icons_label), icon = Icons.Filled.InvertColors) {
                     DraftSwitchRow(stringResource(R.string.settings_themed_icons), all.themed.value, { all.themed.value = it }, summary = stringResource(R.string.settings_themed_icons_summary))
+                    if (all.themed.value) {
+                        val own = style.monoSymbol != null || style.monoSurface != null
+                        SettingsChoiceRow(
+                            title = stringResource(R.string.icons_mono_colors),
+                            options = listOf(false to stringResource(R.string.icons_mono_system), true to stringResource(R.string.icons_mono_own)),
+                            selected = own,
+                            onSelect = { mine ->
+                                all.style.value = if (mine) style.copy(monoSymbol = style.monoSymbol ?: 0xFF1B1D22.toInt(), monoSurface = style.monoSurface ?: 0xFFE6E8EC.toInt())
+                                else style.copy(monoSymbol = null, monoSurface = null)
+                            },
+                            info = stringResource(R.string.icons_mono_colors_info)
+                        )
+                        if (own) {
+                            ColorPickerRow(
+                                title = stringResource(R.string.icons_mono_symbol),
+                                color = style.monoSymbol ?: 0xFF1B1D22.toInt(),
+                                onColorChange = { all.style.value = style.copy(monoSymbol = it) }
+                            )
+                            ColorPickerRow(
+                                title = stringResource(R.string.icons_mono_surface),
+                                color = style.monoSurface ?: 0xFFE6E8EC.toInt(),
+                                onColorChange = { all.style.value = style.copy(monoSurface = it) }
+                            )
+                        }
+                    }
                 }
             }
+            BorderSection(
+                enabled = style.border,
+                onEnabled = { all.style.value = style.copy(border = it) },
+                width = style.borderWidth,
+                onWidth = { all.style.value = style.copy(borderWidth = it) },
+                color = style.borderColor,
+                onColor = { all.style.value = style.copy(borderColor = it) },
+                summary = stringResource(R.string.icons_border_summary)
+            )
+            // The same effect block as every part, without the glowing border.
+            EffectSection(
+                com.bisc.flauncher.data.model.ElementAppearance(
+                    effect = if (style.effect) com.bisc.flauncher.data.model.ElementEffect.DEPTH else com.bisc.flauncher.data.model.ElementEffect.NONE,
+                    depth = style.depth,
+                    depthStyle = style.depthStyle
+                ),
+                { look ->
+                    all.style.value = style.copy(
+                        effect = look.effect == com.bisc.flauncher.data.model.ElementEffect.DEPTH || look.effect == com.bisc.flauncher.data.model.ElementEffect.BOTH,
+                        depth = look.depth,
+                        depthStyle = look.depthStyle
+                    )
+                },
+                forIcons = true
+            )
+        },
+        StackTab(stringResource(R.string.icons_tab_dots), TabIcons.Dots) {
             var tick by remember { androidx.compose.runtime.mutableIntStateOf(0) }
             // Checked again whenever the page comes back, e.g. after granting access in the system.
             androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { tick++; onPauseOrDispose { } }
             val access = tick.let { androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName) }
+            val dotLook = all.dotLook.value
             SettingsPreferenceGroup(title = stringResource(R.string.settings_dots_label), icon = Icons.Filled.NotificationsActive, info = stringResource(R.string.settings_dots_info)) {
                 DraftSwitchRow(
                     stringResource(R.string.settings_dots_show), all.dots.value, { all.dots.value = it },
-                    summary = if (all.dots.value && !access) stringResource(R.string.settings_dots_no_access) else null
+                    summary = stringResource(if (all.dots.value && !access) R.string.settings_dots_no_access else R.string.settings_dots_show_summary)
                 )
                 if (all.dots.value && !access) {
                     SettingsPreference(icon = null, title = stringResource(R.string.settings_dots_grant), onClick = { com.bisc.flauncher.util.openNotificationAccessSettings(context) })
+                }
+                if (all.dots.value) {
+                    DraftSwitchRow(stringResource(R.string.settings_dots_count), dotLook.count, { all.dotLook.value = dotLook.copy(count = it) }, summary = stringResource(R.string.settings_dots_count_summary))
+                    val accent = MaterialTheme.colorScheme.primary.toArgb()
+                    ColorPickerRow(
+                        title = stringResource(R.string.settings_dots_color),
+                        summary = if (dotLook.color == null) stringResource(R.string.look_effect_glow_color_accent) else null,
+                        color = dotLook.color ?: accent,
+                        onColorChange = { all.dotLook.value = dotLook.copy(color = it) },
+                        onReset = if (dotLook.color != null) ({ all.dotLook.value = dotLook.copy(color = null) }) else null,
+                        resetLabel = stringResource(R.string.look_effect_glow_color_accent)
+                    )
                 }
             }
         }
@@ -237,13 +288,13 @@ private fun IconsPreview(samples: List<AppInfo>, sizePercent: Int, shape: IconSh
                     Box(Modifier.size(size)) {
                         icons.getOrNull(i)?.let { Image(it, contentDescription = null, modifier = Modifier.size(size)) }
                     }
-                    Text(
+                    com.bisc.flauncher.ui.FitText(
                         app.label,
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Clip,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp).marqueeWhenCut()
+                        modifier = Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp)
                     )
                 }
             }
@@ -295,13 +346,13 @@ private fun PackCard(pack: IconPackInfo?, samples: List<AppInfo>, selected: Bool
                 Box(Modifier.size(32.dp)) { icon?.let { Image(it, contentDescription = null, modifier = Modifier.size(32.dp)) } }
             }
         }
-        Text(
+        com.bisc.flauncher.ui.FitText(
             pack?.label ?: stringResource(R.string.settings_icon_pack_default),
             style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
             overflow = TextOverflow.Clip,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp).marqueeWhenCut()
+            modifier = Modifier.padding(top = 8.dp)
         )
     }
 }

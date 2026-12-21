@@ -1,18 +1,19 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material.icons.filled.TableRows
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.ui.draw.clip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,46 +22,27 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.Shortcut
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CreateNewFolder
-import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.bisc.flauncher.R
-import com.bisc.flauncher.data.model.DockVisibilityMode
 import com.bisc.flauncher.data.model.PageRow
 import com.bisc.flauncher.data.model.PageRowType
 import com.bisc.flauncher.data.model.appearance
-import com.bisc.flauncher.data.model.withAppearance
-import com.bisc.flauncher.data.model.dockRows
-import com.bisc.flauncher.ui.home.ConfirmRemoveDialog
 import com.bisc.flauncher.ui.home.HomeViewModel
-import com.bisc.flauncher.ui.home.entryLabel
-import com.bisc.flauncher.ui.home.dock.AddMapTargetDialog
-import com.bisc.flauncher.ui.home.dock.AddWebsiteDialog
-import com.bisc.flauncher.ui.home.dock.AppShortcutPickerDialog
-import com.bisc.flauncher.ui.home.dock.ShortcutSourceAppSheet
 
 /** Finds the Home page's own pinned dock row, wherever it's needed across the 4 Dock sub-screens - 
  *  always present once seeded (see PageContentRepository.ensureSeeded), so a null here only means
@@ -72,222 +54,20 @@ private fun rememberDockRow(pageId: Long, viewModel: HomeViewModel): PageRow? {
 }
 
 /** What the Dock holds, live: tap a slot to work on it, an empty one adds something; its rows and captions. In the Dock's tab of a page's stack. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ColumnScope.DockContent(pageId: Long, navController: NavController, viewModel: HomeViewModel, lookOverride: com.bisc.flauncher.data.model.ElementAppearance? = null, cornerOverride: Int? = null) {
     val row = rememberDockRow(pageId, viewModel) ?: return
-    val rowEntriesByRow by viewModel.rowEntriesByRow.collectAsState()
-    val entries = rowEntriesByRow[row.id].orEmpty()
-    val browsableApps by viewModel.labeledApps.collectAsState()
-    val folders by viewModel.folders.collectAsState()
-    val folderItemsByFolder by viewModel.folderItemsByFolder.collectAsState()
-    val savedMapTargets by viewModel.savedMapTargets.collectAsState()
-    val pinnedWebsites by viewModel.pinnedWebsites.collectAsState()
-    val allPages by viewModel.allPages.collectAsState()
-    val shortcutAppPickerOpen by viewModel.shortcutAppPickerOpen.collectAsState()
-    val shortcutPickerForApp by viewModel.shortcutPickerForApp.collectAsState()
-    val availableShortcuts by viewModel.availableShortcuts.collectAsState()
-    val pinnedContacts by viewModel.pinnedContacts.collectAsState()
-    val contactPickerOpen by viewModel.contactPickerOpen.collectAsState()
-    val contactPickerList by viewModel.contactPickerList.collectAsState()
-    val actionButtons by viewModel.actionButtons.collectAsState()
-    val rowShape = row.dockRows()
-
-    var showAddChooser by remember { mutableStateOf(false) }
-    var showAppPicker by remember { mutableStateOf(false) }
-    var showFolderPicker by remember { mutableStateOf(false) }
-    var showPagePicker by remember { mutableStateOf(false) }
-    var showMapTargetPicker by remember { mutableStateOf(false) }
-    var showWebsitePicker by remember { mutableStateOf(false) }
-    var showAddMapTargetDialog by remember { mutableStateOf(false) }
-    var showAddWebsiteDialog by remember { mutableStateOf(false) }
-    var showActionButtonPicker by remember { mutableStateOf(false) }
-    var pendingShortcut by remember { mutableStateOf(false) }
-
-    val (picked, pick) = rememberPickedEntry(entries)
-    val slotCount = rowShape.sum()
-    // The look as drafted in the stack, else as stored.
-    val look = lookOverride ?: row.appearance()
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        RowLiveStage(look, cornerOverride ?: row.cornerRadiusPercent) { fit ->
-            val scale = fit(rowShape.maxOrNull() ?: 5)
-            PillIconSizes(scale) {
-            com.bisc.flauncher.ui.home.GridEntries(
-                iconSizeScale = scale,
-                entries = entries,
-                columns = 1,
-                rowColumns = rowShape,
-                fixedSlots = true,
-                folders = folders,
-                folderItemsByFolder = folderItemsByFolder,
-                savedMapTargets = savedMapTargets,
-                pinnedWebsites = pinnedWebsites,
-                pages = allPages,
-                loadIcon = viewModel::loadIcon,
-                loadPackIcon = viewModel::loadPackIcon,
-                resolveLabel = viewModel::resolveLabel,
-                onFolderClick = {},
-                onShortcutClick = {},
-                onOpenPageLink = { _, _ -> },
-                pinnedContacts = pinnedContacts,
-                loadContactPhoto = viewModel::loadContactPhoto,
-                onContactClick = {},
-                actionButtons = actionButtons,
-                onActionButtonClick = {},
-                showLabels = row.showLabels,
-                labelColor = com.bisc.flauncher.ui.home.dock.resolveElementColors(look).contentColor,
-                onAddEmptySlot = { slot -> pick(null); viewModel.reserveRowSlot(row.id, slot); showAddChooser = true },
-                onEditEntry = { entry -> pick(entry) },
-                selectedEntryId = picked?.id,
-                rowGap = 8.dp
-            )
-            }
-        }
-        picked?.let { entry ->
-            RowEntrySelectionBar(
-                title = com.bisc.flauncher.ui.home.entryLabel(entry, folders, savedMapTargets, pinnedWebsites, allPages, pinnedContacts, viewModel::resolveLabel, actionButtons),
-                canMoveBack = entry.orderIndex > 0,
-                canMoveOn = entry.orderIndex < slotCount - 1,
-                onMove = { delta -> viewModel.moveRowEntry(entry, delta, entries, fixedSlots = true, slotCount = slotCount) },
-                onOpenSettings = entrySettingsRoute(entry)?.let { route -> { navController.navigate(route) } },
-                onRemove = { viewModel.removeRowEntry(entry); pick(null) },
-                onClose = { pick(null) }
-            )
-        }
-    }
-    if (picked == null) {
-        Text(
-            stringResource(R.string.settings_live_editor_hint),
-            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp)
-        )
-    }
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_panel_rows_label), icon = Icons.Filled.TableRows) {
-        FolderRowsEditor(
-            rowShape = rowShape,
-            maxColumns = 5,
-            onChange = { viewModel.setDockRowColumns(row, it) },
-            maxRows = 2,
-            newRowColumns = 5
-        )
-    }
+    RowContentEditor(row, RowCanvasKind.DOCK, lookOverride ?: row.appearance(), cornerOverride ?: row.cornerRadiusPercent, navController, viewModel)
     CaptionsSection(
         showLabels = row.showLabels,
         onShowLabelsChange = { viewModel.setRowShowLabels(row, it) },
         appearance = row.appearance(),
         onAppearanceChange = { viewModel.setRowAppearance(row, it) }
     )
-
-    if (showAddChooser) {
-        AddElementChooserSheet(
-            onAddAppClick = { showAddChooser = false; showAppPicker = true },
-            onAddFolderClick = { showAddChooser = false; showFolderPicker = true },
-            onAddShortcutClick = { showAddChooser = false; pendingShortcut = true; viewModel.openShortcutAppPicker() },
-            onAddMapTargetClick = { showAddChooser = false; showMapTargetPicker = true },
-            onAddWebsiteClick = { showAddChooser = false; showWebsitePicker = true },
-            onAddPageLinkClick = { showAddChooser = false; showPagePicker = true },
-            onAddContactClick = { showAddChooser = false; viewModel.openContactPicker() },
-            onAddActionButtonClick = { showAddChooser = false; showActionButtonPicker = true },
-            onAddCategory = { id -> viewModel.addCategoryEntryToRow(row.id, id) },
-            onDismiss = { showAddChooser = false }
-        )
-    }
-    if (showActionButtonPicker) {
-        ActionButtonPickerSheet(
-            buttons = actionButtons,
-            onSelect = { button -> viewModel.addActionButtonEntryToRow(row.id, button.id); showActionButtonPicker = false },
-            onDismiss = { showActionButtonPicker = false }
-        )
-    }
-    if (showAppPicker) {
-        ShortcutSourceAppSheet(
-            apps = browsableApps,
-            loadIcon = viewModel::loadIcon,
-            onAppSelected = { app -> viewModel.addAppEntryToRow(row.id, app); showAppPicker = false },
-            onDismiss = { showAppPicker = false }
-        )
-    }
-    if (showFolderPicker) {
-        val alreadyInRow = remember(entries) {
-            entries.filter { it.type == com.bisc.flauncher.data.model.GridItemType.FOLDER }.mapNotNull { it.payload.toLongOrNull() }.toSet()
-        }
-        FolderPickerDialog(
-            folders = folders.filter { it.id !in alreadyInRow },
-            folderItemsByFolder = folderItemsByFolder,
-            loadIcon = viewModel::loadIcon,
-            onPick = { folder -> viewModel.addExistingFolderToRow(row.id, folder.id); showFolderPicker = false },
-            onDismiss = { showFolderPicker = false }
-        )
-    }
-    if (showPagePicker) {
-        com.bisc.flauncher.ui.home.dock.PagePickerSheet(
-            pages = allPages,
-            onPageSelected = { page -> viewModel.addPageLinkEntryToRow(row.id, page.id); showPagePicker = false },
-            onDismiss = { showPagePicker = false }
-        )
-    }
-    if (showMapTargetPicker) {
-        SavedMapTargetPickerSheet(
-            targets = savedMapTargets,
-            onSelect = { target -> viewModel.addMapTargetEntryToRow(row.id, target.id); showMapTargetPicker = false },
-            onAddNew = { showMapTargetPicker = false; showAddMapTargetDialog = true },
-            onDismiss = { showMapTargetPicker = false }
-        )
-    }
-    if (showWebsitePicker) {
-        SavedWebsitePickerSheet(
-            websites = pinnedWebsites,
-            onSelect = { website -> viewModel.addWebsiteEntryToRow(row.id, website.id); showWebsitePicker = false },
-            onAddNew = { showWebsitePicker = false; showAddWebsiteDialog = true },
-            onDismiss = { showWebsitePicker = false }
-        )
-    }
-    if (showAddMapTargetDialog) {
-        AddMapTargetDialog(
-            onSave = { label, lat, lon, address -> viewModel.addNewMapTargetToRow(row.id, label, lat, lon, address); showAddMapTargetDialog = false },
-            onDismiss = { showAddMapTargetDialog = false }
-        )
-    }
-    if (showAddWebsiteDialog) {
-        AddWebsiteDialog(
-            onSave = { label, url -> viewModel.addNewWebsiteToRow(row.id, label, url); showAddWebsiteDialog = false },
-            onDismiss = { showAddWebsiteDialog = false }
-        )
-    }
-    if (shortcutAppPickerOpen) {
-        ShortcutSourceAppSheet(
-            apps = com.bisc.flauncher.util.ProfileComponents.ownOnly(browsableApps),
-            loadIcon = viewModel::loadIcon,
-            onAppSelected = viewModel::selectShortcutSourceApp,
-            onDismiss = viewModel::dismissShortcutAppPicker
-        )
-    }
-    shortcutPickerForApp?.let { app ->
-        AppShortcutPickerDialog(
-            appLabel = app.label,
-            shortcuts = availableShortcuts,
-            loadIcon = viewModel::loadShortcutIcon,
-            onShortcutSelected = { info ->
-                if (pendingShortcut) viewModel.addShortcutEntryToRow(row.id, info)
-                pendingShortcut = false
-                viewModel.dismissShortcutPicker()
-            },
-            onDismiss = { pendingShortcut = false; viewModel.dismissShortcutPicker() }
-        )
-    }
-    if (contactPickerOpen) {
-        com.bisc.flauncher.ui.home.dock.ContactPickerSheet(
-            contacts = contactPickerList,
-            loadPhoto = viewModel::loadContactPhoto,
-            onSelected = { contact -> viewModel.addContactEntryToRow(row.id, contact); viewModel.dismissContactPicker() },
-            onDismiss = viewModel::dismissContactPicker
-        )
-    }
 }
 
-/** Shared "what do you want to add" chooser, opened by tapping an empty "+" slot in the Dock's or
- *  Panel's element preview. */
+/** The one chooser behind every +: your elements, and where they can go also widgets. With
+ *  [widgetsOnlyTitle] it offers only the widgets (for room made from empty rows). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AddElementChooserSheet(
@@ -301,8 +81,11 @@ internal fun AddElementChooserSheet(
     onAddActionButtonClick: (() -> Unit)? = null,
     /** Puts the picked category in place; the chooser asks which one itself. */
     onAddCategory: ((Long) -> Unit)? = null,
-    /** Where widgets can go too (folders): one more kind. */
-    onAddWidgetClick: (() -> Unit)? = null,
+    /** Where widgets can go too (folders, the Panel). */
+    widgetTiles: List<SettingsTile> = emptyList(),
+    widgetsOnlyTitle: String? = null,
+    /** The way to where the elements are set up. */
+    onManage: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     var pickingCategory by remember { mutableStateOf(false) }
@@ -316,7 +99,7 @@ internal fun AddElementChooserSheet(
     }
     // Every kind in a tile of the same size, named in a word: the title already says "Add".
     // New folders are made under Folders; here an existing one is put in place.
-    val tiles = listOfNotNull(
+    val tiles = if (widgetsOnlyTitle != null) emptyList() else listOfNotNull(
         SettingsTile(Icons.Filled.Apps, stringResource(R.string.settings_add_kind_app), onClick = onAddAppClick),
         SettingsTile(Icons.Filled.Folder, stringResource(R.string.settings_add_kind_folder), onClick = onAddFolderClick),
         SettingsTile(Icons.AutoMirrored.Filled.Shortcut, stringResource(R.string.settings_add_kind_shortcut), onClick = onAddShortcutClick),
@@ -325,15 +108,77 @@ internal fun AddElementChooserSheet(
         onAddPageLinkClick?.let { SettingsTile(Icons.Filled.ViewCarousel, stringResource(R.string.settings_add_kind_page), onClick = it) },
         onAddContactClick?.let { SettingsTile(Icons.Filled.Person, stringResource(R.string.settings_add_kind_contact), onClick = it) },
         onAddActionButtonClick?.let { SettingsTile(Icons.Filled.Bolt, stringResource(R.string.settings_add_kind_action), onClick = it) },
-        onAddCategory?.let { SettingsTile(Icons.AutoMirrored.Filled.Label, stringResource(R.string.settings_add_kind_category), onClick = { pickingCategory = true }) },
-        onAddWidgetClick?.let { SettingsTile(Icons.Filled.Widgets, stringResource(R.string.settings_folder_add_widget), onClick = it) }
+        onAddCategory?.let { SettingsTile(Icons.AutoMirrored.Filled.Label, stringResource(R.string.settings_add_kind_category), onClick = { pickingCategory = true }) }
     )
     ModalBottomSheet(sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
-            Text(stringResource(R.string.settings_add_element_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp, bottom = 14.dp))
-            SettingsTileGrid(tiles = tiles, columns = 3)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 24.dp)
+        ) {
+            Text(
+                widgetsOnlyTitle ?: stringResource(if (widgetTiles.isEmpty()) R.string.add_from_elements_title else R.string.canvas_add_title),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(start = 4.dp, bottom = 14.dp)
+            )
+            if (tiles.isNotEmpty()) {
+                // Everything here is one of your elements, set up once under Apps & elements.
+                if (widgetTiles.isNotEmpty()) AddSheetHeading(stringResource(R.string.add_from_elements_title))
+                SettingsTileGrid(tiles = tiles, columns = 3)
+            }
+            if (widgetTiles.isNotEmpty()) {
+                if (tiles.isNotEmpty()) {
+                    Spacer(Modifier.height(18.dp))
+                    AddSheetHeading(stringResource(R.string.settings_panel_widgets_label))
+                }
+                SettingsTileGrid(tiles = widgetTiles, columns = 3)
+            }
+            if (onManage != null && widgetsOnlyTitle == null) {
+                androidx.compose.material3.TextButton(onClick = onManage, modifier = Modifier.padding(top = 8.dp)) {
+                    Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.add_manage_elements))
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun AddSheetHeading(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+    )
+}
+
+/** The widgets a folder or the Panel can take, as tiles. With [rows] only those that may be that tall. */
+@Composable
+internal fun widgetChoiceTiles(
+    rows: Int?,
+    onKind: (String) -> Unit,
+    onElementBox: () -> Unit,
+    onAppWidget: () -> Unit,
+    appWidgetMaxRows: Int = 6
+): List<SettingsTile> {
+    val kinds = listOf(
+        com.bisc.flauncher.data.model.WidgetKind.CLOCK,
+        com.bisc.flauncher.data.model.WidgetKind.MUSIC,
+        com.bisc.flauncher.data.model.WidgetKind.WEATHER,
+        com.bisc.flauncher.data.model.WidgetKind.NOTES,
+        com.bisc.flauncher.data.model.WidgetKind.CATEGORIES
+    ).filter { kind -> rows == null || rows in com.bisc.flauncher.data.model.WidgetKind.minSpan(kind)..com.bisc.flauncher.data.model.WidgetKind.maxSpan(kind) }
+    return listOfNotNull(
+        SettingsTile(ELEMENT_BOX_ICON, stringResource(R.string.settings_rows_add_element_box), onClick = onElementBox)
+    ) + kinds.map { kind -> SettingsTile(folderWidgetKindIcon(kind), folderWidgetKindLabel(kind), onClick = { onKind(kind) }) } +
+        listOfNotNull(
+            if (rows == null || rows <= appWidgetMaxRows) SettingsTile(Icons.Filled.Widgets, stringResource(R.string.canvas_app_widget), onClick = onAppWidget) else null
+        )
 }
 
 

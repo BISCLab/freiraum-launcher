@@ -7,8 +7,11 @@ import com.bisc.flauncher.data.db.PageRowDao
 import com.bisc.flauncher.data.model.ElementAppearance
 import com.bisc.flauncher.data.model.LauncherPageKind
 import com.bisc.flauncher.data.model.PageRowType
+import com.bisc.flauncher.data.model.GridItemType
 import com.bisc.flauncher.data.model.appearance
+import com.bisc.flauncher.data.model.boxLook
 import com.bisc.flauncher.data.model.withAppearance
+import com.bisc.flauncher.data.model.withBoxLook
 import com.bisc.flauncher.data.repository.FolderRepository
 import com.bisc.flauncher.data.repository.PageContentRepository
 import com.bisc.flauncher.data.settings.SettingsRepository
@@ -149,7 +152,8 @@ class DesignRepository @Inject constructor(
             val from = if (effects) b else a
             return base.copy(
                 effect = from?.effect ?: com.bisc.flauncher.data.model.ElementEffect.DESIGN,
-                depth = from?.depth ?: com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH
+                depth = from?.depth ?: com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH,
+                depthStyle = from?.depthStyle ?: com.bisc.flauncher.data.model.DepthStyle.RELIEF
             )
         }
         fun <T> pick(on: Boolean, a: T?, b: T?): T? = if (on) b ?: a else a
@@ -173,10 +177,32 @@ class DesignRepository @Inject constructor(
             widget = look(now.widget ?: now.box, next.widget ?: next.box),
             elements = DESIGN_ELEMENTS.mapNotNull { k -> look(now.elements[k], next.elements[k])?.let { k to it } }.toMap(),
             effects = if (effects) next.effects else now.effects,
+            pageColor = if (colors) next.pageColor else now.pageColor,
+            icons = mixIcons(now.icons, next.icons, colors, shapes, effects),
             rowAppearances = rows.mapNotNull { r -> look(now.rowLook(r), next.rowLook(r))?.let { r.id to it } }.toMap(),
             folderItemAppearances = items.mapNotNull { i -> look(now.itemLook(i), next.itemLook(i))?.let { i.id to it } }.toMap(),
             rowCorners = rows.mapNotNull { r -> pick(shapes, now.rowCorner(r), next.rowCorner(r))?.let { r.id to it } }.toMap(),
             folderItemCorners = items.mapNotNull { i -> pick(shapes, now.itemCorner(i), next.itemCorner(i))?.let { i.id to it } }.toMap()
+        )
+    }
+
+    /** Icons: their colors (one-color, border, dots), shape and 3D each from where they are taken. */
+    private fun mixIcons(now: DesignIcons?, next: DesignIcons?, colors: Boolean, shapes: Boolean, effects: Boolean): DesignIcons? {
+        if (next == null) return now
+        val a = now ?: return next
+        val c = if (colors) next else a
+        val s = if (shapes) next else a
+        val e = if (effects) next else a
+        return DesignIcons(
+            shape = s.shape ?: a.shape,
+            style = a.style.copy(
+                cornerPercent = s.style.cornerPercent, fillSmall = s.style.fillSmall,
+                border = c.style.border, borderWidth = c.style.borderWidth, borderColor = c.style.borderColor,
+                monoSymbol = c.style.monoSymbol, monoSurface = c.style.monoSurface,
+                effect = e.style.effect, depth = e.style.depth, depthStyle = e.style.depthStyle
+            ),
+            monochrome = c.monochrome ?: a.monochrome,
+            dotColor = c.dotColor
         )
     }
 
@@ -277,8 +303,24 @@ class DesignRepository @Inject constructor(
             val corner = design.itemCorner(item)
             (if (look != null) item.withAppearance(look) else item).let { if (corner != null) it.copy(cornerRadiusPercent = corner) else it }
         })
+        // An Element-Box in a folder or the Panel draws with the look and corners of its box folder.
+        val boxes = folderRepository.boxFolders.first()
+        items.filter { it.type == GridItemType.ELEMENT_BOX }.forEach { item ->
+            val box = item.payload.toLongOrNull()?.let { boxes[it] } ?: return@forEach
+            val look = design.itemLook(item)
+            val corner = design.itemCorner(item)
+            folderRepository.updateBoxFolder((if (look != null) box.withBoxLook(look) else box).let { if (corner != null) it.copy(cornerPercent = corner) else it })
+        }
 
         settingsRepository.setDesignEffects(design.effects)
+        // Every page in the design's color, or each its own background again.
+        settingsRepository.setDesignPageColor(design.pageColor)
+        design.icons?.let { icons ->
+            icons.shape?.let { settingsRepository.setIconShape(it) }
+            settingsRepository.setIconStyle(icons.style)
+            icons.monochrome?.let { settingsRepository.setThemedIcons(it) }
+            settingsRepository.setNotificationDotLook(settingsRepository.notificationDotLook.first().copy(color = icons.dotColor))
+        }
     }
 
     // A row's and a folder item's look and corners under a design; null = left as it is.
@@ -306,7 +348,8 @@ class DesignRepository @Inject constructor(
     private fun Design.itemLook(item: com.bisc.flauncher.data.model.FolderItem): ElementAppearance? =
         if (folderItemAppearances != null) folderItemAppearances[item.id] else if (item.isWidget()) widget ?: box else box
 
-    private fun Design.itemCorner(item: com.bisc.flauncher.data.model.FolderItem): Int? = folderItemCorners?.get(item.id) ?: cornerFor(item.isWidget())
+    private fun Design.itemCorner(item: com.bisc.flauncher.data.model.FolderItem): Int? = folderItemCorners?.get(item.id)
+        ?: (if (item.type == GridItemType.ELEMENT_BOX) corners["element_boxes"] else null) ?: cornerFor(item.isWidget())
 
     // Corners follow Freiraum's own rule: widgets only slightly rounded, everything else by the
     // general roundness - never one value for both. Snapshots from before corners were saved per
@@ -320,6 +363,10 @@ class DesignRepository @Inject constructor(
         val homeId = pageIdFor("home")
         val homeRows = rows.filter { it.pageId == homeId }
         val firstBox = rows.firstOrNull { it.type == PageRowType.WIDGET || it.type == PageRowType.SYSTEM_WIDGET || it.type == PageRowType.ELEMENT_BOX }
+        // An Element-Box in a folder or the Panel keeps its look on its box folder.
+        val items = folderItemDao.observeAll().first()
+        val boxes = folderRepository.boxFolders.first()
+        fun com.bisc.flauncher.data.model.FolderItem.boxFolder() = if (type == GridItemType.ELEMENT_BOX) payload.toLongOrNull()?.let { boxes[it] } else null
         return Design(
             id = id,
             name = name,
@@ -327,12 +374,12 @@ class DesignRepository @Inject constructor(
             accent = settingsRepository.accentColor.first(),
             font = settingsRepository.fontPreference.first(),
             cornerRadiusPercent = settingsRepository.defaultCornerRadiusPercent.first(),
-            box = (rows.firstOrNull { it.type == PageRowType.ELEMENT_BOX } ?: firstBox)?.appearance(),
+            box = rows.firstOrNull { it.type == PageRowType.ELEMENT_BOX }?.appearance() ?: boxes.values.firstOrNull()?.boxLook() ?: firstBox?.appearance(),
             widget = rows.firstOrNull { it.type == PageRowType.WIDGET || it.type == PageRowType.SYSTEM_WIDGET }?.appearance(),
             corners = buildMap {
                 homeRows.firstOrNull { it.type == PageRowType.SEARCH_BAR }?.let { put("dock", it.cornerRadiusPercent) }
                 homeRows.firstOrNull { it.type == PageRowType.PANEL }?.let { put("panel", it.cornerRadiusPercent) }
-                rows.firstOrNull { it.type == PageRowType.ELEMENT_BOX }?.let { put("element_boxes", it.cornerRadiusPercent) }
+                (rows.firstOrNull { it.type == PageRowType.ELEMENT_BOX }?.cornerRadiusPercent ?: boxes.values.firstOrNull()?.cornerPercent)?.let { put("element_boxes", it) }
                 put("folders", settingsRepository.folderCornerPercent.first())
                 settingsRepository.appListSearchButtonCornerPercent.first()?.let { put("search_button", it) }
                 settingsRepository.alphabetRailCornerPercent.first()?.let { put("alphabet_rail", it) }
@@ -355,12 +402,19 @@ class DesignRepository @Inject constructor(
             baseBorderColor = settingsRepository.baseBorderColor.first(),
             baseContentColor = settingsRepository.baseContentColor.first(),
             effects = settingsRepository.designEffects.first(),
+            pageColor = settingsRepository.designPageColor.first(),
+            icons = DesignIcons(
+                shape = settingsRepository.iconShape.first(),
+                style = settingsRepository.iconStyle.first(),
+                monochrome = settingsRepository.themedIcons.first(),
+                dotColor = settingsRepository.notificationDotLook.first().color
+            ),
             widgetCornerRadiusPercent = rows.firstOrNull { it.type == PageRowType.WIDGET || it.type == PageRowType.SYSTEM_WIDGET }?.cornerRadiusPercent,
             categoryColors = settingsRepository.categoryPalette.first().takeIf { it.isNotEmpty() },
             rowAppearances = if (withRows) rows.associate { it.id to it.appearance() } else null,
-            folderItemAppearances = if (withRows) folderItemDao.observeAll().first().associate { it.id to it.appearance() } else null,
+            folderItemAppearances = if (withRows) items.associate { it.id to (it.boxFolder()?.boxLook() ?: it.appearance()) } else null,
             rowCorners = if (withRows) rows.associate { it.id to it.cornerRadiusPercent } else null,
-            folderItemCorners = if (withRows) folderItemDao.observeAll().first().associate { it.id to it.cornerRadiusPercent } else null
+            folderItemCorners = if (withRows) items.associate { it.id to (it.boxFolder()?.cornerPercent ?: it.cornerRadiusPercent) } else null
         )
     }
 

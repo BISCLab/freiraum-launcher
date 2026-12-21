@@ -55,9 +55,19 @@ internal fun rememberUsages(type: GridItemType, payload: String, home: HomeViewM
     if (type == GridItemType.FOLDER && payload.toLongOrNull() in gridFolders && pages.any { it.kind == LauncherPageKind.APP_GRID }) {
         out += Usage(grid, "settings/app_grid")
     }
+    // An Element-Box in a folder or the Panel keeps its elements in a folder of its own.
+    val boxItems = folderItems.values.flatten().filter { it.type == GridItemType.ELEMENT_BOX }.associateBy { it.payload.toLongOrNull() }
+    val boxWord = stringResource(R.string.settings_rows_add_element_box)
     folderItems.forEach { (folderId, items) ->
-        if (items.any { it.type == type && it.payload == payload }) {
-            folders.find { it.id == folderId }?.let { out += Usage("$inFolder ${it.name}", "settings/folder/$folderId") }
+        if (items.none { it.type == type && it.payload == payload }) return@forEach
+        val folder = folders.find { it.id == folderId }
+        val box = boxItems[folderId]
+        when {
+            folder != null -> out += Usage("$inFolder ${folder.name}", "settings/folder/$folderId")
+            box != null -> {
+                val where = folders.find { it.id == box.folderId }?.let { "$inFolder ${it.name}" } ?: panel
+                out += Usage("$where · $boxWord", "settings/folder/${box.folderId}/widget/${box.id}")
+            }
         }
     }
     val inCategory = stringResource(R.string.stack_usage_in_category)

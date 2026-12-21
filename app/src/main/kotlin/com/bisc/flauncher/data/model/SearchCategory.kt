@@ -13,6 +13,9 @@ enum class SearchCategory(val storageKey: String, val legacyKey: String? = null)
     WEBSITES("websites", legacyKey = "documents"),
     PLACES("maps"),
     SHORTCUTS("shortcuts"),
+    // The launcher's own action buttons and its widgets (a tap goes where the widget lies).
+    ACTIONS("actions"),
+    WIDGETS("widgets"),
     // The user's own categories (labels), found by their name or with a # in front.
     LABELS("labels"),
     WEB("web"),

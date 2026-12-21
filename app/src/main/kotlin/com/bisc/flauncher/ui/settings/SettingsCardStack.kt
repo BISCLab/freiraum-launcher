@@ -1,7 +1,8 @@
 package com.bisc.flauncher.ui.settings
 
+import com.bisc.flauncher.data.model.underDesign
+
 import androidx.compose.foundation.gestures.detectDragGestures
-import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.filled.DarkMode
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
@@ -229,7 +231,7 @@ fun <T> StackDraft.field(key: String, saved: T, save: (T) -> Unit): DraftField<T
 @Composable
 fun StackDraft.shownBackground(real: com.bisc.flauncher.data.model.BackgroundConfig): com.bisc.flauncher.data.model.BackgroundConfig {
     val dark = when (backdrop) {
-        ReplicaBackdrop.PAGE -> return real
+        ReplicaBackdrop.PAGE -> return real.underDesign(com.bisc.flauncher.ui.theme.LocalDesignPageColor.current)
         ReplicaBackdrop.LIGHT -> false
         ReplicaBackdrop.DARK -> true
     }
@@ -584,14 +586,14 @@ private fun LevelHead(card: StackCard, open: Boolean, selected: StackElement, ch
             val lead = selected.leading
             if (lead != null) Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) { lead() } else NumberBadge(selected.number, 22.dp, dot = changed)
         }
-        Text(
+        com.bisc.flauncher.ui.FitText(
             subject.orEmpty(),
             style = MaterialTheme.typography.titleMedium,
             color = ink,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Clip,
-            modifier = Modifier.weight(1f).marqueeWhenCut()
+            modifier = Modifier.weight(1f)
         )
         // Closed: it opens downward; open with a way back: it folds up again.
         if (!open || canClose) {
@@ -638,14 +640,14 @@ private fun ViewSwitch(labels: List<String>, current: Int, onPick: (Int) -> Unit
                             .semantics { role = Role.Tab; selected = on },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
+                        com.bisc.flauncher.ui.FitText(
                             label,
                             style = MaterialTheme.typography.labelLarge,
                             color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Clip,
-                            modifier = Modifier.padding(horizontal = 6.dp).marqueeWhenCut()
+                            modifier = Modifier.padding(horizontal = 6.dp)
                         )
                     }
                 }
@@ -1047,14 +1049,14 @@ private fun ElementsCard(
                     if (lead != null) Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) { lead() }
                     else NumberBadge(e.number, 28.dp, dot = changed)
                     Column(Modifier.weight(1f)) {
-                        Text(
+                        com.bisc.flauncher.ui.FitText(
                             e.title,
                             style = MaterialTheme.typography.titleMedium,
                             color = if (e.shown) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
-                            overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut()
+                            overflow = TextOverflow.Clip, modifier = Modifier
                         )
-                        e.summary?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut()) }
+                        e.summary?.let { com.bisc.flauncher.ui.FitText(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier) }
                     }
                     // A changed one in a list of pictures: the dot sits here.
                     if (lead != null && changed) Box(Modifier.size(9.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
@@ -1097,7 +1099,7 @@ object TabIcons {
     val Action get() = Icons.Filled.Bolt
     val Shape get() = Icons.Filled.Category
     val IconPack get() = Icons.Filled.Style
-    val Extras get() = Icons.Filled.Tune
+    val Dots get() = Icons.Filled.NotificationsActive
 }
 
 /** Where a stack's Adjust card draws the section buttons: above the options, so they stay in view
@@ -1192,7 +1194,7 @@ internal fun StackAddRow(label: String, onClick: () -> Unit, blockedBy: String? 
             Icon(Icons.Filled.Add, contentDescription = null, tint = color)
         }
         Column {
-            Text(label, style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut())
+            com.bisc.flauncher.ui.FitText(label, style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, modifier = Modifier)
             if (blockedBy != null) Text(blockedBy, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -1239,7 +1241,7 @@ private fun AdjustCard(element: StackElement, changed: Boolean, host: StackSubPa
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back))
-                    Text(sub.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.marqueeWhenCut())
+                    com.bisc.flauncher.ui.FitText(sub.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier)
                 }
                 sub.header.value?.let { Box(Modifier.padding(horizontal = 12.dp)) { it() } }
                 Column(
@@ -1263,7 +1265,7 @@ private fun AdjustHead(element: StackElement, changed: Boolean, showTitle: Boole
         if (showTitle) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val lead = element.leading
             if (lead != null) Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) { lead() } else NumberBadge(element.number, 28.dp, dot = changed)
-            Text(element.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.weight(1f).marqueeWhenCut())
+            com.bisc.flauncher.ui.FitText(element.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.weight(1f))
         }
         // Only a look of its own is worth a line, with the way back to the design's.
         if (element.ownLook == true) {
@@ -1290,15 +1292,7 @@ private fun Modifier.hideIf(hidden: Boolean): Modifier = layout { measurable, co
 @Composable
 internal fun StackShowSwitch(title: String, checked: Boolean, onChange: (Boolean) -> Unit, summary: String? = null, enabled: Boolean = true) {
     SettingsPreferenceGroup {
-        SettingsPreference(
-            icon = null,
-            title = title,
-            summary = summary,
-            enabled = enabled,
-            onClick = { onChange(!checked) },
-            trailing = { androidx.compose.material3.Switch(checked = checked, enabled = enabled, onCheckedChange = onChange) },
-            treeText = title.takeIf { checked }
-        )
+        DraftSwitchRow(title, checked, onChange, enabled = enabled, summary = summary)
     }
 }
 

@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.home.search
 
+import com.bisc.flauncher.ui.home.notificationDot
+import com.bisc.flauncher.ui.home.iconEffect
 import com.bisc.flauncher.ui.stackElement
 import com.bisc.flauncher.ui.forAppName
 import com.bisc.flauncher.ui.home.rememberAppIcon
@@ -62,6 +64,7 @@ import com.bisc.flauncher.data.model.PinnedShortcut
 import com.bisc.flauncher.data.model.PinnedWebsite
 import com.bisc.flauncher.data.model.SearchCategory
 import com.bisc.flauncher.data.model.SettingsShortcut
+import com.bisc.flauncher.data.model.face
 import com.bisc.flauncher.ui.home.dock.DockPanelSurface
 import com.bisc.flauncher.ui.theme.noRippleClickable
 import androidx.compose.ui.res.stringResource
@@ -93,6 +96,12 @@ fun SearchResultsColumn(
     /** Categories found by name, each with its apps. */
     categoryResults: List<CategoryHit> = emptyList(),
     onCategoryClick: (com.bisc.flauncher.data.model.Category) -> Unit = {},
+    /** Action buttons found by name; a tap does what the button does. */
+    actionResults: List<com.bisc.flauncher.data.model.ActionButton> = emptyList(),
+    onActionClick: (com.bisc.flauncher.data.model.ActionButton) -> Unit = {},
+    /** Widgets found by kind or place; a tap goes to where the widget lies. */
+    widgetResults: List<WidgetHit> = emptyList(),
+    onWidgetClick: (WidgetHit) -> Unit = {},
     contactsPermissionGranted: Boolean,
     order: List<SearchCategory>,
     active: Set<SearchCategory>,
@@ -147,13 +156,16 @@ fun SearchResultsColumn(
     val shownFolderResults = if (SearchCategory.FOLDERS in active) folderResults else emptyList()
     val shownMapTargetResults = if (SearchCategory.PLACES in active) mapTargetResults else emptyList()
     val shownCategoryResults = if (SearchCategory.LABELS in active) categoryResults else emptyList()
+    val shownActionResults = if (SearchCategory.ACTIONS in active) actionResults else emptyList()
+    val shownWidgetResults = if (SearchCategory.WIDGETS in active) widgetResults else emptyList()
     val showWeb = SearchCategory.WEB in active && webChoices.isNotEmpty() && query.isNotBlank()
     val showMaps = SearchCategory.PLACES in active && query.isNotBlank()
     val showAi = SearchCategory.AI in active && aiChoices.isNotEmpty() && query.isNotBlank()
     val hasDirectResults = shownAppResults.isNotEmpty() || shownContactResults.isNotEmpty() || shownSettingsResults.isNotEmpty() ||
         shownLauncherSettingsResults.isNotEmpty() ||
         shownWebsiteResults.isNotEmpty() || shownShortcutResults.isNotEmpty() ||
-        shownFolderResults.isNotEmpty() || shownMapTargetResults.isNotEmpty() || shownCategoryResults.isNotEmpty()
+        shownFolderResults.isNotEmpty() || shownMapTargetResults.isNotEmpty() || shownCategoryResults.isNotEmpty() ||
+        shownActionResults.isNotEmpty() || shownWidgetResults.isNotEmpty()
 
     fun categoryColor(category: SearchCategory): Color = categoryColors[category]?.let { Color(it) } ?: category.defaultColor
 
@@ -173,6 +185,8 @@ fun SearchResultsColumn(
                 SearchCategory.WEBSITES -> if (shownWebsiteResults.isNotEmpty()) 1 else 0
                 SearchCategory.PLACES -> (if (shownMapTargetResults.isNotEmpty()) 1 else 0) + (if (showMaps) 1 else 0)
                 SearchCategory.SHORTCUTS -> if (shownShortcutResults.isNotEmpty()) 1 else 0
+                SearchCategory.ACTIONS -> if (shownActionResults.isNotEmpty()) 1 else 0
+                SearchCategory.WIDGETS -> if (shownWidgetResults.isNotEmpty()) 1 else 0
                 SearchCategory.LABELS -> if (shownCategoryResults.isNotEmpty()) 1 else 0
                 SearchCategory.LAUNCHER_SETTINGS -> if (shownLauncherSettingsResults.isNotEmpty()) 1 else 0
                 SearchCategory.WEB -> if (showWeb) 1 else 0
@@ -289,6 +303,23 @@ fun SearchResultsColumn(
                             onClick = { onShortcutClick(result.shortcut) }
                         )
                     }
+                    SearchCategory.ACTIONS -> sectionCard(cards[category] ?: 0, dimmed(category), onClearFocus, category, shownActionResults, categoryColor(category), cardAppearance, isExpanded(category), { toggleExpanded(category) }) { button ->
+                        val symbol = com.bisc.flauncher.ui.home.PictogramCatalog.iconFor(button.face().symbol ?: button.iconKey)
+                            ?: com.bisc.flauncher.ui.home.actionButtonDefaultIcon(button.actionType)
+                        ResultRow(
+                            leading = { Icon(symbol, contentDescription = null, modifier = Modifier.size(28.dp), tint = categoryColor(category)) },
+                            title = button.label,
+                            onClick = { onActionClick(button) }
+                        )
+                    }
+                    SearchCategory.WIDGETS -> sectionCard(cards[category] ?: 0, dimmed(category), onClearFocus, category, shownWidgetResults, categoryColor(category), cardAppearance, isExpanded(category), { toggleExpanded(category) }) { hit ->
+                        ResultRow(
+                            leading = { Icon(hit.icon, contentDescription = null, modifier = Modifier.size(28.dp), tint = categoryColor(category)) },
+                            title = hit.title,
+                            subtitle = hit.where,
+                            onClick = { onWidgetClick(hit) }
+                        )
+                    }
                     SearchCategory.LABELS -> if (shownCategoryResults.isNotEmpty()) {
                         add(category.name) {
                             ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus) {
@@ -393,6 +424,8 @@ private val SearchCategory.sectionTitleRes: Int
         SearchCategory.WEBSITES -> R.string.search_section_websites
         SearchCategory.PLACES -> R.string.search_section_places
         SearchCategory.SHORTCUTS -> R.string.search_section_shortcuts
+        SearchCategory.ACTIONS -> R.string.search_section_actions
+        SearchCategory.WIDGETS -> R.string.search_section_widgets
         SearchCategory.LABELS -> R.string.settings_pages_categories
         SearchCategory.LAUNCHER_SETTINGS -> R.string.search_section_launcher_settings
         SearchCategory.WEB -> R.string.search_section_apps
@@ -478,7 +511,7 @@ private fun AppTileGrid(
                     ) {
                         menu?.Menu?.invoke()
                         if (bitmap != null) {
-                            Image(bitmap = bitmap, contentDescription = null, modifier = Modifier.size(48.dp * (com.bisc.flauncher.ui.home.LocalIconSizeResolver.current?.invoke(app.componentName.flattenToString()) ?: 1f)))
+                            Image(bitmap = bitmap, contentDescription = null, modifier = Modifier.size(48.dp * (com.bisc.flauncher.ui.home.LocalIconSizeResolver.current?.invoke(app.componentName.flattenToString()) ?: 1f)).notificationDot(app.componentName.packageName).iconEffect(bitmap))
                         } else {
                             Spacer(Modifier.size(48.dp))
                         }
@@ -589,6 +622,18 @@ private fun CommandRow(icon: ImageVector, color: Color, text: String, prominent:
 
 /** A category found by name: the category and its apps, the apps shown as tiles. */
 data class CategoryHit(val category: com.bisc.flauncher.data.model.Category, val count: Int, val apps: List<AppInfo>)
+
+/** A widget the search found: what it is, where it lies, and where a tap goes: its page
+ *  ([pageId]), its folder ([folderId]), or the Panel ([panel], opened on [pageId]). */
+data class WidgetHit(
+    val key: String,
+    val title: String,
+    val where: String,
+    val icon: ImageVector,
+    val pageId: Long? = null,
+    val folderId: Long? = null,
+    val panel: Boolean = false
+)
 
 /** A found category like a found folder: its symbol in the color of the Categories results, its
  *  name and how much is in it; a tap opens it on the Categories page. */

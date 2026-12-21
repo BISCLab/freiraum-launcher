@@ -54,6 +54,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
@@ -69,6 +71,9 @@ import com.bisc.flauncher.data.model.SavedMapTarget
 import com.bisc.flauncher.data.model.appearance
 import com.bisc.flauncher.data.model.WidgetKind
 import com.bisc.flauncher.data.model.rows
+import com.bisc.flauncher.data.model.boxLook
+import com.bisc.flauncher.data.model.isWidget
+import androidx.compose.foundation.layout.heightIn
 import com.bisc.flauncher.data.model.clockTimeAction
 import com.bisc.flauncher.data.model.clockDateAction
 import com.bisc.flauncher.data.model.asWidgetRow
@@ -105,7 +110,7 @@ internal fun folderWidgetMaxSpan(folder: Folder, items: List<FolderItem>, editin
     )
     val available = screenHeight - topInset - FOLDER_TOP_GAP - folderDockFootprint() - FOLDER_CARD_PADDING * 2
     val (widgets, grid) = items.filter { it.id != editing?.id }
-        .partition { it.type == GridItemType.WIDGET || it.type == GridItemType.SYSTEM_WIDGET }
+        .partition { it.type.isWidget }
     val othersHeight = widgets.fold(0.dp) { sum, w -> sum + PageRowDimens.spanHeight(PageRowDimens.rowUnitHeight, w.spanY) + FOLDER_WIDGET_GAP }
     val cell = FOLDER_CELL_HEIGHT + if (showLabels) FOLDER_CELL_LABEL_HEIGHT else 0.dp
     val gridHeight = cell * folderSlotRows(grid, folder.rows(), keepEmptyRows = false).size
@@ -141,6 +146,17 @@ internal fun folderSlotRows(gridItems: List<FolderItem>, rowShape: List<Int>, ke
     return rows
 }
 
+/** Behind an open folder: the page darkened, or under a design's page color that color, so the
+ *  folder sits on the same calm surface as the pages. [alpha] is the darkening, 0 to 0.75. */
+fun Modifier.folderScrim(alpha: () -> Float, designColor: Int?): Modifier = drawBehind {
+    if (designColor != null) drawRect(androidx.compose.ui.graphics.Color(designColor).copy(alpha = (alpha() * 2f).coerceAtMost(0.92f)))
+    else drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = alpha()))
+}
+
+/** Whether an open folder lies on something dark: under a design's page color that color decides. */
+fun folderSurfaceDark(designColor: Int?, page: Boolean?): Boolean? =
+    designColor?.let { androidx.compose.ui.graphics.Color(it).luminance() < 0.5f } ?: page
+
 /** Folder card with its items, shown above the home screen. */
 @Composable
 fun FolderView(
@@ -170,6 +186,8 @@ fun FolderView(
     /** False in the settings replica, where back belongs to the settings. */
     handlesBack: Boolean = true,
     actionButtons: List<com.bisc.flauncher.data.model.ActionButton> = emptyList(),
+    /** What the Element-Boxes among the widgets show, see [GridItemType.ELEMENT_BOX]. */
+    boxes: Map<Long, Folder> = emptyMap(),
 ) {
     // A pending removal asks first; picking "move" instead switches into reorder mode below.
     var pendingRemoval by remember(folder.id) { mutableStateOf<FolderItem?>(null) }
@@ -182,7 +200,7 @@ fun FolderView(
         WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
         WindowInsets.displayCutout.asPaddingValues().calculateTopPadding()
     )
-    val (widgetItems, gridItems) = items.partition { it.type == GridItemType.WIDGET || it.type == GridItemType.SYSTEM_WIDGET }
+    val (widgetItems, gridItems) = items.partition { it.type.isWidget }
     val gridRows = folderSlotRows(gridItems, folder.rows(), keepEmptyRows = true)
     val widgetsByRow = widgetsAbove(widgetItems, gridRows.size)
     val movingItem = gridItems.find { it.id == movingItemId }
@@ -215,7 +233,40 @@ fun FolderView(
                 @Composable
                 fun WidgetFor(widgetItem: FolderItem) {
                     key("widget_${widgetItem.id}") {
-                        FolderWidgetRow(
+                        if (widgetItem.type == GridItemType.ELEMENT_BOX) {
+                            val box = boxes[widgetItem.payload.toLongOrNull()]
+                            FolderBox(
+                                box = box,
+                                items = box?.let { folderItemsByFolder[it.id] }.orEmpty(),
+                                menuExpanded = menuForItemId == widgetItem.id,
+                                onLongPress = { if (movingItemId == null) menuForItemId = widgetItem.id },
+                                onDismissMenu = { menuForItemId = null },
+                                onEdit = { menuForItemId = null; onEditWidget(widgetItem) },
+                                onRemove = { menuForItemId = null; pendingRemoval = widgetItem }
+                            ) { entry, showLabel ->
+                                FolderContentCell(
+                                    item = entry,
+                                    folders = folders,
+                                    folderItemsByFolder = folderItemsByFolder,
+                                    savedMapTargets = savedMapTargets,
+                                    pinnedWebsites = pinnedWebsites,
+                                    loadIcon = loadIcon,
+                                    loadPackIcon = loadPackIcon,
+                                    resolveLabel = resolveLabel,
+                                    actionButtons = actionButtons,
+                                    selected = false,
+                                    enabled = movingItemId == null,
+                                    menuExpanded = false,
+                                    onClick = { if (entry.type == GridItemType.FOLDER) onFolderClick(entry) else onAppClick(entry) },
+                                    // A long press anywhere on the box opens the box's menu.
+                                    onLongClick = {},
+                                    onDismissMenu = {},
+                                    onRequestMove = {},
+                                    onRequestRemove = {},
+                                    showLabel = showLabel
+                                )
+                            }
+                        } else FolderWidgetRow(
                             item = widgetItem,
                             onExecuteAction = onExecuteAction,
                             menuExpanded = menuForItemId == widgetItem.id,
@@ -304,7 +355,7 @@ fun FolderView(
     pendingRemoval?.let { entry ->
         ConfirmRemoveDialog(
             label = folderItemLabel(entry, folders, savedMapTargets, pinnedWebsites, resolveLabel)
-                .ifBlank { stringResource(R.string.settings_layer_surface_widget) },
+                .ifBlank { stringResource(if (entry.type == GridItemType.ELEMENT_BOX) R.string.settings_rows_add_element_box else R.string.settings_layer_surface_widget) },
             onConfirm = { onRemoveItem(entry); pendingRemoval = null },
             onDismiss = { pendingRemoval = null }
         )
@@ -325,7 +376,7 @@ private fun folderItemLabel(
     GridItemType.MAP_TARGET -> savedMapTargets.find { it.id == item.payload.toLongOrNull() }?.label.orEmpty()
     GridItemType.WEBSITE -> pinnedWebsites.find { it.id == item.payload.toLongOrNull() }?.label.orEmpty()
     GridItemType.CATEGORY -> LauncherCategories.find(item.payload.toLongOrNull())?.category?.name.orEmpty()
-    GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET, GridItemType.PAGE, GridItemType.CONTACT, GridItemType.ACTION_BUTTON -> ""
+    GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET, GridItemType.ELEMENT_BOX, GridItemType.PAGE, GridItemType.CONTACT, GridItemType.ACTION_BUTTON -> ""
 }
 
 /** Fires [onLongPress] when a finger rests on the widget, watching before the widget itself sees the
@@ -393,7 +444,7 @@ internal fun FolderWidgetRow(
                     cornerRadiusPercent = item.cornerRadiusPercent
                 )
             }
-            GridItemType.APP, GridItemType.SHORTCUT, GridItemType.MAP_TARGET, GridItemType.WEBSITE, GridItemType.FOLDER, GridItemType.PAGE, GridItemType.CONTACT, GridItemType.ACTION_BUTTON, GridItemType.CATEGORY -> Unit
+            GridItemType.APP, GridItemType.SHORTCUT, GridItemType.MAP_TARGET, GridItemType.WEBSITE, GridItemType.FOLDER, GridItemType.PAGE, GridItemType.CONTACT, GridItemType.ACTION_BUTTON, GridItemType.CATEGORY, GridItemType.ELEMENT_BOX -> Unit
         }
     }
 }
@@ -451,7 +502,7 @@ private fun FolderContentCell(
                 val componentName = remember(item.payload) { ComponentName.unflattenFromString(item.payload) }
                 val bitmap = rememberAppIcon(componentName, loadIcon)
                 val label = componentName?.let(resolveLabel).orEmpty()
-                if (bitmap != null) Image(bitmap = bitmap, contentDescription = label, modifier = Modifier.size(56.dp).notificationDot(componentName?.packageName))
+                if (bitmap != null) Image(bitmap = bitmap, contentDescription = label, modifier = Modifier.size(56.dp).notificationDot(componentName?.packageName).iconEffect(bitmap))
                 if (showLabel) {
                     Spacer(Modifier.height(6.dp))
                     GridLabel(label)
@@ -459,7 +510,7 @@ private fun FolderContentCell(
             }
             GridItemType.SHORTCUT -> {
                 val shortcutIcon = rememberShortcutIcon(item.payload)
-                if (shortcutIcon != null) Image(bitmap = shortcutIcon, contentDescription = null, modifier = Modifier.size(56.dp))
+                if (shortcutIcon != null) Image(bitmap = shortcutIcon, contentDescription = null, modifier = Modifier.size(56.dp).iconEffect(shortcutIcon))
                 else Icon(imageVector = Icons.AutoMirrored.Filled.Shortcut, contentDescription = null, modifier = Modifier.size(56.dp))
                 if (showLabel) {
                     Spacer(Modifier.height(6.dp))
@@ -513,7 +564,7 @@ private fun FolderContentCell(
                     GridLabel(button?.label.orEmpty())
                 }
             }
-            GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET, GridItemType.PAGE, GridItemType.CONTACT -> Unit
+            GridItemType.WIDGET, GridItemType.SYSTEM_WIDGET, GridItemType.ELEMENT_BOX, GridItemType.PAGE, GridItemType.CONTACT -> Unit
         }
     }
 }
@@ -526,13 +577,102 @@ private fun GridLabel(text: String) {
 /** Some of the Panel's widgets, drawn like the widgets in a folder. [onTouch] tells the Panel when a
  *  finger is on one, so it does not scroll away under the widget's own lists. */
 @Composable
-fun PanelWidgets(items: List<FolderItem>, onExecuteAction: (com.bisc.flauncher.data.model.GestureAction) -> Unit, onTouch: (Boolean) -> Unit = {}) {
+fun PanelWidgets(
+    items: List<FolderItem>,
+    onExecuteAction: (com.bisc.flauncher.data.model.GestureAction) -> Unit,
+    onTouch: (Boolean) -> Unit = {},
+    /** Draws an Element-Box among them. */
+    box: @Composable (FolderItem) -> Unit = {}
+) {
     if (items.isEmpty()) return
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { item ->
             androidx.compose.runtime.key(item.id) {
-                Box(Modifier.holdsGestures(onTouch)) {
+                if (item.type == GridItemType.ELEMENT_BOX) box(item)
+                else Box(Modifier.holdsGestures(onTouch)) {
                     FolderWidgetRow(item = item, onExecuteAction = onExecuteAction, menuExpanded = false, onLongPress = {}, onDismissMenu = {}, onEdit = {}, onRemove = {})
+                }
+            }
+        }
+    }
+}
+
+/** An Element-Box in the Panel: its elements open like those in a folder. */
+@Composable
+fun PanelBox(
+    item: FolderItem,
+    boxes: Map<Long, Folder>,
+    folders: List<Folder>,
+    folderItemsByFolder: Map<Long, List<FolderItem>>,
+    savedMapTargets: List<SavedMapTarget>,
+    pinnedWebsites: List<PinnedWebsite>,
+    loadIcon: (ComponentName) -> ImageBitmap?,
+    loadPackIcon: (String, String) -> ImageBitmap?,
+    resolveLabel: (ComponentName) -> String,
+    actionButtons: List<com.bisc.flauncher.data.model.ActionButton>,
+    onItemClick: (FolderItem) -> Unit,
+    onFolderClick: (FolderItem) -> Unit
+) {
+    val box = boxes[item.payload.toLongOrNull()]
+    FolderBox(box = box, items = box?.let { folderItemsByFolder[it.id] }.orEmpty()) { entry, showLabel ->
+        FolderContentCell(
+            item = entry,
+            folders = folders,
+            folderItemsByFolder = folderItemsByFolder,
+            savedMapTargets = savedMapTargets,
+            pinnedWebsites = pinnedWebsites,
+            loadIcon = loadIcon,
+            loadPackIcon = loadPackIcon,
+            resolveLabel = resolveLabel,
+            actionButtons = actionButtons,
+            selected = false,
+            enabled = true,
+            menuExpanded = false,
+            onClick = { if (entry.type == GridItemType.FOLDER) onFolderClick(entry) else onItemClick(entry) },
+            onLongClick = {},
+            onDismissMenu = {},
+            onRequestMove = {},
+            onRequestRemove = {},
+            showLabel = showLabel
+        )
+    }
+}
+
+/**
+ * An Element-Box among the widgets of a folder or the Panel: its elements in its rows, in its own
+ * look ([box] holds both). A long press on it, also on one of its elements, opens its menu; [cell]
+ * draws one element, with or without its name.
+ */
+@Composable
+internal fun FolderBox(
+    box: Folder?,
+    items: List<FolderItem>,
+    menuExpanded: Boolean = false,
+    onLongPress: () -> Unit = {},
+    onDismissMenu: () -> Unit = {},
+    onEdit: () -> Unit = {},
+    onRemove: () -> Unit = {},
+    cell: @Composable (FolderItem, Boolean) -> Unit
+) {
+    if (box == null) return
+    val showLabels = box.showLabels
+    Box(Modifier.fillMaxWidth().padding(bottom = 8.dp).watchLongPress(onLongPress)) {
+        com.bisc.flauncher.ui.home.PieceMenu(expanded = menuExpanded, onDismissRequest = onDismissMenu) {
+            com.bisc.flauncher.ui.home.PieceMenuItem(text = { Text(stringResource(R.string.folder_widget_edit)) }, onClick = onEdit)
+            com.bisc.flauncher.ui.home.PieceMenuItem(text = { Text(stringResource(R.string.folder_widget_remove)) }, onClick = onRemove)
+        }
+        com.bisc.flauncher.ui.home.widgets.WidgetCard(
+            modifier = Modifier.fillMaxWidth().heightIn(min = PageRowDimens.rowUnitHeight),
+            appearance = box.boxLook(),
+            cornerRadiusPercent = box.cornerPercent ?: com.bisc.flauncher.ui.theme.DEFAULT_CORNER_RADIUS_PERCENT,
+            contentPadding = 8.dp,
+            verticalArrangement = Arrangement.Center
+        ) {
+            folderSlotRows(items, box.rows(), keepEmptyRows = false).forEach { line ->
+                Row(Modifier.fillMaxWidth()) {
+                    line.forEach { entry ->
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { if (entry != null) cell(entry, showLabels) }
+                    }
                 }
             }
         }

@@ -6,13 +6,13 @@
 <li>Seiten und Gesten an einem Ort: eine Vorschau zeigt, wohin jedes Wischen führt; den Bildschirm für jede Wischrichtung in Bereiche teilen, jeder mit eigener Aufgabe</li>
 <li>Seiten bestehen aus Zeilen: Element-Boxen und Widgets in einem sauberen Zeilenraster</li>
 <li>Panorama: ein breites Bild über alle Startseiten, das beim Wischen mitläuft</li>
-<li>Ein Dock unten und ein herunterziehbares Panel oben, auf jeder Seite sichtbar</li>
+<li>Ein Dock unten und ein herunterziehbares Panel oben, pro Seite an- oder abschaltbar</li>
 <li>Textsuche von jeder Seite aus, jeder Zugang kann nur bestimmte Arten suchen; App-Liste und App-Raster als eine App-Sammlung; eine Kategorieseite, die sich selbst einrichten kann</li>
 </ul>
 
 <p><b>Elemente</b></p>
 <ul>
-<li>Alles, was du antippen kannst, ist ein Element: Apps, Ordner, Orte, Links, Kontakte, Verknüpfungen, Aktionsbuttons und Kategorien. Einmal einrichten, dann überall ablegen</li>
+<li>Alles, was du antippen kannst, ist ein Element: Apps, Ordner, Orte, Links, Kontakte, Verknüpfungen, Schnellaktionen und Kategorien. Einmal einrichten, dann überall ablegen</li>
 <li>„Hinzufügen zu …“ legt ein Element auf eine Seite, in einen Ordner oder in eine Kategorie</li>
 <li>Ein Browser und eine Karten-App für alle Links, Orte und die Web- und Kartensuche; jeder Link und Ort kann trotzdem seine eigene haben</li>
 <li>„Zum Startbildschirm hinzufügen“ aus anderen Apps, zum Beispiel eine Webseite aus dem Browser</li>
@@ -44,13 +44,14 @@
 
 <p><b>Aussehen</b></p>
 <ul>
-<li>Hell- und Dunkelmodus, Akzentfarbe, Eckenform, Icon-Packs und Themed Icons (Android 13+)</li>
-<li>Füllung (Farbe, Verlauf oder ein eigenes Bild), Rahmen, Textfarbe, Ecken und Effekt für jedes Teil, mit Live-Vorschau</li>
+<li>Hell- und Dunkelmodus, Akzentfarbe, Eckenform und Icon-Packs</li>
+<li>App-Icons: Form, Rahmen, 3D und einfarbige Icons (Android 13+) in Systemfarben oder eigenen; Benachrichtigungspunkte mit Anzahl und eigener Farbe</li>
+<li>Füllung (Farbe oder Verlauf), Rahmen, Textfarbe, Ecken und Effekt für jedes Teil, mit Live-Vorschau</li>
 <li>Alle Suchfelder gleich groß und an derselben Stelle, in einer abschaltbaren Suchleiste von Rand zu Rand</li>
-<li>Effekte pro Teil: keiner, 3D, Leuchtrand oder beides, mit oder ohne Design</li>
-<li>Modern hell und dunkel in der App, weitere Designs wie Neon und 3D zum Laden; beim Anwenden wählst du, was du übernimmst: Farben, Formen, Effekte</li>
+<li>Effekte pro Teil: keiner, 3D, Leuchtrand oder beides, mit oder ohne Design; 3D als Relief, weich (Soft UI) oder eingedrückt</li>
+<li>Modern hell und dunkel in der App, weitere Designs wie Minimalismus, Neon, 3D und Neumorphismus zum Laden; ein Design kann eine Seitenfarbe und das Aussehen der Icons mitbringen; beim Anwenden wählst du, was du übernimmst: Farben, Formen, Effekte</li>
 <li>Wallpaper zum Laden, mit Bildern für jede Seite und den Sperrbildschirm</li>
-<li>Tastaturblende über der Tastatur und eine Ladeanimation</li>
+<li>Tastaturleiste über der Tastatur und eine Ladeanimation</li>
 <li>Sieben Gesten: nach oben und unten wischen, Doppeltippen, langes Drücken, zwei Finger nach oben und unten, Zusammenziehen</li>
 <li>Tablets: im Querformat zeigen Seiten ihre Zeilen in zwei Spalten</li>
 </ul>
@@ -66,7 +67,7 @@
 <p><b>Berechtigungen</b></p>
 <ul>
 <li>Kontakte (optional): um Kontakte zu finden und abzulegen</li>
-<li>Benachrichtigungszugriff (optional): für das Musik-Widget und Benachrichtigungspunkte; gelesen wird nur, welche Apps Benachrichtigungen haben, nie deren Inhalt</li>
+<li>Benachrichtigungszugriff (optional): für das Musik-Widget und Benachrichtigungspunkte; gelesen wird nur, welche Apps Benachrichtigungen haben und wie viele, nie deren Inhalt</li>
 <li>Statusleiste ausklappen: für Gesten, die Benachrichtigungen oder Schnelleinstellungen öffnen</li>
 <li>Hintergrund festlegen: für das Bild auf dem Sperrbildschirm, nur wenn du es möchtest</li>
 <li>Deinstallation anfragen: Apps aus ihrem Menü deinstallieren; Android fragt vorher</li>

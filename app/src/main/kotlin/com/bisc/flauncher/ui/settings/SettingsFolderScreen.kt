@@ -1,7 +1,8 @@
 package com.bisc.flauncher.ui.settings
 
+import com.bisc.flauncher.ui.home.folderScrim
+import com.bisc.flauncher.ui.home.folderSurfaceDark
 import androidx.compose.material.icons.filled.FolderOpen
-import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -187,7 +188,9 @@ fun SettingsFolderScreen(
                     if (state == OPEN && shown != null) {
                         val w = window(shown)
                         val own = selected != null && w.own
-                        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
+                        val designColor = com.bisc.flauncher.ui.theme.LocalDesignPageColor.current
+                        Box(Modifier.fillMaxSize().folderScrim({ 0.45f }, designColor))
+                        CompositionLocalProvider(com.bisc.flauncher.ui.home.LocalSurfaceIsDark provides folderSurfaceDark(designColor, dark)) {
                         com.bisc.flauncher.ui.home.FolderView(
                             folder = shown,
                             items = homeItems[shown.id] ?: itemsByFolder[shown.id].orEmpty(),
@@ -207,6 +210,7 @@ fun SettingsFolderScreen(
                             cardAppearance = if (own) w.look else all.look.value,
                             handlesBack = false
                         )
+                        }
                     } else {
                         // All folders as they would lie on a page; one chosen is seen up close.
                         val onPage = folders.filter { it.id !in nested || it.id == selected?.id }

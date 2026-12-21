@@ -4,7 +4,6 @@ import androidx.core.graphics.scale
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -37,20 +36,6 @@ object SearchIconStore {
 
     fun load(context: Context, id: String): ImageBitmap? =
         file(context, id).takeIf { it.exists() }?.let { runCatching { BitmapFactory.decodeFile(it.path)?.asImageBitmap() }.getOrNull() }
-
-    suspend fun save(context: Context, id: String, uri: Uri): Boolean = withContext(Dispatchers.IO) {
-        runCatching {
-            val resolver = context.contentResolver
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-            var sample = 1
-            while (minOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= SIZE) sample *= 2
-            val source = resolver.openInputStream(uri)?.use {
-                BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
-            } ?: return@runCatching false
-            write(context, id, source)
-        }.getOrDefault(false)
-    }
 
     /** An icon from an icon pack, kept as the picture of [id]. */
     suspend fun save(context: Context, id: String, image: ImageBitmap): Boolean = withContext(Dispatchers.IO) {

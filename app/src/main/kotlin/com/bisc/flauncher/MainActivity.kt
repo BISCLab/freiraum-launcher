@@ -148,7 +148,9 @@ class MainActivity : ComponentActivity() {
                 com.bisc.flauncher.ui.home.LauncherCategories.symbolsOnPage = symbolsPage
             }
             val dotsOn by settingsVm.showNotificationDots.collectAsState()
-            val dotPackages by notificationDots.packages.collectAsState()
+            val dotCounts by notificationDots.counts.collectAsState()
+            val dotLook by settingsVm.notificationDotLook.collectAsState()
+            val designPageColor by settingsVm.designPageColor.collectAsState()
             val lockPortrait by settingsVm.lockPortrait.collectAsState()
             val settingsThemeMode by settingsVm.settingsThemeMode.collectAsState()
             val categoryIcons by settingsVm.categoryIcons.collectAsState()
@@ -261,7 +263,9 @@ class MainActivity : ComponentActivity() {
                 com.bisc.flauncher.ui.home.LocalIconSizeResolver provides iconSizeResolver,
                 com.bisc.flauncher.ui.home.LocalIconShape provides globalIconShape,
                 com.bisc.flauncher.ui.settings.LocalShowSettingsTips provides showSettingsTips,
-                com.bisc.flauncher.ui.home.LocalNotificationDots provides (if (dotsOn) dotPackages else emptySet()),
+                com.bisc.flauncher.ui.home.LocalNotificationDots provides (if (dotsOn) dotCounts else emptyMap()),
+                com.bisc.flauncher.ui.home.LocalNotificationDotLook provides dotLook,
+                com.bisc.flauncher.ui.theme.LocalDesignPageColor provides designPageColor,
                 com.bisc.flauncher.ui.LocalMotion provides motion,
                 com.bisc.flauncher.ui.LocalMotionPrefs provides motionPrefs,
                 com.bisc.flauncher.ui.theme.LocalDesignEffects provides designEffects,
@@ -340,9 +344,6 @@ class MainActivity : ComponentActivity() {
                         settingsComposable("settings/search/look") {
                             SettingsSearchFullScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
-                        settingsComposable("settings/search/fields") {
-                            com.bisc.flauncher.ui.settings.SettingsSearchFieldsScreen(navController = navController, onBack = { navController.popBackStack() })
-                        }
                         settingsComposable("settings/search/entries") {
                             com.bisc.flauncher.ui.settings.SettingsSearchEntriesScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
@@ -379,6 +380,13 @@ class MainActivity : ComponentActivity() {
                         ) { backStackEntry ->
                             val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
                             com.bisc.flauncher.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/swipe",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.flauncher.ui.settings.SettingsPageSwipeScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable(
                             "settings/pages/{pageId}/home",
@@ -505,8 +513,17 @@ class MainActivity : ComponentActivity() {
                                 com.bisc.flauncher.ui.settings.SettingsAppOverviewScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
                             }
                         }
-                        settingsComposable("settings/system/widgets") {
-                            com.bisc.flauncher.ui.settings.SettingsWidgetsScreen(navController = navController, onBack = { navController.popBackStack() })
+                        // Widgets are elements; the old way in under System still leads there.
+                        listOf("settings/elements/widgets", "settings/system/widgets").forEach { route ->
+                            settingsComposable(route) {
+                                com.bisc.flauncher.ui.settings.SettingsWidgetsScreen(navController = navController, onBack = { navController.popBackStack() })
+                            }
+                        }
+                        settingsComposable(
+                            "settings/elements/widgets/{kind}",
+                            arguments = listOf(navArgument("kind") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            com.bisc.flauncher.ui.settings.SettingsWidgetsScreen(navController = navController, onBack = { navController.popBackStack() }, start = backStackEntry.arguments?.getString("kind"))
                         }
                         settingsComposable("settings/appearance/designs") {
                             com.bisc.flauncher.ui.settings.SettingsDesignsScreen(navController = navController, onBack = { navController.popBackStack() })
@@ -563,9 +580,6 @@ class MainActivity : ComponentActivity() {
                                 onBack = { navController.popBackStack() },
                                 onNavigate = { route -> navController.navigate("settings/$route") }
                             )
-                        }
-                        settingsComposable("settings/appearance/colors") {
-                            com.bisc.flauncher.ui.settings.SettingsLooksStackScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/appearance/menus") {
                             com.bisc.flauncher.ui.settings.SettingsPartPageScreen(com.bisc.flauncher.ui.settings.ShapePart.MENUS, navController = navController, onBack = { navController.popBackStack() })

@@ -1,6 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.foundation.layout.ColumnScope
@@ -112,6 +113,7 @@ fun SettingsHomeStackScreen(
     // Room left on the page as stored, counted like adding a row counts it; unknown = allowed.
     val freeUnits by androidx.compose.runtime.produceState<Int?>(null, pageId, savedOthers) { value = home.freeRowUnits(pageId) }
     var confirmingRemove by remember { mutableStateOf(false) }
+    val ownSwipes = home.swipeZones.collectAsState().value.pages[pageId] != null
 
     // Only what the stack itself changes is kept, and put onto the row as it is stored at Save, so
     // a change made meanwhile on a page of its own (the Panel's rows, the Dock's elements) stays.
@@ -195,12 +197,11 @@ fun SettingsHomeStackScreen(
             ), start = tabFor("row_${saved.id}"))
         } else {
             val limits = rememberWidgetLimits(pageId, row, home)
-            val cover = draft.field("music_cover", home.musicCoverRounded.collectAsState().value, home::setMusicCoverRounded)
             val configKey = com.bisc.flauncher.data.model.CategoryWidgetConfig.keyFor(saved)
             val configs by home.categoryWidgetConfigs.collectAsState()
             val config = draft.field("catcfg:$configKey", configs[configKey] ?: com.bisc.flauncher.data.model.CategoryWidgetConfig()) { home.setCategoryWidgetConfig(configKey, it) }
             fun part(p: WidgetPart): @Composable ColumnScope.() -> Unit = {
-                WidgetParts(p, row, { field.value = it }, cover.value, { cover.value = it }, config.value, { config.value = it }, limits.minSpan, limits.maxSpan, limits.heightPxRange, limits.gridUnit, true, navController, home)
+                WidgetParts(p, row, { field.value = it }, config.value, { config.value = it }, limits.minSpan, limits.maxSpan, limits.heightPxRange, limits.gridUnit, true, navController, home)
             }
             StackTabs(listOfNotNull(
                 StackTab(stringResource(R.string.row_tab_size), TabIcons.Size, part(WidgetPart.SIZE)),
@@ -242,6 +243,10 @@ fun SettingsHomeStackScreen(
                     )
                 }
             }
+            // How swiping works on this page: like all pages, or its own.
+            SettingsPreferenceGroup {
+                LinkRow(stringResource(R.string.swipe_title), stringResource(if (ownSwipes) R.string.swipe_scope_own else R.string.swipe_scope_shared), "settings/pages/$pageId/swipe")
+            }
             if (!isHome && thisPage != null) {
                 SettingsPreferenceGroup {
                     SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_pages_remove), onClick = { confirmingRemove = true }, trailing = null)
@@ -249,7 +254,8 @@ fun SettingsHomeStackScreen(
             }
         })
         panel?.let { row ->
-            val here = isHome || showsPanel.value
+            // Like the Dock: every page, Home too, decides for itself whether the Panel is on it.
+            val here = showsPanel.value
             if (!isHome) add(StackElement(
                 id = "panel", number = 1,
                 title = stringResource(R.string.settings_home_panel_label),
@@ -266,13 +272,17 @@ fun SettingsHomeStackScreen(
             }) else add(StackElement(
                 id = "panel", number = 1,
                 title = stringResource(R.string.settings_home_panel_label),
-                summary = if (row.enabled) stringResource(R.string.stack_summary_only_panel) else off,
-                shown = row.enabled,
+                summary = if (row.enabled && here) stringResource(R.string.stack_summary_only_panel) else off,
+                shown = row.enabled && here,
                 state = PANEL,
-                draftKeys = listOf("panel"),
+                draftKeys = listOf("panel", "shows_panel"),
                 anchor = Offset(0.92f, 1f),
             ) {
-                StackShowSwitch(stringResource(R.string.stack_show), row.enabled, { panelEdit.value = row.copy(enabled = it).edit() })
+                // Only this page; a Panel switched off everywhere before comes back with it.
+                StackShowSwitch(stringResource(R.string.stack_on_this_page), row.enabled && here, { on ->
+                    showsPanel.value = on
+                    if (on && !row.enabled) panelEdit.value = row.copy(enabled = true).edit()
+                })
                 StackDimmed(!row.enabled) {
                     StackTabs(listOf(
                         StackTab(stringResource(R.string.section_content), TabIcons.Content) { PanelContent(homeId, navController, home, row.appearance(), row.cornerRadiusPercent) },
@@ -295,8 +305,12 @@ fun SettingsHomeStackScreen(
         dock?.let { row ->
             // Every page, Home too, decides for itself whether the Dock is on it.
             val here = showsDock.value
-            val inPlace = standIn.value.takeIf { !(row.enabled && here) && it == DockStandIn.SEARCH } ?: DockStandIn.NONE
-            val offSummary = if (inPlace == DockStandIn.SEARCH) stringResource(R.string.dock_search_widget) else off
+            val inPlace = com.bisc.flauncher.ui.home.standInOnPage(row, row.enabled && here, standIn.value)
+            val offSummary = when (inPlace) {
+                DockStandIn.SEARCH -> stringResource(R.string.dock_search_widget)
+                DockStandIn.BLANK -> stringResource(R.string.dock_stand_in_blank)
+                DockStandIn.NONE -> off
+            }
             if (!isHome) add(StackElement(
                 id = "dock", number = others.size + 2,
                 title = stringResource(R.string.settings_home_dock_label),
@@ -306,7 +320,7 @@ fun SettingsHomeStackScreen(
                 anchor = Offset(0.92f, 0f),
             ) {
                 StackShowSwitch(stringResource(R.string.stack_on_this_page), showsDock.value, { showsDock.value = it }, summary = stringResource(R.string.stack_from_start_page))
-                if (!(row.enabled && here)) DockPlaceWidget(standIn.value == DockStandIn.SEARCH) { standIn.value = if (it) DockStandIn.SEARCH else DockStandIn.NONE }
+                if (!(row.enabled && here)) DockStandInChoice(standIn.value) { standIn.value = it }
                 SettingsPreferenceGroup {
                     LinkRow(stringResource(R.string.stack_set_up_dock), null, "settings/pages/$homeId/home/layout/dock")
                 }
@@ -323,7 +337,7 @@ fun SettingsHomeStackScreen(
                     showsDock.value = on
                     if (on && !row.enabled) dockEdit.value = row.copy(enabled = true).edit()
                 })
-                if (!(row.enabled && here)) DockPlaceWidget(standIn.value == DockStandIn.SEARCH) { standIn.value = if (it) DockStandIn.SEARCH else DockStandIn.NONE }
+                if (!(row.enabled && here)) DockStandInChoice(standIn.value) { standIn.value = it }
                 StackDimmed(!row.enabled) {
                     StackTabs(listOf(
                         StackTab(stringResource(R.string.section_content), TabIcons.Content) { DockContent(homeId, navController, home, row.appearance(), row.cornerRadiusPercent) },
@@ -387,7 +401,22 @@ fun SettingsHomeStackScreen(
         }
     }
 
-    PageRowAdding(pageId, home, addingRow, onDone = { addingRow = false })
+    // The "+" also brings back the Dock and the Panel where this page has them off.
+    PageRowAdding(
+        pageId, home, addingRow, onDone = { addingRow = false },
+        onDock = dock?.takeIf { !(it.enabled && showsDock.value) && (isHome || it.enabled) }?.let { row ->
+            {
+                showsDock.value = true
+                if (!row.enabled) dockEdit.value = row.copy(enabled = true).edit()
+            }
+        },
+        onPanel = panel?.takeIf { !(it.enabled && showsPanel.value) && (isHome || it.enabled) }?.let { row ->
+            {
+                showsPanel.value = true
+                if (!row.enabled) panelEdit.value = row.copy(enabled = true).edit()
+            }
+        }
+    )
     if (confirmingRemove && thisPage != null) {
         val context = androidx.compose.ui.platform.LocalContext.current
         com.bisc.flauncher.ui.home.ConfirmRemoveDialog(
@@ -580,12 +609,13 @@ private fun HomeReplica(
     }
 }
 
-/** The Dock's place while the Dock is not on the page: empty (the rows grow into it) or with the
- *  search field widget in it. */
+/** The Dock's place while the Dock is not on the page: empty (the rows grow into it), a search
+ *  field, or an empty row that keeps the room as if the Dock were there. */
 @Composable
-private fun DockPlaceWidget(inserted: Boolean, onChange: (Boolean) -> Unit) {
-    if (inserted) return
-    SettingsPreferenceGroup {
-        SettingsPreference(icon = Icons.Filled.Add, title = stringResource(R.string.dock_search_widget_add), onClick = { onChange(true) }, trailing = null)
+private fun DockStandInChoice(current: DockStandIn, onChange: (DockStandIn) -> Unit) {
+    SettingsPreferenceGroup(title = stringResource(R.string.dock_stand_in_title), info = stringResource(R.string.dock_stand_in_info), icon = Icons.Filled.CropFree) {
+        RadioPreference(stringResource(R.string.dock_stand_in_none), DockStandIn.NONE, current, onChange)
+        RadioPreference(stringResource(R.string.dock_search_widget), DockStandIn.SEARCH, current, onChange)
+        RadioPreference(stringResource(R.string.dock_stand_in_blank), DockStandIn.BLANK, current, onChange)
     }
 }

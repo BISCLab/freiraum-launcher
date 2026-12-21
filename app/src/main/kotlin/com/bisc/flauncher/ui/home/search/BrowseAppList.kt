@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home.search
 
+import com.bisc.flauncher.ui.home.iconEffect
 import com.bisc.flauncher.ui.home.dock.elementFill
 import com.bisc.flauncher.ui.home.dock.shownContentColor
 import com.bisc.flauncher.ui.home.dock.shownBorderColor
@@ -490,7 +491,7 @@ internal fun AppBrowseRow(app: AppInfo, loadIcon: (ComponentName) -> ImageBitmap
         val icon = @Composable {
             // The menu opens at the icon.
             Box {
-                if (bitmap != null) Image(bitmap = bitmap, contentDescription = null, modifier = Modifier.size(iconSize).notificationDot(app.componentName.packageName))
+                if (bitmap != null) Image(bitmap = bitmap, contentDescription = null, modifier = Modifier.size(iconSize).notificationDot(app.componentName.packageName).iconEffect(bitmap))
                 menu?.Menu?.invoke()
             }
         }

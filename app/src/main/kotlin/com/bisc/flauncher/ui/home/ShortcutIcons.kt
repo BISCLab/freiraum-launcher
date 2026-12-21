@@ -22,7 +22,20 @@ object ShortcutIcons {
         val key = "$packageName|$shortcutId"
         cache[key]?.let { return it }
         val launcherApps = context.getSystemService(LauncherApps::class.java) ?: return null
-        val info = runCatching {
+        val info = find(context, packageName, shortcutId) ?: return null
+        val drawable = runCatching { launcherApps.getShortcutIconDrawable(info, context.resources.displayMetrics.densityDpi) }.getOrNull() ?: return null
+        val bitmap = runCatching { drawable.toBitmap(sizePx, sizePx).asImageBitmap() }.getOrNull() ?: return null
+        cache[key] = bitmap
+        return bitmap
+    }
+
+    /** A shortcut's name as its app gives it, null when it is gone or cannot be read. */
+    fun label(context: Context, packageName: String, shortcutId: String): String? =
+        find(context, packageName, shortcutId)?.let { (it.shortLabel ?: it.longLabel)?.toString() }
+
+    private fun find(context: Context, packageName: String, shortcutId: String): android.content.pm.ShortcutInfo? {
+        val launcherApps = context.getSystemService(LauncherApps::class.java) ?: return null
+        return runCatching {
             if (!launcherApps.hasShortcutHostPermission()) return null
             val query = LauncherApps.ShortcutQuery().apply {
                 setPackage(packageName)
@@ -33,11 +46,7 @@ object ShortcutIcons {
                 )
             }
             launcherApps.getShortcuts(query, Process.myUserHandle())?.firstOrNull()
-        }.getOrNull() ?: return null
-        val drawable = runCatching { launcherApps.getShortcutIconDrawable(info, context.resources.displayMetrics.densityDpi) }.getOrNull() ?: return null
-        val bitmap = runCatching { drawable.toBitmap(sizePx, sizePx).asImageBitmap() }.getOrNull() ?: return null
-        cache[key] = bitmap
-        return bitmap
+        }.getOrNull()
     }
 }
 

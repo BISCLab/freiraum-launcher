@@ -53,10 +53,20 @@ data class IconStyle(
     val cornerPercent: Int = 44,
     val fillSmall: Boolean = false,
     val border: Boolean = false,
-    /** 1 thin, 2 medium, 3 thick. */
-    val borderWidth: Int = 1,
-    val borderColor: Int = 0xCCFFFFFF.toInt()
+    /** How wide the border shows, in dp, like the borders of all other parts. */
+    val borderWidth: Float = 1f,
+    val borderColor: Int = 0xCCFFFFFF.toInt(),
+    /** 3D on every app icon, like the 3D of the other parts. */
+    val effect: Boolean = false,
+    val depth: Float = com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH,
+    val depthStyle: com.bisc.flauncher.data.model.DepthStyle = com.bisc.flauncher.data.model.DepthStyle.RELIEF,
+    /** One-color icons in own colors: the symbol and the surface behind it; null = system colors. */
+    val monoSymbol: Int? = null,
+    val monoSurface: Int? = null
 )
+
+/** The dots on app icons: the number of notifications in them, and their color; null = the accent. */
+data class NotificationDotLook(val count: Boolean = false, val color: Int? = null)
 
 /** Persistent settings in DataStore; each setting is exposed as a flow with its default value. */
 class SettingsRepository @Inject constructor(
@@ -124,6 +134,18 @@ class SettingsRepository @Inject constructor(
 
     /** Whether app icons show a dot while the app has a notification. */
     val showNotificationDots: Flow<Boolean> = dataStore.data.map { it[SHOW_NOTIFICATION_DOTS_KEY] ?: true }
+
+    /** How the dots look: with the number of notifications in them, and in which color (null = accent). */
+    val notificationDotLook: Flow<NotificationDotLook> = dataStore.data.map {
+        NotificationDotLook(count = it[NOTIFICATION_DOT_COUNT_KEY] ?: false, color = it[NOTIFICATION_DOT_COLOR_KEY])
+    }
+
+    suspend fun setNotificationDotLook(look: NotificationDotLook) {
+        dataStore.edit {
+            it[NOTIFICATION_DOT_COUNT_KEY] = look.count
+            look.color?.let { c -> it[NOTIFICATION_DOT_COLOR_KEY] = c } ?: it.remove(NOTIFICATION_DOT_COLOR_KEY)
+        }
+    }
 
     suspend fun setShowNotificationDots(show: Boolean) {
         dataStore.edit { it[SHOW_NOTIFICATION_DOTS_KEY] = show }
@@ -222,6 +244,14 @@ class SettingsRepository @Inject constructor(
     /** The effects of the applied design; null = none. */
     val designEffects: Flow<com.bisc.flauncher.data.design.DesignEffects?> = dataStore.data.map { prefs ->
         prefs[DESIGN_EFFECTS_KEY]?.let { runCatching { com.bisc.flauncher.data.design.DesignJson.effects(org.json.JSONObject(it)) }.getOrNull() }
+    }
+
+    /** The applied design's page color: every page and the search show it instead of their own
+     *  backgrounds, which stay stored as they are; null = each its own background. */
+    val designPageColor: Flow<Int?> = dataStore.data.map { it[DESIGN_PAGE_COLOR_KEY] }
+
+    suspend fun setDesignPageColor(color: Int?) {
+        dataStore.edit { prefs -> color?.let { prefs[DESIGN_PAGE_COLOR_KEY] = it } ?: prefs.remove(DESIGN_PAGE_COLOR_KEY) }
     }
 
     suspend fun setDesignEffects(effects: com.bisc.flauncher.data.design.DesignEffects?) {
@@ -877,7 +907,10 @@ class SettingsRepository @Inject constructor(
         }
         // Favorites came later and belong on top.
         val favoritesFirst = if (SearchCategory.FAVORITES.name in names) emptyList() else listOf(SearchCategory.FAVORITES)
-        (favoritesFirst + saved + SearchCategory.entries).distinct()
+        // Action buttons and widgets came later too: before the web and the AI, which stay last.
+        val later = if (saved.isEmpty()) emptyList() else listOf(SearchCategory.ACTIONS, SearchCategory.WIDGETS).filter { it.name !in names }
+        val cut = saved.indexOfFirst { it == SearchCategory.WEB || it == SearchCategory.AI }.let { if (it < 0) saved.size else it }
+        (favoritesFirst + saved.take(cut) + later + saved.drop(cut) + SearchCategory.entries).distinct()
     }
 
     suspend fun setSearchCategoryOrder(order: List<SearchCategory>) {
@@ -1126,8 +1159,14 @@ class SettingsRepository @Inject constructor(
             cornerPercent = prefs[ICON_CORNER_KEY] ?: 44,
             fillSmall = prefs[ICON_FILL_SMALL_KEY] ?: false,
             border = prefs[ICON_BORDER_KEY] ?: false,
-            borderWidth = prefs[ICON_BORDER_WIDTH_KEY] ?: 1,
-            borderColor = prefs[ICON_BORDER_COLOR_KEY] ?: 0xCCFFFFFF.toInt()
+            // Before: 1 thin, 2 medium, 3 thick, which drew about that many dp.
+            borderWidth = prefs[ICON_BORDER_DP_KEY] ?: prefs[ICON_BORDER_WIDTH_KEY]?.toFloat() ?: 1f,
+            borderColor = prefs[ICON_BORDER_COLOR_KEY] ?: 0xCCFFFFFF.toInt(),
+            effect = prefs[ICON_EFFECT_KEY] ?: false,
+            depth = (prefs[ICON_DEPTH_KEY] ?: com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH).coerceIn(0.1f, 1f),
+            depthStyle = com.bisc.flauncher.data.model.depthStyleOf(prefs[ICON_DEPTH_STYLE_KEY]),
+            monoSymbol = prefs[ICON_MONO_SYMBOL_KEY],
+            monoSurface = prefs[ICON_MONO_SURFACE_KEY]
         )
     }
 
@@ -1136,8 +1175,14 @@ class SettingsRepository @Inject constructor(
             it[ICON_CORNER_KEY] = style.cornerPercent
             it[ICON_FILL_SMALL_KEY] = style.fillSmall
             it[ICON_BORDER_KEY] = style.border
-            it[ICON_BORDER_WIDTH_KEY] = style.borderWidth
+            it[ICON_BORDER_DP_KEY] = style.borderWidth
+            it.remove(ICON_BORDER_WIDTH_KEY)
             it[ICON_BORDER_COLOR_KEY] = style.borderColor
+            it[ICON_EFFECT_KEY] = style.effect
+            it[ICON_DEPTH_KEY] = style.depth
+            it[ICON_DEPTH_STYLE_KEY] = style.depthStyle.name
+            style.monoSymbol?.let { c -> it[ICON_MONO_SYMBOL_KEY] = c } ?: it.remove(ICON_MONO_SYMBOL_KEY)
+            style.monoSurface?.let { c -> it[ICON_MONO_SURFACE_KEY] = c } ?: it.remove(ICON_MONO_SURFACE_KEY)
         }
     }
 
@@ -1250,9 +1295,7 @@ class SettingsRepository @Inject constructor(
             prefs.remove(elementDepthKey(prefix))
             prefs.remove(elementGlowColorKey(prefix))
             prefs.remove(elementGlowMotionKey(prefix))
-            prefs.remove(elementImageKey(prefix))
-            prefs.remove(elementImageLuminanceKey(prefix))
-            prefs.remove(elementImageShadeKey(prefix))
+            prefs.remove(elementDepthStyleKey(prefix))
         }
     }
 
@@ -1322,11 +1365,9 @@ class SettingsRepository @Inject constructor(
             contentColor = prefs[elementContentColorKey(prefix)] ?: default.contentColor,
             effect = prefs[elementEffectKey(prefix)]?.let { runCatching { ElementEffect.valueOf(it) }.getOrNull() } ?: default.effect,
             depth = (prefs[elementDepthKey(prefix)] ?: default.depth).coerceIn(0.1f, 1f),
+            depthStyle = prefs[elementDepthStyleKey(prefix)]?.let { com.bisc.flauncher.data.model.depthStyleOf(it) } ?: default.depthStyle,
             glowColor = prefs[elementGlowColorKey(prefix)] ?: default.glowColor,
-            glowMotion = prefs[elementGlowMotionKey(prefix)]?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } } ?: default.glowMotion,
-            image = prefs[elementImageKey(prefix)],
-            imageLuminance = prefs[elementImageLuminanceKey(prefix)] ?: 0.5f,
-            imageShade = prefs[elementImageShadeKey(prefix)] ?: 0f
+            glowMotion = prefs[elementGlowMotionKey(prefix)]?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } } ?: default.glowMotion
         )
 
     private fun resolveDefaultSurfaceColor(prefs: Preferences): Int {
@@ -1348,22 +1389,20 @@ class SettingsRepository @Inject constructor(
             appearance.contentColor?.let { prefs[elementContentColorKey(prefix)] = it } ?: prefs.remove(elementContentColorKey(prefix))
             prefs[elementEffectKey(prefix)] = appearance.effect.name
             prefs[elementDepthKey(prefix)] = appearance.depth.coerceIn(0.1f, 1f)
+            prefs[elementDepthStyleKey(prefix)] = appearance.depthStyle.name
             appearance.glowColor?.let { prefs[elementGlowColorKey(prefix)] = it } ?: prefs.remove(elementGlowColorKey(prefix))
             appearance.glowMotion?.let { prefs[elementGlowMotionKey(prefix)] = it.name } ?: prefs.remove(elementGlowMotionKey(prefix))
-            appearance.image?.let { prefs[elementImageKey(prefix)] = it } ?: prefs.remove(elementImageKey(prefix))
-            prefs[elementImageLuminanceKey(prefix)] = appearance.imageLuminance
-            prefs[elementImageShadeKey(prefix)] = appearance.imageShade
         }
     }
 
     private fun elementFillModeKeyEnum(prefix: String) = stringPreferencesKey("${prefix}_style")
-    /** Every picture a part stored here is filled with. */
-    suspend fun partPicturePaths(): List<String> = dataStore.data.first().asMap()
-        .filterKeys { it.name.endsWith("_image") }.values.filterIsInstance<String>()
-
-    private fun elementImageKey(prefix: String) = stringPreferencesKey("${prefix}_image")
-    private fun elementImageLuminanceKey(prefix: String) = floatPreferencesKey("${prefix}_image_luminance")
-    private fun elementImageShadeKey(prefix: String) = floatPreferencesKey("${prefix}_image_shade")
+    /** Drops the pictures parts were once filled with (that fill is gone). */
+    suspend fun dropPartPictureKeys() {
+        dataStore.edit { prefs ->
+            prefs.asMap().keys.filter { it.name.endsWith("_image") || it.name.endsWith("_image_luminance") || it.name.endsWith("_image_shade") }
+                .forEach { prefs.remove(it) }
+        }
+    }
     private fun elementFillColorKey(prefix: String) = intPreferencesKey("${prefix}_fill_color")
     private fun elementFillSecondaryColorKey(prefix: String) = intPreferencesKey("${prefix}_fill_color2")
     private fun elementFillModeKey(prefix: String) = stringPreferencesKey("${prefix}_fill_mode")
@@ -1377,6 +1416,7 @@ class SettingsRepository @Inject constructor(
     private fun elementDepthKey(prefix: String) = floatPreferencesKey("${prefix}_depth")
     private fun elementGlowColorKey(prefix: String) = intPreferencesKey("${prefix}_glow_color")
     private fun elementGlowMotionKey(prefix: String) = stringPreferencesKey("${prefix}_glow_motion")
+    private fun elementDepthStyleKey(prefix: String) = stringPreferencesKey("${prefix}_depth_style")
 
     // ---- Setters: display and text search ----
 
@@ -1645,6 +1685,12 @@ class SettingsRepository @Inject constructor(
         private val ICON_FILL_SMALL_KEY = booleanPreferencesKey("icon_fill_small")
         private val ICON_BORDER_KEY = booleanPreferencesKey("icon_border")
         private val ICON_BORDER_WIDTH_KEY = intPreferencesKey("icon_border_width")
+        private val ICON_BORDER_DP_KEY = floatPreferencesKey("icon_border_dp")
+        private val ICON_EFFECT_KEY = booleanPreferencesKey("icon_effect")
+        private val ICON_DEPTH_KEY = floatPreferencesKey("icon_depth")
+        private val ICON_DEPTH_STYLE_KEY = stringPreferencesKey("icon_depth_style")
+        private val ICON_MONO_SYMBOL_KEY = intPreferencesKey("icon_mono_symbol")
+        private val ICON_MONO_SURFACE_KEY = intPreferencesKey("icon_mono_surface")
         private val ICON_BORDER_COLOR_KEY = intPreferencesKey("icon_border_color")
         private val THEMED_ICONS_KEY = booleanPreferencesKey("themed_icons")
         // Renamed from the old "icon_size_percent" key when the scale changed from a -50..50
@@ -1716,6 +1762,7 @@ class SettingsRepository @Inject constructor(
         private val PAGES_WITHOUT_PANEL_KEY = stringSetPreferencesKey("pages_without_panel")
         private val APP_GRID_FIELD_CORNER_KEY = intPreferencesKey("app_grid_field_corner_percent")
         private val DESIGN_EFFECTS_KEY = stringPreferencesKey("design_effects")
+        private val DESIGN_PAGE_COLOR_KEY = intPreferencesKey("design_page_color")
         private val ACTIVE_DESIGN_KEY = stringPreferencesKey("active_design")
         private val ACTIVE_DESIGN_PARTS_KEY = androidx.datastore.preferences.core.stringSetPreferencesKey("active_design_parts")
         private val MOTION_LEVEL_KEY = stringPreferencesKey("motion_level")
@@ -1729,6 +1776,8 @@ class SettingsRepository @Inject constructor(
         private val SETTINGS_LOCKED_KEY = booleanPreferencesKey("settings_locked")
         private val SEARCH_KEYBOARD_NO_LEARNING_KEY = booleanPreferencesKey("search_keyboard_no_learning")
         private val SHOW_NOTIFICATION_DOTS_KEY = booleanPreferencesKey("show_notification_dots")
+        private val NOTIFICATION_DOT_COUNT_KEY = booleanPreferencesKey("notification_dot_count")
+        private val NOTIFICATION_DOT_COLOR_KEY = intPreferencesKey("notification_dot_color")
         private val CAROUSEL_ENDLESS_KEY = booleanPreferencesKey("carousel_endless")
         private val CAROUSEL_ENDLESS_VERTICAL_KEY = booleanPreferencesKey("carousel_endless_vertical")
         private val SWIPE_ZONES_KEY = stringPreferencesKey("swipe_zones")

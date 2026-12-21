@@ -28,9 +28,8 @@ data class Folder(
     val elementDepth: Float = DEFAULT_EFFECT_DEPTH,
     val elementGlowColor: Int? = null,
     val elementGlowMotion: String? = null,
-    val elementImage: String? = null,
-    val elementImageLuminance: Float = 0.5f,
-    val elementImageShade: Float = 0f,
+    /** See [DepthStyle]; null = relief. */
+    val elementDepthStyle: String? = null,
     // Independent override flag for just the border columns below - same override-vs-global idea as
     // [appearanceOverrideEnabled], but covers only borderEnabled/elementBorderColor/elementBorderWidth
     // so Appearance and Border can each be reset to the shared global default on their own.
@@ -50,7 +49,10 @@ data class Folder(
     // How it looks as a tile, see [TileFace]; null = still the older iconMode fields, see [face].
     val tileFace: String? = null,
     // How round it is once opened, 0..100; null = like all folders.
-    val cornerPercent: Int? = null
+    val cornerPercent: Int? = null,
+    // Holds what an Element-Box in another folder (or in the Panel) shows: its look, rows and captions
+    // are the box's. Never listed or picked as a folder of its own.
+    val boxOnly: Boolean = false
 )
 
 /** How the folder looks as a tile; folders from before [TileFace] are read from their icon mode. */
@@ -90,11 +92,9 @@ fun Folder.contentAppearance(): ElementAppearance = ElementAppearance(
     contentColor = elementContentColor,
     effect = elementEffect,
     depth = elementDepth,
+    depthStyle = depthStyleOf(elementDepthStyle),
     glowColor = elementGlowColor,
-    glowMotion = elementGlowMotion?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } },
-    image = elementImage,
-    imageLuminance = elementImageLuminance,
-    imageShade = elementImageShade
+    glowMotion = elementGlowMotion?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } }
 )
 
 /** Writes an [ElementAppearance]'s content fields back into this folder's override columns; its
@@ -109,11 +109,9 @@ fun Folder.withContentAppearance(appearance: ElementAppearance): Folder = copy(
     elementContentColor = appearance.contentColor,
     elementEffect = appearance.effect,
     elementDepth = appearance.depth,
+    elementDepthStyle = appearance.depthStyle.takeIf { it != DepthStyle.RELIEF }?.name,
     elementGlowColor = appearance.glowColor,
-    elementGlowMotion = appearance.glowMotion?.name,
-    elementImage = appearance.image,
-    elementImageLuminance = appearance.imageLuminance,
-    elementImageShade = appearance.imageShade
+    elementGlowMotion = appearance.glowMotion?.name
 )
 
 /** Border half (on/off, width, color) of this folder's appearance override, independent of
@@ -132,6 +130,13 @@ fun Folder.withBorderAppearance(appearance: ElementAppearance): Folder = copy(
     elementBorderColor = appearance.borderColor,
     elementBorderWidth = appearance.borderWidth
 )
+
+/** The look of the Element-Box a [Folder.boxOnly] folder holds: always its own. */
+fun Folder.boxLook(): ElementAppearance =
+    contentAppearance().copy(borderEnabled = borderEnabled, borderColor = elementBorderColor, borderWidth = elementBorderWidth)
+
+fun Folder.withBoxLook(look: ElementAppearance): Folder =
+    withContentAppearance(look).withBorderAppearance(look).copy(appearanceOverrideEnabled = true, borderOverrideEnabled = true)
 
 /** This folder's live-rendering appearance: content and border resolved independently against the
  *  shared global default, since [Folder.appearanceOverrideEnabled] and [Folder.borderOverrideEnabled]

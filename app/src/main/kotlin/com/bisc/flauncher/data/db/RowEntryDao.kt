@@ -19,6 +19,9 @@ interface RowEntryDao {
     @Query("SELECT COUNT(*) FROM row_entries WHERE pageRowId = :pageRowId")
     suspend fun countForRow(pageRowId: Long): Int
 
+    @Query("SELECT * FROM row_entries WHERE pageRowId = :pageRowId")
+    suspend fun entriesForRow(pageRowId: Long): List<RowEntry>
+
     @Query("SELECT orderIndex FROM row_entries WHERE pageRowId = :pageRowId")
     suspend fun orderIndexes(pageRowId: Long): List<Int>
 

@@ -30,6 +30,11 @@ data class BackgroundConfig(
         if (to == source) this else copy(source = to, shade = otherShade, otherShade = shade)
 }
 
+/** The background as shown while a design gives every page its [designColor]: that plain color
+ *  instead; the page's own background stays stored. Null = itself. */
+fun BackgroundConfig.underDesign(designColor: Int?): BackgroundConfig =
+    if (designColor == null) this else BackgroundConfig(source = BackgroundSource.COLOR, fill = ColorFill(color = designColor))
+
 /** A page's place on the page map for the panorama: its column [page] of [count], Home's column
  *  [home], and its [row] with the rows above and below Home. Fractional while swiping between two. */
 data class PanoramaSlot(val page: Float, val home: Int, val count: Int, val row: Float = 0f, val rowsAbove: Int = 0, val rowsBelow: Int = 0)

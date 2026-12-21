@@ -1,5 +1,9 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.ui.graphics.luminance
+
+import androidx.compose.ui.draw.drawBehind
+
 import androidx.core.net.toUri
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.graphicsLayer
@@ -79,31 +83,42 @@ fun AppLogo(size: Dp) {
 private fun appVersion(context: Context): String =
     runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
 
-/** Top of the settings start page, as its heading: the logo in the middle, name and version below
- *  it, all centered. A tap opens the About screen. */
+/** Top of the settings start page, as its heading: the logo in the middle with a soft glow in its
+ *  own blue, the name below it and the version as a small pill. A tap opens the About screen. */
 @Composable
 fun AboutHeaderCard(onClick: () -> Unit) {
     val context = LocalContext.current
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val glow = colorResource(R.color.ic_launcher_background).copy(alpha = if (dark) 0.30f else 0.18f)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(SettingsCardShape)
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
+            .padding(top = 32.dp, bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        ShapeShiftingLogo(76.dp)
+        Box(
+            modifier = Modifier.drawBehind {
+                val radius = size.minDimension * 0.85f
+                drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(glow, androidx.compose.ui.graphics.Color.Transparent), center = center, radius = radius), radius = radius)
+            }
+        ) { ShapeShiftingLogo(84.dp) }
         Text(
             stringResource(R.string.app_name),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.padding(top = 14.dp)
+            modifier = Modifier.padding(top = 18.dp)
         )
         Text(
             stringResource(R.string.about_version, appVersion(context)),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .clip(RoundedCornerShape(50))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(horizontal = 12.dp, vertical = 4.dp)
         )
     }
 }

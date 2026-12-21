@@ -34,9 +34,13 @@ data class PageGrid(val unitCount: Int, val unit: Dp) {
 /** Whether Home's [dock] is on page [pageId]. */
 fun dockOnPage(dock: PageRow?, pageId: Long, pagesWithoutDock: Set<Long>): Boolean = dock?.enabled == true && pageId !in pagesWithoutDock
 
-/** What a page shows in the Dock's place: its [standIn] where the Dock is not on it, else nothing. */
+/** Whether the Panel is on page [pageId]. Like the Dock, every page decides this for itself, Home too. */
+fun panelOnPage(panel: PageRow?, pageId: Long, pagesWithoutPanel: Set<Long>): Boolean = panel?.enabled == true && pageId !in pagesWithoutPanel
+
+/** What a page shows in the Dock's place: its [standIn] (a search field or an empty row) where the
+ *  Dock is not on it, else nothing. */
 fun standInOnPage(dock: PageRow?, dockOn: Boolean, standIn: com.bisc.flauncher.data.model.DockStandIn?): com.bisc.flauncher.data.model.DockStandIn =
-    if (dock != null && !dockOn && standIn == com.bisc.flauncher.data.model.DockStandIn.SEARCH) standIn else com.bisc.flauncher.data.model.DockStandIn.NONE
+    if (dock != null && !dockOn && standIn != null) standIn else com.bisc.flauncher.data.model.DockStandIn.NONE
 
 /** Whether a page keeps the Dock's room: the Dock is on it, or something stands in for it. The one
  *  rule for counting rows (PageContentRepository), drawing them (home screen, replica) and sizing

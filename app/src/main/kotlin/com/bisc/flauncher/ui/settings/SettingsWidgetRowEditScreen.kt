@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -140,8 +139,6 @@ internal fun ColumnScope.WidgetParts(
     part: WidgetPart,
     row: PageRow,
     onRow: (PageRow) -> Unit,
-    coverRounded: Boolean,
-    onCover: (Boolean) -> Unit,
     categoryConfig: com.bisc.flauncher.data.model.CategoryWidgetConfig,
     onCategoryConfig: (com.bisc.flauncher.data.model.CategoryWidgetConfig) -> Unit,
     minSpan: Int,
@@ -196,14 +193,7 @@ internal fun ColumnScope.WidgetParts(
                 cornerInfo = stringResource(R.string.settings_widgets_corner_hint)
             )
             if (showEdgeToEdge) SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_edge_label), icon = Icons.Filled.Fullscreen) {
-                SettingsPreference(
-                    icon = null,
-                    title = stringResource(R.string.settings_widgets_edge_to_edge_label),
-                    info = stringResource(R.string.settings_widgets_edge_to_edge_summary),
-                    onClick = { onRow(row.copy(edgeToEdge = !row.edgeToEdge)) },
-                    checked = row.edgeToEdge,
-                    trailing = { Switch(checked = row.edgeToEdge, onCheckedChange = { onRow(row.copy(edgeToEdge = it)) }) }
-                )
+                DraftSwitchRow(stringResource(R.string.settings_widgets_edge_to_edge_label), row.edgeToEdge, { onRow(row.copy(edgeToEdge = it)) }, info = stringResource(R.string.settings_widgets_edge_to_edge_summary))
             }
         }
             }
@@ -216,8 +206,12 @@ internal fun ColumnScope.WidgetParts(
                 title = stringResource(R.string.settings_widget_paging_mode), icon = Icons.Filled.ViewCarousel,
                 info = stringResource(R.string.settings_widget_paging_mode_row_info)
             ) {
-                RadioPreference(stringResource(R.string.settings_widget_paging_gesture), false, row.pagingButtons, { onRow(row.copy(pagingButtons = it)) })
-                RadioPreference(stringResource(R.string.settings_widget_paging_buttons), true, row.pagingButtons, { onRow(row.copy(pagingButtons = it)) })
+                SettingsChoiceRow(
+                    title = null,
+                    options = listOf(false to stringResource(R.string.settings_widget_paging_gesture), true to stringResource(R.string.settings_widget_paging_buttons)),
+                    selected = row.pagingButtons,
+                    onSelect = { onRow(row.copy(pagingButtons = it)) }
+                )
                 if (row.pagingButtons) {
                     SettingsPreference(
                         icon = null,
@@ -228,31 +222,24 @@ internal fun ColumnScope.WidgetParts(
                 }
             }
         }
+        // What holds for all weather and music widgets is set in one place, under Widgets.
         if (isBuiltIn && row.payload == WidgetKind.WEATHER) {
-            val context = androidx.compose.ui.platform.LocalContext.current
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_weather_source_label), icon = Icons.Filled.Cloud) {
+            SettingsPreferenceGroup {
                 SettingsPreference(
-                    icon = null,
-                    title = stringResource(R.string.extensions_weather_find),
-                    summary = stringResource(R.string.extensions_weather_find_summary),
-                    onClick = { openExtensionsPage(context, "#widgets") },
-                    trailing = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) }
+                    icon = Icons.Filled.Cloud,
+                    title = stringResource(R.string.settings_weather_source_label),
+                    summary = stringResource(R.string.widgets_for_all_hint),
+                    onClick = { navController.navigate("settings/elements/widgets/${WidgetKind.WEATHER}") }
                 )
             }
         }
         if (isBuiltIn && row.payload == WidgetKind.MUSIC) {
-            val musicSources by viewModel.musicSources.collectAsState()
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_music_sources), icon = Icons.Filled.MusicNote) {
-                MusicSourcesRow(sources = musicSources, apps = browsableApps, loadIcon = viewModel::loadIcon, onSave = viewModel::setMusicSources)
-            }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_music_cover_label), icon = Icons.Filled.Album) {
+            SettingsPreferenceGroup {
                 SettingsPreference(
-                    icon = null,
-                    title = stringResource(R.string.settings_music_cover_rounded),
-                    info = stringResource(R.string.settings_music_cover_rounded_info),
-                    onClick = { onCover(!coverRounded) },
-                    checked = coverRounded,
-                    trailing = { Switch(checked = coverRounded, onCheckedChange = { onCover(it) }) }
+                    icon = Icons.Filled.MusicNote,
+                    title = stringResource(R.string.widgets_music_link),
+                    summary = stringResource(R.string.widgets_for_all_hint),
+                    onClick = { navController.navigate("settings/elements/widgets/${WidgetKind.MUSIC}") }
                 )
             }
         }
@@ -263,9 +250,12 @@ internal fun ColumnScope.WidgetParts(
                 }
             }
             SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_alignment_label), icon = Icons.Filled.AlignHorizontalCenter) {
-                ClockAlignment.entries.forEach { alignment ->
-                    RadioPreference(clockAlignmentLabel(alignment), alignment, row.clockAlignment, { onRow(row.copy(clockAlignment = it)) })
-                }
+                SettingsChoiceRow(
+                    title = null,
+                    options = listOf(ClockAlignment.START, ClockAlignment.CENTER, ClockAlignment.END).map { it to clockAlignmentLabel(it) },
+                    selected = row.clockAlignment,
+                    onSelect = { onRow(row.copy(clockAlignment = it)) }
+                )
             }
             // The clock isn't a card like the other built-in widgets (no fill/border/corner-shape), so
             // it skips ElementAppearanceSection entirely - but its text still reads row.appearance()
@@ -296,9 +286,12 @@ internal fun ColumnScope.WidgetParts(
                 )
             }
             SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_time_format_label), icon = Icons.Filled.AccessTime) {
-                ClockTimeFormat.entries.forEach { format ->
-                    RadioPreference(clockTimeFormatLabel(format), format, row.clockTimeFormat, { onRow(row.copy(clockTimeFormat = it)) })
-                }
+                SettingsChoiceRow(
+                    title = null,
+                    options = ClockTimeFormat.entries.map { it to clockTimeFormatLabel(it) },
+                    selected = row.clockTimeFormat,
+                    onSelect = { onRow(row.copy(clockTimeFormat = it)) }
+                )
             }
             SettingsPreferenceGroup(title = stringResource(R.string.settings_clock_date_format_label), icon = Icons.Filled.CalendarToday) {
                 var dateFormatText by remember(row.id) { mutableStateOf(row.clockDateFormat) }
@@ -313,14 +306,7 @@ internal fun ColumnScope.WidgetParts(
                 )
             }
             SettingsPreferenceGroup {
-                SettingsPreference(
-                    icon = null,
-                    title = stringResource(R.string.settings_clock_show_next_alarm),
-                    info = stringResource(R.string.settings_clock_show_next_alarm_summary),
-                    onClick = { onRow(row.copy(clockShowNextAlarm = !row.clockShowNextAlarm)) },
-                    checked = row.clockShowNextAlarm,
-                    trailing = { Switch(checked = row.clockShowNextAlarm, onCheckedChange = { onRow(row.copy(clockShowNextAlarm = it)) }) }
-                )
+                DraftSwitchRow(stringResource(R.string.settings_clock_show_next_alarm), row.clockShowNextAlarm, { onRow(row.copy(clockShowNextAlarm = it)) }, info = stringResource(R.string.settings_clock_show_next_alarm_summary))
             }
         }
             }
@@ -388,8 +374,6 @@ internal fun WidgetEditor(
 ) {
     var row by rememberDraft(savedRow)
     var confirmingRemove by remember { mutableStateOf(false) }
-    val savedCoverRounded by viewModel.musicCoverRounded.collectAsState()
-    var coverRounded by rememberDraft(savedCoverRounded)
     val categoryConfigs by viewModel.categoryWidgetConfigs.collectAsState()
     val categoryKey = com.bisc.flauncher.data.model.CategoryWidgetConfig.keyFor(savedRow)
     val savedCategoryConfig = categoryConfigs[categoryKey] ?: com.bisc.flauncher.data.model.CategoryWidgetConfig()
@@ -400,10 +384,9 @@ internal fun WidgetEditor(
         onBack = onBack,
         onSave = {
             onSave(row)
-            if (coverRounded != savedCoverRounded) viewModel.setMusicCoverRounded(coverRounded)
             if (categoryConfig != savedCategoryConfig) viewModel.setCategoryWidgetConfig(categoryKey, categoryConfig)
         },
-        dirty = row != savedRow || coverRounded != savedCoverRounded || categoryConfig != savedCategoryConfig,
+        dirty = row != savedRow || categoryConfig != savedCategoryConfig,
         // The widget as it will look, kept in view while the tabs below are changed.
         header = {
             Box(
@@ -429,7 +412,7 @@ internal fun WidgetEditor(
         }
     ) {
         fun part(p: WidgetPart): @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
-            WidgetParts(p, row, { row = it }, coverRounded, { coverRounded = it }, categoryConfig, { categoryConfig = it }, minSpan, maxSpan, heightPxRange, gridUnit, showEdgeToEdge, navController, viewModel)
+            WidgetParts(p, row, { row = it }, categoryConfig, { categoryConfig = it }, minSpan, maxSpan, heightPxRange, gridUnit, showEdgeToEdge, navController, viewModel)
         }
         StackTabs(listOfNotNull(
             StackTab(stringResource(R.string.row_tab_size), TabIcons.Size, part(WidgetPart.SIZE)),

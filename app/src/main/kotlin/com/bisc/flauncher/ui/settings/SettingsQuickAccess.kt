@@ -1,7 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
 import androidx.compose.ui.Modifier
-import com.bisc.flauncher.ui.marqueeWhenCut
 import androidx.core.content.edit
 import androidx.compose.material.icons.filled.Settings
 import android.content.Context
@@ -66,8 +65,7 @@ private val QUICK_TARGETS = listOf(
     QuickTarget("background", Icons.Filled.Image, R.string.appearance_quick_background, "settings/appearance/background", "settings/appearance/background", "appearance/background"),
     QuickTarget("designs", Icons.Filled.AutoAwesome, R.string.designs_title, "settings/appearance/designs", "settings/appearance/designs", "designs"),
     QuickTarget("wallpapers", Icons.Filled.Wallpaper, R.string.packs_title, "settings/wallpaper_packs", "settings/wallpaper_packs", "wallpapers"),
-    QuickTarget("widgets", Icons.Filled.Widgets, R.string.extensions_widgets_title, "settings/system/widgets", "settings/system/widgets", "widgets"),
-    QuickTarget("colors", Icons.Filled.FormatColorFill, R.string.settings_colors_all, "settings/appearance/colors", "settings/appearance/colors", "appearance/colors"),
+    QuickTarget("widgets", Icons.Filled.Widgets, R.string.extensions_widgets_title, "settings/elements/widgets", "settings/elements/widgets", "elements/widgets"),
     QuickTarget("apps", Icons.Filled.Apps, R.string.settings_section_manage_apps, "settings/apps", "settings/apps", "elements/apps"),
     QuickTarget("permissions", Icons.Filled.Security, R.string.settings_section_permissions, "settings/permissions", "settings/permissions", "system/permissions")
 )
@@ -100,12 +98,10 @@ object SettingsQuickAccess {
     private val RELATED = mapOf(
         "folders" to listOf("dock", "panel", "home"),
         "apps" to listOf("folders", "dock", "home", "icons"),
-        "icons" to listOf("apps", "designs", "corners"),
-        "designs" to listOf("wallpapers", "colors", "corners", "icons"),
+        "icons" to listOf("apps", "designs"),
+        "designs" to listOf("wallpapers", "icons", "background"),
         "wallpapers" to listOf("background", "designs"),
-        "background" to listOf("wallpapers", "designs", "colors"),
-        "colors" to listOf("corners", "designs", "background"),
-        "corners" to listOf("colors", "designs", "icons"),
+        "background" to listOf("wallpapers", "designs"),
         "home" to listOf("dock", "panel", "folders", "widgets"),
         "dock" to listOf("panel", "folders", "home"),
         "panel" to listOf("dock", "folders", "widgets"),
@@ -220,12 +216,12 @@ private fun InfoStrip(onClick: () -> Unit) {
         AreaSymbol(Icons.Filled.Info, com.bisc.flauncher.ui.theme.SettingsArea.NEUTRAL, 40.dp)
         androidx.compose.foundation.layout.Column(modifier = androidx.compose.ui.Modifier.weight(1f)) {
             Text(stringResource(R.string.about_title), style = MaterialTheme.typography.titleMedium)
-            Text(
+            com.bisc.flauncher.ui.FitText(
                 stringResource(R.string.settings_quick_info_strip, stringResource(R.string.app_name), version),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Clip, modifier = Modifier.marqueeWhenCut()
+                overflow = androidx.compose.ui.text.style.TextOverflow.Clip, modifier = Modifier
             )
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

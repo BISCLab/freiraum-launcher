@@ -95,5 +95,19 @@
     "#FFC3A6FF",
     "#FFFFD27A",
     "#FF7AD7F0"
-  ]
+  ],
+  "icons": {
+    "shape": "CIRCLE",
+    "cornerPercent": 44,
+    "fillSmall": false,
+    "border": true,
+    "borderWidth": 1.0,
+    "borderColor": "#FFC5C5C5",
+    "effect": false,
+    "depth": 0.6,
+    "depthStyle": "RELIEF",
+    "monochrome": true,
+    "monoSymbol": "#FFC5C5C5",
+    "monoSurface": "#00000000"
+  }
 }
