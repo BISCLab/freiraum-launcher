@@ -64,7 +64,7 @@ import com.bisc.flauncher.data.model.AppInfo
  *  shown elsewhere (settings previews) have no menu. */
 class AppMenuHost(
     val favoriteIds: Set<String>,
-    /** Apps the text search leaves out: no favorites, as favorites are part of the search. */
+    /** Apps the search function leaves out: no favorites, as favorites are part of the search. */
     val notInSearchIds: Set<String>,
     val toggleFavorite: (AppInfo) -> Unit,
     val shortcutsFor: suspend (String) -> List<ShortcutInfo>,

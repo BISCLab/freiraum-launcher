@@ -1,0 +1,7 @@
+• Search function sorted anew: results, starting points, layout
+• Gestures per page in the page settings
+• Categories Dock like the Dock, slide to switch
+• Add sheet: tiles two a line, widgets as a list
+• Animations as a list with a preview
+• Quick actions and gesture targets as tiles
+• Backgrounds instead of Wallpaper, widgets as a tree

@@ -1,6 +1,10 @@
 package com.bisc.flauncher.ui.home
 
 import com.bisc.flauncher.ui.home.dock.elementFill
+import com.bisc.flauncher.ui.home.dock.freeEdgeBorder
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import com.bisc.flauncher.ui.stackElement
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -283,16 +287,14 @@ class CategoriesPagePreview(
     val titleKey: String? = null
 )
 
-/** How thick the Dock of categories is: as high as the Dock on Home. */
-private val CATEGORY_DOCK_SIZE = com.bisc.flauncher.ui.home.dock.DockDimens.rowHeight + com.bisc.flauncher.ui.home.dock.DockDimens.innerVerticalPadding * 2
-
-/** The room around the Dock and the card, the Dock's own. */
-private val CATEGORY_EDGE = com.bisc.flauncher.ui.home.dock.DockDimens.horizontalMargin
+/** The room around the card, the Dock's own. */
+private val CATEGORY_EDGE = com.bisc.flauncher.ui.home.dock.DockDimens.horizontalMargin + 2.dp
 
 /**
- * The categories as symbols in a Dock, the shown one marked with a line under it. Lying at the
- * bottom or the top, or standing at a side ([vertical]); spread evenly while they fit, scrolling
- * otherwise.
+ * The categories as symbols in a Dock built like the one on Home: flush with the screen's edge, only
+ * the free edge round, the system bar inside it, the symbols as big as the Dock's icons. Lying at
+ * the bottom or the top, or standing at a side; spread evenly while they fit, scrolling otherwise.
+ * The shown one has a line beside it. Sliding a finger along the Dock goes through the categories.
  */
 @Composable
 private fun CategoryDock(
@@ -300,64 +302,127 @@ private fun CategoryDock(
     current: Int,
     look: ElementAppearance,
     cornerPercent: Int,
-    vertical: Boolean,
+    bar: String,
+    iconSizeScale: Float,
+    /** The system bars the Dock covers, kept free inside it. */
+    insets: Modifier,
     onPick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = resolveElementColors(look)
-    val shape = PartCornerShape(cornerPercent)
-    val big = com.bisc.flauncher.ui.AccessibilityMode.on
-    val slot = if (big) 76.dp else 68.dp
+    val vertical = bar == "LEFT" || bar == "RIGHT"
+    val free = when (bar) {
+        "TOP" -> com.bisc.flauncher.ui.home.dock.FreeEdge.BOTTOM
+        "LEFT" -> com.bisc.flauncher.ui.home.dock.FreeEdge.RIGHT
+        "RIGHT" -> com.bisc.flauncher.ui.home.dock.FreeEdge.LEFT
+        else -> com.bisc.flauncher.ui.home.dock.FreeEdge.TOP
+    }
+    val radius = 28.dp * (cornerPercent.coerceIn(0, 100) / 100f)
+    val shape = com.bisc.flauncher.ui.home.dock.freeEdgeShape(radius, free)
+    val dims = com.bisc.flauncher.ui.home.dock.DockDimens
+    // The same sizes as the Dock on Home: its icon, its row and its paddings, the larger one at the free edge.
+    val icon = 56.dp * iconSizeScale + dims.accessibilityExtra
+    val row = maxOf(dims.rowHeight + dims.accessibilityExtra, icon + 8.dp)
+    val freePad = dims.topPadding
+    val edgePad = dims.innerVerticalPadding
+    val slot = icon + dims.itemGap
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val latest by androidx.compose.runtime.rememberUpdatedState(current)
+
     @Composable
     fun Slot(index: Int, itemModifier: Modifier) {
         val r = categories[index]
         val chosen = index == current
         val accent = categoryColor(r.category)
-        Column(
-            modifier = itemModifier
-                .clickable(
-                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                    indication = androidx.compose.material3.ripple(bounded = false, radius = slot / 2),
-                    onClick = { onPick(index) }
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        val line by androidx.compose.animation.core.animateFloatAsState(if (chosen) 1f else 0f, label = "dockLine")
+        Box(
+            modifier = itemModifier.clickable(
+                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = androidx.compose.material3.ripple(bounded = false, radius = icon / 2 + 6.dp),
+                onClick = { onPick(index) }
+            )
         ) {
-            CategoryBarSymbol(r.category, if (chosen) accent else colors.contentColor.copy(alpha = 0.85f), if (big) 38.dp else 32.dp)
-            Spacer(Modifier.height(7.dp))
-            val line by androidx.compose.animation.core.animateFloatAsState(if (chosen) 1f else 0f, label = "dockLine")
             Box(
                 modifier = Modifier
-                    .size(width = 22.dp * line, height = 3.dp)
-                    .clip(androidx.compose.foundation.shape.CircleShape)
-                    .background(accent)
-            )
+                    .align(Alignment.Center)
+                    .padding(
+                        top = if (bar == "TOP") edgePad else if (vertical) 0.dp else freePad,
+                        bottom = if (bar == "TOP") freePad else if (vertical) 0.dp else edgePad,
+                        start = if (bar == "LEFT") edgePad else if (bar == "RIGHT") freePad else 0.dp,
+                        end = if (bar == "LEFT") freePad else if (bar == "RIGHT") edgePad else 0.dp
+                    )
+                    .size(if (vertical) row else icon, if (vertical) icon else row),
+                contentAlignment = Alignment.Center
+            ) {
+                CategoryBarSymbol(r.category, if (chosen) accent else colors.contentColor.copy(alpha = 0.85f), icon)
+            }
+            // The line sits in the padding beside the symbol: under it, or on the screen's side of a standing Dock.
+            val lineModifier = when (bar) {
+                "LEFT" -> Modifier.align(Alignment.CenterStart).padding(start = edgePad - 5.dp).size(width = 3.dp, height = 22.dp * line)
+                "RIGHT" -> Modifier.align(Alignment.CenterEnd).padding(end = edgePad - 5.dp).size(width = 3.dp, height = 22.dp * line)
+                "TOP" -> Modifier.align(Alignment.BottomCenter).padding(bottom = freePad - 5.dp).size(width = 22.dp * line, height = 3.dp)
+                else -> Modifier.align(Alignment.BottomCenter).padding(bottom = edgePad - 5.dp).size(width = 22.dp * line, height = 3.dp)
+            }
+            Box(lineModifier.clip(androidx.compose.foundation.shape.CircleShape).background(accent))
         }
     }
+    val thickness = row + freePad + edgePad
     BoxWithConstraints(
         modifier = modifier
-            .then(if (vertical) Modifier.fillMaxHeight().width(CATEGORY_DOCK_SIZE) else Modifier.fillMaxWidth().height(CATEGORY_DOCK_SIZE))
+            .then(if (vertical) Modifier.fillMaxHeight() else Modifier.fillMaxWidth())
             .stackElement("chips")
             .designGlow(shape, "rail", colors)
+            .then(if (colors.showBorder) Modifier.freeEdgeBorder(colors.borderWidth, colors.borderColor, radius, free) else Modifier)
             .clip(shape)
             .elementFill(colors)
-            .then(if (colors.showBorder) Modifier.border(colors.borderWidth, colors.borderColor, shape) else Modifier)
+            .then(insets)
+            .then(if (vertical) Modifier.width(thickness) else Modifier.height(thickness))
     ) {
-        val length = (if (vertical) maxHeight else maxWidth) - 16.dp
+        val length = (if (vertical) maxHeight else maxWidth) - dims.innerHorizontalPadding * 2
         val fits = slot * categories.size <= length
+        // While they fit the symbols spread out, so the finger moves one category per symbol it passes.
+        val step = if (fits) length / categories.size.coerceAtLeast(1) else slot
+        val stepPx = with(androidx.compose.ui.platform.LocalDensity.current) { step.toPx() }
         val listState = rememberLazyListState()
         if (!fits) LaunchedEffect(current) { listState.animateScrollToItem((current - 2).coerceAtLeast(0)) }
+        val swipe = Modifier.pointerInput(categories.size, vertical, stepPx) {
+            var target = 0
+            var travelled = 0f
+            val start: (androidx.compose.ui.geometry.Offset) -> Unit = { target = latest; travelled = 0f }
+            val move: (Float) -> Unit = { delta ->
+                travelled += delta
+                while (kotlin.math.abs(travelled) >= stepPx) {
+                    val forward = travelled > 0
+                    travelled -= if (forward) stepPx else -stepPx
+                    val next = (target + if (forward) 1 else -1).coerceIn(0, categories.lastIndex)
+                    if (next != target) {
+                        target = next
+                        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                        onPick(next)
+                    }
+                }
+            }
+            if (vertical) {
+                detectVerticalDragGestures(onDragStart = start) { change, delta -> change.consume(); move(delta) }
+            } else {
+                detectHorizontalDragGestures(onDragStart = start) { change, delta -> change.consume(); move(delta) }
+            }
+        }
+        val along = PaddingValues(
+            horizontal = if (vertical) 0.dp else dims.innerHorizontalPadding,
+            vertical = if (vertical) dims.innerHorizontalPadding else 0.dp
+        )
         when {
-            fits && vertical -> Column(Modifier.fillMaxSize().padding(vertical = 8.dp)) {
+            fits && vertical -> Column(Modifier.fillMaxSize().then(swipe).padding(along)) {
                 categories.indices.forEach { Slot(it, Modifier.weight(1f).fillMaxWidth()) }
             }
-            fits -> Row(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
+            fits -> Row(Modifier.fillMaxSize().then(swipe).padding(along)) {
                 categories.indices.forEach { Slot(it, Modifier.weight(1f).fillMaxHeight()) }
             }
-            vertical -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
+            vertical -> LazyColumn(state = listState, userScrollEnabled = false, modifier = Modifier.fillMaxSize().then(swipe), contentPadding = along) {
                 items(categories.size, key = { categories[it].category.id }) { Slot(it, Modifier.height(slot).fillMaxWidth()) }
             }
-            else -> LazyRow(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 8.dp)) {
+            else -> LazyRow(state = listState, userScrollEnabled = false, modifier = Modifier.fillMaxSize().then(swipe), contentPadding = along) {
                 items(categories.size, key = { categories[it].category.id }) { Slot(it, Modifier.width(slot).fillMaxHeight()) }
             }
         }
@@ -479,24 +544,18 @@ fun HomeCategoriesPage(
         androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { viewModel.closeCategories() }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(
-                when {
-                    preview != null -> Modifier.padding(top = preview.top)
-                    hideStatusBar -> Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
-                    else -> Modifier.statusBarsPadding()
-                }
-            )
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(CATEGORY_EDGE + 2.dp),
-        contentAlignment = Alignment.Center
-    ) {
+    // The Dock covers the system bar at its edge; the card keeps clear of the others.
+    val topInset = when {
+        preview != null -> Modifier.padding(top = preview.top)
+        hideStatusBar -> Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
+        else -> Modifier.statusBarsPadding()
+    }
+    val bottomInset = Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Box(modifier = Modifier.fillMaxSize().widthIn(max = com.bisc.flauncher.ui.MaxContentWidth)) {
             if (resolved.isEmpty()) {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(32.dp),
+                    modifier = Modifier.fillMaxSize().then(topInset).then(bottomInset).padding(32.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -528,7 +587,13 @@ fun HomeCategoriesPage(
                     current = current,
                     look = barLook,
                     cornerPercent = barCorner,
-                    vertical = side,
+                    bar = bar,
+                    iconSizeScale = iconSizeScale,
+                    insets = when (bar) {
+                        "TOP" -> topInset
+                        "LEFT", "RIGHT" -> topInset.then(bottomInset)
+                        else -> bottomInset
+                    },
                     onPick = { scope.launch { pagerState.animateScrollToPage(it) } },
                     modifier = m
                 )
@@ -584,25 +649,22 @@ fun HomeCategoriesPage(
                 }
             }
             val gap = 8.dp
+            val edge = CATEGORY_EDGE
             when (bar) {
                 "TOP" -> Column(Modifier.fillMaxSize()) {
                     dock(Modifier)
-                    Spacer(Modifier.height(gap))
-                    pager(Modifier.fillMaxWidth().weight(1f))
+                    pager(Modifier.fillMaxWidth().weight(1f).then(bottomInset).padding(start = edge, end = edge, top = gap, bottom = edge))
                 }
                 "LEFT" -> Row(Modifier.fillMaxSize()) {
                     dock(Modifier)
-                    Spacer(Modifier.width(gap))
-                    pager(Modifier.fillMaxHeight().weight(1f))
+                    pager(Modifier.fillMaxHeight().weight(1f).then(topInset).then(bottomInset).padding(start = gap, end = edge, top = edge, bottom = edge))
                 }
                 "RIGHT" -> Row(Modifier.fillMaxSize()) {
-                    pager(Modifier.fillMaxHeight().weight(1f))
-                    Spacer(Modifier.width(gap))
+                    pager(Modifier.fillMaxHeight().weight(1f).then(topInset).then(bottomInset).padding(start = edge, end = gap, top = edge, bottom = edge))
                     dock(Modifier)
                 }
                 else -> Column(Modifier.fillMaxSize()) {
-                    pager(Modifier.fillMaxWidth().weight(1f))
-                    Spacer(Modifier.height(gap))
+                    pager(Modifier.fillMaxWidth().weight(1f).then(topInset).padding(start = edge, end = edge, top = edge, bottom = gap))
                     dock(Modifier)
                 }
             }

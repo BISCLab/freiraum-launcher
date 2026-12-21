@@ -31,7 +31,7 @@ import com.bisc.flauncher.R
 enum class OpenWithKind { BROWSER, MAPS }
 
 /**
- * The browser or map app for everything in Freiraum, as one choice: the Text search's web or map
+ * The browser or map app for everything in Freiraum, as one choice: the search function's web or map
  * search and every link or place without its own. Below, where it is used, and a way to put the
  * ones with their own app back on this one.
  */

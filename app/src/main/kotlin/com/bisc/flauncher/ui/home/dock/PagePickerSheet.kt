@@ -27,9 +27,12 @@ import com.bisc.flauncher.ui.theme.noRippleClickable
  *  that lives on the page's own settings (see its Icon editor). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PagePickerSheet(pages: List<LauncherPage>, onPageSelected: (LauncherPage) -> Unit, onDismiss: () -> Unit) {
+fun PagePickerSheet(pages: List<LauncherPage>, onPageSelected: (LauncherPage) -> Unit, onDismiss: () -> Unit, title: String? = null) {
     ModalBottomSheet(sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = onDismiss) {
         LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = com.bisc.flauncher.ui.sheetMaxHeight())) {
+            if (title != null) item {
+                Text(title, style = androidx.compose.material3.MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp))
+            }
             items(pages, key = { it.id }) { page ->
                 val glyph = page.iconGlyph?.let { runCatching { PageIconGlyph.valueOf(it) }.getOrNull() } ?: PageIconGlyph.forPageKind(page.kind)
                 val bg = page.iconBackgroundColor?.let { Color(it) } ?: pageDefaultColor(page, glyph)

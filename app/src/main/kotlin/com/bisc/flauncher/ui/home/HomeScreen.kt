@@ -170,7 +170,7 @@ fun HomeScreen(
     val withoutDockPanel by viewModel.pagesWithoutDockPanel.collectAsState()
     val currentPageHideStatusBar by remember(currentPageId) { viewModel.pageHideStatusBar(currentPageId) }
         .collectAsState(initial = false)
-    // Its own page-scoped flag, independent of text search's.
+    // Its own page-scoped flag, independent of search function's.
     val appOverviewHideStatusBar by remember(appOverviewPageId) { viewModel.pageHideStatusBar(appOverviewPageId ?: -1L) }
         .collectAsState(initial = false)
     // The Panel is part of the home page, so it inherits currentPageHideStatusBar like everything
@@ -286,7 +286,7 @@ fun HomeScreen(
         if (!mapState.goTo(coroutineScope, pageId)) when (kind) {
             com.bisc.flauncher.data.model.LauncherPageKind.ROWS -> openPageById(pageId)
             com.bisc.flauncher.data.model.LauncherPageKind.APP_LIST -> viewModel.openAppList()
-            com.bisc.flauncher.data.model.LauncherPageKind.SEARCH -> viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.HOME)
+            com.bisc.flauncher.data.model.LauncherPageKind.SEARCH -> viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.GESTURES)
             com.bisc.flauncher.data.model.LauncherPageKind.APP_GRID -> viewModel.openAppGrid()
             com.bisc.flauncher.data.model.LauncherPageKind.CATEGORIES -> viewModel.openCategories()
         }
@@ -385,8 +385,8 @@ fun HomeScreen(
                         // starts in says (see resolveSwipe): on to a page on the map, the Dock, the Panel or an
                         // action. A top/bottom safe zone keeps Android's own edge gestures reachable.
                         modifier = Modifier.fillMaxSize().detectHomeGestures(
-                            onLongPress = { ripple(RippleKind.LONG_PRESS); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.LONG_PRESS, context, openPageById, openSettingsFromGesture) },
-                            onDoubleTap = { ripple(RippleKind.DOUBLE_TAP); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.DOUBLE_TAP, context, openPageById, openSettingsFromGesture) },
+                            onLongPress = { ripple(RippleKind.LONG_PRESS); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.LONG_PRESS, page.id, context, openPageById, openSettingsFromGesture) },
+                            onDoubleTap = { ripple(RippleKind.DOUBLE_TAP); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.DOUBLE_TAP, page.id, context, openPageById, openSettingsFromGesture) },
                             onTap = { ripple(RippleKind.TAP) },
                             onSwipe = { direction, start ->
                                 when (val result = swipeOn(page.id, direction, start)) {
@@ -396,14 +396,15 @@ fun HomeScreen(
                                     SwipeResult.ToPage, SwipeResult.Nothing -> Unit
                                 }
                             },
-                            onTwoFingerSwipeUp = { com.bisc.flauncher.ui.SwipeOrigin.record(com.bisc.flauncher.data.model.SwipeDirection.UP); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.TWO_FINGER_SWIPE_UP, context, openPageById, openSettingsFromGesture) },
-                            onTwoFingerSwipeDown = { com.bisc.flauncher.ui.SwipeOrigin.record(com.bisc.flauncher.data.model.SwipeDirection.DOWN); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.TWO_FINGER_SWIPE_DOWN, context, openPageById, openSettingsFromGesture) },
-                            onPinchIn = { viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.PINCH_IN, context, openPageById, openSettingsFromGesture) },
+                            onTwoFingerSwipeUp = { com.bisc.flauncher.ui.SwipeOrigin.record(com.bisc.flauncher.data.model.SwipeDirection.UP); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.TWO_FINGER_SWIPE_UP, page.id, context, openPageById, openSettingsFromGesture) },
+                            onTwoFingerSwipeDown = { com.bisc.flauncher.ui.SwipeOrigin.record(com.bisc.flauncher.data.model.SwipeDirection.DOWN); viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.TWO_FINGER_SWIPE_DOWN, page.id, context, openPageById, openSettingsFromGesture) },
+                            onPinchIn = { viewModel.executeGestureAction(com.bisc.flauncher.data.model.HomeGesture.PINCH_IN, page.id, context, openPageById, openSettingsFromGesture) },
                             topSafeZonePx = edgeSafeZonePx,
                             bottomSafeZonePx = edgeSafeZonePx,
                             exclusion = homeGestureExclusion,
                             // A swipe the zone it starts in sends to a page on the map is the map's.
-                            claims = { direction, start -> swipeOn(page.id, direction, start) != SwipeResult.ToPage }
+                            claims = { direction, start -> swipeOn(page.id, direction, start) != SwipeResult.ToPage },
+                            leads = { direction, start -> swipeOn(page.id, direction, start) != SwipeResult.Nothing }
                         )
                     ) {
                         WidgetsPageBody(
@@ -693,7 +694,7 @@ private fun openFolderEntry(
 }
 
 
-/** The Text search with everything it reads, kept out of [HomeScreen] so that one stays small
+/** The search function with everything it reads, kept out of [HomeScreen] so that one stays small
  *  enough for Android to load. */
 @Composable
 private fun HomeSearchOverlay(

@@ -345,7 +345,7 @@ class MainActivity : ComponentActivity() {
                             SettingsSearchFullScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/search/entries") {
-                            com.bisc.flauncher.ui.settings.SettingsSearchEntriesScreen(navController = navController, onBack = { navController.popBackStack() })
+                            com.bisc.flauncher.ui.settings.SettingsSearchHubScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         // Ways in from the settings search and shortcuts: the stack, opened on that part.
                         listOf("page" to "page", "field" to "search_field", "panel" to "search_panel", "rail" to "rail", "results" to "results", "bubble" to "bubble", "keyboard" to "keyboard").forEach { (route, element) ->
@@ -386,7 +386,7 @@ class MainActivity : ComponentActivity() {
                             arguments = listOf(navArgument("pageId") { type = NavType.LongType })
                         ) { backStackEntry ->
                             val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
-                            com.bisc.flauncher.ui.settings.SettingsPageSwipeScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() })
+                            com.bisc.flauncher.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = com.bisc.flauncher.ui.settings.GESTURE_SWIPES)
                         }
                         settingsComposable(
                             "settings/pages/{pageId}/home",
@@ -436,6 +436,13 @@ class MainActivity : ComponentActivity() {
                         ) { backStackEntry ->
                             val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
                             com.bisc.flauncher.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "panel")
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/dock_search",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.flauncher.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "dock_search")
                         }
                         settingsComposable(
                             "settings/pages/{pageId}/home/layout/dock",
@@ -543,16 +550,16 @@ class MainActivity : ComponentActivity() {
                             SettingsPermissionsScreen(navController = navController, onBack = { navController.popBackStack() })
                         }
                         settingsComposable("settings/swipe_zones") {
-                            SettingsPagesScreen(navController = navController, onBack = { navController.popBackStack() }, start = "swipe")
+                            com.bisc.flauncher.ui.settings.SettingsHomeGesturesScreen(navController, com.bisc.flauncher.ui.settings.GESTURE_SWIPES)
                         }
                         settingsComposable("settings/gestures") {
-                            SettingsPagesScreen(navController = navController, onBack = { navController.popBackStack() }, start = "gestures")
+                            com.bisc.flauncher.ui.settings.SettingsHomeGesturesScreen(navController, com.bisc.flauncher.ui.settings.GESTURE_MORE)
                         }
                         settingsComposable(
                             "settings/gestures/{gesture}",
                             arguments = listOf(navArgument("gesture") { type = NavType.StringType })
                         ) { backStackEntry ->
-                            SettingsPagesScreen(navController = navController, onBack = { navController.popBackStack() }, start = "g_" + backStackEntry.arguments?.getString("gesture").orEmpty())
+                            com.bisc.flauncher.ui.settings.SettingsHomeGesturesScreen(navController, com.bisc.flauncher.ui.settings.GESTURE_MORE)
                         }
                         settingsComposable(
                             "settings/apps/edit/{component}",

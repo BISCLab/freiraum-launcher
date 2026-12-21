@@ -1,0 +1,7 @@
+• Suchfunktion neu geordnet: Ergebnisse, Startpunkte, Aufbau
+• Gesten pro Seite in den Seiteneinstellungen
+• Kategorien-Dock wie das Dock, zum Durchwischen
+• Hinzufügen: Kacheln zu zweit, Widgets als Liste
+• Animationen als Liste mit Vorschau
+• Schnellaktionen und Gestenziele als Kacheln
+• Hintergründe statt Wallpaper, Widgets als Baum

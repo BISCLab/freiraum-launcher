@@ -30,7 +30,7 @@ import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
@@ -1099,7 +1099,7 @@ object TabIcons {
     val Action get() = Icons.Filled.Bolt
     val Shape get() = Icons.Filled.Category
     val IconPack get() = Icons.Filled.Style
-    val Dots get() = Icons.Filled.NotificationsActive
+    val Extras get() = Icons.Filled.Extension
 }
 
 /** Where a stack's Adjust card draws the section buttons: above the options, so they stay in view

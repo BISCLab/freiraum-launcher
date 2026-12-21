@@ -74,6 +74,7 @@ fun SettingsAppearanceScreen(
     var accentOpen by remember { mutableStateOf(false) }
     var themeOpen by remember { mutableStateOf(false) }
     var fontOpen by remember { mutableStateOf(false) }
+    var portraitOpen by remember { mutableStateOf(false) }
     val lockPortrait by viewModel.lockPortrait.collectAsState()
 
     // Every setting as one tile under its own name, all the same size, so the page fits on one
@@ -95,7 +96,7 @@ fun SettingsAppearanceScreen(
                 SettingsTile(androidx.compose.material.icons.Icons.Filled.StayCurrentPortrait, stringResource(R.string.settings_statusbar_label),
                     badge = statusBarSummary(viewModel)) { onNavigate("appearance/statusbar") },
                 SettingsTile(androidx.compose.material.icons.Icons.Filled.ScreenLockPortrait, stringResource(R.string.settings_lock_portrait_short),
-                    badge = stringResource(if (lockPortrait) R.string.lock_portrait_on else R.string.lock_portrait_off)) { viewModel.setLockPortrait(!lockPortrait) }
+                    badge = stringResource(if (lockPortrait) R.string.lock_portrait_on else R.string.lock_portrait_off)) { portraitOpen = true }
             )
         )
     }
@@ -135,6 +136,13 @@ fun SettingsAppearanceScreen(
                 selected = settingsThemeMode,
                 onSelect = viewModel::setSettingsThemeMode
             )
+        }
+    }
+
+    // Turning with the phone or not, like the other tiles in a sheet.
+    if (portraitOpen) AppearanceSheet(onDismiss = { portraitOpen = false }) {
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_lock_portrait_short), icon = androidx.compose.material.icons.Icons.Filled.ScreenLockPortrait, fold = false) {
+            DraftSwitchRow(stringResource(R.string.settings_lock_portrait), lockPortrait, viewModel::setLockPortrait, summary = stringResource(R.string.settings_lock_portrait_summary))
         }
     }
 

@@ -2,7 +2,7 @@ package com.bisc.flauncher.data.model
 
 import com.bisc.flauncher.R
 
-/** A screen of the launcher's own settings the text search can open. [route] is a settings
+/** A screen of the launcher's own settings the search function can open. [route] is a settings
  *  navigation route; [HOME] in it stands for the home page's id. [keywords] (German and English)
  *  find it by what's on it, not only by its name. */
 data class LauncherSettingsTarget(val labelRes: Int, val route: String, val keywords: List<String> = emptyList()) {
@@ -39,17 +39,17 @@ object LauncherSettingsTargets {
         LauncherSettingsTarget(R.string.designs_title, "settings/appearance/designs",
             listOf("design", "designs", "neon", "thema", "theme", "erweiterung", "extension", "neumorphismus", "neumorphism", "soft ui", "seitenfarbe", "page color")),
         LauncherSettingsTarget(R.string.packs_title, "settings/wallpaper_packs",
-            listOf("wallpaper", "hintergrundbilder", "bilder", "sperrbildschirm", "pack", "pictures", "lock screen", "theme", "themes", "jahreszeit", "season", "erweiterungen", "herunterladen", "extensions", "download")),
+            listOf("wallpaper", "hintergrundbilder", "bilder", "sperrbildschirm", "pack", "pictures", "lock screen", "theme", "themes", "jahreszeit", "season", "erweiterungen", "herunterladen", "extensions", "download", "hintergrund", "hintergründe", "background", "backgrounds", "wallpaper-pack", "wallpaper pack")),
         LauncherSettingsTarget(R.string.settings_pages_app_grid, "settings/app_grid",
             listOf("app-raster", "raster", "app-drawer", "spalten", "app grid", "grid", "app drawer", "columns")),
         LauncherSettingsTarget(R.string.settings_search_area, "settings/search",
-            listOf("suche", "textsuche", "suchmaschine", "tastatur", "search", "text search", "search engine", "keyboard")),
-        LauncherSettingsTarget(R.string.search_hub_entries, "settings/search/entries",
-            listOf("zugänge", "sucht in", "nur apps", "beschränken", "ways in", "searches in", "only apps", "restrict")),
+            listOf("suche", "suchfunktion", "textsuche", "suchmaschine", "tastatur", "search", "search function", "text search", "search engine", "keyboard")),
+        LauncherSettingsTarget(R.string.search_hub_entries, "settings/search",
+            listOf("startpunkte", "zugänge", "sucht in", "nur apps", "beschränken", "starting points", "searches in", "only apps", "restrict")),
         LauncherSettingsTarget(R.string.search_hub_look, "settings/search/look",
-            listOf("suchseite", "aussehen suche", "suchfeld", "search page", "search look", "search field")),
+            listOf("aufbau", "aussehen suche", "suchfeld", "suchleiste", "hintergrund suche", "suchseite", "layout", "search look", "search field", "search bar", "search page")),
         LauncherSettingsTarget(R.string.settings_search_rail_label, "settings/search/rail",
-            listOf("kategorien", "kategorienleiste", "leiste", "categories", "category rail")),
+            listOf("kategorien", "kategorienleiste", "leiste", "symbole in der leiste", "seitenleiste", "categories", "category rail", "rail symbols", "sidebar")),
         LauncherSettingsTarget(R.string.settings_search_web_engines, "settings/search/web",
             listOf("suchmaschine", "websuche", "web", "google", "duckduckgo", "search engine", "web search")),
         LauncherSettingsTarget(R.string.settings_search_web_ai, "settings/search/ai",
@@ -58,8 +58,8 @@ object LauncherSettingsTargets {
             listOf("favoriten", "häufig", "sterne", "favorites", "most used", "star")),
         LauncherSettingsTarget(R.string.settings_section_folder, "settings/folder", listOf("ordner", "folders", "ordner symbol", "kachel", "icon pack", "folder icon", "tile")),
         LauncherSettingsTarget(R.string.settings_search_found_title, "settings/search/behavior",
-            listOf("arten", "ergebnisarten", "suche verhalten", "reihenfolge", "immer suchen", "gesucht von", "schnellaktionen suchen", "widgets suchen",
-                "kinds", "result types", "search behavior", "order", "searched from", "search action buttons", "search widgets")),
+            listOf("arten", "ergebnisarten", "suchmodus", "automatisch", "auf abruf", "suche verhalten", "reihenfolge", "immer suchen", "gesucht von", "schnellaktionen suchen", "widgets suchen",
+                "kinds", "result types", "search mode", "automatic", "on demand", "search behavior", "order", "searched from", "search action buttons", "search widgets")),
         LauncherSettingsTarget(R.string.settings_search_keyboard_label, "settings/search/keyboard",
             listOf("tastatur", "tastaturblende", "blende", "streifen", "keyboard", "keyboard bezel", "bezel", "strip")),
         LauncherSettingsTarget(R.string.settings_pages_categories, "settings/elements/categories",

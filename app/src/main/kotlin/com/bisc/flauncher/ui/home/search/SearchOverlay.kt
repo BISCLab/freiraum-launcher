@@ -495,7 +495,7 @@ private fun stageProgress(overall: Float, start: Float, end: Float): Float {
     return KeyboardEasing.transform(t)
 }
 
-/** The colored strip on top of the keyboard (Text search settings), shown while the keyboard is up.
+/** The colored strip on top of the keyboard (search function settings), shown while the keyboard is up.
  *  Place it last in an IME-padded column. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable

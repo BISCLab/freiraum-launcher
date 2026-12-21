@@ -103,8 +103,8 @@ internal fun rememberIconSamples(viewModel: SettingsViewModel): List<AppInfo> {
     }
 }
 
-/** ⓪ "All apps" in four tabs: the shape (how round, how big, filled out), the icon pack, the look
- *  (one-color icons, border, 3D) and the dots. */
+/** ⓪ "All apps" in four tabs: shape and size, the icon pack, the look (fill, one-color icons,
+ *  border, 3D) and the extras (notification dots). */
 @Composable
 internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsViewModel) {
     val iconPacks by viewModel.iconPacks.collectAsState()
@@ -144,10 +144,6 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
             SettingsPreferenceGroup {
                 IconSizeSlider(all.size.value, { all.size.value = it ?: 100 })
             }
-            // Icons that leave room in the shape get a fill of their own color, so all match.
-            SettingsPreferenceGroup(title = stringResource(R.string.icons_fill_title), icon = Icons.Filled.FormatColorFill) {
-                DraftSwitchRow(stringResource(R.string.icons_fill_small), style.fillSmall, { all.style.value = style.copy(fillSmall = it) }, summary = stringResource(R.string.icons_fill_small_summary))
-            }
         },
         StackTab(stringResource(R.string.settings_section_icon_pack), TabIcons.IconPack) {
             SettingsPreferenceGroup {
@@ -172,6 +168,10 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
             }
         },
         StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
+            // Icons that leave room in the shape get a fill of their own color, so all match.
+            SettingsPreferenceGroup(title = stringResource(R.string.icons_fill_title), icon = Icons.Filled.FormatColorFill) {
+                DraftSwitchRow(stringResource(R.string.icons_fill_small), style.fillSmall, { all.style.value = style.copy(fillSmall = it) }, summary = stringResource(R.string.icons_fill_small_summary))
+            }
             // One-color icons exist from Android 13 on.
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
                 SettingsPreferenceGroup(title = stringResource(R.string.settings_themed_icons_label), icon = Icons.Filled.InvertColors) {
@@ -229,7 +229,7 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
                 forIcons = true
             )
         },
-        StackTab(stringResource(R.string.icons_tab_dots), TabIcons.Dots) {
+        StackTab(stringResource(R.string.icons_tab_extras), TabIcons.Extras) {
             var tick by remember { androidx.compose.runtime.mutableIntStateOf(0) }
             // Checked again whenever the page comes back, e.g. after granting access in the system.
             androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { tick++; onPauseOrDispose { } }

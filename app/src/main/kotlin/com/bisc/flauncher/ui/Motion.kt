@@ -120,14 +120,14 @@ fun zoomIn(level: MotionLevel, origin: TransformOrigin): EnterTransition = when 
     MotionLevel.OFF -> EnterTransition.None
 }
 
-/** The Text search coming in: only a fade, its parts arrive together with the keyboard on their
+/** The search function coming in: only a fade, its parts arrive together with the keyboard on their
  *  own (see SearchOverlay). No zoom, so the strip on the keyboard stays exactly on it. */
 fun searchIn(level: MotionLevel, origin: TransformOrigin): EnterTransition = when (level) {
     MotionLevel.FULL -> fadeIn(tween(120))
     MotionLevel.OFF -> EnterTransition.None
 }
 
-/** The Text search leaving, together with the keyboard. */
+/** The search function leaving, together with the keyboard. */
 fun searchOut(level: MotionLevel, origin: TransformOrigin): ExitTransition = when (level) {
     MotionLevel.FULL -> fadeOut(tween(180))
     MotionLevel.OFF -> ExitTransition.None

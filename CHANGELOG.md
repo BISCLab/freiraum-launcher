@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+## 0.52.0
+- Categories page: the Dock is built like the one on Home, flush with the screen edge with only the free edge round and the system bar inside, its symbols as big as the Dock icons. Slide a finger along it to go through the categories. Its look stays its own
+- Add sheet: at most three quarters of the screen high. The elements are low tiles two a line, Widgets is one of them and slides over to the list of widgets, with a way back
+- Widgets: each kind is one heading of the settings tree. Open, a line says what it does, and its places and settings hang as one card on the guide line, each row with its symbol; no more loose boxes. The tips of music and weather sit behind the bulb of their heading, and the kinds sit closer together as one list
+- Quick actions: the first tab is now "Target" and shows the targets as tiles like the gestures do, without "open" in every name. A page, app shortcut or Android setting is picked right after the tap and shows in its tile; the name field comes after
+- Apps, all icons: the tabs are now Shape and size, Icon pack, Look and Extras. The fill behind small icons moved to Look, the notification dots are under Extras, and the texts say more plainly what each switch does
+- Style: the Portrait tile opens a small sheet with its switch, like Color mode, instead of switching on a tap
+- Animations: a plain list instead of the card stack. Each animation has a small symbol, a short line and its switch; a tap shows it big in the preview on top, which stays while the list scrolls. "All animations" is gone, one button turns them all off or on again
+- Gesture targets: "Other page" is gone. The pages group has a tile for the start screen, one for each page there is only one of, and "Widget pages", which lists only your own widget pages. Nothing shows up twice
+- "Text search" is now the "Search function", everywhere in the app. Its settings are sorted into Results (result types, favorites, search engines, AI apps), Starting points, Layout and look (its parts with the numbers of the preview) and Keyboard
+- Starting points: every place that opens the search function is set up with its page, and the search function links to each of them: the search field widget, gestures and links, the App grid, the App list and the Categories page. The search field widget now has its own "Searches in", gestures and links theirs in the search function's "Open with". Links to the search function use the setting of gestures now
+- Result types: the table is gone. Each kind shows its search mode (Automatic, On demand or Off) and from how many starting points it is searched, with counters on top; a tap opens its mode, starting points, symbol and color. Drag to sort as before
+- Category rail: which kinds have a symbol in the rail is now set in the rail's own part of Layout and look, with a live preview. Kinds on demand keep their symbol, since the rail is their only way in
+- Favorites: a short intro and the selection as its own section, with the tip that was hidden before
+- Long names joined by a hyphen, like "Freiraum-Einstellungen", break after the hyphen when they need two lines, not in the middle of a word
+- "Wallpaper" is now "Backgrounds": first the wallpaper packs (find, add from file, your packs), then "One background for all" with a picture or a color for every page. A line says that each page can also have its own. "Without pictures" is gone: matte black and chalk white are now ready colors in the color menu
+- Gestures are set per page: every Widgets page has a "Gestures" section in its settings with "Swipe gestures" and "More gestures". Pages start with what you had set for all pages. "Pages & gestures" now only holds the page cross and endless paging. "Open with" on the App list and the other pages still sets a gesture for all pages
+- Swipe gestures: each button sits on the side its target lies, as in the page cross. Swiping down shows above the page what it brings (the Panel or the page above), swiping left shows on the right what comes from there. Below the picture "Chosen gesture" names the swipe and its area, "Chosen target" lists where it can lead. A note explains that pages next to it in the cross need no setting, and how areas add another target
+- Slanted swipes: a swipe that is a bit more sideways than up or down, where sideways leads nowhere, now counts as up or down instead of doing nothing
+- Tips: every "?" is now a bulb, and every tip opens right in place, also on headings, where it used to be a pop-up
+- Endless paging says when up and down has nothing to join yet: it needs a page above or below the start screen
+- Apps & elements and Widgets: the "Placement" card with its chips and tip is gone; the lists start right away
+- Settings start page: logo, search and tiles sit in the middle of the screen when they fit, clear of the camera
+
 ## 0.51.0
 - Soft UI is possible now. Next to Relief, the 3D effect of every part has two more styles: "Soft" (a dark and a light shadow, for surfaces in the page color) and "Pressed" (the part sits in the page). The search fields of the new designs are pressed in
 - App icons can have 3D too, in the same three styles: under All apps → Look. Folder and category tiles beside them get the same shadow

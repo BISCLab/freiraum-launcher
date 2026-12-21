@@ -66,7 +66,7 @@ private val BUBBLE_LIFT = 72.dp
 private const val MAGNIFY = 0.45f
 
 /**
- * The categories of the Text search as a vertical rail beside the results, see [SymbolRail].
+ * The categories of the search function as a vertical rail beside the results, see [SymbolRail].
  * [focus] is the one tapped last; the others are greyed out until the results are scrolled.
  */
 @Composable

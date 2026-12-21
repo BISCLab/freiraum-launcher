@@ -63,7 +63,7 @@ import kotlinx.coroutines.launch
 /** Which of the two command results a page is about. */
 enum class CommandPart { WEB, AI }
 
-/** The search engines (or the AI apps) of the Text search: several, in order, each with its own
+/** The search engines (or the AI apps) of the search function: several, in order, each with its own
  *  picture if wanted, and their result card as a preview that stays on top. */
 @Composable
 fun SettingsSearchWebScreen(navController: NavController, onBack: () -> Unit, part: CommandPart = CommandPart.WEB, viewModel: SettingsViewModel = hiltViewModel()) {
@@ -91,7 +91,7 @@ fun SettingsSearchWebScreen(navController: NavController, onBack: () -> Unit, pa
         title = stringResource(if (part == CommandPart.WEB) R.string.settings_search_web_engines else R.string.settings_search_web_ai),
         navController = navController,
         onBack = onBack,
-        // The result card as the Text search shows it, on top while the list below scrolls.
+        // The result card as the search function shows it, on top while the list below scrolls.
         header = {
             Box(
                 modifier = Modifier

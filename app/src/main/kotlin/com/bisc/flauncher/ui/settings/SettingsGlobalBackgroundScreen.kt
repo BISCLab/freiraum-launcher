@@ -11,7 +11,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.bisc.flauncher.R
 
-/** One background for every screen at once: saving gives it to every page and the text search and
+/** One background for every screen at once: saving gives it to every page and the search function and
  *  replaces what they had of their own. A draft until Save. */
 @Composable
 fun SettingsGlobalBackgroundScreen(navController: NavController, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
@@ -27,6 +27,12 @@ fun SettingsGlobalBackgroundScreen(navController: NavController, onBack: () -> U
     ) {
         androidx.compose.material3.Text(
             stringResource(R.string.background_for_all_note),
+            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = androidx.compose.ui.Modifier.padding(horizontal = 4.dp)
+        )
+        androidx.compose.material3.Text(
+            stringResource(R.string.background_for_all_single),
             style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
             color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = androidx.compose.ui.Modifier.padding(horizontal = 4.dp)

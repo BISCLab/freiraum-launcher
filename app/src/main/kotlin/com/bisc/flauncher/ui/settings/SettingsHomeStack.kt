@@ -2,16 +2,13 @@ package com.bisc.flauncher.ui.settings
 
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.CropFree
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -37,6 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
+import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,7 +110,9 @@ fun SettingsHomeStackScreen(
     // Room left on the page as stored, counted like adding a row counts it; unknown = allowed.
     val freeUnits by androidx.compose.runtime.produceState<Int?>(null, pageId, savedOthers) { value = home.freeRowUnits(pageId) }
     var confirmingRemove by remember { mutableStateOf(false) }
-    val ownSwipes = home.swipeZones.collectAsState().value.pages[pageId] != null
+    val settingsVm: SettingsViewModel = hiltViewModel()
+    // What the search field widget looks in: one setting for the widget on every page.
+    val widgetScope = searchScopeDraft(draft, settingsVm, com.bisc.flauncher.data.model.SearchScopes.HOME)
 
     // Only what the stack itself changes is kept, and put onto the row as it is stored at Save, so
     // a change made meanwhile on a page of its own (the Panel's rows, the Dock's elements) stays.
@@ -243,10 +242,6 @@ fun SettingsHomeStackScreen(
                     )
                 }
             }
-            // How swiping works on this page: like all pages, or its own.
-            SettingsPreferenceGroup {
-                LinkRow(stringResource(R.string.swipe_title), stringResource(if (ownSwipes) R.string.swipe_scope_own else R.string.swipe_scope_shared), "settings/pages/$pageId/swipe")
-            }
             if (!isHome && thisPage != null) {
                 SettingsPreferenceGroup {
                     SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_pages_remove), onClick = { confirmingRemove = true }, trailing = null)
@@ -359,15 +354,32 @@ fun SettingsHomeStackScreen(
                 id = "dock_search", number = others.size + 3,
                 title = stringResource(R.string.dock_search_widget),
                 summary = stringResource(R.string.dock_search_widget_where),
-                draftKeys = listOf("dock_search_look", "dock_stand_in"),
+                draftKeys = listOf("dock_search_look", "dock_stand_in", "search_scope"),
                 anchor = Offset(0.5f, 0.97f),
             ) {
+                SearchScopeSection(com.bisc.flauncher.data.model.SearchScopes.HOME, widgetScope.value, { widgetScope.value = it }, settingsVm)
                 DockSearchWidgetOptions(dockSearchLook.value) { dockSearchLook.value = it }
                 SettingsPreferenceGroup {
                     SettingsPreference(icon = Icons.Filled.Delete, title = stringResource(R.string.dock_search_widget_remove), onClick = { standIn.value = DockStandIn.NONE }, trailing = null)
                 }
             })
         }
+        // How this page answers swipes and the other gestures; each page has its own.
+        val gesturesSection = stringResource(R.string.stack_gestures_section)
+        add(StackElement(
+            id = GESTURE_SWIPES, number = 0,
+            title = stringResource(R.string.swipe_title),
+            summary = swipeSummary(pageId, home, settingsVm),
+            section = gesturesSection,
+            leading = { AreaSymbol(SwipeIcon, null, 32.dp) }
+        ) { SwipeEditor(pageId, home, settingsVm) })
+        add(StackElement(
+            id = GESTURE_MORE, number = 0,
+            title = stringResource(R.string.gestures_more),
+            summary = pageGesturesSummary(pageId, home),
+            section = gesturesSection,
+            leading = { AreaSymbol(androidx.compose.material.icons.Icons.Filled.Gesture, null, 32.dp) }
+        ) { PageGestureRows(pageId, home, settingsVm) })
     }
 
     CompositionLocalProvider(LocalSurfaceIsDark provides dark) {
@@ -381,7 +393,7 @@ fun SettingsHomeStackScreen(
             // Below the last row, where a new row lands; the Dock stays last.
             listAdd = StackListAdd(
                 stringResource(R.string.settings_rows_add),
-                after = elements.lastOrNull { it.id != "dock" }?.id,
+                after = elements.lastOrNull { it.id != "dock" && it.section == null }?.id,
                 blockedBy = stringResource(R.string.stack_page_full).takeIf { freeUnits == 0 }
             ) { addingRow = true },
             startElement = startElement
@@ -427,7 +439,20 @@ fun SettingsHomeStackScreen(
     }
 }
 
+/** Gestures asked for without a page (the settings search, older links): the start screen's,
+ *  with [element] open. */
+@Composable
+fun SettingsHomeGesturesScreen(navController: NavController, element: String, home: HomeViewModel = hiltViewModel()) {
+    val pages by home.pages.collectAsState()
+    val homeId = pages.find { it.isHome }?.id ?: return
+    SettingsHomeStackScreen(pageId = homeId, navController = navController, onBack = { navController.popBackStack() }, startElement = element, home = home)
+}
+
 private const val PANEL = "panel"
+
+/** The page's gesture parts in its list, also for links from elsewhere. */
+internal const val GESTURE_SWIPES = "gest_swipe"
+internal const val GESTURE_MORE = "gest_more"
 
 /** What the stack changes on the Panel and Dock rows. */
 private data class RowEdit(val enabled: Boolean, val look: ElementAppearance, val corner: Int, val visibility: DockVisibilityMode)

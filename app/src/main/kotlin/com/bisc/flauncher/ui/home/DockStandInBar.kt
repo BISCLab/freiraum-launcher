@@ -35,7 +35,7 @@ import com.bisc.flauncher.ui.home.search.automaticRailAppearance
 import com.bisc.flauncher.ui.stackElement
 import com.bisc.flauncher.ui.theme.designGlow
 
-/** How tall a stand-in for the Dock is: as tall as the Text search's field. */
+/** How tall a stand-in for the Dock is: as tall as the search function's field. */
 val DockStandInHeight = 52.dp
 
 /** How far above the bottom edge a stand-in ends, so that it starts one row gap below the rows,
@@ -44,7 +44,7 @@ fun dockStandInBottom(dock: PageRow, navigationBar: Dp): Dp =
     navigationBar + (DockDimens.height(dock) - DockStandInHeight).coerceAtLeast(0.dp)
 
 /**
- * What a page shows in place of the Dock: a search field that opens the Text search, or an empty
+ * What a page shows in place of the Dock: a search field that opens the search function, or an empty
  * row that only keeps the room. Put by the caller at the bottom of the screen; [bottomSpace] is the
  * room below it, where the Dock's bottom edge would be. The search field's bar reaches down to the
  * screen edge like the Dock.

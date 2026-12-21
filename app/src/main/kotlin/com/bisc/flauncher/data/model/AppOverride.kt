@@ -7,7 +7,7 @@ import com.bisc.flauncher.data.settings.IconShape
 /** Whether a Text-search-visible app ([AppOverride.hiddenFromSearch] false) matches normally by
  *  name, or [SEARCH_CODE] instead - typing the exact [AppOverride.revealCode] is then the *only*
  *  way to find it there, replacing name matching rather than adding to it. Meaningless once
- *  [AppOverride.hiddenFromSearch] is true: an app not in Text search at all has nothing a code
+ *  [AppOverride.hiddenFromSearch] is true: an app not in search function at all has nothing a code
  *  could bypass. See HomeViewModel.searchResults. */
 enum class RevealMode {
     NONE,

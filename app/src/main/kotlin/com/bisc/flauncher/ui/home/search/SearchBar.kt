@@ -85,7 +85,7 @@ fun SearchBar(
     atBottom: Boolean,
     edgeSpace: Dp,
     modifier: Modifier = Modifier,
-    /** A tap anywhere on it; null for the Text search's own field, which takes the typing. */
+    /** A tap anywhere on it; null for the search function's own field, which takes the typing. */
     onClick: (() -> Unit)? = null,
     /** The part a tap in a settings replica picks; null to pick none. */
     fieldElement: String? = "search_field",

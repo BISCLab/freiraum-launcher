@@ -27,7 +27,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.TextButton
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -57,6 +56,8 @@ import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -89,8 +90,12 @@ fun SettingsListScreen(navController: NavController, onBack: () -> Unit, onNavig
     val isDefault = DefaultLauncherUtil.isDefaultLauncher(context)
 
     Scaffold { padding ->
-        Box(modifier = Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        Column(modifier = Modifier.widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        // Centered in the height when it fits, so the logo stays clear of the camera.
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).widthIn(max = com.bisc.flauncher.ui.MaxContentWidth).fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
+        ) {
             AboutHeaderCard(onClick = { onNavigate("about") })
             SettingsFindBar { navController.navigate(SETTINGS_FIND_ROUTE) { launchSingleTop = true } }
             // With the sections on the left (wide tablets) the same list here would only repeat them.
@@ -230,7 +235,7 @@ private fun SettingsSearchField(query: String, onQueryChange: (String) -> Unit) 
     )
 }
 
-/** Matches of the settings search, found like in the text search: by name and by what is on a page. */
+/** Matches of the settings search, found like in the search function: by name and by what is on a page. */
 @Composable
 private fun SettingsSearchResults(query: String, fromRoute: String?, onOpen: (String) -> Unit) {
     val context = LocalContext.current
@@ -348,7 +353,7 @@ private fun settingsAreaIcon(route: String): ImageVector {
 }
 
 /** Rounded group of preference rows with an optional title and an optional explanation that covers
- *  the whole group. When [info] is given, a neutral-gray "?" button next to the title expands it
+ *  the whole group. When [info] is given, a tip bulb next to the title expands it
  *  inline - this is the shared spot for a group's explanatory text, so a group's rows generally
  *  shouldn't also carry their own [SettingsPreference.info] (see that param's doc). */
 @Composable
@@ -361,10 +366,14 @@ fun SettingsPreferenceGroup(
     icon: ImageVector? = null,
     /** False = a plain label above the card, for groups in sheets and dialogs. */
     fold: Boolean = true,
+    /** Open from the start, e.g. the one a link led to. */
+    startOpen: Boolean = false,
+    /** A line under the title only while open. */
+    openNote: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     // With a title it is a heading of the settings tree that opens and closes.
-    if (title != null && fold) return TreeGroup(title, info, subtitle, summary, icon, content)
+    if (title != null && fold) return TreeGroup(title, info, subtitle, summary, icon, startOpen, openNote, content)
     Column(modifier = Modifier.fillMaxWidth()) {
         if (title != null) SettingsGroupLabel(title, info = info, subtitle = subtitle)
         Column(
@@ -375,8 +384,22 @@ fun SettingsPreferenceGroup(
     }
 }
 
-/** Whether the "?" tip buttons next to settings show at all - the global "Tips" switch, off by default. */
+/** Whether the tip bulbs next to settings show at all - the global "Tips" switch, off by default. */
 val LocalShowSettingsTips = compositionLocalOf { false }
+
+/** The bulb next to a setting or heading: it opens the tip right under it, lit while open. The one
+ *  tip button of the settings. */
+@Composable
+fun TipButton(open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, iconSize: androidx.compose.ui.unit.Dp = 20.dp) {
+    IconButton(onClick = onToggle, modifier = modifier) {
+        Icon(
+            if (open) Icons.Filled.Lightbulb else Icons.Outlined.Lightbulb,
+            contentDescription = stringResource(R.string.settings_info_button),
+            tint = if (open) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(iconSize)
+        )
+    }
+}
 
 /** The small secondary-colored label [SettingsPreferenceGroup] renders above its own card, with an
  *  optional expandable [info] text next to it (hidden while tips are off, see [LocalShowSettingsTips]). */
@@ -393,17 +416,10 @@ fun SettingsGroupLabel(title: String, info: String? = null, subtitle: String? = 
                 modifier = Modifier.padding(start = 4.dp)
             )
             if (info != null) {
-                IconButton(onClick = { infoOpen = !infoOpen }, modifier = Modifier.size(24.dp).padding(start = 2.dp)) {
-                    Icon(
-                        Icons.AutoMirrored.Outlined.HelpOutline,
-                        contentDescription = stringResource(R.string.settings_info_button),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
+                TipButton(infoOpen, { infoOpen = !infoOpen }, Modifier.size(28.dp).padding(start = 2.dp), iconSize = 18.dp)
             }
         }
-        // A short line that always shows, unlike the tip behind "?".
+        // A short line that always shows, unlike the tip behind the bulb.
         if (subtitle != null) {
             Text(
                 subtitle,
@@ -448,10 +464,10 @@ fun SettingsPreference(
         }
     },
     trailing: (@Composable () -> Unit)? = { ChevronIndicator() },
-    /** Tip behind a "?" button - only shown while tips are on, see [LocalShowSettingsTips]. */
+    /** Tip behind a bulb - only shown while tips are on, see [LocalShowSettingsTips]. */
     info: String? = null,
     infoAction: Pair<String, () -> Unit>? = null,
-    /** Extra icon button rendered just left of the info "?" button - for a row-specific action
+    /** Extra icon button rendered just left of the tip bulb - for a row-specific action
      *  (e.g. opening a dedicated settings subpage) that doesn't fit [onClick] or [trailing]. */
     extra: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
@@ -499,14 +515,7 @@ fun SettingsPreference(
                 extra()
             }
             if (shownInfo != null) {
-                IconButton(onClick = { infoOpen = !infoOpen }, modifier = Modifier.padding(start = 4.dp).size(32.dp)) {
-                    Icon(
-                        Icons.AutoMirrored.Outlined.HelpOutline,
-                        contentDescription = stringResource(R.string.settings_info_button),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+                TipButton(infoOpen, { infoOpen = !infoOpen }, Modifier.padding(start = 4.dp).size(32.dp))
             }
             if (trailing != null) {
                 Box(modifier = Modifier.padding(start = 12.dp)) {

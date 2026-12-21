@@ -39,6 +39,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.bisc.flauncher.R
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.ui.draw.clip
+import com.bisc.flauncher.ui.accessibleOutline
 import com.bisc.flauncher.data.model.PageRow
 import com.bisc.flauncher.data.model.PageRowType
 import com.bisc.flauncher.data.model.appearance
@@ -66,8 +73,9 @@ internal fun ColumnScope.DockContent(pageId: Long, navController: NavController,
     )
 }
 
-/** The one chooser behind every +: your elements, and where they can go also widgets. With
- *  [widgetsOnlyTitle] it offers only the widgets (for room made from empty rows). */
+/** The one chooser behind every +: the elements as tiles, and where they can go a Widgets tile that
+ *  turns the sheet into the list of widgets. With [widgetsOnlyTitle] it shows only that list (for
+ *  room made from empty rows). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AddElementChooserSheet(
@@ -110,51 +118,90 @@ internal fun AddElementChooserSheet(
         onAddActionButtonClick?.let { SettingsTile(Icons.Filled.Bolt, stringResource(R.string.settings_add_kind_action), onClick = it) },
         onAddCategory?.let { SettingsTile(Icons.AutoMirrored.Filled.Label, stringResource(R.string.settings_add_kind_category), onClick = { pickingCategory = true }) }
     )
+    // Widgets are elements too: one tile among the others, which turns the sheet into their list.
+    val widgetsWord = stringResource(R.string.settings_panel_widgets_label)
+    var showingWidgets by remember { mutableStateOf(widgetsOnlyTitle != null) }
+    val allTiles = tiles + listOfNotNull(
+        if (widgetTiles.isNotEmpty()) SettingsTile(Icons.Filled.Widgets, widgetsWord, onClick = { showingWidgets = true }) else null
+    )
+    // At most three quarters of the screen, so the page stays in sight above it.
+    val maxHeight = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.75f).dp
     ModalBottomSheet(sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f, fill = false)
-                .verticalScroll(androidx.compose.foundation.rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp)
-        ) {
-            Text(
-                widgetsOnlyTitle ?: stringResource(if (widgetTiles.isEmpty()) R.string.add_from_elements_title else R.string.canvas_add_title),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(start = 4.dp, bottom = 14.dp)
-            )
-            if (tiles.isNotEmpty()) {
-                // Everything here is one of your elements, set up once under Apps & elements.
-                if (widgetTiles.isNotEmpty()) AddSheetHeading(stringResource(R.string.add_from_elements_title))
-                SettingsTileGrid(tiles = tiles, columns = 3)
-            }
-            if (widgetTiles.isNotEmpty()) {
-                if (tiles.isNotEmpty()) {
-                    Spacer(Modifier.height(18.dp))
-                    AddSheetHeading(stringResource(R.string.settings_panel_widgets_label))
-                }
-                SettingsTileGrid(tiles = widgetTiles, columns = 3)
-            }
-            if (onManage != null && widgetsOnlyTitle == null) {
-                androidx.compose.material3.TextButton(onClick = onManage, modifier = Modifier.padding(top = 8.dp)) {
-                    Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.add_manage_elements))
+        androidx.compose.animation.AnimatedContent(
+            targetState = showingWidgets,
+            transitionSpec = {
+                val forward = targetState
+                (androidx.compose.animation.slideInHorizontally { w -> if (forward) w / 3 else -w / 3 } + androidx.compose.animation.fadeIn()) togetherWith
+                    (androidx.compose.animation.slideOutHorizontally { w -> if (forward) -w / 3 else w / 3 } + androidx.compose.animation.fadeOut())
+            },
+            label = "add sheet"
+        ) { widgets ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = maxHeight)
+                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 24.dp)
+            ) {
+                if (widgets) {
+                    androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
+                        if (widgetsOnlyTitle == null) androidx.compose.material3.IconButton(onClick = { showingWidgets = false }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back))
+                        }
+                        Text(widgetsOnlyTitle ?: widgetsWord, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp))
+                    }
+                    SettingsPreferenceGroup {
+                        widgetTiles.forEach { tile ->
+                            SettingsPreference(icon = null, leading = { AreaSymbol(tile.icon, tile.area, 36.dp) }, title = tile.title, onClick = tile.onClick)
+                        }
+                    }
+                } else {
+                    Text(
+                        stringResource(R.string.canvas_add_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.padding(start = 4.dp, bottom = 14.dp)
+                    )
+                    AddTileGrid(allTiles)
+                    if (onManage != null) {
+                        androidx.compose.material3.TextButton(onClick = onManage, modifier = Modifier.padding(top = 8.dp)) {
+                            Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.add_manage_elements))
+                        }
+                    }
                 }
             }
         }
     }
 }
 
+/** The kinds two a line, each a low tile with its symbol beside its name, all the same size. */
 @Composable
-private fun AddSheetHeading(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
-    )
+private fun AddTileGrid(tiles: List<SettingsTile>) {
+    Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+        tiles.chunked(2).forEach { pair ->
+            androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                pair.forEach { tile ->
+                    androidx.compose.foundation.layout.Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(72.dp)
+                            .clip(SettingsCardShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .accessibleOutline(SettingsCardShape)
+                            .clickable(onClick = tile.onClick)
+                            .padding(horizontal = 12.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        AreaSymbol(tile.icon, tile.area, 40.dp)
+                        com.bisc.flauncher.ui.FitText(tile.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 12.dp))
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
 }
 
 /** The widgets a folder or the Panel can take, as tiles. With [rows] only those that may be that tall. */

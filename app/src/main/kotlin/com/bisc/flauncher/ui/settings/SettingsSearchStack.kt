@@ -30,6 +30,13 @@ import com.bisc.flauncher.data.model.ElementAppearance
 import com.bisc.flauncher.data.model.ElementFillMode
 import com.bisc.flauncher.data.model.LauncherPageKind
 import com.bisc.flauncher.data.model.SearchCategory
+import com.bisc.flauncher.data.model.CategoryMode
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.automirrored.filled.ViewSidebar
+import com.bisc.flauncher.ui.home.search.defaultColor
+import com.bisc.flauncher.ui.home.search.settingsLabelRes
+import com.bisc.flauncher.ui.home.search.shownIcon
 import com.bisc.flauncher.data.model.SearchBars
 import com.bisc.flauncher.data.settings.SettingsRepository
 import com.bisc.flauncher.ui.home.HomeViewModel
@@ -40,9 +47,9 @@ import com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark
 import com.bisc.flauncher.ui.stackElement
 
 /**
- * The Text search's settings as a card stack: the search built from its real parts with a number
- * on each, the list of parts, and the options of the chosen one. Everything is a draft until Save.
- * The keyboard is the system's own; the replica draws one in plain shapes.
+ * Layout and look of the search function as a card stack: the search built from its real parts with
+ * a number on each, the list of parts, and the options of the chosen one. Everything is a draft until
+ * Save, the rail's symbols too. The keyboard is the system's own; the replica draws one in plain shapes.
  */
 @Composable
 fun SettingsSearchFullScreen(
@@ -54,7 +61,7 @@ fun SettingsSearchFullScreen(
 ) {
     val draft: StackDraft = viewModel()
 
-    // ---- ⓪ The page: its own background, unlike the others not tied to a page id ----
+    // ---- ⓪ The background: its own, unlike the pages' not tied to a page id ----
     val global by viewModel.globalBackground.collectAsState()
     val page = PageDraft(
         imageKey = SettingsRepository.SEARCH_BACKGROUND_KEY,
@@ -66,6 +73,8 @@ fun SettingsSearchFullScreen(
         global = global
     )
     val pageLook by viewModel.searchAppearance.collectAsState()
+    // What it looks in when a gesture or a link opens it.
+    val gestureScope = searchScopeDraft(draft, viewModel, com.bisc.flauncher.data.model.SearchScopes.GESTURES)
     val textColor = draft.field("text_color", pageLook.contentColor) { viewModel.setSearchAppearance(pageLook.copy(contentColor = it)) }
 
     // ---- The parts ----
@@ -79,6 +88,10 @@ fun SettingsSearchFullScreen(
     val scopeInCap = draft.field("scope_in_cap", viewModel.searchScopeInCap.collectAsState().value, viewModel::setSearchScopeInCap)
     val edgeToEdge = draft.field("edge", viewModel.searchResultsEdgeToEdge.collectAsState().value, viewModel::setSearchResultsEdgeToEdge)
     val folderIcons = draft.field("folder_icons", viewModel.folderIconsInSearch.collectAsState().value) { viewModel.setFolderIconsInSearch(it) }
+    // Which kinds have a symbol in the rail; the kinds themselves are set under Result types.
+    val kindModes = draft.field("modes", viewModel.searchCategoryModes.collectAsState().value) { viewModel.setSearchCategoryModes(it) }
+    val kindOrder by viewModel.searchCategoryOrder.collectAsState()
+    val kindColors by viewModel.categoryColors.collectAsState()
 
     val barLook = draft.field("bar", viewModel.searchBarLook(SearchBars.TEXT).collectAsState().value) { viewModel.setSearchBarLook(SearchBars.TEXT, it) }
     val railLook = draft.field<ElementAppearance?>("rail_look", viewModel.searchRailAppearance.collectAsState().value) {
@@ -122,9 +135,9 @@ fun SettingsSearchFullScreen(
     val elements = listOf(
         StackElement(
             id = "page", number = 0,
-            title = stringResource(R.string.settings_search_page_label),
+            title = stringResource(R.string.search_part_background),
             summary = stringResource(R.string.stack_page_summary_search),
-            draftKeys = page.keys + "text_color"
+            draftKeys = page.keys + "text_color" + "search_scope"
         ) {
             PageStackOptions(page, null, navController, home)
             SettingsPreferenceGroup(title = stringResource(R.string.settings_element_text_color_label), icon = Icons.Filled.FormatColorText) {
@@ -138,6 +151,7 @@ fun SettingsSearchFullScreen(
                 )
             }
             OpenWithGroup(LauncherPageKind.SEARCH, home, navController)
+            SearchScopeSection(com.bisc.flauncher.data.model.SearchScopes.GESTURES, gestureScope.value, { gestureScope.value = it }, viewModel)
             SettingsGroupLabel(stringResource(R.string.stack_name_label))
             UtilityPageIdentityGroup(kind = LauncherPageKind.SEARCH, navController = navController, viewModel = home)
         },
@@ -178,14 +192,33 @@ fun SettingsSearchFullScreen(
             title = stringResource(R.string.settings_search_rail_label),
             summary = if (!railShown.value) off else lookSummary(railLook.value),
             shown = railShown.value,
-            draftKeys = listOf("rail", "rail_left", "rail_look", "rail_corner"),
+            draftKeys = listOf("rail", "rail_left", "modes", "rail_look", "rail_corner"),
             anchor = Offset(0.5f, 0.5f),
             ownLook = railLook.value != null,
             onResetLook = { railLook.value = null },
         ) {
             StackShowSwitch(stringResource(R.string.stack_show), railShown.value, { railShown.value = it }, summary = stringResource(R.string.settings_search_rail_info))
             StackDimmed(!railShown.value) {
-                SettingsPreferenceGroup {
+                SettingsPreferenceGroup(
+                    title = stringResource(R.string.search_rail_symbols),
+                    icon = Icons.AutoMirrored.Filled.ViewSidebar,
+                    subtitle = stringResource(R.string.search_rail_symbols_hint)
+                ) {
+                    kindOrder.forEach { kind ->
+                        val mode = kindModes.value[kind] ?: CategoryMode(search = true, rail = true)
+                        if (mode.off) return@forEach
+                        // On demand is only reachable through its symbol, so it stays.
+                        val demand = !mode.search
+                        val color = kindColors[kind]?.let { androidx.compose.ui.graphics.Color(it) } ?: kind.defaultColor
+                        DraftSwitchRow(
+                            stringResource(kind.settingsLabelRes),
+                            mode.rail,
+                            { on -> kindModes.value = kindModes.value + (kind to mode.copy(rail = on)) },
+                            enabled = !demand,
+                            summary = if (demand) stringResource(R.string.search_rail_symbol_demand) else null,
+                            leading = { Icon(kind.shownIcon(), contentDescription = null, tint = color, modifier = Modifier.size(24.dp)) }
+                        )
+                    }
                     LinkRow(stringResource(R.string.settings_search_found_title), stringResource(R.string.settings_search_found_summary), "settings/search/behavior")
                 }
                 SettingsPreferenceGroup {
@@ -263,8 +296,6 @@ fun SettingsSearchFullScreen(
     val apps by home.browsableApps.collectAsState()
     val shownApps = remember(favorites, apps) { favorites.ifEmpty { apps.take(8) } }
     val order by home.searchCategoryOrder.collectAsState()
-    val railHidden by home.searchRailHidden.collectAsState()
-    val active by home.activeSearchCategories.collectAsState()
     val colors by home.categoryColors.collectAsState()
     val engines by home.searchEngines.collectAsState()
     val aiApps by home.searchAiApps.collectAsState()
@@ -306,11 +337,11 @@ fun SettingsSearchFullScreen(
                                 barAtBottom = atBottom.value,
                                 // Always drawn; switched off it comes out faint.
                                 showCategoryRail = true,
-                                railHidden = railHidden,
+                                railHidden = kindModes.value.filterValues { !it.rail }.keys,
                                 barLook = barLook.value,
                                 statusBarHidden = page.hideStatus.value,
                                 categoryOrder = order,
-                                activeCategories = active + SearchCategory.FAVORITES,
+                                activeCategories = kindModes.value.filterValues { it.search }.keys + SearchCategory.FAVORITES,
                                 categoryFilter = null,
                                 categoryColors = colors,
                                 webChoices = webChoices,

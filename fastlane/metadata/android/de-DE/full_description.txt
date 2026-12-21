@@ -3,11 +3,11 @@
 <p><b>Seiten</b></p>
 <ul>
 <li>Eine Startseite und beliebig viele weitere Seiten als Kreuz rundherum (links, rechts, oben und unten), jede mit eigenem Hintergrund, auf Wunsch endlos in beide Richtungen</li>
-<li>Seiten und Gesten an einem Ort: eine Vorschau zeigt, wohin jedes Wischen führt; den Bildschirm für jede Wischrichtung in Bereiche teilen, jeder mit eigener Aufgabe</li>
+<li>Gesten pro Seite: eine Vorschau zeigt, wohin jedes Wischen führt; den Bildschirm für jede Wischrichtung in Bereiche teilen, jeder mit eigener Aufgabe</li>
 <li>Seiten bestehen aus Zeilen: Element-Boxen und Widgets in einem sauberen Zeilenraster</li>
 <li>Panorama: ein breites Bild über alle Startseiten, das beim Wischen mitläuft</li>
 <li>Ein Dock unten und ein herunterziehbares Panel oben, pro Seite an- oder abschaltbar</li>
-<li>Textsuche von jeder Seite aus, jeder Zugang kann nur bestimmte Arten suchen; App-Liste und App-Raster als eine App-Sammlung; eine Kategorieseite, die sich selbst einrichten kann</li>
+<li>Suchfunktion von jeder Seite aus, jeder Startpunkt kann nur bestimmte Arten suchen; App-Liste und App-Raster als eine App-Sammlung; eine Kategorieseite, die sich selbst einrichten kann</li>
 </ul>
 
 <p><b>Elemente</b></p>
@@ -23,7 +23,7 @@
 <li>Apps und andere Elemente sortieren; eine App kann in mehreren sein</li>
 <li>Fertig von Android, je nachdem, was eine App über sich sagt: Spiele, Musik, Fotos und mehr</li>
 <li>Kluge Kategorien, die sich selbst füllen: neu installiert, lange nicht benutzt, oft benutzt, ohne Kategorie, oder deine eigene Regel</li>
-<li>Eine eigene Seite, eine Kategorie nach der anderen mit einer Leiste aus Symbolen, Treffer in der Textsuche und ein Widget mit Chips zum Wechseln</li>
+<li>Eine eigene Seite, eine Kategorie nach der anderen mit einem Dock aus Symbolen zum Durchwischen, Treffer in der Suchfunktion und ein Widget mit Chips zum Wechseln</li>
 <li>Ordner können einer Kategorie folgen und füllen sich selbst</li>
 </ul>
 
@@ -35,8 +35,8 @@
 
 <p><b>App-Liste und Suche</b></p>
 <ul>
-<li>Alphabetische App-Liste mit schneller A–Z-Leiste und ein App-Raster, dessen Suchfeld die Textsuche öffnet</li>
-<li>Textsuche über Apps, Favoriten, Ordner, Kontakte, System- und Launcher-Einstellungen, Verknüpfungen, Links, Orte und Kategorien</li>
+<li>Alphabetische App-Liste mit schneller A–Z-Leiste und ein App-Raster, dessen Suchfeld die Suchfunktion öffnet</li>
+<li>Suchfunktion über Apps, Favoriten, Ordner, Kontakte, System- und Launcher-Einstellungen, Verknüpfungen, Links, Orte und Kategorien</li>
 <li>Rechner, Einheiten-Umrechner und Befehle, die eine Suche an deine Web-, Karten- oder KI-App weitergeben</li>
 <li>Apps umbenennen, in Liste oder Suche ausblenden oder nur per Suchcode zeigen</li>
 <li>Apps aus Arbeitsprofil und privatem Bereich in einem eigenen Abschnitt</li>

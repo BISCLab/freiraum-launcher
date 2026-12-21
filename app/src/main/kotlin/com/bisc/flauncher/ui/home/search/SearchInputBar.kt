@@ -50,7 +50,7 @@ import com.bisc.flauncher.ui.theme.designGlow
 import com.bisc.flauncher.ui.theme.noRippleClickable
 
 /**
- * The Text search's input field, near the top or on the keyboard ([atBottom]), drawn by the shared
+ * The search function's input field, near the top or on the keyboard ([atBottom]), drawn by the shared
  * [SearchBar] like every search field. The categories run down the rail beside the results (see
  * [SearchCategoryRail]).
  */

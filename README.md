@@ -12,13 +12,13 @@ tracking, no proprietary libraries. Nothing leaves your phone.
 ### Pages
 - A home page plus as many pages as you like, laid out as a cross around it (left, right, above and
   below), each with its own background; optionally endless in both directions
-- Pages and gestures in one place: a picture of the home screen shows where each swipe leads; split
-  it into areas for each swipe direction, each with its own job
+- Gestures per page: a picture of the page shows where each swipe leads; split it into areas for
+  each swipe direction, each with its own job
 - Panorama: one wide picture across all start pages that moves along while you swipe
 - Pages are built from rows: element boxes and widgets on a tidy row grid
 - A Dock at the bottom and a pull-down Panel at the top, switched on or off per page; where the
   Dock is off, a search field can take its spot
-- Text search reachable from every page, each way in can look only for some kinds (for example apps)
+- Search function reachable from every page, each starting point can look only for some kinds (for example apps)
 - App list and App grid: one app collection in two views; a Categories page that can set itself up
 
 ### Elements
@@ -34,7 +34,7 @@ boxes, folders, categories).
   - ready-made from what Android knows about an app (games, music, photos and more)
   - smart categories that fill themselves: newly installed, not used in a while, used often,
     without category, or your own rule (name contains, kind by Android, work and private apps)
-  - their own page, one category at a time with a bar of symbols beside or under it; in the text search; a widget with chips to switch
+  - their own page, one category at a time with a Dock of symbols beside or under it, slide along it to switch; in the search function; a widget with chips to switch
   - folders can follow a category and fill themselves
 
 ### Widgets
@@ -44,8 +44,8 @@ boxes, folders, categories).
   itself never goes online
 
 ### App list, App grid and search
-- Alphabetical App list with a fast A–Z rail; App grid whose search field opens the Text search
-- Text search across apps, favorites, folders, contacts, system and launcher settings, shortcuts,
+- Alphabetical App list with a fast A–Z rail; App grid whose search field opens the search function
+- Search function across apps, favorites, folders, contacts, system and launcher settings, shortcuts,
   links, places and categories, with calculator, unit converter, web, maps and AI app commands
 - Rename apps, hide them from the list or search, or reveal them only with a search code
 - Work profile and private space apps in their own section

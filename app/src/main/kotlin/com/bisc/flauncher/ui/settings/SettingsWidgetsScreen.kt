@@ -6,10 +6,8 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.ViewDay
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Icon
@@ -30,6 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.bisc.flauncher.R
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.TravelExplore
+import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Tune
 import com.bisc.flauncher.data.model.FolderItem
 import com.bisc.flauncher.data.model.GridItemType
 import com.bisc.flauncher.data.model.PageRow
@@ -106,14 +109,8 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, star
     )
 
     SettingsSubScreen(title = stringResource(R.string.extensions_widgets_title), navController = navController, onBack = onBack) {
-        PlacementCard(
-            tip = stringResource(R.string.widgets_tip),
-            links = listOfNotNull(
-                PlaceLink(Icons.Filled.ViewCarousel, stringResource(R.string.elements_place_pages)) { navController.navigate("settings/pages") },
-                homeId?.let { id -> PlaceLink(Icons.Filled.Dashboard, panelWord) { navController.navigate("settings/pages/$id/home/panel") } },
-                PlaceLink(Icons.Filled.Folder, stringResource(R.string.settings_section_folder)) { navController.navigate("settings/folder") }
-            )
-        )
+      // All kinds as one list, closer together than separate groups.
+      SettingsTree {
         @Composable
         fun Kind(sort: WidgetSort) {
             // Pages in their order, then folders and the Panel. What an Element-Box holds is no place.
@@ -129,24 +126,26 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, star
                     items.filter(sort.inFolder).forEach { item -> add(WidgetPlace(where, "settings/folder/$folderId/widget/${item.id}")) }
                 }
             }
-            KindFrame(sort.title, sort.icon, sort.what, places, start == sort.key, navController) {
+            val info = when (sort.key) {
+                WidgetKind.MUSIC -> stringResource(R.string.widgets_music_info)
+                WidgetKind.WEATHER -> stringResource(R.string.extensions_weather_info)
+                else -> null
+            }
+            KindFrame(sort.title, sort.icon, sort.what, places, start == sort.key, navController, info = info) {
                 when (sort.key) {
                     WidgetKind.MUSIC -> {
-                        SettingsPreferenceGroup(title = stringResource(R.string.widgets_all_music), info = stringResource(R.string.widgets_music_info), fold = false) {
-                            SettingsPreference(
-                                icon = Icons.Filled.MusicNote,
-                                title = stringResource(R.string.widgets_music_access),
-                                summary = stringResource(if (musicAccess) R.string.settings_permissions_granted else R.string.widgets_music_tap),
-                                onClick = { com.bisc.flauncher.util.openNotificationAccessSettings(context) },
-                                trailing = { SelectedMark(musicAccess) }
-                            )
-                            MusicSourcesRow(sources = musicSources, apps = apps, loadIcon = viewModel::loadIcon, onSave = viewModel::setMusicSources)
-                            DraftSwitchRow(stringResource(R.string.settings_music_cover_rounded), coverRounded, viewModel::setMusicCoverRounded, info = stringResource(R.string.settings_music_cover_rounded_info), icon = Icons.Filled.Album)
-                        }
+                        SettingsPreference(
+                            icon = Icons.Filled.MusicNote,
+                            title = stringResource(R.string.widgets_music_access),
+                            summary = stringResource(if (musicAccess) R.string.settings_permissions_granted else R.string.widgets_music_tap),
+                            onClick = { com.bisc.flauncher.util.openNotificationAccessSettings(context) },
+                            trailing = { SelectedMark(musicAccess) }
+                        )
+                        MusicSourcesRow(sources = musicSources, apps = apps, loadIcon = viewModel::loadIcon, onSave = viewModel::setMusicSources, icon = Icons.Filled.LibraryMusic)
+                        DraftSwitchRow(stringResource(R.string.settings_music_cover_rounded), coverRounded, viewModel::setMusicCoverRounded, info = stringResource(R.string.settings_music_cover_rounded_info), icon = Icons.Filled.Album)
                     }
                     WidgetKind.WEATHER -> {
-                        SettingsPreferenceGroup(title = stringResource(R.string.widgets_all_weather), info = stringResource(R.string.extensions_weather_info), fold = false) {
-                            val snapshot = weather
+                        weather.let { snapshot ->
                             SettingsPreference(
                                 icon = Icons.Filled.Cloud,
                                 title = stringResource(R.string.widgets_weather_source),
@@ -159,7 +158,7 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, star
                                 trailing = { SelectedMark(snapshot != null) }
                             )
                             SettingsPreference(
-                                icon = null,
+                                icon = Icons.Filled.TravelExplore,
                                 title = stringResource(R.string.extensions_weather_find),
                                 summary = stringResource(R.string.extensions_weather_find_summary),
                                 onClick = { openExtensionsPage(context, "#widgets") },
@@ -169,13 +168,11 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, star
                         PagingArrowsLink(navController)
                     }
                     WidgetKind.NOTES -> PagingArrowsLink(navController)
-                    WidgetKind.CATEGORIES -> SettingsPreferenceGroup {
-                        SettingsPreference(
-                            icon = Icons.AutoMirrored.Filled.Label,
-                            title = stringResource(R.string.settings_pages_categories),
-                            onClick = { navController.navigate("settings/elements/categories") }
-                        )
-                    }
+                    WidgetKind.CATEGORIES -> SettingsPreference(
+                        icon = Icons.AutoMirrored.Filled.Label,
+                        title = stringResource(R.string.settings_pages_categories),
+                        onClick = { navController.navigate("settings/elements/categories") }
+                    )
                 }
             }
         }
@@ -198,27 +195,25 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, star
                 }
             }
             KindFrame(stringResource(R.string.settings_home_dock_label), Icons.Filled.ViewDay, stringResource(R.string.widgets_what_dock), places, start == DOCK_KEY, navController, stringResource(R.string.widgets_nowhere_page_hint)) {
-                SettingsPreferenceGroup {
-                    SettingsPreference(icon = null, title = stringResource(R.string.stack_set_up_dock), onClick = { navController.navigate("settings/pages/$homeId/home/layout/dock") })
-                }
+                SettingsPreference(icon = Icons.Filled.Tune, title = stringResource(R.string.stack_set_up_dock), onClick = { navController.navigate("settings/pages/$homeId/home/layout/dock") })
             }
         }
         if (panel != null) {
             val places = rowPages.filter { com.bisc.flauncher.ui.home.panelOnPage(panel, it.id, withoutDockPanel.second) }
                 .map { page -> WidgetPlace(com.bisc.flauncher.ui.pageLabel(page, pages), "settings/pages/${page.id}/home/panel") }
             KindFrame(panelWord, Icons.Filled.Dashboard, stringResource(R.string.widgets_what_panel), places, start == PANEL_KEY, navController, stringResource(R.string.widgets_nowhere_page_hint)) {
-                SettingsPreferenceGroup {
-                    SettingsPreference(icon = null, title = stringResource(R.string.stack_set_up_panel), onClick = { navController.navigate("settings/pages/$homeId/home/panel") })
-                }
+                SettingsPreference(icon = Icons.Filled.Tune, title = stringResource(R.string.stack_set_up_panel), onClick = { navController.navigate("settings/pages/$homeId/home/panel") })
             }
         }
         sorts.drop(1).forEach { Kind(it) }
+      }
     }
 }
 
 /**
- * One kind of widget: closed it says in how many places it lies; open it says what it does, lists
- * those places (a tap goes there) and then [extra], what holds for all widgets of the kind.
+ * One kind of widget as a heading of the settings tree: closed it says in how many places it lies;
+ * open it says what it does, lists those places (a tap goes there) and then [extra], what holds for
+ * all widgets of the kind, all as rows of one card on the guide line.
  */
 @Composable
 private fun KindFrame(
@@ -229,23 +224,16 @@ private fun KindFrame(
     startOpen: Boolean,
     navController: NavController,
     hint: String = stringResource(R.string.widgets_nowhere_hint),
+    info: String? = null,
     extra: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
 ) {
     val nowhere = stringResource(R.string.widgets_nowhere)
     val count = if (places.isEmpty()) nowhere else pluralStringResource(R.plurals.widgets_places, places.size, places.size)
-    TreeFrame(title, icon, { count }, null, null, startOpen, keepComposed = false) {
-        Text(
-            what,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp)
-        )
-        SettingsPreferenceGroup(title = stringResource(R.string.elements_placement), fold = false) {
-            if (places.isEmpty()) {
-                SettingsPreference(icon = null, title = nowhere, summary = hint, onClick = null, trailing = null)
-            }
-            places.forEach { place -> SettingsPreference(icon = null, title = place.label, onClick = { navController.navigate(place.route) }) }
+    SettingsPreferenceGroup(title = title, icon = icon, info = info, summary = count, startOpen = startOpen, openNote = what) {
+        if (places.isEmpty()) {
+            SettingsPreference(icon = Icons.Filled.Place, title = nowhere, summary = hint, onClick = null, trailing = null)
         }
+        places.forEach { place -> SettingsPreference(icon = Icons.Filled.Place, title = place.label, onClick = { navController.navigate(place.route) }) }
         extra()
     }
 }
@@ -253,11 +241,9 @@ private fun KindFrame(
 /** The arrows of widgets that page with buttons (weather, notes) look alike everywhere. */
 @Composable
 private fun PagingArrowsLink(navController: NavController) {
-    SettingsPreferenceGroup {
-        SettingsPreference(
-            icon = null,
-            title = stringResource(R.string.settings_widget_paging_title),
-            onClick = { navController.navigate("settings/appearance/widget_paging") }
-        )
-    }
+    SettingsPreference(
+        icon = Icons.Filled.SwapHoriz,
+        title = stringResource(R.string.settings_widget_paging_title),
+        onClick = { navController.navigate("settings/appearance/widget_paging") }
+    )
 }

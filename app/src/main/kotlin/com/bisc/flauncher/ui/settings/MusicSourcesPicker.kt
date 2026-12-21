@@ -36,10 +36,10 @@ import com.bisc.flauncher.data.model.AppInfo
 
 /** The music widget's "Music sources" row: which apps' playback it shows. */
 @Composable
-fun MusicSourcesRow(sources: Set<String>, apps: List<AppInfo>, loadIcon: (ComponentName) -> ImageBitmap?, onSave: (Set<String>) -> Unit) {
+fun MusicSourcesRow(sources: Set<String>, apps: List<AppInfo>, loadIcon: (ComponentName) -> ImageBitmap?, onSave: (Set<String>) -> Unit, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
     var open by remember { mutableStateOf(false) }
     SettingsPreference(
-        icon = null,
+        icon = icon,
         title = stringResource(R.string.settings_music_sources),
         summary = if (sources.isEmpty()) stringResource(R.string.settings_music_sources_all)
         else pluralStringResource(R.plurals.settings_music_sources_count, sources.size, sources.size),

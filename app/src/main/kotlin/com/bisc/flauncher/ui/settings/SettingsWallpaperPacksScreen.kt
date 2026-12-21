@@ -4,7 +4,6 @@ import androidx.compose.material.icons.filled.Panorama
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.foundation.verticalScroll
 
-import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -45,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -62,8 +59,6 @@ import com.bisc.flauncher.R
 import com.bisc.flauncher.data.settings.SettingsRepository
 import com.bisc.flauncher.data.wallpaper.WallpaperPack
 import com.bisc.flauncher.data.wallpaper.WallpaperPackRepository
-import com.bisc.flauncher.ui.theme.MATTE_DARK_COLOR
-import com.bisc.flauncher.ui.theme.MATTE_LIGHT_COLOR
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -89,11 +84,11 @@ class WallpaperPacksViewModel @Inject constructor(
         repository.apply(pack, lockScreen)
         onDone()
     }
-    fun applyPlain(onDone: () -> Unit) = viewModelScope.launch { repository.applyPlain(); onDone() }
     fun delete(pack: WallpaperPack) = viewModelScope.launch { repository.delete(pack) }
 }
 
-/** Wallpaper packs: install from a file, preview, apply to the pages, or go without pictures. */
+/** Backgrounds for all pages at once: wallpaper packs to find, add, preview and apply, and one
+ *  picture or color for every page. */
 @Composable
 fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Unit, viewModel: WallpaperPacksViewModel = hiltViewModel()) {
     val context = LocalContext.current
@@ -101,7 +96,6 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
     val activeId by viewModel.activeId.collectAsState()
     var previewing by remember { mutableStateOf<WallpaperPack?>(null) }
     var removing by remember { mutableStateOf<WallpaperPack?>(null) }
-    var confirmingPlain by remember { mutableStateOf(false) }
     val german = LocalConfiguration.current.locales.get(0).language == "de"
     val applied = { Toast.makeText(context, R.string.packs_applied, Toast.LENGTH_SHORT).show() }
 
@@ -131,12 +125,13 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
 
     SettingsSubScreen(title = stringResource(R.string.packs_title), navController = navController, onBack = onBack) {
         Text(
-            stringResource(R.string.packs_intro),
+            stringResource(R.string.backgrounds_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
-        SettingsPreferenceGroup {
+        // Packs first: a picture for every page at once.
+        SettingsPreferenceGroup(title = stringResource(R.string.packs_group), icon = Icons.Filled.Wallpaper, subtitle = stringResource(R.string.packs_intro)) {
             SettingsPreference(
                 icon = null,
                 title = stringResource(R.string.packs_find),
@@ -150,31 +145,6 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
                 summary = stringResource(R.string.packs_add_summary),
                 onClick = { importLauncher.launch(arrayOf("*/*")) },
                 trailing = null
-            )
-        }
-        SettingsPreferenceGroup {
-            SettingsPreference(
-                icon = Icons.Filled.Panorama,
-                title = stringResource(R.string.appearance_quick_background),
-                onClick = { navController.navigate("settings/appearance/background") }
-            )
-        }
-        SettingsPreferenceGroup(title = stringResource(R.string.packs_installed), icon = Icons.Filled.Wallpaper) {
-            SettingsPreference(
-                icon = null,
-                title = stringResource(R.string.packs_plain),
-                summary = listOfNotNull(
-                    stringResource(R.string.packs_plain_summary),
-                    if (activeId == WallpaperPackRepository.PLAIN) stringResource(R.string.designs_active) else null
-                ).joinToString(" · "),
-                onClick = { confirmingPlain = true },
-                trailing = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(end = 12.dp)) {
-                        listOf(MATTE_LIGHT_COLOR, MATTE_DARK_COLOR).forEach {
-                            Box(Modifier.size(width = 14.dp, height = 24.dp).clip(RoundedCornerShape(4.dp)).background(Color(it)).border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp)))
-                        }
-                    }
-                }
             )
             packs.forEach { pack ->
                 SettingsPreference(
@@ -197,18 +167,15 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
                 )
             }
         }
-    }
-
-    if (confirmingPlain) {
-        AlertDialog(
-            onDismissRequest = { confirmingPlain = false },
-            title = { Text(stringResource(R.string.packs_plain)) },
-            text = { Text(stringResource(R.string.packs_plain_text)) },
-            confirmButton = {
-                TextButton(onClick = { confirmingPlain = false; viewModel.applyPlain(applied) }) { Text(stringResource(R.string.designs_apply)) }
-            },
-            dismissButton = { TextButton(onClick = { confirmingPlain = false }) { Text(stringResource(R.string.widget_notes_cancel)) } }
-        )
+        // Or one picture or color for every page.
+        SettingsPreferenceGroup {
+            SettingsPreference(
+                icon = Icons.Filled.Panorama,
+                title = stringResource(R.string.appearance_quick_background),
+                summary = stringResource(R.string.background_for_all_summary),
+                onClick = { navController.navigate("settings/appearance/background") }
+            )
+        }
     }
 
     removing?.let { pack ->

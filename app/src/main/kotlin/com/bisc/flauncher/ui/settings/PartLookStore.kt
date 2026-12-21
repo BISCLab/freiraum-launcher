@@ -37,7 +37,7 @@ class PartLookStore @Inject constructor(
     private val folderDao: FolderDao,
     private val folderItemDao: FolderItemDao
 ) {
-    /** The parts stored under a name; the search fields are the Text search's, written to all three. */
+    /** The parts stored under a name; the search fields are the search function's, written to all three. */
     private val named = mapOf(
         ShapePart.FOLDERS to "folder_card",
         ShapePart.SEARCH_BAR to "search_field",
@@ -181,7 +181,7 @@ class PartLookStore @Inject constructor(
         corners[ShapePart.SEARCH_BUTTON]?.let { settings.setAppListSearchButtonCornerPercent(it) }
         corners[ShapePart.ALPHABET_RAIL]?.let { settings.setAlphabetRailCornerPercent(it) }
         corners[ShapePart.SEARCH_BAR]?.let {
-            // Every search field: Text search, App list, App grid and in place of the Dock.
+            // Every search field: search function, App list, App grid and in place of the Dock.
             settings.setAppListFieldCornerPercent(it)
             settings.setSearchBarCornerRadiusPercent(it)
             settings.setSearchCornersEverywhere(field = it, panel = null)

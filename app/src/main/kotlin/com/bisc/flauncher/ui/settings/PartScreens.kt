@@ -303,11 +303,8 @@ internal fun MockScreen(
         content: @Composable BoxScope.() -> Unit = {}
     ) {
         val radius = 28.dp * ((corners[part] ?: 50).coerceIn(0, 100) / 100f) * k
-        val shape = when (free) {
-            com.bisc.flauncher.ui.home.dock.FreeEdge.TOP -> RoundedCornerShape(topStart = radius, topEnd = radius)
-            com.bisc.flauncher.ui.home.dock.FreeEdge.BOTTOM -> RoundedCornerShape(bottomStart = radius, bottomEnd = radius)
-            null -> com.bisc.flauncher.ui.theme.PartCornerShape(corners[part] ?: 50, full = 9.dp)
-        }
+        val shape = if (free != null) com.bisc.flauncher.ui.home.dock.freeEdgeShape(radius, free)
+            else com.bisc.flauncher.ui.theme.PartCornerShape(corners[part] ?: 50, full = 9.dp)
         val look = looks?.get(part)
         val colors = look?.let { com.bisc.flauncher.ui.home.dock.resolveElementColors(it) }
         val border = colors?.takeIf { look.borderEnabled || com.bisc.flauncher.ui.AccessibilityMode.on }

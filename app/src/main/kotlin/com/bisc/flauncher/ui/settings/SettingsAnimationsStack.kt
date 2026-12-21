@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Interests
-import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.ViewCarousel
@@ -24,10 +23,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -36,7 +33,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -44,6 +40,26 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.bisc.flauncher.R
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Animation
+import androidx.compose.material.icons.filled.MotionPhotosOff
+import androidx.compose.material3.Text
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import com.bisc.flauncher.ui.MotionLevel
 import com.bisc.flauncher.ui.MotionPrefs
 import com.bisc.flauncher.ui.systemAnimationsOff
@@ -61,137 +77,165 @@ private enum class Anim(val section: Int, val title: Int, val text: Int, val ico
     LOGO(R.string.anim_section_settings, R.string.anim_logo, R.string.settings_motion_logo_shape, Icons.Filled.Interests)
 }
 
-private const val ALL = "all"
-private fun Anim.key() = "anim_$name"
-
 /**
- * The animations as a card stack: ⓪ all of them, then each one by when it plays, the charging
- * animation among them. The screen shows the chosen one playing, or, switched off, the same change
- * as a plain cut. Everything is a draft until Save.
+ * The animations as a plain list by when they play, each with its switch. A tap on one shows it in
+ * the preview on top, which stays while the list scrolls; switched off, the same change happens there
+ * as a plain cut. One button turns them all off or on. Changes apply right away.
  */
 @Composable
 fun SettingsAnimationsScreen(navController: NavController, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val context = LocalContext.current
-    val stack: StackDraft = androidx.lifecycle.viewmodel.compose.viewModel()
-    val savedLevel by viewModel.motionLevel.collectAsState()
-    val savedPrefs by viewModel.motionPrefs.collectAsState()
-    val savedCharging by viewModel.chargingAnimationEnabled.collectAsState()
-    val savedChargingColor by viewModel.chargingAnimationColor.collectAsState()
+    val level by viewModel.motionLevel.collectAsState()
+    val prefs by viewModel.motionPrefs.collectAsState()
+    val charging by viewModel.chargingAnimationEnabled.collectAsState()
+    val chargingColor by viewModel.chargingAnimationColor.collectAsState()
     val accent by viewModel.accentColor.collectAsState()
     var systemOff by remember { mutableStateOf(systemAnimationsOff(context)) }
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         systemOff = systemAnimationsOff(context)
         onPauseOrDispose { }
     }
+    var shown by rememberSaveable { mutableStateOf(Anim.APP) }
 
-    val all = stack.field("all", savedLevel == MotionLevel.FULL) {}
-    val prefs = stack.field("prefs", savedPrefs) {}
-    val charging = stack.field("charging", savedCharging) {}
-    val chargingColor = stack.field<Int?>("charging_color", savedChargingColor) {}
-    stack.saveTogether("motion") {
-        viewModel.setMotionLevel(if (all.value) MotionLevel.FULL else MotionLevel.OFF)
-        viewModel.setMotionPrefs(prefs.value)
-        viewModel.setChargingAnimationEnabled(charging.value)
-        viewModel.setChargingAnimationColor(chargingColor.value)
+    fun prefOf(p: com.bisc.flauncher.ui.MotionPrefs, a: Anim): Boolean = when (a) {
+        Anim.APP -> p.appZoom
+        Anim.OVERLAY -> p.overlayZoom
+        Anim.FOLDER -> p.folderZoom
+        Anim.PAGES -> p.pageDepth
+        Anim.BACK -> p.backGesture
+        Anim.RIPPLES -> p.gestureRipples
+        Anim.SETTINGS -> p.settingsSlide
+        Anim.LOGO -> p.logoShape
+        Anim.CHARGING -> false
     }
-
-    fun isOn(a: Anim): Boolean = when (a) {
-        Anim.APP -> prefs.value.appZoom
-        Anim.OVERLAY -> prefs.value.overlayZoom
-        Anim.FOLDER -> prefs.value.folderZoom
-        Anim.PAGES -> prefs.value.pageDepth
-        Anim.BACK -> prefs.value.backGesture
-        Anim.RIPPLES -> prefs.value.gestureRipples
-        Anim.SETTINGS -> prefs.value.settingsSlide
-        Anim.LOGO -> prefs.value.logoShape
-        Anim.CHARGING -> charging.value
+    fun withPref(p: com.bisc.flauncher.ui.MotionPrefs, a: Anim, on: Boolean) = when (a) {
+        Anim.APP -> p.copy(appZoom = on)
+        Anim.OVERLAY -> p.copy(overlayZoom = on)
+        Anim.FOLDER -> p.copy(folderZoom = on)
+        Anim.PAGES -> p.copy(pageDepth = on)
+        Anim.BACK -> p.copy(backGesture = on)
+        Anim.RIPPLES -> p.copy(gestureRipples = on)
+        Anim.SETTINGS -> p.copy(settingsSlide = on)
+        Anim.LOGO -> p.copy(logoShape = on)
+        Anim.CHARGING -> p
     }
+    // Off as a whole (the old "all animations" switch) counts as every one off, the charging one aside.
+    fun isOn(a: Anim): Boolean = if (a == Anim.CHARGING) charging else level == MotionLevel.FULL && prefOf(prefs, a)
+    val others = Anim.entries.filter { it != Anim.CHARGING }
     fun set(a: Anim, on: Boolean) {
-        val p = prefs.value
-        when (a) {
-            Anim.APP -> prefs.value = p.copy(appZoom = on)
-            Anim.OVERLAY -> prefs.value = p.copy(overlayZoom = on)
-            Anim.FOLDER -> prefs.value = p.copy(folderZoom = on)
-            Anim.PAGES -> prefs.value = p.copy(pageDepth = on)
-            Anim.BACK -> prefs.value = p.copy(backGesture = on)
-            Anim.RIPPLES -> prefs.value = p.copy(gestureRipples = on)
-            Anim.SETTINGS -> prefs.value = p.copy(settingsSlide = on)
-            Anim.LOGO -> prefs.value = p.copy(logoShape = on)
-            Anim.CHARGING -> charging.value = on
-        }
+        if (a == Anim.CHARGING) return viewModel.setChargingAnimationEnabled(on)
+        // Coming back from all off, only this one is on.
+        val base = if (level == MotionLevel.FULL) prefs else others.fold(prefs) { p, o -> withPref(p, o, false) }
+        val next = withPref(base, a, on)
+        viewModel.setMotionPrefs(next)
+        // With none of them left, everything else changes at once too.
+        viewModel.setMotionLevel(if (others.any { prefOf(next, it) }) MotionLevel.FULL else MotionLevel.OFF)
     }
-    // The charging animation is its own; every other one also needs all of them on.
-    fun plays(a: Anim) = isOn(a) && (a == Anim.CHARGING || (all.value && !systemOff))
-
-    val on = stringResource(R.string.anim_on)
-    val off = stringResource(R.string.anim_off)
-    val elements = buildList {
-        add(StackElement(
-            id = ALL, number = 0,
-            title = stringResource(R.string.anim_all),
-            summary = if (systemOff) stringResource(R.string.settings_motion_summary_system_off) else if (all.value) on else off,
-            draftKeys = listOf("all")
-        ) {
-            PartIntro(stringResource(R.string.settings_motion_info))
-            if (systemOff) SettingsPreferenceGroup {
-                // Android's own switch overrides everything here - say so, with a way there.
-                SettingsPreference(
-                    icon = null,
-                    title = stringResource(R.string.settings_motion_system_off),
-                    summary = stringResource(R.string.settings_motion_system_off_summary),
-                    onClick = { runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) } },
-                    trailing = null
-                )
-            }
-            StackShowSwitch(stringResource(R.string.anim_all), all.value && !systemOff, { all.value = it }, summary = stringResource(R.string.anim_all_summary), enabled = !systemOff)
-        })
-        Anim.entries.forEachIndexed { i, a ->
-            add(StackElement(
-                id = a.key(), number = i + 1,
-                title = stringResource(a.title),
-                summary = if (plays(a)) on else off,
-                section = stringResource(a.section),
-                leading = { Icon(a.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                draftKeys = if (a == Anim.CHARGING) listOf("charging", "charging_color") else listOf("prefs")
-            ) {
-                PartIntro(stringResource(a.text))
-                val needsAll = a != Anim.CHARGING && (!all.value || systemOff)
-                StackShowSwitch(
-                    stringResource(R.string.anim_switch),
-                    isOn(a),
-                    { set(a, it) },
-                    summary = if (needsAll) stringResource(R.string.anim_needs_all) else null,
-                    enabled = !needsAll
-                )
-                if (a == Anim.CHARGING && charging.value) {
-                    SettingsPreferenceGroup {
-                        AccentOverrideRows(title = stringResource(R.string.anim_charging_color), own = chargingColor.value, global = accent, onChange = { chargingColor.value = it })
-                    }
-                }
-            })
-        }
+    val anyOn = Anim.entries.any { isOn(it) }
+    fun setAll(on: Boolean) {
+        if (on) viewModel.setMotionPrefs(others.fold(prefs) { p, o -> withPref(p, o, true) })
+        viewModel.setMotionLevel(if (on) MotionLevel.FULL else MotionLevel.OFF)
+        viewModel.setChargingAnimationEnabled(on)
     }
+    // Android's own switch stops all but the charging animation.
+    fun plays(a: Anim) = isOn(a) && (a == Anim.CHARGING || !systemOff)
 
-    val dark = androidx.compose.foundation.isSystemInDarkTheme()
-    SettingsCardStackScreen(
-        collection = true,
+    SettingsSubScreen(
         title = stringResource(R.string.settings_motion_label),
         navController = navController,
         onBack = onBack,
-        draft = stack,
-        elements = elements,
-        firstCard = StackCard.ELEMENTS,
-        listName = stringResource(R.string.settings_motion_label),
-        zoomable = false,
-        backdrops = ElementBackdrops
-    ) { _, _ ->
-        val selected = LocalStackSelected.current
-        val anim = Anim.entries.find { it.key() == selected } ?: Anim.APP
-        val lightBackdrop = stack.backdrop == ReplicaBackdrop.LIGHT
-        val ink = if (lightBackdrop) Color.Black else Color.White
-        Box(Modifier.fillMaxSize()) {
-            com.bisc.flauncher.ui.home.dock.BackgroundFill(stack.shownBackground(com.bisc.flauncher.data.model.BackgroundConfig()), Modifier.fillMaxSize())
-            AnimationDemo(anim, plays(anim), ink, Color(chargingColor.value ?: accent), Modifier.fillMaxSize().padding(top = replicaStatusHeight()))
+        header = { AnimationPreview(shown, plays(shown), Color(chargingColor ?: accent)) }
+    ) {
+        if (systemOff) SettingsPreferenceGroup {
+            // Android's own switch overrides everything here - say so, with a way there.
+            SettingsPreference(
+                icon = null,
+                title = stringResource(R.string.settings_motion_system_off),
+                summary = stringResource(R.string.settings_motion_system_off_summary),
+                onClick = { runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) } },
+                trailing = null
+            )
+        }
+        // All off, or all on again, in one tap.
+        androidx.compose.material3.FilledTonalButton(
+            onClick = { setAll(!anyOn) },
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = SettingsCardShape
+        ) {
+            Icon(if (anyOn) Icons.Filled.MotionPhotosOff else Icons.Filled.Animation, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(stringResource(if (anyOn) R.string.anim_all_off else R.string.anim_all_on), modifier = Modifier.padding(start = 10.dp), style = MaterialTheme.typography.titleSmall)
+        }
+        Anim.entries.groupBy { it.section }.forEach { (section, anims) ->
+            SettingsPreferenceGroup(title = stringResource(section), fold = false) {
+                anims.forEach { a ->
+                    val picked = a == shown
+                    SettingsPreference(
+                        icon = null,
+                        title = stringResource(a.title),
+                        summary = stringResource(a.text),
+                        leading = {
+                            Box(
+                                Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(if (picked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(a.icon, contentDescription = null, tint = if (picked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                            }
+                        },
+                        // The row shows it on top; the switch turns it on or off.
+                        onClick = { shown = a },
+                        trailing = {
+                            androidx.compose.material3.Switch(
+                                checked = isOn(a),
+                                enabled = a == Anim.CHARGING || !systemOff,
+                                onCheckedChange = { on -> shown = a; set(a, on) }
+                            )
+                        },
+                        treeText = null
+                    )
+                    if (a == Anim.CHARGING && charging) {
+                        AccentOverrideRows(title = stringResource(R.string.anim_charging_color), own = chargingColor, global = accent, onChange = viewModel::setChargingAnimationColor)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The chosen animation big on a small screen, with its name and whether it is on beside it. */
+@Composable
+private fun AnimationPreview(anim: Anim, playing: Boolean, chargeColor: Color) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val ink = if (dark) Color.White else Color.Black
+    val screen = RoundedCornerShape(22.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier
+                .height(230.dp)
+                .aspectRatio(9f / 16f)
+                .clip(screen)
+                .background(if (dark) Color(0xFF16161A) else Color(0xFFF4F4F7))
+                .border(2.dp, MaterialTheme.colorScheme.outlineVariant, screen)
+        ) {
+            AnimationDemo(anim, playing, ink, chargeColor, Modifier.fillMaxSize().padding(6.dp))
+        }
+        Column(Modifier.weight(1f).padding(start = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(anim.title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(anim.text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(if (playing) R.string.anim_on else R.string.anim_off),
+                style = MaterialTheme.typography.labelLarge,
+                color = if (playing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(if (playing) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+            )
         }
     }
 }

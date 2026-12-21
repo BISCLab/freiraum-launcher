@@ -71,7 +71,7 @@ private sealed interface GridEntry {
 }
 
 /** The App grid page: all apps (and the chosen folders) in a fixed-column grid, scrolled up and down
- *  or as pages swiped sideways, with an optional search field above or below that opens Text search. */
+ *  or as pages swiped sideways, with an optional search field above or below that opens search function. */
 @Composable
 fun AppGridContent(
     apps: List<AppInfo>,
@@ -198,7 +198,7 @@ fun AppGridContent(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(effectiveColumns),
                 state = gridState,
-                // Same edge fades as Text search: toward the bottom while there's more to scroll, toward
+                // Same edge fades as search function: toward the bottom while there's more to scroll, toward
                 // the top once scrolled away from it - so the side with the search field always fades.
                 modifier = Modifier
                     .fillMaxSize()

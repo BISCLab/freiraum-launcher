@@ -132,9 +132,10 @@ internal fun ColumnScope.PageStackOptions(
 
 /** A switch row bound to a draft value. */
 @Composable
-internal fun DraftSwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, info: String? = null, enabled: Boolean = true, summary: String? = null, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+internal fun DraftSwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, info: String? = null, enabled: Boolean = true, summary: String? = null, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, leading: (@Composable () -> Unit)? = null) {
     SettingsPreference(
         icon = icon,
+        leading = leading ?: icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp)) } },
         title = title,
         summary = summary,
         info = info,

@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -134,6 +133,8 @@ internal fun TreeFrame(
     info: String?,
     startOpen: Boolean,
     keepComposed: Boolean,
+    /** A line under the title that shows only while open, e.g. what the items below are about. */
+    openNote: String? = null,
     body: @Composable ColumnScope.() -> Unit
 ) {
     var open by rememberSaveable(title) { mutableStateOf(startOpen) }
@@ -152,6 +153,8 @@ internal fun TreeFrame(
     // what it opened end up on screen without scrolling by hand.
     val requester = androidx.compose.runtime.remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
     var opening by androidx.compose.runtime.remember { mutableStateOf(0) }
+    @Suppress("NAME_SHADOWING") val info = info.takeIf { LocalShowSettingsTips.current }
+    var tipOpen by rememberSaveable(info) { mutableStateOf(false) }
     if (opening > 0) {
         androidx.compose.runtime.LaunchedEffect(opening) {
             kotlinx.coroutines.coroutineScope {
@@ -192,9 +195,12 @@ internal fun TreeFrame(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                // A line that always shows, unlike the tip behind "?".
+                // A line that always shows, unlike the tip behind the bulb.
                 if (subtitle != null) {
                     Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (open && openNote != null) {
+                    Text(openNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 val shown = if (open || subtitle != null) null else summary()
                 if (!shown.isNullOrBlank()) {
@@ -207,7 +213,7 @@ internal fun TreeFrame(
                     )
                 }
             }
-            TreeInfo(info)
+            if (info != null) TipButton(tipOpen, { tipOpen = !tipOpen }, Modifier.size(36.dp), iconSize = 18.dp)
             Icon(
                 Icons.Filled.KeyboardArrowDown,
                 contentDescription = null,
@@ -215,6 +221,7 @@ internal fun TreeFrame(
                 modifier = Modifier.rotate(turn)
             )
         }
+        TreeTip(info, tipOpen)
         val bodyModifier = Modifier.padding(start = if (main) 12.dp else 4.dp, end = if (main) 12.dp else 0.dp, bottom = if (main) 12.dp else 0.dp)
         if (keepComposed || open || fraction > 0f) {
             Column(
@@ -269,10 +276,10 @@ internal fun Modifier.treeRow(title: String?): Modifier {
  * one card on the guide line, with an elbow into each row.
  */
 @Composable
-internal fun TreeGroup(title: String, info: String?, subtitle: String?, summary: String?, icon: ImageVector?, content: @Composable ColumnScope.() -> Unit) {
+internal fun TreeGroup(title: String, info: String?, subtitle: String?, summary: String?, icon: ImageVector?, startOpen: Boolean = false, openNote: String? = null, content: @Composable ColumnScope.() -> Unit) {
     val rows = androidx.compose.runtime.remember { TreeRows() }
     val allOff = stringResource(R.string.tree_all_off)
-    TreeFrame(title, icon, { summary ?: rows.summary(allOff) }, subtitle, info, startOpen = false, keepComposed = true) {
+    TreeFrame(title, icon, { summary ?: rows.summary(allOff) }, subtitle, info, startOpen = startOpen, keepComposed = true, openNote = openNote) {
         val level = LocalTreeLevel.current
         val line = MaterialTheme.colorScheme.primary.copy(alpha = if (level == 0) 0.55f else 0.35f)
         Column(
@@ -322,6 +329,8 @@ fun TreeToggle(
 ) {
     val requester = androidx.compose.runtime.remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
     var turnedOn by androidx.compose.runtime.remember { mutableStateOf(0) }
+    @Suppress("NAME_SHADOWING") val info = info.takeIf { LocalShowSettingsTips.current }
+    var tipOpen by rememberSaveable(info) { mutableStateOf(false) }
     if (turnedOn > 0 && branch != null) {
         // Its items slide in below: the page follows them, as an opened heading does.
         androidx.compose.runtime.LaunchedEffect(turnedOn) {
@@ -347,9 +356,10 @@ fun TreeToggle(
                 color = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f).padding(start = 12.dp)
             )
-            TreeInfo(info)
+            if (info != null) TipButton(tipOpen, { tipOpen = !tipOpen }, Modifier.size(36.dp), iconSize = 18.dp)
             Switch(checked = checked, onCheckedChange = null)
         }
+        TreeTip(info, tipOpen)
         if (branch != null) {
             AnimatedVisibility(checked) {
                 Column(Modifier.padding(start = 4.dp)) { TreeBranchBody(branch) }
@@ -421,24 +431,15 @@ private fun TreeMark(icon: ImageVector?, main: Boolean, open: Boolean) {
     }
 }
 
-/** The "?" for a tip, only while tips are on; it opens the tip under the heading's line. */
+/** The tip of a heading, under its line, while its bulb is lit. */
 @Composable
-private fun TreeInfo(info: String?) {
-    @Suppress("NAME_SHADOWING") val info = info.takeIf { LocalShowSettingsTips.current } ?: return
-    var shown by rememberSaveable(info) { mutableStateOf(false) }
-    IconButton(onClick = { shown = !shown }, modifier = Modifier.size(36.dp)) {
-        Icon(
-            Icons.AutoMirrored.Outlined.HelpOutline,
-            contentDescription = stringResource(R.string.settings_info_button),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp)
-        )
-    }
-    if (shown) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { shown = false },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = { shown = false }) { Text(stringResource(android.R.string.ok)) } },
-            text = { Text(info) }
+private fun TreeTip(info: String?, open: Boolean) {
+    AnimatedVisibility(open && info != null) {
+        Text(
+            info.orEmpty(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth().padding(start = 46.dp, end = 12.dp, bottom = 8.dp)
         )
     }
 }

@@ -103,7 +103,7 @@ class SettingsRepository @Inject constructor(
 
     val folderCardAppearance: Flow<ElementAppearance> = lookOrBase("folder_card", ElementAppearance(borderEnabled = true))
 
-    /** The text search screen's single, full-bleed appearance - covers both the backdrop and the
+    /** The search function screen's single, full-bleed appearance - covers both the backdrop and the
      *  results, which now float directly on it instead of sitting in a separate card (see the search
      *  redesign: the screen has no more layered boxes, just one themed fill behind everything). */
     val searchAppearance: Flow<ElementAppearance> = elementAppearanceFor("search_appearance", ElementAppearance())
@@ -123,7 +123,7 @@ class SettingsRepository @Inject constructor(
     val chargingAnimationEnabled: Flow<Boolean> = dataStore.data.map { it[CHARGING_ANIMATION_ENABLED_KEY] ?: true }
 
 
-    // ---- Text search ----
+    // ---- search function ----
 
     val appListShowAzIndex: Flow<Boolean> = dataStore.data.map { it[SEARCH_SHOW_AZ_INDEX_KEY] ?: true }
 
@@ -339,6 +339,49 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[SWIPE_ZONES_KEY] = zones.toJson() }
     }
 
+    /** Gestures a page has set for itself; every other gesture there does what [gestureAction] says. */
+    val pageGestures: Flow<Map<Long, Map<HomeGesture, GestureAction>>> =
+        dataStore.data.map { prefs -> pageGesturesOf(prefs[PAGE_GESTURES_KEY]) }
+
+    /** [action] for [gesture] on page [pageId] only; null gives it back what all pages start with. */
+    suspend fun setPageGesture(pageId: Long, gesture: HomeGesture, action: GestureAction?) {
+        dataStore.edit { prefs ->
+            val all = pageGesturesOf(prefs[PAGE_GESTURES_KEY]).toMutableMap()
+            val page = all[pageId].orEmpty().toMutableMap()
+            if (action == null) page.remove(gesture) else page[gesture] = action
+            if (page.isEmpty()) all.remove(pageId) else all[pageId] = page
+            prefs[PAGE_GESTURES_KEY] = org.json.JSONObject().apply {
+                all.forEach { (id, gestures) ->
+                    put(id.toString(), org.json.JSONObject().apply {
+                        gestures.forEach { (g, a) -> put(g.name, org.json.JSONObject().apply { put("type", a.type.name); a.payload?.let { put("payload", it) } }) }
+                    })
+                }
+            }.toString()
+        }
+    }
+
+    /** [gesture] the same on every page again: what all pages start with, no page's own. */
+    suspend fun setGestureForAllPages(gesture: HomeGesture, action: GestureAction) {
+        setGestureAction(gesture, action)
+        pageGesturesOf(dataStore.data.first()[PAGE_GESTURES_KEY]).keys.forEach { setPageGesture(it, gesture, null) }
+    }
+
+    private fun pageGesturesOf(text: String?): Map<Long, Map<HomeGesture, GestureAction>> {
+        if (text.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val json = org.json.JSONObject(text)
+            json.keys().asSequence().mapNotNull { key ->
+                val id = key.toLongOrNull() ?: return@mapNotNull null
+                val page = json.optJSONObject(key) ?: return@mapNotNull null
+                id to HomeGesture.entries.mapNotNull { g ->
+                    val a = page.optJSONObject(g.name) ?: return@mapNotNull null
+                    val type = GestureActionType.entries.firstOrNull { it.name == a.optString("type") } ?: return@mapNotNull null
+                    g to GestureAction(type, a.optString("payload").takeIf { it.isNotEmpty() })
+                }.toMap()
+            }.toMap()
+        }.getOrDefault(emptyMap())
+    }
+
     /** The same up and down: the last page of a column leads back to its first. */
     val carouselEndlessVertical: Flow<Boolean> = dataStore.data.map { it[CAROUSEL_ENDLESS_VERTICAL_KEY] ?: false }
 
@@ -361,7 +404,7 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[SEARCH_KEYBOARD_OPEN_KEY] = enabled }
     }
 
-    /** The category rail of the Text search on the left instead of the right. */
+    /** The category rail of the search function on the left instead of the right. */
     val searchCategoryRailLeft: Flow<Boolean> = dataStore.data.map { it[SEARCH_CATEGORY_RAIL_LEFT_KEY] ?: false }
 
     suspend fun setSearchCategoryRailLeft(left: Boolean) {
@@ -448,7 +491,7 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[booleanPreferencesKey("category_symbols_$place")] = show }
     }
 
-    /** Whether found folders in the text search show their own symbol; off = a plain folder. On by default. */
+    /** Whether found folders in the search function show their own symbol; off = a plain folder. On by default. */
     val folderIconsInSearch: Flow<Boolean> = dataStore.data.map { it[booleanPreferencesKey("folder_icons_search")] ?: true }
 
     suspend fun setFolderIconsInSearch(show: Boolean) {
@@ -591,7 +634,7 @@ class SettingsRepository @Inject constructor(
         return true
     }
 
-    /** How much height the open keyboard took from the Text search's results last time (px). */
+    /** How much height the open keyboard took from the search function's results last time (px). */
     val searchKeyboardOverlapPx: Flow<Int> = dataStore.data.map { it[SEARCH_KEYBOARD_OVERLAP_KEY] ?: 0 }
 
     suspend fun setSearchKeyboardOverlapPx(px: Int) {
@@ -609,14 +652,14 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[APP_LIST_SEARCH_BUTTON_CORNER_KEY] = percent.coerceIn(0, 100) }
     }
 
-    /** Corners of the App list's own search field; null = like the Text search field. */
+    /** Corners of the App list's own search field; null = like the search function field. */
     val appListFieldCornerPercent: Flow<Int?> = dataStore.data.map { it[APP_LIST_FIELD_CORNER_KEY] }
 
     suspend fun setAppListFieldCornerPercent(percent: Int) {
         dataStore.edit { it[APP_LIST_FIELD_CORNER_KEY] = percent.coerceIn(0, 100) }
     }
 
-    /** Corners of the App grid's search field; null = like the Text search field. */
+    /** Corners of the App grid's search field; null = like the search function field. */
     val appGridFieldCornerPercent: Flow<Int?> = dataStore.data.map { it[APP_GRID_FIELD_CORNER_KEY] }
 
     suspend fun setAppGridFieldCornerPercent(percent: Int) {
@@ -641,7 +684,7 @@ class SettingsRepository @Inject constructor(
 
     suspend fun resetSearchFieldAppearance() = resetElementAppearanceFor("search_field")
 
-    /** The Text search's category rail; null = the same look as the search field. */
+    /** The search function's category rail; null = the same look as the search field. */
     val searchRailAppearance: Flow<ElementAppearance?> = customElementAppearanceFor(SEARCH_RAIL_PREFIX, ElementAppearance(borderEnabled = true))
 
     suspend fun setSearchRailAppearance(appearance: ElementAppearance) = setElementAppearanceFor(SEARCH_RAIL_PREFIX, appearance)
@@ -664,7 +707,7 @@ class SettingsRepository @Inject constructor(
 
     // ---- Search bars: per place the field and the bar around it, see SearchBars ----
 
-    /** Where a place's field look is stored; the Text search and the App grid keep their old names. */
+    /** Where a place's field look is stored; the search function and the App grid keep their old names. */
     fun searchFieldName(place: String) = when (place) {
         SearchBars.TEXT -> "search_field"
         SearchBars.GRID -> "app_grid_search_bar"
@@ -704,7 +747,7 @@ class SettingsRepository @Inject constructor(
         }
     }
 
-    /** The field in place of the Dock used to follow the Text search's; it keeps that look as its own. */
+    /** The field in place of the Dock used to follow the search function's; it keeps that look as its own. */
     suspend fun migrateDockSearchField() {
         val marker = booleanPreferencesKey("dock_search_field_migrated")
         if (dataStore.data.first()[marker] == true) return
@@ -872,7 +915,7 @@ class SettingsRepository @Inject constructor(
         }
     }
 
-    /** What the search of one entry point ([SearchScopes]) looks in; null = everything the Text search searches. */
+    /** What the search of one entry point ([SearchScopes]) looks in; null = everything the search function searches. */
     fun searchScope(entry: String): Flow<Set<SearchCategory>?> = dataStore.data.map { prefs ->
         val stored = prefs[stringPreferencesKey("search_scope_$entry")]
         when {
@@ -987,7 +1030,7 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it.remove(globalShadeKey(pageKey(pageId))) }
     }
 
-    /** The text search screen's own backdrop, same override/global-shade pair as a page's. */
+    /** The search function screen's own backdrop, same override/global-shade pair as a page's. */
     val searchBackgroundOverride: Flow<BackgroundConfig?> = backgroundOverrideFor(SEARCH_BACKGROUND_KEY)
 
     val searchGlobalShade: Flow<Float?> = globalShadeFor(SEARCH_BACKGROUND_KEY)
@@ -1052,7 +1095,7 @@ class SettingsRepository @Inject constructor(
 
     private fun pageKey(pageId: Long) = "page_$pageId"
 
-    // ---- Layer 1: one global background shared by every surface (pages, app overview, text search),
+    // ---- Layer 1: one global background shared by every surface (pages, app overview, search function),
     // with an optional per-surface override (own color or own image) or, without one, a per-surface
     // darken/lighten of the global one. The image-to-image crossfade flicker that once got per-surface
     // images removed is handled at draw time now (see BackgroundCrossfade).
@@ -1061,7 +1104,7 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setGlobalBackground(config: BackgroundConfig) = setBackgroundConfigFor(GLOBAL_BACKGROUND_KEY, config)
 
-    /** One background for every screen: each page and the text search drop their own and show this
+    /** One background for every screen: each page and the search function drop their own and show this
      *  one, and the panorama is switched off (its picture stays). */
     suspend fun setBackgroundForAll(config: BackgroundConfig, pageIds: List<Long>) {
         setGlobalBackground(config)
@@ -1303,7 +1346,7 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setAppListRailAppearance(appearance: ElementAppearance) = setElementAppearanceFor(RAIL_PREFIX, appearance)
 
-    /** The search button, the App list's search field and the Text search rail used to look like
+    /** The search button, the App list's search field and the search function rail used to look like
      *  the A-Z rail until changed; now each has its own look. Once, they keep what they showed. */
     suspend fun separateRailFollowers() {
         if (dataStore.data.first()[RAIL_FOLLOWERS_SEPARATED_KEY] == true) return
@@ -1418,7 +1461,7 @@ class SettingsRepository @Inject constructor(
     private fun elementGlowMotionKey(prefix: String) = stringPreferencesKey("${prefix}_glow_motion")
     private fun elementDepthStyleKey(prefix: String) = stringPreferencesKey("${prefix}_depth_style")
 
-    // ---- Setters: display and text search ----
+    // ---- Setters: display and search function ----
 
     suspend fun setAccentColor(argb: Int) {
         dataStore.edit { it[ACCENT_COLOR_KEY] = argb }
@@ -1493,7 +1536,7 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[APP_GRID_BAR_POSITION_KEY] = position.name }
     }
 
-    /** Tapping the grid's search field opens Text search instead of filtering the grid. */
+    /** Tapping the grid's search field opens search function instead of filtering the grid. */
 
 
     val appGridBarAppearance: Flow<ElementAppearance?> =
@@ -1781,6 +1824,7 @@ class SettingsRepository @Inject constructor(
         private val CAROUSEL_ENDLESS_KEY = booleanPreferencesKey("carousel_endless")
         private val CAROUSEL_ENDLESS_VERTICAL_KEY = booleanPreferencesKey("carousel_endless_vertical")
         private val SWIPE_ZONES_KEY = stringPreferencesKey("swipe_zones")
+        private val PAGE_GESTURES_KEY = stringPreferencesKey("page_gestures")
         private val MUSIC_SOURCES_KEY = stringSetPreferencesKey("music_sources")
         private val MUSIC_COVER_ROUNDED_KEY = booleanPreferencesKey("music_cover_rounded")
         private const val SEARCH_BAR_PREFIX = "search_bar"

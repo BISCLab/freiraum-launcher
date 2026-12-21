@@ -2,63 +2,34 @@ package com.bisc.flauncher.ui.settings
 
 import com.bisc.flauncher.data.model.GestureAction
 import androidx.compose.material.icons.filled.AllInclusive
-import androidx.compose.material.icons.filled.Swipe
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.automirrored.filled.Label
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.zIndex
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -70,9 +41,7 @@ import com.bisc.flauncher.data.model.LauncherPageKind
 import com.bisc.flauncher.ui.home.HomeViewModel
 import com.bisc.flauncher.ui.home.dock.PageIconGlyph
 import com.bisc.flauncher.ui.home.dock.PageIconGlyphImage
-import com.bisc.flauncher.ui.home.dock.defaultColor
 import com.bisc.flauncher.ui.pageLabel
-import kotlinx.coroutines.launch
 
 /** Where tapping a page on the cross leads: its own settings. */
 internal fun openPageSettings(navController: NavController, page: LauncherPage) {
@@ -87,21 +56,21 @@ internal fun openPageSettings(navController: NavController, page: LauncherPage) 
 }
 
 /**
- * Pages and gestures in one place: the cross of pages around the start screen with endless paging
- * right under it, the swipes of all Widgets pages, and the other gestures. [start] opens a part:
- * "swipe", "gestures" or "g_NAME".
+ * The cross of pages around the start screen with endless paging right under it. Each page's
+ * gestures are in its own settings: a tap on it in the cross.
  */
 @Composable
 fun SettingsPagesScreen(
     navController: NavController,
     onBack: () -> Unit,
-    start: String? = null,
     onOpenPage: (LauncherPage) -> Unit = { openPageSettings(navController, it) },
-    viewModel: HomeViewModel = hiltViewModel(),
-    settings: SettingsViewModel = hiltViewModel()
+    viewModel: HomeViewModel = hiltViewModel()
 ) {
     val endlessX by viewModel.carouselEndless.collectAsState()
     val endlessY by viewModel.carouselEndlessVertical.collectAsState()
+    val map by viewModel.pageMap.collectAsState()
+    // Up and down joins nothing while the column holds only one page.
+    val columnJoins = map.home?.let { map.spotOf(it.id) }?.let { map.lineThrough(it, false).size >= 2 } == true
 
     SettingsSubScreen(title = stringResource(R.string.settings_section_pages), navController = navController, onBack = onBack) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -113,6 +82,7 @@ fun SettingsPagesScreen(
                     icon = Icons.Filled.AllInclusive,
                     title = stringResource(R.string.pages_endless),
                     summary = stringResource(when {
+                        endlessY && !columnJoins -> if (endlessX) R.string.pages_endless_h_v_waiting else R.string.pages_endless_v_waiting
                         endlessX && endlessY -> R.string.pages_endless_both
                         endlessX -> R.string.pages_endless_h
                         endlessY -> R.string.pages_endless_v
@@ -133,39 +103,44 @@ fun SettingsPagesScreen(
                 )
             }
         }
-        val swipes = swipeSummary(viewModel, settings)
-        TreeFrame(stringResource(R.string.swipe_title), SwipeIcon, { swipes }, null, stringResource(R.string.swipe_info), start == "swipe", keepComposed = false) {
-            SwipeEditor(null, viewModel, settings)
-        }
-        MoreGesturesSection(start, settings)
     }
 }
 
-/** Every gesture that is not a swipe, one row each with what it does; a tap opens the targets. */
+/** The gestures that are not swipes. */
+private val MORE_GESTURES = HomeGesture.entries.filter { it != HomeGesture.SWIPE_UP && it != HomeGesture.SWIPE_DOWN }
+
+/** "2 of 5 in use" for the gestures on page [pageId]. */
 @Composable
-private fun MoreGesturesSection(start: String?, settings: SettingsViewModel) {
-    val actions by settings.gestureActions.collectAsState()
+internal fun pageGesturesSummary(pageId: Long, home: HomeViewModel): String {
+    val own by home.pageGestures.collectAsState()
+    val all by home.gestureActions.collectAsState()
+    val inUse = MORE_GESTURES.count { g -> ((own[pageId]?.get(g) ?: all[g])?.type ?: GestureActionType.NONE) != GestureActionType.NONE }
+    return stringResource(R.string.pages_gestures_in_use, inUse, MORE_GESTURES.size)
+}
+
+/** Every gesture of page [pageId] that is not a swipe, one row each with what it does there; a tap
+ *  opens the targets. */
+@Composable
+internal fun PageGestureRows(pageId: Long, home: HomeViewModel, settings: SettingsViewModel) {
+    val own by home.pageGestures.collectAsState()
+    val all by home.gestureActions.collectAsState()
     val apps by settings.labeledApps.collectAsState()
     val pages by settings.allPages.collectAsState()
-    var open by remember { mutableStateOf(start?.removePrefix("g_")?.let { n -> HomeGesture.entries.find { it.name == n } }) }
-    val gestures = HomeGesture.entries.filter { it != HomeGesture.SWIPE_UP && it != HomeGesture.SWIPE_DOWN }
-    val inUse = gestures.count { (actions[it]?.type ?: GestureActionType.NONE) != GestureActionType.NONE }
-    val summary = stringResource(R.string.pages_gestures_in_use, inUse, gestures.size)
-    TreeFrame(stringResource(R.string.gestures_more), Icons.Filled.Gesture, { summary }, null, stringResource(R.string.gestures_more_info), start?.startsWith("g") == true, keepComposed = false) {
-        SettingsPreferenceGroup {
-            gestures.forEach { g ->
-                SettingsPreference(
-                    icon = gestureIcon(g),
-                    title = gestureLabel(g),
-                    summary = gestureActionSummary(actions[g] ?: GestureAction.NONE, pages, apps),
-                    onClick = { open = g },
-                    trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
-                )
-            }
+    var open by remember { mutableStateOf<HomeGesture?>(null) }
+    fun on(g: HomeGesture) = own[pageId]?.get(g) ?: all[g] ?: GestureAction.NONE
+    SettingsPreferenceGroup {
+        MORE_GESTURES.forEach { g ->
+            SettingsPreference(
+                icon = gestureIcon(g),
+                title = gestureLabel(g),
+                summary = gestureActionSummary(on(g), pages, apps),
+                onClick = { open = g },
+                trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+            )
         }
     }
     open?.let { g ->
-        GestureTargetSheet(gestureLabel(g), actions[g] ?: GestureAction.NONE, onPick = { settings.setGestureAction(g, it); open = null }, onDismiss = { open = null })
+        GestureTargetSheet(gestureLabel(g), on(g), onPick = { home.setPageGesture(pageId, g, it); open = null }, onDismiss = { open = null })
     }
 }
 
@@ -226,7 +201,7 @@ internal fun PageIdentityRows(page: LauncherPage, pages: List<LauncherPage>, onO
     }
 }
 
-/** Icon and name of a utility page (App list, Text search), as its own card at the top of its
+/** Icon and name of a utility page (App list, search function), as its own card at the top of its
  *  Appearance → Page screen - the same rows a carousel page has in its Appearance screen. */
 @Composable
 internal fun UtilityPageIdentityGroup(kind: LauncherPageKind, navController: NavController, viewModel: HomeViewModel = hiltViewModel()) {

@@ -402,7 +402,7 @@ private fun ColorPresets(current: Color, onPick: (Color) -> Unit) {
     val context = LocalContext.current
     val recent = remember { RecentColors.load(context) }
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val matching = listOf(MaterialTheme.colorScheme.primary, Color(defaultBoxFillColorFor(dark)), Color.White, Color.Black, Color(0xFF1C1B1F), Color(0xFFF3F1F5))
+    val matching = listOf(MaterialTheme.colorScheme.primary, Color(defaultBoxFillColorFor(dark)), Color.White, Color.Black, Color(com.bisc.flauncher.ui.theme.MATTE_DARK_COLOR), Color(com.bisc.flauncher.ui.theme.MATTE_LIGHT_COLOR))
     val system = remember {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) emptyList()
         else listOf(

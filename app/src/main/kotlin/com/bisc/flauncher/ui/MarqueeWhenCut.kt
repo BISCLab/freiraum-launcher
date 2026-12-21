@@ -60,7 +60,8 @@ fun FitText(
     // A single word cannot go onto two lines without being cut, so it only gets the smaller letters.
     val wraps = twoLines && text.trim().any { it.isWhitespace() || it == '-' }
     Text(
-        text,
+        // A word joined by a hyphen breaks after it, never inside one of its parts.
+        if (wraps) text.replace("-", "-\u200B") else text,
         modifier = modifier.drawWithContent { if (ready) drawContent() },
         color = color,
         style = shown,

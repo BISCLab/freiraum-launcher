@@ -91,7 +91,7 @@ fun SettingsSideRail(navController: NavController) {
     val backStack by navController.currentBackStack.collectAsState()
     val settingsStack = backStack.mapNotNull { it.destination.route }.filter { it.startsWith("settings") }
     // The page right after the start page says which section this is; a page opened directly (from
-    // the Text search) counts for the section it belongs to.
+    // the search function) counts for the section it belongs to.
     val first = settingsStack.getOrNull(1)
     val selected = SECTIONS.firstOrNull { section -> first != null && section.owns.any { first == it || first.startsWith("$it/") } }
     val leave: (() -> Unit) -> Unit = { action -> SettingsLeaveGuard.current?.invoke(action) ?: action() }

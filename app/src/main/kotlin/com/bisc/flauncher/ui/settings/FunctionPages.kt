@@ -207,7 +207,7 @@ internal fun OpenWithSheet(page: LauncherPage, allPages: List<LauncherPage>, hom
     var replacing by remember { mutableStateOf<HomeGesture?>(null) }
     val pageName = pageLabel(page, allPages)
     val opensThis = { g: HomeGesture -> actions[g]?.type == GestureActionType.PAGE && actions[g]?.payload?.toLongOrNull() == page.id }
-    val assign = { g: HomeGesture -> home.setGestureAction(g, GestureAction(GestureActionType.PAGE, page.id.toString())); onDismiss() }
+    val assign = { g: HomeGesture -> home.setGestureForAllPages(g, GestureAction(GestureActionType.PAGE, page.id.toString())); onDismiss() }
     ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -219,6 +219,7 @@ internal fun OpenWithSheet(page: LauncherPage, allPages: List<LauncherPage>, hom
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(stringResource(R.string.pages_open_with_title, pageName), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 4.dp))
+            Text(stringResource(R.string.pages_open_with_all_pages), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
             SettingsPreferenceGroup {
                 HomeGesture.entries.forEach { g ->
                     val reason = taken[g]

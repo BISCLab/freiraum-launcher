@@ -78,7 +78,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
 import com.bisc.flauncher.R
 import com.bisc.flauncher.data.model.AppInfo
 import com.bisc.flauncher.data.model.GestureAction
@@ -87,10 +86,8 @@ import com.bisc.flauncher.data.model.LauncherPage
 import com.bisc.flauncher.data.model.LauncherPageKind
 import com.bisc.flauncher.data.model.PageRowType
 import com.bisc.flauncher.data.model.SwipeDirection
-import com.bisc.flauncher.data.model.SwipeZoneSet
 import com.bisc.flauncher.data.model.SwipeZones
 import com.bisc.flauncher.data.model.ZoneAction
-import com.bisc.flauncher.data.model.ZoneBand
 import com.bisc.flauncher.data.model.ZoneKind
 import com.bisc.flauncher.ui.home.HomeViewModel
 import com.bisc.flauncher.ui.home.SwipeResult
@@ -126,18 +123,21 @@ private fun SwipeZones.with(ref: ZoneRef, action: ZoneAction): SwipeZones = copy
 })
 
 /** The pages that are a target of their own in the grid, in this order. */
+/** The user's own widget pages, without Home. */
+private fun widgetPagesOf(pages: List<LauncherPage>) = pages.filter { it.kind == LauncherPageKind.ROWS && !it.isHome }
+
 private val SINGLE_PAGES = listOf(LauncherPageKind.APP_LIST, LauncherPageKind.APP_GRID, LauncherPageKind.CATEGORIES, LauncherPageKind.SEARCH)
 
 /** The action types that need something picked: an app, a shortcut, a page or a category. */
 internal val PICKED_TYPES = listOf(GestureActionType.APP, GestureActionType.SHORTCUT, GestureActionType.PAGE, GestureActionType.CATEGORY)
 
 /**
- * Swiping, for every Widgets page ([pageId] null) or for one. A picture of the page with a button
- * on each side that says where that swipe leads; under it the tools to cut the page into areas, then
- * the targets as tiles. A page changed here gets swipes of its own by itself.
+ * The swipes of one Widgets page. A picture of the page with a button on the side each swipe's
+ * target lies, saying where it leads; under it the tools to cut the page into areas, then the chosen
+ * gesture and its targets as tiles. Pages start with what all pages had before swipes were per page.
  */
 @Composable
-internal fun SwipeEditor(pageId: Long?, home: HomeViewModel = hiltViewModel(), settings: SettingsViewModel = hiltViewModel()) {
+internal fun SwipeEditor(pageId: Long, home: HomeViewModel = hiltViewModel(), settings: SettingsViewModel = hiltViewModel()) {
     val zoneSet by home.swipeZones.collectAsState()
     val allPages by home.allPages.collectAsState()
     val map by home.pageMap.collectAsState()
@@ -154,9 +154,7 @@ internal fun SwipeEditor(pageId: Long?, home: HomeViewModel = hiltViewModel(), s
     val homeRows = rowsByPage[map.home?.id].orEmpty()
     val dock = homeRows.find { it.type == PageRowType.SEARCH_BAR }
     val panel = homeRows.find { it.type == PageRowType.PANEL }
-    val own = pageId != null && zoneSet.pages[pageId] != null
-    // For all pages the picture is a page with nothing next to it; a page lying that way wins anyway.
-    val shownPage = pageId ?: -1L
+    val shownPage = pageId
 
     fun zonesOf(d: SwipeDirection) = zoneSet.zonesFor(shownPage, d)
     val zones = zonesOf(direction)
@@ -164,15 +162,9 @@ internal fun SwipeEditor(pageId: Long?, home: HomeViewModel = hiltViewModel(), s
     val selected = picked.takeIf { it.band <= zones.bands.lastIndex && (!it.right || zones.bands[it.band].split != null) } ?: ZoneRef(0, false)
 
     fun save(newZones: SwipeZones) {
-        val id = pageId
-        home.setSwipeZones(
-            if (id == null) zoneSet.copy(global = zoneSet.global + (direction to newZones))
-            else {
-                // The first change makes the page's own swipes, starting from those of all pages.
-                val base = zoneSet.pages[id] ?: SwipeDirection.entries.associateWith { zoneSet.zonesFor(-1L, it) }
-                zoneSet.copy(pages = zoneSet.pages + (id to (base + (direction to newZones))))
-            }
-        )
+        // The first change stores the page's swipes, starting from what it had.
+        val base = zoneSet.pages[pageId] ?: SwipeDirection.entries.associateWith { zoneSet.zonesFor(pageId, it) }
+        home.setSwipeZones(zoneSet.copy(pages = zoneSet.pages + (pageId to (base + (direction to newZones)))))
     }
     // What a zone does on the page shown, by the same rule as the home screen.
     fun meaning(d: SwipeDirection, ref: ZoneRef, z: SwipeZones): SwipeResult {
@@ -180,11 +172,8 @@ internal fun SwipeEditor(pageId: Long?, home: HomeViewModel = hiltViewModel(), s
         val top = z.bands.getOrNull(ref.band - 1)?.bottom ?: 0f
         val split = band.split
         val x = if (split == null) 0.5f else if (ref.right) (split + 1f) / 2f else split / 2f
-        val set = if (pageId != null) zoneSet.copy(pages = zoneSet.pages + (pageId to ((zoneSet.pages[pageId] ?: emptyMap()) + (d to z))))
-            else SwipeZoneSet(global = zoneSet.global + (d to z))
-        val noDock = if (pageId != null) without.first else emptySet()
-        val noPanel = if (pageId != null) without.second else emptySet()
-        return resolveSwipe(d, x, (top + band.bottom) / 2f, set, gestureActions, shownPage, dock, panel, noDock, noPanel, map, endlessX, endlessY)
+        val set = zoneSet.copy(pages = zoneSet.pages + (pageId to ((zoneSet.pages[pageId] ?: emptyMap()) + (d to z))))
+        return resolveSwipe(d, x, (top + band.bottom) / 2f, set, gestureActions, shownPage, dock, panel, without.first, without.second, map, endlessX, endlessY)
     }
     @Composable
     fun nextPageName(d: SwipeDirection): String? =
@@ -209,9 +198,6 @@ internal fun SwipeEditor(pageId: Long?, home: HomeViewModel = hiltViewModel(), s
     }
 
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // One page: does it follow all pages or have its own.
-        if (pageId != null) ScopeCard(own, allPages.find { it.id == pageId }?.let { pageLabel(it, allPages) }) { home.setSwipeZones(zoneSet.copy(pages = zoneSet.pages - pageId)) }
-
         val pick: (SwipeDirection) -> Unit = { direction = it; picked = ZoneRef(0, false) }
         DirectionPicture(
             direction = direction,
@@ -229,8 +215,8 @@ internal fun SwipeEditor(pageId: Long?, home: HomeViewModel = hiltViewModel(), s
                 onTapZone = { picked = it }
             )
         }
-        if (pageId == null) Text(
-            stringResource(R.string.swipe_global_hint),
+        Text(
+            stringResource(R.string.swipe_neighbors_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -268,13 +254,16 @@ internal fun SwipeEditor(pageId: Long?, home: HomeViewModel = hiltViewModel(), s
             modifier = Modifier.padding(horizontal = 4.dp)
         )
 
-        // Where the swipe, or the picked area, leads.
+        // The gesture chosen above, with its area, then where it leads.
         val areaNumber = zones.bands.take(selected.band).map { if (it.split != null) 2 else 1 }.sum() + (if (selected.right) 2 else 1)
-        Text(
-            directionLabel(direction) + " · " + if (zones.isSplit) stringResource(R.string.swipe_target_area, areaNumber) else stringResource(R.string.swipe_target),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = 4.dp, top = 4.dp)
-        )
+        Column(Modifier.padding(start = 4.dp, top = 4.dp)) {
+            Text(stringResource(R.string.swipe_chosen_gesture), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(
+                directionLabel(direction) + if (zones.isSplit) " " + stringResource(R.string.swipe_area_n, areaNumber) else "",
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
+        SettingsGroupLabel(stringResource(R.string.swipe_chosen_target))
         val pageThere = nextPageName(direction)
         if (!zones.isSplit && pageThere != null) {
             PageWinsCard(pageThere, directionIcon(direction))
@@ -298,35 +287,13 @@ internal fun SwipeEditor(pageId: Long?, home: HomeViewModel = hiltViewModel(), s
             )
             TargetGrid(groups)
         }
-        if (!zones.isPlain && (pageId == null || own)) OutlinedButton(onClick = { save(SwipeZones.PLAIN); picked = ZoneRef(0, false) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+        if (!zones.isPlain) OutlinedButton(onClick = { save(SwipeZones.PLAIN); picked = ZoneRef(0, false) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
             Text(stringResource(R.string.swipe_reset_direction, directionLabel(direction)))
         }
     }
 
     picking?.let { type ->
         ActionTargetPicker(type, onPicked = { save(zones.with(selected, ZoneAction(ZoneKind.ACTION, it))); picking = null }, onDismiss = { picking = null })
-    }
-}
-
-/** Whether one page follows all pages, and the way back to them. */
-@Composable
-private fun ScopeCard(own: Boolean, page: String?, onReset: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Icon(if (own) Icons.Filled.TouchApp else Icons.Filled.Dashboard, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.weight(1f)) {
-            page?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
-            Text(stringResource(if (own) R.string.swipe_scope_own else R.string.swipe_scope_shared), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(if (own) R.string.swipe_scope_own_hint else R.string.swipe_scope_shared_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        if (own) OutlinedButton(onClick = onReset) { Text(stringResource(R.string.swipe_scope_shared)) }
     }
 }
 
@@ -360,17 +327,19 @@ private fun DirectionPicture(
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val w = (maxWidth - SIDE_PILL * 2 - LINK * 2 - 8.dp).coerceIn(110.dp, 160.dp)
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            DirectionPill(SwipeDirection.UP, direction, textOf(SwipeDirection.UP), Modifier.width(w + 24.dp), onPick)
-            Link(vertical = true, on = direction == SwipeDirection.UP)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                DirectionPill(SwipeDirection.LEFT, direction, textOf(SwipeDirection.LEFT), Modifier.width(SIDE_PILL), onPick)
-                Link(vertical = false, on = direction == SwipeDirection.LEFT)
-                page(w)
-                Link(vertical = false, on = direction == SwipeDirection.RIGHT)
-                DirectionPill(SwipeDirection.RIGHT, direction, textOf(SwipeDirection.RIGHT), Modifier.width(SIDE_PILL), onPick)
-            }
-            Link(vertical = true, on = direction == SwipeDirection.DOWN)
+            // Each button sits where its target is, as in the page cross: swiping down brings what lies
+            // above (a page there, the Panel), swiping left what lies to the right.
             DirectionPill(SwipeDirection.DOWN, direction, textOf(SwipeDirection.DOWN), Modifier.width(w + 24.dp), onPick)
+            Link(vertical = true, on = direction == SwipeDirection.DOWN)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                DirectionPill(SwipeDirection.RIGHT, direction, textOf(SwipeDirection.RIGHT), Modifier.width(SIDE_PILL), onPick)
+                Link(vertical = false, on = direction == SwipeDirection.RIGHT)
+                page(w)
+                Link(vertical = false, on = direction == SwipeDirection.LEFT)
+                DirectionPill(SwipeDirection.LEFT, direction, textOf(SwipeDirection.LEFT), Modifier.width(SIDE_PILL), onPick)
+            }
+            Link(vertical = true, on = direction == SwipeDirection.UP)
+            DirectionPill(SwipeDirection.UP, direction, textOf(SwipeDirection.UP), Modifier.width(w + 24.dp), onPick)
         }
     }
 }
@@ -569,16 +538,16 @@ private fun pageBadge(page: LauncherPage): @Composable (Boolean) -> Unit = {
     }
 }
 
-/** The targets in groups, two tiles a line; a group of one is one wide tile. */
+/** The targets in groups, two tiles a line ([perRow] 1: one wide tile each); a group of one is one wide tile. */
 @Composable
-internal fun TargetGrid(groups: List<TargetGroup>) {
+internal fun TargetGrid(groups: List<TargetGroup>, perRow: Int = 2) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         groups.filter { it.options.isNotEmpty() }.forEach { group ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 group.title?.let {
                     Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(start = 4.dp))
                 }
-                if (group.options.size == 1) TargetTile(group.options[0], Modifier.fillMaxWidth())
+                if (group.options.size == 1 || perRow == 1) group.options.forEach { TargetTile(it, Modifier.fillMaxWidth()) }
                 else group.options.chunked(2).forEach { pair ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         pair.forEach { TargetTile(it, Modifier.weight(1f)) }
@@ -633,15 +602,20 @@ internal fun actionGroups(
     onPick: (GestureAction) -> Unit,
     onNeedsPick: (GestureActionType) -> Unit
 ): List<TargetGroup> {
-    val singles = SINGLE_PAGES.mapNotNull { kind -> pages.find { it.kind == kind } }
+    // Home and the pages there is only one of each get a tile; the user's own widget pages share one.
+    val singles = listOfNotNull(pages.find { it.isHome }) + SINGLE_PAGES.mapNotNull { kind -> pages.find { it.kind == kind } }
+    val widgetPages = widgetPagesOf(pages)
     val pageId = current?.takeIf { it.type == GestureActionType.PAGE }?.payload?.toLongOrNull()
-    val otherPage = pageId?.takeIf { id -> singles.none { it.id == id } }?.let { id -> pages.find { it.id == id } }
+    val widgetPage = pageId?.let { id -> widgetPages.find { it.id == id } }
     val type = current?.type
     @Composable
     fun picked(t: GestureActionType): String? = current?.takeIf { it.type == t && it.payload != null }?.let { gestureActionSummary(it, pages, apps) }
     val pageOptions = singles.map { page ->
         TargetOption(pageLabel(page, pages), null, pageId == page.id, pageBadge(page)) { onPick(GestureAction(GestureActionType.PAGE, page.id.toString())) }
-    } + TargetOption(stringResource(R.string.target_other_page), otherPage?.let { pageLabel(it, pages) }, otherPage != null, iconBadge(Icons.Filled.Dashboard)) { onNeedsPick(GestureActionType.PAGE) }
+    } + listOfNotNull(
+        if (widgetPages.isEmpty()) null
+        else TargetOption(stringResource(R.string.target_widget_pages), widgetPage?.let { pageLabel(it, pages) }, widgetPage != null, iconBadge(Icons.Filled.Dashboard)) { onNeedsPick(GestureActionType.PAGE) }
+    )
     val actions = listOf(
         TargetOption(stringResource(R.string.target_app), picked(GestureActionType.APP), type == GestureActionType.APP, iconBadge(Icons.Filled.Apps)) { onNeedsPick(GestureActionType.APP) },
         TargetOption(stringResource(R.string.target_shortcut), null, type == GestureActionType.SHORTCUT, iconBadge(Icons.Filled.Shortcut)) { onNeedsPick(GestureActionType.SHORTCUT) },
@@ -679,14 +653,6 @@ internal fun GestureTargetSheet(title: String, current: GestureAction, onPick: (
     }
 }
 
-/** One Widgets page's swipes, from the page's own settings. */
-@Composable
-fun SettingsPageSwipeScreen(pageId: Long, navController: NavController, onBack: () -> Unit, home: HomeViewModel = hiltViewModel()) {
-    SettingsSubScreen(title = stringResource(R.string.swipe_title), navController = navController, onBack = onBack) {
-        SwipeEditor(pageId, home)
-    }
-}
-
 /** The app, shortcut, page or category an action goes to, picked in the sheet that fits. */
 @Composable
 internal fun ActionTargetPicker(type: GestureActionType, onPicked: (GestureAction) -> Unit, onDismiss: () -> Unit) {
@@ -702,10 +668,12 @@ internal fun ActionTargetPicker(type: GestureActionType, onPicked: (GestureActio
         }
         GestureActionType.PAGE -> {
             val pages by settings.allPages.collectAsState()
+            // Only the user's own widget pages: Home and the others have tiles of their own.
             com.bisc.flauncher.ui.home.dock.PagePickerSheet(
-                pages = pages,
+                pages = widgetPagesOf(pages),
                 onPageSelected = { page -> onPicked(GestureAction(GestureActionType.PAGE, page.id.toString())) },
-                onDismiss = onDismiss
+                onDismiss = onDismiss,
+                title = stringResource(R.string.target_widget_pages)
             )
         }
         GestureActionType.CATEGORY -> {
@@ -742,27 +710,32 @@ internal fun ActionTargetPicker(type: GestureActionType, onPicked: (GestureActio
     }
 }
 
-/** Where every way of swiping leads, in one line: "↑ App list · ↓ Panel · …". */
+/** Where every way of swiping leads on page [pageId], in one line: "↑ App list · ↓ Panel · …". */
 @Composable
-internal fun swipeSummary(home: HomeViewModel, settings: SettingsViewModel): String {
+internal fun swipeSummary(pageId: Long, home: HomeViewModel, settings: SettingsViewModel): String {
     val zoneSet by home.swipeZones.collectAsState()
     val allPages by home.allPages.collectAsState()
     val map by home.pageMap.collectAsState()
     val gestureActions by home.gestureActions.collectAsState()
     val rowsByPage by home.rowsByPage.collectAsState()
+    val without by home.pagesWithoutDockPanel.collectAsState()
+    val endlessX by home.carouselEndless.collectAsState()
+    val endlessY by home.carouselEndlessVertical.collectAsState()
     val apps by settings.labeledApps.collectAsState()
     val homeRows = rowsByPage[map.home?.id].orEmpty()
     val dock = homeRows.find { it.type == PageRowType.SEARCH_BAR }
     val panel = homeRows.find { it.type == PageRowType.PANEL }
     val areas = stringResource(R.string.swipe_areas_short)
     val nothing = stringResource(R.string.zones_result_nothing)
+    val toPage = stringResource(R.string.zones_result_page)
     val parts = SwipeDirection.entries.map { d ->
-        val z = zoneSet.zonesFor(-1L, d)
-        val text = if (z.isSplit) areas else when (val r = resolveSwipe(d, 0.5f, 0.5f, zoneSet, gestureActions, -1L, dock, panel, emptySet(), emptySet(), map, false, false)) {
+        val z = zoneSet.zonesFor(pageId, d)
+        val text = if (z.isSplit) areas else when (val r = resolveSwipe(d, 0.5f, 0.5f, zoneSet, gestureActions, pageId, dock, panel, without.first, without.second, map, endlessX, endlessY)) {
+            SwipeResult.ToPage -> map.neighbor(pageId, d.mapDirection, if (d.horizontal) endlessX else endlessY)?.let { pageLabel(it, allPages) } ?: toPage
             SwipeResult.Dock -> stringResource(R.string.zones_kind_dock)
             SwipeResult.Panel -> stringResource(R.string.zones_kind_panel)
             is SwipeResult.Action -> gestureActionSummary(r.action, allPages, apps)
-            else -> nothing
+            SwipeResult.Nothing -> nothing
         }
         arrowOf(d) + " " + text
     }

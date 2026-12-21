@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home.dock
 
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
@@ -9,7 +10,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 
 /** Which edge of a screen-flush surface is free (not against a screen edge). */
-enum class FreeEdge { TOP, BOTTOM }
+enum class FreeEdge { TOP, BOTTOM, LEFT, RIGHT }
+
+/** The shape of a screen-flush surface: only the corners at its free [edge] are round. */
+fun freeEdgeShape(radius: Dp, edge: FreeEdge): androidx.compose.ui.graphics.Shape = when (edge) {
+    FreeEdge.TOP -> AbsoluteRoundedCornerShape(topLeft = radius, topRight = radius)
+    FreeEdge.BOTTOM -> AbsoluteRoundedCornerShape(bottomLeft = radius, bottomRight = radius)
+    FreeEdge.LEFT -> AbsoluteRoundedCornerShape(topLeft = radius, bottomLeft = radius)
+    FreeEdge.RIGHT -> AbsoluteRoundedCornerShape(topRight = radius, bottomRight = radius)
+}
 
 /**
  * A border along only the free edge of a surface that sits flush against the screen's other edges
@@ -47,6 +56,24 @@ fun Modifier.freeEdgeBorder(width: Dp, color: Color, radius: Dp, edge: FreeEdge)
                 lineTo(w - r, half)
                 arcTo(Rect(w - r - outer, cy - outer, w - r + outer, cy + outer), 270f, 90f, false)
                 lineTo(w + half, h)
+            }
+            FreeEdge.RIGHT -> {
+                val cx = w - half - outer
+                moveTo(0f, -half)
+                lineTo(cx, -half)
+                arcTo(Rect(cx - outer, r - outer, cx + outer, r + outer), 270f, 90f, false)
+                lineTo(w - half, h - r)
+                arcTo(Rect(cx - outer, h - r - outer, cx + outer, h - r + outer), 0f, 90f, false)
+                lineTo(0f, h + half)
+            }
+            FreeEdge.LEFT -> {
+                val cx = half + outer
+                moveTo(w, -half)
+                lineTo(cx, -half)
+                arcTo(Rect(cx - outer, r - outer, cx + outer, r + outer), 270f, -90f, false)
+                lineTo(half, h - r)
+                arcTo(Rect(cx - outer, h - r - outer, cx + outer, h - r + outer), 180f, -90f, false)
+                lineTo(w, h + half)
             }
         }
     }

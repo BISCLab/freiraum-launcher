@@ -58,7 +58,10 @@ fun Modifier.detectHomeGestures(
     exclusion: HomeGestureExclusion? = null,
     /** Whether a swipe that way from that start (0..1 of the area) is this detector's; false leaves
      *  it alone, e.g. to the page map, and fires nothing here. */
-    claims: (com.bisc.flauncher.data.model.SwipeDirection, androidx.compose.ui.geometry.Offset) -> Boolean = { d, _ -> !d.horizontal }
+    claims: (com.bisc.flauncher.data.model.SwipeDirection, androidx.compose.ui.geometry.Offset) -> Boolean = { d, _ -> !d.horizontal },
+    /** Whether a swipe that way from that start leads anywhere at all; a slanted swipe that would go
+     *  sideways into nothing counts as up or down when that leads somewhere. */
+    leads: (com.bisc.flauncher.data.model.SwipeDirection, androidx.compose.ui.geometry.Offset) -> Boolean = { _, _ -> true }
 ): Modifier {
     val density = LocalDensity.current
     val thresholdPx = remember(density) { with(density) { 36.dp.toPx() } }
@@ -74,6 +77,7 @@ fun Modifier.detectHomeGestures(
     val currentOnTwoDown = rememberUpdatedState(onTwoFingerSwipeDown)
     val currentOnPinchIn = rememberUpdatedState(onPinchIn)
     val currentClaims = rememberUpdatedState(claims)
+    val currentLeads = rememberUpdatedState(leads)
     return this
         .pointerInput(thresholdPx, topSafeZonePx, bottomSafeZonePx, exclusion) {
             awaitEachGesture {
@@ -142,9 +146,13 @@ fun Modifier.detectHomeGestures(
                     dy += delta.y
                     if (direction == null) {
                         if (abs(dx) < slop && abs(dy) < slop) continue
+                        val upDown = if (dy < 0f) com.bisc.flauncher.data.model.SwipeDirection.UP else com.bisc.flauncher.data.model.SwipeDirection.DOWN
+                        val sideways = if (dx < 0f) com.bisc.flauncher.data.model.SwipeDirection.LEFT else com.bisc.flauncher.data.model.SwipeDirection.RIGHT
                         val way = when {
-                            abs(dy) > abs(dx) * VERTICAL_DOMINANCE -> if (dy < 0f) com.bisc.flauncher.data.model.SwipeDirection.UP else com.bisc.flauncher.data.model.SwipeDirection.DOWN
-                            else -> if (dx < 0f) com.bisc.flauncher.data.model.SwipeDirection.LEFT else com.bisc.flauncher.data.model.SwipeDirection.RIGHT
+                            abs(dy) > abs(dx) * VERTICAL_DOMINANCE -> upDown
+                            // Slanted, and sideways leads nowhere: up or down, if that does something.
+                            abs(dy) > abs(dx) * SLANT && !currentLeads.value(sideways, start) && currentLeads.value(upDown, start) -> upDown
+                            else -> sideways
                         }
                         if (!currentClaims.value(way, start)) break
                         direction = way
@@ -181,6 +189,9 @@ fun Modifier.detectHomeGestures(
 
 /** How much more vertical than horizontal a swipe must start out to count as a vertical gesture. */
 private const val VERTICAL_DOMINANCE = 1.2f
+
+/** How steep a mostly sideways swipe must still be to count as up or down when sideways leads nowhere. */
+private const val SLANT = 0.45f
 
 /**
  * Which touch an app widget has claimed for itself. A hosted widget is an Android View: it only

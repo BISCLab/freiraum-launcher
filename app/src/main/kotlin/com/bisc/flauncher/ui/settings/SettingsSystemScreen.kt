@@ -46,7 +46,7 @@ fun SettingsSystemScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val browserPackage by viewModel.searchBrowserApp.collectAsState()
     val mapsPackage by viewModel.searchMapsApp.collectAsState()
-    // The AI app lives in Text search; the tile shows the first one and leads there.
+    // The AI app lives in search function; the tile shows the first one and leads there.
     val aiApps by viewModel.searchAiApps.collectAsState()
     val defaultAppLabel = stringResource(R.string.settings_search_open_with_default)
     fun appLabel(pkg: String?): String = pkg?.let {
@@ -135,7 +135,7 @@ fun SettingsSystemScreen(
                     badge = aiApps.firstOrNull()?.let { appLabel(it) } ?: stringResource(R.string.standard_ai_none)) { navController.navigate("settings/search/ai") }
             )
         )
-        // Turns every "?" tip button across the settings on or off (see LocalShowSettingsTips).
+        // Turns every tip bulb across the settings on or off (see LocalShowSettingsTips).
         SettingsPreferenceGroup(title = stringResource(R.string.settings_tips_label), icon = Icons.Filled.Lightbulb) {
             DraftSwitchRow(stringResource(R.string.settings_tips_show), showSettingsTips, viewModel::setShowSettingsTips)
         }

@@ -308,7 +308,7 @@ private fun ColumnScope.AppEditor(
                             )
                         )
                     }
-                    // Only while the text search shows it: found only by a code instead of its name.
+                    // Only while the search function shows it: found only by a code instead of its name.
                     if (!e.hiddenFromSearch) {
                         toggle(
                             title = codeTitle,

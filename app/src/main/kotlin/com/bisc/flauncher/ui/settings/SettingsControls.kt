@@ -84,7 +84,7 @@ import com.bisc.flauncher.data.settings.IconShape
 import kotlin.math.roundToInt
 
 /** Human-readable name for the surface an appearance/background section's group title is for
- *  (e.g. "Widget", "Folder", "Text search"). A plain passthrough, kept so every call site uses the
+ *  (e.g. "Widget", "Folder", "search function"). A plain passthrough, kept so every call site uses the
  *  same pattern. */
 @Composable
 fun surfaceLabel(surfaceNameRes: Int): String = stringResource(surfaceNameRes)

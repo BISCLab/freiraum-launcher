@@ -5,12 +5,9 @@ import android.content.Context
 import android.net.Uri
 import com.bisc.flauncher.data.model.BackgroundConfig
 import com.bisc.flauncher.data.model.BackgroundSource
-import com.bisc.flauncher.data.model.ColorFill
 import com.bisc.flauncher.data.model.LauncherPageKind
 import com.bisc.flauncher.data.repository.PageContentRepository
 import com.bisc.flauncher.data.settings.SettingsRepository
-import com.bisc.flauncher.ui.theme.backgroundColorFor
-import com.bisc.flauncher.ui.theme.isDark
 import com.bisc.flauncher.util.BackgroundImageStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -141,7 +138,7 @@ class WallpaperPackRepository @Inject constructor(
     }
 
     /** Puts the pack's pictures on the pages: Home together with the pages beside it, App list,
-     *  Text search and App grid. The extra pictures are not placed on their own. */
+     *  search function and App grid. The extra pictures are not placed on their own. */
     suspend fun apply(pack: WallpaperPack, lockScreen: Boolean) = withContext(Dispatchers.IO) {
         val pages = pageContentRepository.allPages.first()
         val home = pages.firstOrNull { it.isHome }
@@ -165,14 +162,6 @@ class WallpaperPackRepository @Inject constructor(
     }
 
     /** No pictures: matte black in dark mode, chalk white in light mode, on every page. */
-    suspend fun applyPlain() = withContext(Dispatchers.IO) {
-        val isDark = settingsRepository.theme.first().isDark(context)
-        settingsRepository.setGlobalBackground(BackgroundConfig(source = BackgroundSource.COLOR, fill = ColorFill(color = backgroundColorFor(isDark))))
-        pageContentRepository.allPages.first().forEach { page -> setPage(page.id, null) }
-        settingsRepository.clearSearchBackgroundConfig()
-        settingsRepository.setActiveWallpaperPackId(PLAIN)
-    }
-
     private suspend fun setPage(pageId: Long, config: BackgroundConfig?) {
         if (config != null) settingsRepository.setPageBackgroundConfig(pageId, config)
         else {
@@ -184,7 +173,6 @@ class WallpaperPackRepository @Inject constructor(
     companion object {
         const val PACKS_DIR = "wallpaper_packs"
         /** Stands for "no pictures" as the active pack. */
-        const val PLAIN = ""
         private const val PACK_JSON = "pack.json"
         private const val DESIGN_JSON = "design.json"
         private const val FORMAT = 1

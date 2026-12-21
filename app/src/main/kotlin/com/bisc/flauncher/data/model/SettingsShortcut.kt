@@ -4,7 +4,7 @@ import android.content.Intent
 import android.provider.Settings
 import com.bisc.flauncher.R
 
-/** A system settings screen the text search can open. [keywords] (German and English, matched
+/** A system settings screen the search function can open. [keywords] (German and English, matched
  *  regardless of the app's language) find it by what people look for, not only by its name. */
 data class SettingsShortcut(val labelRes: Int, val action: String, val keywords: List<String> = emptyList())
 

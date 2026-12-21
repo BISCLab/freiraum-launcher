@@ -33,7 +33,7 @@ class ShortcutRepository @Inject constructor(
         runCatching { launcherApps?.getShortcuts(query, Process.myUserHandle()) }.getOrNull().orEmpty()
     }
 
-    /** Every installed app's own shortcuts (what long-pressing its icon shows), for the text search. */
+    /** Every installed app's own shortcuts (what long-pressing its icon shows), for the search function. */
     suspend fun allShortcuts(): List<ShortcutInfo> = withContext(Dispatchers.IO) {
         if (!hasPermission()) return@withContext emptyList()
         val query = LauncherApps.ShortcutQuery().apply {

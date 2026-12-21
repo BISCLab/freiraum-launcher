@@ -304,8 +304,25 @@ class HomeViewModel @Inject constructor(
             HomeGesture.entries.zip(actions.toList()).toMap()
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    fun executeGestureAction(gesture: HomeGesture, context: Context, onOpenPage: (Long) -> Unit, onOpenSettings: () -> Unit) {
-        executeAction(gestureActions.value[gesture] ?: GestureAction.NONE, context, onOpenPage, onOpenSettings)
+    /** Gestures single pages have set for themselves. */
+    val pageGestures: StateFlow<Map<Long, Map<HomeGesture, GestureAction>>> =
+        settingsRepository.pageGestures.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** What [gesture] does on page [pageId]: the page's own, else what all pages start with. */
+    fun gestureOn(pageId: Long, gesture: HomeGesture): GestureAction =
+        pageGestures.value[pageId]?.get(gesture) ?: gestureActions.value[gesture] ?: GestureAction.NONE
+
+    /** [gesture] the same on every page, each page's own of it dropped. */
+    fun setGestureForAllPages(gesture: HomeGesture, action: GestureAction) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setGestureForAllPages(gesture, action) }
+    }
+
+    fun setPageGesture(pageId: Long, gesture: HomeGesture, action: GestureAction?) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setPageGesture(pageId, gesture, action) }
+    }
+
+    fun executeGestureAction(gesture: HomeGesture, pageId: Long, context: Context, onOpenPage: (Long) -> Unit, onOpenSettings: () -> Unit) {
+        executeAction(gestureOn(pageId, gesture), context, onOpenPage, onOpenSettings)
     }
 
     fun executeAction(action: GestureAction, context: Context, onOpenPage: (Long) -> Unit, onOpenSettings: () -> Unit) {
@@ -446,7 +463,7 @@ class HomeViewModel @Inject constructor(
         return if (!custom.isNullOrBlank()) custom else installedAppsRepository.rawLabelFor(componentName)
     }
 
-    // ---- Overlay state: panel, app overview, text search ----
+    // ---- Overlay state: panel, app overview, search function ----
 
     private val _isPanelOpen = MutableStateFlow(false)
     val isPanelOpen: StateFlow<Boolean> = _isPanelOpen.asStateFlow()
@@ -599,7 +616,7 @@ class HomeViewModel @Inject constructor(
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
-    // ---- Text search settings and filters ----
+    // ---- search function settings and filters ----
 
     val appListShowAzIndex: StateFlow<Boolean> =
         settingsRepository.appListShowAzIndex.stateIn(viewModelScope, SharingStarted.Eagerly, true)
@@ -672,7 +689,7 @@ class HomeViewModel @Inject constructor(
     /** The favorites the search shows: picked ones first, then (depending on the mode) the most opened. */
     val searchFavoriteApps: StateFlow<List<AppInfo>> =
         combine(settingsRepository.searchFavorites, settingsRepository.appLaunchCounts, settingsRepository.searchFavoritesMode, labeledApps, appOverrides) { picked, counts, mode, apps, overrides ->
-            // Favorites are part of the text search: an app switched off there, or only found by its
+            // Favorites are part of the search function: an app switched off there, or only found by its
             // code, never shows among them.
             val byId = apps.filter { notInSearch(it.componentName.flattenToString(), overrides) != true }.associateBy { it.componentName.flattenToString() }
             val manual = if (mode == com.bisc.flauncher.data.model.SearchFavoritesMode.AUTO) emptyList() else picked.mapNotNull { byId[it] }
@@ -691,7 +708,7 @@ class HomeViewModel @Inject constructor(
         it.hiddenFromSearch || it.revealMode == RevealMode.SEARCH_CODE
     }
 
-    /** Apps the text search leaves out; their menu offers no favorite. */
+    /** Apps the search function leaves out; their menu offers no favorite. */
     val notInSearchIds: StateFlow<Set<String>> =
         appOverrides.map { map -> map.filterValues { it.hiddenFromSearch || it.revealMode == RevealMode.SEARCH_CODE }.keys }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
@@ -1088,10 +1105,10 @@ class HomeViewModel @Inject constructor(
             settingsRepository.searchScope(e).stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.SearchScopes.default(e))
         }
 
-    /** Opens the Text search the way the page [entry] ([com.bisc.flauncher.data.model.SearchScopes]) is set to search. */
+    /** Opens the search function the way the page [entry] ([com.bisc.flauncher.data.model.SearchScopes]) is set to search. */
     fun openSearchFrom(entry: String) = openSearch(searchScopes[entry]?.value)
 
-    /** Opens the Text search; [scope] narrows it to some kinds (null or empty = all it searches). */
+    /** Opens the search function; [scope] narrows it to some kinds (null or empty = all it searches). */
     fun openSearch(scope: Set<SearchCategory>? = null) {
         viewModelScope.launch {
             _appShortcuts.value = shortcutRepository.allShortcuts().map { info ->
@@ -1223,7 +1240,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setPageGlobalShade(pageId, shade) }
     }
 
-    /** The text search screen's resolved backdrop, same rules as [pageBackgroundConfig]. */
+    /** The search function screen's resolved backdrop, same rules as [pageBackgroundConfig]. */
     val searchBackground: StateFlow<BackgroundConfig> =
         combine(
             settingsRepository.searchBackgroundOverride,

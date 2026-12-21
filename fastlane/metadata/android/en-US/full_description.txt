@@ -3,11 +3,11 @@
 <p><b>Pages</b></p>
 <ul>
 <li>A home page plus as many pages as you like as a cross around it (left, right, above and below), each with its own background, optionally endless in both directions</li>
-<li>Pages and gestures in one place: a preview shows where each swipe leads; split the screen into areas for each swipe direction, each with its own job</li>
+<li>Gestures per page: a preview shows where each swipe leads; split the screen into areas for each swipe direction, each with its own job</li>
 <li>Pages are built from rows: element boxes and widgets on a tidy row grid</li>
 <li>Panorama: one wide picture across all start pages that moves along while you swipe</li>
 <li>A Dock at the bottom and a pull-down Panel at the top, switched on or off per page</li>
-<li>Text search reachable from every page, each way in can look only for some kinds; App list and App grid as one app collection; a Categories page that can set itself up</li>
+<li>Search function reachable from every page, each starting point can look only for some kinds; App list and App grid as one app collection; a Categories page that can set itself up</li>
 </ul>
 
 <p><b>Elements</b></p>
@@ -23,7 +23,7 @@
 <li>Sort apps and other elements; one app can be in several</li>
 <li>Ready-made from what Android knows about an app: games, music, photos and more</li>
 <li>Smart categories that fill themselves: newly installed, not used in a while, used often, without category, or your own rule</li>
-<li>Their own page, one category at a time with a bar of symbols, results in the text search, and a widget with chips to switch</li>
+<li>Their own page, one category at a time with a Dock of symbols to slide along, results in the search function, and a widget with chips to switch</li>
 <li>Folders can follow a category and fill themselves</li>
 </ul>
 
@@ -36,8 +36,8 @@
 
 <p><b>App list and search</b></p>
 <ul>
-<li>Alphabetical App list with a fast A–Z rail, and an App grid whose search field opens the Text search</li>
-<li>Text search across apps, favorites, folders, contacts, system and launcher settings, shortcuts, links, places and categories</li>
+<li>Alphabetical App list with a fast A–Z rail, and an App grid whose search field opens the search function</li>
+<li>Search function across apps, favorites, folders, contacts, system and launcher settings, shortcuts, links, places and categories</li>
 <li>Calculator, unit converter, and commands that hand a search to your web, maps or AI app</li>
 <li>Rename apps, hide them from the list or search, or reveal them only with a search code</li>
 <li>Work profile and private space apps in their own section</li>

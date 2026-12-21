@@ -1,6 +1,5 @@
 package com.bisc.flauncher.ui.settings
 
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.automirrored.filled.Shortcut
 import com.bisc.flauncher.data.model.showsShortcutPicture
 import com.bisc.flauncher.data.model.face
@@ -160,7 +159,23 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
     fun set(change: (ActionButton) -> ActionButton) { item.value = change(item.value) }
 
     StackTabs(listOf(
-        StackTab(stringResource(R.string.stack_el_action_button), TabIcons.Action) {
+        StackTab(stringResource(R.string.action_target_tab), TabIcons.Action) {
+            // One tile per target, as with the gestures; the app shortcut, page or setting it goes to
+            // is picked right after the tap and stands in its tile.
+            @Composable
+            fun tile(type: ActionButtonActionType, label: Int, sub: String? = null, onClick: () -> Unit) =
+                TargetOption(stringResource(label), sub.takeIf { button.actionType == type }, button.actionType == type, iconBadge(actionButtonActionIcon(type)), onClick)
+            val targetPage = allPages.find { it.id == button.actionPageId }
+            val targetSetting = SettingsShortcuts.all.find { it.action == button.androidSettingAction }
+            // One wide tile each, so every name fits in the same size.
+            TargetGrid(listOf(TargetGroup(null, listOf(
+                tile(ActionButtonActionType.SHORTCUT, R.string.settings_elements_actionbutton_action_shortcut, shortcutName(button)) { pickingShortcutApp = true },
+                tile(ActionButtonActionType.PAGE, R.string.settings_elements_actionbutton_action_page, targetPage?.let { pageLabel(it, allPages) }) { showPagePicker = true },
+                tile(ActionButtonActionType.PANEL, R.string.settings_elements_actionbutton_action_panel) { set { it.copy(actionType = ActionButtonActionType.PANEL, actionPageId = null) } },
+                tile(ActionButtonActionType.DOCK, R.string.settings_elements_actionbutton_action_dock) { set { it.copy(actionType = ActionButtonActionType.DOCK, actionPageId = null) } },
+                tile(ActionButtonActionType.ANDROID_SETTING, R.string.settings_elements_actionbutton_action_setting, targetSetting?.let { stringResource(it.labelRes) }) { showSettingPicker = true },
+                tile(ActionButtonActionType.LAUNCHER_SETTINGS, R.string.settings_elements_actionbutton_action_launcher_settings) { set { it.copy(actionType = ActionButtonActionType.LAUNCHER_SETTINGS, actionPageId = null) } }
+            ))), perRow = 1)
             SettingsPreferenceGroup {
                 OutlinedTextField(
                     value = button.label,
@@ -169,42 +184,6 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                 )
-            }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_elements_actionbutton_action_label), icon = Icons.Filled.Bolt) {
-                RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_shortcut), ActionButtonActionType.SHORTCUT, button.actionType, { t -> set { it.copy(actionType = t, actionPageId = null) } })
-                if (button.actionType == ActionButtonActionType.SHORTCUT) {
-                    SettingsPreference(
-                        icon = null,
-                        leading = { com.bisc.flauncher.ui.home.ActionButtonTile(button.copy(tileFace = null, iconKey = null), 32.dp, RoundedCornerShape(9.dp), MaterialTheme.colorScheme.onSurface) },
-                        title = shortcutName(button) ?: stringResource(R.string.settings_elements_actionbutton_pick_shortcut),
-                        summary = installedAppLabel(button.shortcutPackage),
-                        onClick = { pickingShortcutApp = true },
-                        trailing = null
-                    )
-                }
-                RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_panel), ActionButtonActionType.PANEL, button.actionType, { t -> set { it.copy(actionType = t, actionPageId = null) } })
-                RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_dock), ActionButtonActionType.DOCK, button.actionType, { t -> set { it.copy(actionType = t, actionPageId = null) } })
-                RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_page), ActionButtonActionType.PAGE, button.actionType, { t -> set { it.copy(actionType = t) } })
-                if (button.actionType == ActionButtonActionType.PAGE) {
-                    val targetPage = allPages.find { it.id == button.actionPageId }
-                    SettingsPreference(
-                        icon = null,
-                        title = targetPage?.let { pageLabel(it, allPages) } ?: stringResource(R.string.settings_elements_actionbutton_pick_page),
-                        onClick = { showPagePicker = true },
-                        trailing = null
-                    )
-                }
-                RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_setting), ActionButtonActionType.ANDROID_SETTING, button.actionType, { t -> set { it.copy(actionType = t, actionPageId = null) } })
-                if (button.actionType == ActionButtonActionType.ANDROID_SETTING) {
-                    val targetShortcut = SettingsShortcuts.all.find { it.action == button.androidSettingAction }
-                    SettingsPreference(
-                        icon = null,
-                        title = targetShortcut?.let { stringResource(it.labelRes) } ?: stringResource(R.string.settings_elements_actionbutton_pick_setting),
-                        onClick = { showSettingPicker = true },
-                        trailing = null
-                    )
-                }
-                RadioPreference(stringResource(R.string.settings_elements_actionbutton_action_launcher_settings), ActionButtonActionType.LAUNCHER_SETTINGS, button.actionType, { t -> set { it.copy(actionType = t, actionPageId = null) } })
             }
             UsagesGroup(usages, navController, com.bisc.flauncher.data.model.GridItemType.ACTION_BUTTON, saved.id.toString(), home)
             SettingsPreferenceGroup {
@@ -241,13 +220,13 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
     if (showPagePicker) {
         PagePickerSheet(
             pages = allPages,
-            onPageSelected = { page -> set { it.copy(actionPageId = page.id) }; showPagePicker = false },
+            onPageSelected = { page -> set { it.copy(actionType = ActionButtonActionType.PAGE, actionPageId = page.id) }; showPagePicker = false },
             onDismiss = { showPagePicker = false }
         )
     }
     if (showSettingPicker) {
         AndroidSettingPickerSheet(
-            onSelect = { shortcut -> set { it.copy(androidSettingAction = shortcut.action) }; showSettingPicker = false },
+            onSelect = { shortcut -> set { it.copy(actionType = ActionButtonActionType.ANDROID_SETTING, actionPageId = null, androidSettingAction = shortcut.action) }; showSettingPicker = false },
             onDismiss = { showSettingPicker = false }
         )
     }
@@ -266,7 +245,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
             shortcuts = shortcuts,
             loadIcon = viewModel::loadShortcutIcon,
             onShortcutSelected = { info ->
-                set { it.copy(shortcutPackage = info.`package`, shortcutId = info.id) }
+                set { it.copy(actionType = ActionButtonActionType.SHORTCUT, actionPageId = null, shortcutPackage = info.`package`, shortcutId = info.id) }
                 viewModel.dismissShortcutPicker()
             },
             onDismiss = viewModel::dismissShortcutPicker
