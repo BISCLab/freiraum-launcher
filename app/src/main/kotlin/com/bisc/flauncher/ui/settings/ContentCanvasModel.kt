@@ -139,35 +139,54 @@ internal fun CanvasModel.widgetAtTap(row: Int?): CanvasChange = when {
     }
 }
 
-/** A row can lose a cell when one of its cells is empty. */
-internal fun CanvasModel.canShrink(row: Int): Boolean = widthOf(row) > 1 && rowCells(row).any { it == null }
+/** Free cells in the rows other than [row]. */
+private fun CanvasModel.freeOutside(row: Int): Int =
+    (0 until rowCount).filter { it != row }.sumOf { r -> rowCells(r).count { it == null } }
 
-/** [row] gets [width] cells. Its elements stay in it, in their order: growing adds a cell at the
- *  end, shrinking drops the last empty one. */
+/** [moved] into the first free cells of [lines], in row order; null when they don't all fit. */
+private fun fill(lines: List<MutableList<Long?>>, moved: List<Long>): List<List<Long?>>? {
+    val rest = moved.toMutableList()
+    lines.forEach { line -> line.indices.forEach { c -> if (line[c] == null && rest.isNotEmpty()) line[c] = rest.removeAt(0) } }
+    return if (rest.isEmpty()) lines else null
+}
+
+/** A row can lose a cell when one of its cells is empty, or its last element fits in another row. */
+internal fun CanvasModel.canShrink(row: Int): Boolean =
+    widthOf(row) > 1 && (rowCells(row).any { it == null } || freeOutside(row) > 0)
+
+/** [row] gets [width] cells. Growing adds a cell at the end; shrinking drops the last empty one,
+ *  or moves the last element to the first free cell of another row. */
 internal fun CanvasModel.setRowWidth(row: Int, width: Int): CanvasChange? {
     if (row !in widths.indices || width < 1) return null
     val cells = rowCells(row).toMutableList()
+    val moved = mutableListOf<Long>()
     while (cells.size < width) cells += null
     while (cells.size > width) {
         val i = cells.lastIndexOf(null)
-        if (i < 0) return null
-        cells.removeAt(i)
+        if (i >= 0) cells.removeAt(i) else cells.removeAt(cells.lastIndex)?.let { moved += it }
     }
     val newWidths = widths.toMutableList().apply { this[row] = width }
-    return CanvasChange(newWidths, reslot(newWidths) { r -> if (r == row) cells else rowCells(r) }, emptyMap())
+    val lines = fill(newWidths.indices.map { r -> (if (r == row) cells else rowCells(r)).toMutableList() }, moved) ?: return null
+    return CanvasChange(newWidths, reslot(newWidths) { r -> lines[r] }, emptyMap())
 }
 
-/** An empty [row] taken out; what is below moves up. Its widgets join the next row's. */
+/** A row can go when there is another one and its elements fit in the others' free cells. */
+internal fun CanvasModel.canRemoveRow(row: Int): Boolean =
+    row in widths.indices && rowCount > 1 && rowCells(row).count { it != null } <= freeOutside(row)
+
+/** [row] taken out; its elements move to the first free cells, what is below moves up. Its widgets
+ *  join the next row's. */
 internal fun CanvasModel.removeRow(row: Int): CanvasChange? {
-    if (row !in widths.indices || !rowEmpty(row) || rowCount <= 1) return null
+    if (!canRemoveRow(row)) return null
     val old = groups()
     val groups = mutableListOf<List<CanvasWidget>>()
     for (g in 0 until row) groups += old[g]
     groups += old[row] + old[row + 1]
     for (g in row + 2..rowCount) groups += old[g]
     val newWidths = widths.filterIndexed { i, _ -> i != row }
+    val lines = fill(newWidths.indices.map { r -> rowCells(if (r < row) r else r + 1).toMutableList() }, rowCells(row).filterNotNull()) ?: return null
     val (indexes, _) = numbered(groups, widgets)
-    return CanvasChange(newWidths, reslot(newWidths) { r -> rowCells(if (r < row) r else r + 1) }, indexes)
+    return CanvasChange(newWidths, reslot(newWidths) { r -> lines[r] }, indexes)
 }
 
 /** A new empty row at the end. */

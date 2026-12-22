@@ -1,6 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
 import androidx.compose.material.icons.filled.Panorama
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.foundation.verticalScroll
 
@@ -146,7 +147,13 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
                 onClick = { importLauncher.launch(arrayOf("*/*")) },
                 trailing = null
             )
-            packs.forEach { pack ->
+            SettingsPreference(icon = Icons.Filled.Inventory2, title = stringResource(R.string.packs_installed), onClick = null, trailing = null)
+            Column {
+                TreeBranchBody {
+                if (packs.isEmpty()) item(28.dp) {
+                    SettingsPreference(icon = null, title = stringResource(R.string.packs_installed_none), onClick = null, trailing = null)
+                }
+                packs.forEach { pack -> item(28.dp) {
                 SettingsPreference(
                     icon = null,
                     title = pack.displayName(german),
@@ -165,6 +172,8 @@ fun SettingsWallpaperPacksScreen(navController: NavController, onBack: () -> Uni
                         }
                     }
                 )
+                } }
+                }
             }
         }
         // Or one picture or color for every page.

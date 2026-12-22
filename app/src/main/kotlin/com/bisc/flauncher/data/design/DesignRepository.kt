@@ -1,5 +1,7 @@
 package com.bisc.flauncher.data.design
 
+import com.bisc.flauncher.data.model.widgetExtrasOf
+import com.bisc.flauncher.data.model.encoded
 import android.content.Context
 import android.net.Uri
 import com.bisc.flauncher.data.db.FolderItemDao
@@ -255,6 +257,8 @@ class DesignRepository @Inject constructor(
         design.font?.let { settingsRepository.setFontPreference(it) }
         design.cornerRadiusPercent?.let { settingsRepository.setDefaultCornerRadiusPercent(it) }
         DESIGN_ELEMENTS.forEach { settingsRepository.setElementAppearanceByName(it, design.elements[it]) }
+        // The search field in each page's Dock takes the design's look again.
+        pageContentRepository.allPages.first().forEach { settingsRepository.resetDockFieldLook(it.id) }
         design.keyboardCapColor?.let { settingsRepository.setSearchKeyboardCapColor(it) }
         // "Everything"'s colors: the design's, or adapting again.
         settingsRepository.setBaseColors(design.baseBorderColor, design.baseContentColor)
@@ -297,11 +301,14 @@ class DesignRepository @Inject constructor(
             val look = design.rowLook(row)
             val corner = design.rowCorner(row)
             (if (look != null) row.withAppearance(look) else row).let { if (corner != null) it.copy(cornerRadiusPercent = corner) else it }
+                // A widget's own paging buttons take the design's look again.
+                .let { it.copy(widgetExtras = widgetExtrasOf(it.widgetExtras).copy(arrows = null).encoded()) }
         })
         folderItemDao.updateAll(items.map { item ->
             val look = design.itemLook(item)
             val corner = design.itemCorner(item)
             (if (look != null) item.withAppearance(look) else item).let { if (corner != null) it.copy(cornerRadiusPercent = corner) else it }
+                .let { it.copy(widgetExtras = widgetExtrasOf(it.widgetExtras).copy(arrows = null).encoded()) }
         })
         // An Element-Box in a folder or the Panel draws with the look and corners of its box folder.
         val boxes = folderRepository.boxFolders.first()

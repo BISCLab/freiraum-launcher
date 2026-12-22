@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home
 
+import com.bisc.flauncher.data.model.extras
 import com.bisc.flauncher.ui.home.dock.elementFill
 import com.bisc.flauncher.ui.theme.designGlow
 import com.bisc.flauncher.ui.home.dock.shownContentColor
@@ -131,9 +132,9 @@ fun PageRowContent(
                         onDateClick = row.clockDateAction().takeIf { it.type != GestureActionType.NONE }?.let { action -> { onExecuteAction(action) } },
                         onTimeClick = row.clockTimeAction().takeIf { it.type != GestureActionType.NONE }?.let { action -> { onExecuteAction(action) } }
                     )
-                    WidgetKind.MUSIC -> MusicWidget(appearance = row.appearance(), cornerRadiusPercent = row.cornerRadiusPercent, horizontalMargin = horizontalMargin)
-                    WidgetKind.WEATHER -> WeatherWidget(appearance = row.appearance(), cornerRadiusPercent = row.cornerRadiusPercent, horizontalMargin = horizontalMargin, pagingButtons = row.pagingButtons)
-                    WidgetKind.NOTES -> NotesWidget(appearance = row.appearance(), cornerRadiusPercent = row.cornerRadiusPercent, horizontalMargin = horizontalMargin, spanY = row.spanY, pagingButtons = row.pagingButtons)
+                    WidgetKind.MUSIC -> MusicWidget(appearance = row.appearance(), cornerRadiusPercent = row.cornerRadiusPercent, horizontalMargin = horizontalMargin, coverRounded = row.extras.coverRounded)
+                    WidgetKind.WEATHER -> WeatherWidget(appearance = row.appearance(), cornerRadiusPercent = row.cornerRadiusPercent, horizontalMargin = horizontalMargin, pagingButtons = row.pagingButtons, pagingLook = row.extras.arrows)
+                    WidgetKind.NOTES -> NotesWidget(appearance = row.appearance(), cornerRadiusPercent = row.cornerRadiusPercent, horizontalMargin = horizontalMargin, spanY = row.spanY, pagingButtons = row.pagingButtons, pagingLook = row.extras.arrows)
                     WidgetKind.CATEGORIES -> com.bisc.flauncher.ui.home.widgets.CategoryWidget(row = row, horizontalMargin = horizontalMargin)
                     WidgetKind.SPACER -> Unit
                 }

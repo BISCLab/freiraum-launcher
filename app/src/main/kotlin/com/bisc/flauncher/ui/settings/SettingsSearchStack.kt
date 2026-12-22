@@ -197,8 +197,8 @@ fun SettingsSearchFullScreen(
             ownLook = railLook.value != null,
             onResetLook = { railLook.value = null },
         ) {
-            StackShowSwitch(stringResource(R.string.stack_show), railShown.value, { railShown.value = it }, summary = stringResource(R.string.settings_search_rail_info))
-            StackDimmed(!railShown.value) {
+            StackShowSwitch(stringResource(R.string.settings_search_rail_label), railShown.value, { railShown.value = it }, info = stringResource(R.string.settings_search_rail_info))
+            StackShown(railShown.value) {
                 SettingsPreferenceGroup(
                     title = stringResource(R.string.search_rail_symbols),
                     icon = Icons.AutoMirrored.Filled.ViewSidebar,

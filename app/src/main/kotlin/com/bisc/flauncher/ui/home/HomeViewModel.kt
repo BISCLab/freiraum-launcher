@@ -28,6 +28,7 @@ import com.bisc.flauncher.data.model.GestureActionType
 import com.bisc.flauncher.data.model.GridConstants
 import com.bisc.flauncher.data.model.GridItemType
 import com.bisc.flauncher.data.model.isWidget
+import com.bisc.flauncher.data.model.holdsWidgets
 import com.bisc.flauncher.data.model.HomeGesture
 import com.bisc.flauncher.data.model.LauncherPageKind
 import com.bisc.flauncher.data.model.AppGridBarPosition
@@ -152,17 +153,17 @@ class HomeViewModel @Inject constructor(
 
     fun pageHideStatusBar(pageId: Long): Flow<Boolean> = settingsRepository.pageHideStatusBar(pageId)
 
-    /** The pages without Home's Dock (first) and without its Panel (second). */
+    /** The pages whose own Dock is off (first) and whose own Panel is off (second). */
     val pagesWithoutDockPanel: StateFlow<Pair<Set<Long>, Set<Long>>> =
         combine(settingsRepository.pagesWithoutDock, settingsRepository.pagesWithoutPanel) { dock, panel -> dock to panel }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet<Long>() to emptySet())
     fun setPageShowsDock(pageId: Long, shows: Boolean) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             settingsRepository.setPageShowsDock(pageId, shows)
+            pageContentRepository.rebalancePage(pageId)
         }
     }
 
-    /** What each page shows in place of the Dock; missing = nothing. */
     private val searchBarFlows = mutableMapOf<String, StateFlow<com.bisc.flauncher.data.model.SearchBarLook>>()
     /** One place's search field and the bar around it, read where it is drawn. */
     fun searchBarLook(place: String): StateFlow<com.bisc.flauncher.data.model.SearchBarLook> = searchBarFlows.getOrPut(place) {
@@ -172,11 +173,27 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setSearchBarLook(place, look) }
     }
 
+    private val dockFieldFlows = mutableMapOf<Long, StateFlow<com.bisc.flauncher.data.model.SearchBarLook>>()
+    /** The search field in a page's Dock: its own look, the rest shared. */
+    fun dockFieldLook(pageId: Long): StateFlow<com.bisc.flauncher.data.model.SearchBarLook> = dockFieldFlows.getOrPut(pageId) {
+        settingsRepository.dockFieldLook(pageId).stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.SearchBarLook())
+    }
+    fun setDockFieldLook(pageId: Long, look: com.bisc.flauncher.data.model.SearchBarLook) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setSearchBarLook(com.bisc.flauncher.data.model.SearchBars.dockOf(pageId), look) }
+    }
+    fun resetDockFieldLook(pageId: Long) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.resetDockFieldLook(pageId) }
+    }
+
     val pageDockStandIns: StateFlow<Map<Long, com.bisc.flauncher.data.model.DockStandIn>> =
         settingsRepository.pageDockStandIns.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     fun setPageDockStandIn(pageId: Long, standIn: com.bisc.flauncher.data.model.DockStandIn) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setPageDockStandIn(pageId, standIn) }
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
+            settingsRepository.setPageDockStandIn(pageId, standIn)
+            // A search field, a widget or empty room take one row; the Dock may take two.
+            pageContentRepository.rebalancePage(pageId)
+        }
     }
 
     fun setPageShowsPanel(pageId: Long, shows: Boolean) { viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setPageShowsPanel(pageId, shows) } }
@@ -775,27 +792,32 @@ class HomeViewModel @Inject constructor(
 
     // ---- Content data: folders, notes, places, websites, shortcuts ----
 
-    /** The Panel's widgets, top to bottom. */
-    val panelWidgets: StateFlow<List<com.bisc.flauncher.data.model.FolderItem>> =
-        combine(settingsRepository.panelWidgetFolderId, folderRepository.folderItems) { id, items ->
-            if (id == null) emptyList()
-            else items.filter { it.folderId == id && it.type.isWidget }.sortedBy { it.orderIndex }
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    /** The widgets of each page's Panel and Dock, top to bottom, by the row's id. */
+    val rowWidgets: StateFlow<Map<Long, List<com.bisc.flauncher.data.model.FolderItem>>> =
+        combine(pageContentRepository.rows, folderRepository.folderItems) { rows, items ->
+            val byFolder = items.filter { it.type.isWidget }.groupBy { it.folderId }
+            rows.filter { it.holdsWidgets }.associate { row ->
+                row.id to (row.payload.toLongOrNull()?.let { byFolder[it] }.orEmpty().sortedBy { it.orderIndex })
+            }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** What each Element-Box in a folder or the Panel shows. */
     val boxFolders: StateFlow<Map<Long, Folder>> =
         folderRepository.boxFolders.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    suspend fun panelWidgetFolderId(): Long = folderRepository.panelWidgetFolderId()
+    /** The folder with the widgets of the Panel or Dock row [rowId], made on first use. */
+    suspend fun holderFolderId(rowId: Long): Long? = folderRepository.holderFolderId(rowId)
 
-    fun addPanelWidget(kind: String, spanY: Int) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addWidgetToFolder(folderRepository.panelWidgetFolderId(), kind, spanY) }
+    fun addRowWidget(rowId: Long, kind: String, spanY: Int) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
+            folderRepository.holderFolderId(rowId)?.let { folderRepository.addWidgetToFolder(it, kind, spanY) }
+        }
     }
 
-    /** An Element-Box in the Panel; [onAdded] gets the Panel's folder and the new item, to open its editor. */
-    fun addPanelElementBox(onAdded: (folderId: Long, itemId: Long) -> Unit) {
+    /** An Element-Box in a Panel or Dock; [onAdded] gets their folder and the new item, to open its editor. */
+    fun addRowElementBox(rowId: Long, onAdded: (folderId: Long, itemId: Long) -> Unit) {
         viewModelScope.launch {
-            val folderId = folderRepository.panelWidgetFolderId()
+            val folderId = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { folderRepository.holderFolderId(rowId) } ?: return@launch
             val itemId = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { folderRepository.addElementBoxToFolder(folderId) }
             onAdded(folderId, itemId)
         }
@@ -1100,13 +1122,18 @@ class HomeViewModel @Inject constructor(
         _isPanelOpen.value = false
     }
 
-    private val searchScopes: Map<String, StateFlow<Set<SearchCategory>?>> =
+    private val searchScopes: MutableMap<String, StateFlow<Set<SearchCategory>?>> =
         com.bisc.flauncher.data.model.SearchScopes.ALL_ENTRIES.associateWith { e ->
             settingsRepository.searchScope(e).stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.SearchScopes.default(e))
-        }
+        }.toMutableMap()
+
+    /** What [entry] searches; a page's Dock field reads it while it is drawn, so a tap has it ready. */
+    fun searchScopeOf(entry: String): StateFlow<Set<SearchCategory>?> = searchScopes.getOrPut(entry) {
+        settingsRepository.searchScope(entry).stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.SearchScopes.default(entry))
+    }
 
     /** Opens the search function the way the page [entry] ([com.bisc.flauncher.data.model.SearchScopes]) is set to search. */
-    fun openSearchFrom(entry: String) = openSearch(searchScopes[entry]?.value)
+    fun openSearchFrom(entry: String) = openSearch(searchScopeOf(entry).value)
 
     /** Opens the search function; [scope] narrows it to some kinds (null or empty = all it searches). */
     fun openSearch(scope: Set<SearchCategory>? = null) {
@@ -1192,6 +1219,8 @@ class HomeViewModel @Inject constructor(
             if (removedRows != null) {
                 removedRows.filter { it.type == PageRowType.SYSTEM_WIDGET }
                     .forEach { row -> row.payload.toIntOrNull()?.let { widgetHostManager.deleteId(it) } }
+                // The folders with the widgets of its Dock and Panel go with it.
+                removedRows.filter { it.holdsWidgets }.mapNotNull { it.payload.toLongOrNull() }.forEach { folderRepository.deleteFolderById(it) }
                 settingsRepository.clearPageBackgroundConfig(page.id)
                 settingsRepository.clearPageGlobalShade(page.id)
                 BackgroundImageStore.delete(context, "page_${page.id}")

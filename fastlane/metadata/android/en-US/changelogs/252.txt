@@ -1,0 +1,7 @@
+• Own Dock and Panel per page: elements, search field, widget or empty room
+• Search field per page, "Field background" behind it
+• Content editor: grid mode, + only in the grid
+• Paging buttons and cover set per widget
+• Categories: floating bar, smaller symbols, smooth sliding
+• Gestures as their own card, cards fold on tap
+• Designs and Backgrounds sorted alike

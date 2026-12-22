@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -124,9 +126,11 @@ internal fun FolderItemIcon(
     }
 }
 
-/** What can be done with the picked part, right under the live folder. */
+/** What can be done with the picked part, right under the editor. It scrolls into sight whenever
+ *  another part ([key]) is picked. */
 @Composable
 internal fun FolderSelectionBar(
+    key: Any?,
     title: String,
     isWidget: Boolean,
     /** A widget's height in rows, with - and +. */
@@ -143,9 +147,15 @@ internal fun FolderSelectionBar(
     onClose: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
+    val requester = androidx.compose.runtime.remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    androidx.compose.runtime.LaunchedEffect(key) {
+        // A few frames, while the bar finds its height.
+        repeat(12) { requester.bringIntoView(); androidx.compose.runtime.withFrameNanos { } }
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .bringIntoViewRequester(requester)
             .clip(RoundedCornerShape(22.dp))
             .background(scheme.primary.copy(alpha = 0.08f))
             .border(1.dp, scheme.primary.copy(alpha = 0.35f), RoundedCornerShape(22.dp))
@@ -174,26 +184,23 @@ internal fun FolderSelectionBar(
             StepButton(if (isWidget) Icons.Filled.KeyboardArrowUp else Icons.AutoMirrored.Filled.ArrowBack, canMoveBack) { onMove(-1) }
             StepButton(if (isWidget) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.ArrowForward, canMoveOn) { onMove(1) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        // Two plain words on colored buttons, large enough to read at a glance.
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
             if (onOpenSettings != null) {
                 androidx.compose.material3.Button(
                     onClick = onOpenSettings,
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = scheme.surfaceContainerHighest, contentColor = scheme.onSurface),
-                    modifier = Modifier.weight(1f)
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = scheme.primaryContainer, contentColor = scheme.onPrimaryContainer),
+                    modifier = Modifier.weight(1f).height(56.dp)
                 ) {
-                    Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    com.bisc.flauncher.ui.FitText(stringResource(R.string.settings_entry_settings), maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier)
+                    Text(stringResource(R.string.folder_widget_edit), style = MaterialTheme.typography.titleMedium, maxLines = 1)
                 }
             }
             androidx.compose.material3.Button(
                 onClick = onRemove,
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = scheme.errorContainer, contentColor = scheme.onErrorContainer),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).height(56.dp)
             ) {
-                Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                com.bisc.flauncher.ui.FitText(stringResource(R.string.folder_widget_remove), maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier)
+                Text(stringResource(R.string.folder_widget_remove), style = MaterialTheme.typography.titleMedium, maxLines = 1)
             }
         }
     }
@@ -247,38 +254,3 @@ internal fun AddButtons(
 private fun Modifier.androidx_semantics_label(label: String): Modifier =
     this.then(Modifier.semantics { contentDescription = label })
 
-/** Under a live preview: a bulb that opens how it works, and one plus to add an element. */
-@Composable
-internal fun ContentToolbar(howTo: String, onAdd: () -> Unit) {
-    var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            androidx.compose.material3.IconButton(onClick = { open = !open }) {
-                Icon(
-                    if (open) Icons.Filled.Lightbulb else Icons.Outlined.Lightbulb,
-                    contentDescription = stringResource(R.string.settings_info_button),
-                    tint = if (open) androidx.compose.material3.MaterialTheme.colorScheme.primary else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Spacer(Modifier.weight(1f))
-            // What the plus does.
-            androidx.compose.material3.Text(
-                stringResource(R.string.canvas_add_title),
-                style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(end = 10.dp)
-            )
-            androidx.compose.material3.FilledTonalIconButton(onClick = onAdd, modifier = Modifier.size(52.dp)) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.canvas_add_title))
-            }
-        }
-        androidx.compose.animation.AnimatedVisibility(open) {
-            androidx.compose.material3.Text(
-                howTo,
-                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
-            )
-        }
-    }
-}

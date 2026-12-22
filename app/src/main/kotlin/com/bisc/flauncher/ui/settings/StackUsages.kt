@@ -46,8 +46,8 @@ internal fun rememberUsages(type: GridItemType, payload: String, home: HomeViewM
         rows.forEach { row ->
             if (entriesByRow[row.id].orEmpty().none { it.type == type && it.payload == payload }) return@forEach
             out += when (row.type) {
-                PageRowType.SEARCH_BAR -> Usage(dock, "settings/pages/$pageId/home/layout/dock/elements")
-                PageRowType.PANEL -> Usage(panel, "settings/pages/$pageId/home/panel/elements")
+                PageRowType.SEARCH_BAR -> Usage("$name · $dock", "settings/pages/$pageId/home/layout/dock/elements")
+                PageRowType.PANEL -> Usage("$name · $panel", "settings/pages/$pageId/home/panel/elements")
                 else -> Usage("$name · $rowWord ${boxes.indexOf(row) + 1}", "settings/pages/$pageId/rows/${row.id}/elementbox")
             }
         }
@@ -171,8 +171,9 @@ internal fun AddElementPanel(type: GridItemType, payload: String, home: HomeView
             val name = com.bisc.flauncher.ui.pageLabel(page, allPages)
             rows.forEach { row ->
                 val label = when (row.type) {
-                    PageRowType.SEARCH_BAR -> dock
-                    PageRowType.PANEL -> panel
+                    // Each page has its own Dock and Panel.
+                    PageRowType.SEARCH_BAR -> "$name · $dock"
+                    PageRowType.PANEL -> "$name · $panel"
                     PageRowType.ELEMENT_BOX -> "$name · $boxWord ${boxes.indexOf(row) + 1}"
                     else -> return@forEach
                 }

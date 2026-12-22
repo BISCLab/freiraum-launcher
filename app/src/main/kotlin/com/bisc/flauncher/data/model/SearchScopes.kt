@@ -10,6 +10,10 @@ object SearchScopes {
     const val CATEGORIES = "categories"
     val ALL_ENTRIES = listOf(HOME, GESTURES, APP_GRID, APP_LIST, CATEGORIES)
 
+    /** The search field in a page's Dock; unset = like [HOME]. */
+    fun dockOf(pageId: Long) = "dock_p$pageId"
+    fun isDock(entry: String) = entry.startsWith("dock_p")
+
     /** Stored for "everything". */
     const val ALL = "ALL"
 

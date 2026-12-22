@@ -250,17 +250,14 @@ fun HomeScreen(
     // further down share one dockExpanded state.
     val homeGestureExclusion = remember { HomeGestureExclusion() }
     var pagerHeightPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val homeDockRow = pages.find { it.isHome }
-        ?.let { rowsByPage[it.id] }
-        ?.find { it.type == PageRowType.SEARCH_BAR }
-    val homePanelRow = pages.find { it.isHome }
-        ?.let { rowsByPage[it.id] }
-        ?.find { it.type == PageRowType.PANEL }
-    val dockVisibilityMode = homeDockRow?.dockVisibilityMode ?: com.bisc.flauncher.data.model.DockVisibilityMode.ALWAYS_VISIBLE
+    // Each Widgets page has its own Dock and Panel; the shown page's count.
+    val currentDock = dockOf(rowsByPage, currentPageId)
+    val currentPanel = panelOf(rowsByPage, currentPageId)
+    val dockVisibilityMode = currentDock?.dockVisibilityMode ?: com.bisc.flauncher.data.model.DockVisibilityMode.ALWAYS_VISIBLE
     // Ephemeral UI state only, deliberately not persisted - same ephemeral character as the
     // Favorites popup this look mirrors. Resets to its mode's own starting state whenever the
     // row id or the mode itself changes (e.g. the user just switched modes in Settings).
-    var dockExpanded by remember(homeDockRow?.id, dockVisibilityMode) {
+    var dockExpanded by remember(currentDock?.id, dockVisibilityMode) {
         mutableStateOf(dockVisibilityMode != com.bisc.flauncher.data.model.DockVisibilityMode.MANUAL)
     }
     val isOnHomePage = currentPageId == homeId
@@ -375,7 +372,7 @@ fun HomeScreen(
                     val swipeOn: (Long, com.bisc.flauncher.data.model.SwipeDirection, androidx.compose.ui.geometry.Offset) -> SwipeResult = { id, direction, start ->
                         resolveSwipe(
                             direction, start.x, start.y, viewModel.swipeZones.value, viewModel.gestureActions.value,
-                            id, homeDockRow, homePanelRow, withoutDockPanel.first, withoutDockPanel.second,
+                            id, rowsByPage, withoutDockPanel.first, withoutDockPanel.second,
                             mapState.map, mapState.endlessX, mapState.endlessY
                         )
                     }
@@ -410,7 +407,6 @@ fun HomeScreen(
                         WidgetsPageBody(
                             viewModel = viewModel,
                             page = page,
-                            homeDockRow = homeDockRow,
                             pageWithoutDock = page.id in withoutDockPanel.first,
                             pageBackgroundCache = pageBackgroundCache,
                             topInset = animatedTopInset,
@@ -429,12 +425,13 @@ fun HomeScreen(
             }
         }
 
-        // What stands in for the Dock is drawn over the page like the Dock, never under a page's widget.
-        if (homeDockRow != null && !currentNotWidgets && !dockOnPage(homeDockRow, currentPageId, withoutDockPanel.first) && !(folderOpen && folderHideDock)) {
-            HomeDockStandInLayer(viewModel, homeDockRow, currentPageId, { pageContentAlpha })
-        }
-        if (homeDockRow != null && !currentNotWidgets && dockOnPage(homeDockRow, currentPageId, withoutDockPanel.first) && !(folderOpen && folderHideDock)) {
-            HomeDockLayer(viewModel, homeDockRow, dockExpanded, dockCanCollapse, { dockExpanded = false }, onOpenPageLink, onActionButtonClick, iconSizeScale)
+        // The shown page's Dock, over the page, never under a page's widget; another page's fades in.
+        if (!(folderOpen && folderHideDock)) {
+            androidx.compose.animation.Crossfade(targetState = currentPageId, modifier = Modifier.fillMaxSize(), animationSpec = tween(180), label = "dock") { pageId ->
+                Box(Modifier.fillMaxSize()) {
+                    HomeDockForPage(viewModel, pageId, dockExpanded, dockCanCollapse, { dockExpanded = false }, onOpenPageLink, onActionButtonClick, iconSizeScale, { pageContentAlpha }, openPageById, openSettingsFromGesture)
+                }
+            }
         }
 
         if (overlayHidesPage) {
@@ -453,8 +450,8 @@ fun HomeScreen(
 
         HomePanelLayer(
             viewModel = viewModel,
-            homePanelRow = homePanelRow,
-            visible = isPanelOpen && !folderOpen && !currentNotWidgets && homePanelRow?.enabled != false && currentPageId !in withoutDockPanel.second,
+            homePanelRow = currentPanel,
+            visible = isPanelOpen && !folderOpen && !currentNotWidgets && panelOnPage(currentPanel, currentPageId, withoutDockPanel.second),
             topInset = maxOf(cachedStatusBarInset, cachedCutoutInset),
             onOpenPageLink = onOpenPageLink,
             onActionButtonClick = onActionButtonClick,
@@ -1072,7 +1069,8 @@ private fun androidx.compose.foundation.layout.BoxScope.HomePanelLayer(
         // A fixed shape the user picked up front (one column count per row), not an estimate
         // from content - predictable size that doesn't jump around as entries are added/removed,
         // same idea as the dock's own fixed pillMaxEntries width.
-        val panelWidgets by viewModel.panelWidgets.collectAsState()
+        val rowWidgets by viewModel.rowWidgets.collectAsState()
+        val panelWidgets = homePanelRow?.let { rowWidgets[it.id] }.orEmpty()
         val panelWidgetsHeight = panelWidgets.fold(0.dp) { sum, item -> sum + PageRowDimens.spanHeight(PageRowDimens.rowUnitHeight, item.spanY) + 8.dp }
         val panelHeight = (96.dp * panelRowShape.size + 64.dp + panelWidgetsHeight).coerceIn(140.dp, maxHeight)
         val panelAppearance = homePanelRow?.appearance() ?: com.bisc.flauncher.data.model.ElementAppearance(borderEnabled = true)
@@ -1275,26 +1273,41 @@ private fun HideKeyboardWithSearch(searchOpen: Boolean) {
     }
 }
 
-/** A search field or an empty row where the Dock would be, on a page without the Dock: one row gap
- *  below the rows, as wide as them, over the page like the Dock itself. */
+/** Page [pageId]'s Dock, if it is a Widgets page with its Dock on: its elements, or what its Dockart
+ *  puts in their place. */
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.HomeDockStandInLayer(
+private fun androidx.compose.foundation.layout.BoxScope.HomeDockForPage(
     viewModel: HomeViewModel,
-    dock: com.bisc.flauncher.data.model.PageRow,
     pageId: Long,
-    pageContentAlpha: () -> Float
+    expanded: Boolean,
+    canCollapse: Boolean,
+    onCollapse: () -> Unit,
+    onOpenPageLink: (Long, com.bisc.flauncher.data.model.LauncherPageKind) -> Unit,
+    onActionButtonClick: (com.bisc.flauncher.data.model.ActionButton) -> Unit,
+    iconSizeScale: Float,
+    pageContentAlpha: () -> Float,
+    openPageById: (Long) -> Unit,
+    openSettingsFromGesture: () -> Unit
 ) {
-    val standIns by viewModel.pageDockStandIns.collectAsState()
-    val standIn = standInOnPage(dock, dockOn = false, standIn = standIns[pageId])
-    if (standIn == com.bisc.flauncher.data.model.DockStandIn.NONE) return
-    val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    DockStandInBar(
-        standIn = standIn,
-        viewModel = viewModel,
-        onSearch = { viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.HOME) },
-        bottomSpace = dockStandInBottom(dock, navigationBar),
-        modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .graphicsLayer { alpha = pageContentAlpha() }
-    )
+    val context = LocalContext.current
+    val rowsByPage by viewModel.rowsByPage.collectAsState()
+    val without by viewModel.pagesWithoutDockPanel.collectAsState()
+    val kinds by viewModel.pageDockStandIns.collectAsState()
+    val dock = dockOf(rowsByPage, pageId) ?: return
+    val kind = dockKindOnPage(dock, dockOnPage(dock, pageId, without.first), kinds[pageId]) ?: return
+    if (kind == com.bisc.flauncher.data.model.DockStandIn.DOCK) {
+        HomeDockLayer(viewModel, dock, expanded, canCollapse, onCollapse, onOpenPageLink, onActionButtonClick, iconSizeScale)
+    } else {
+        DockKindBar(
+            kind = kind,
+            dock = dock,
+            viewModel = viewModel,
+            navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+            onSearch = { viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.dockOf(pageId)) },
+            onAction = { action -> viewModel.executeAction(action, context, openPageById, openSettingsFromGesture) },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .graphicsLayer { alpha = pageContentAlpha() }
+        )
+    }
 }

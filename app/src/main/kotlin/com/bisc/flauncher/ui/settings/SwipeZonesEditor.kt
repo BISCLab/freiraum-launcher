@@ -151,9 +151,6 @@ internal fun SwipeEditor(pageId: Long, home: HomeViewModel = hiltViewModel(), se
     var picked by remember { mutableStateOf(ZoneRef(0, false)) }
     var picking by remember { mutableStateOf<GestureActionType?>(null) }
 
-    val homeRows = rowsByPage[map.home?.id].orEmpty()
-    val dock = homeRows.find { it.type == PageRowType.SEARCH_BAR }
-    val panel = homeRows.find { it.type == PageRowType.PANEL }
     val shownPage = pageId
 
     fun zonesOf(d: SwipeDirection) = zoneSet.zonesFor(shownPage, d)
@@ -173,7 +170,7 @@ internal fun SwipeEditor(pageId: Long, home: HomeViewModel = hiltViewModel(), se
         val split = band.split
         val x = if (split == null) 0.5f else if (ref.right) (split + 1f) / 2f else split / 2f
         val set = zoneSet.copy(pages = zoneSet.pages + (pageId to ((zoneSet.pages[pageId] ?: emptyMap()) + (d to z))))
-        return resolveSwipe(d, x, (top + band.bottom) / 2f, set, gestureActions, shownPage, dock, panel, without.first, without.second, map, endlessX, endlessY)
+        return resolveSwipe(d, x, (top + band.bottom) / 2f, set, gestureActions, shownPage, rowsByPage, without.first, without.second, map, endlessX, endlessY)
     }
     @Composable
     fun nextPageName(d: SwipeDirection): String? =
@@ -272,8 +269,9 @@ internal fun SwipeEditor(pageId: Long, home: HomeViewModel = hiltViewModel(), se
             val standard = resultText(direction, meaning(direction, selected, zones.with(selected, ZoneAction.AUTO)))
             val onThePage = buildList {
                 if (zones.isSplit) add(TargetOption(stringResource(R.string.zones_kind_map), null, current.kind == ZoneKind.MAP, iconBadge(Icons.Filled.ViewCarousel)) { save(zones.with(selected, ZoneAction(ZoneKind.MAP))) })
-                if (direction == SwipeDirection.UP && dock?.enabled == true) add(TargetOption(dockWord, null, current.kind == ZoneKind.DOCK, iconBadge(Icons.Filled.VerticalAlignBottom)) { save(zones.with(selected, ZoneAction(ZoneKind.DOCK))) })
-                if (direction == SwipeDirection.DOWN && panel?.enabled == true) add(TargetOption(panelWord, null, current.kind == ZoneKind.PANEL, iconBadge(Icons.Filled.VerticalAlignTop)) { save(zones.with(selected, ZoneAction(ZoneKind.PANEL))) })
+                // This page's own Dock and Panel, where they are on.
+                if (direction == SwipeDirection.UP && com.bisc.flauncher.ui.home.dockOnPage(com.bisc.flauncher.ui.home.dockOf(rowsByPage, pageId), pageId, without.first)) add(TargetOption(dockWord, null, current.kind == ZoneKind.DOCK, iconBadge(Icons.Filled.VerticalAlignBottom)) { save(zones.with(selected, ZoneAction(ZoneKind.DOCK))) })
+                if (direction == SwipeDirection.DOWN && com.bisc.flauncher.ui.home.panelOnPage(com.bisc.flauncher.ui.home.panelOf(rowsByPage, pageId), pageId, without.second)) add(TargetOption(panelWord, null, current.kind == ZoneKind.PANEL, iconBadge(Icons.Filled.VerticalAlignTop)) { save(zones.with(selected, ZoneAction(ZoneKind.PANEL))) })
             }
             val groups = listOf(
                 TargetGroup(null, listOf(TargetOption(stringResource(R.string.zones_kind_auto), standard, current.kind == ZoneKind.AUTO, iconBadge(Icons.Filled.AutoMode)) { save(zones.with(selected, ZoneAction.AUTO)) })),
@@ -722,15 +720,12 @@ internal fun swipeSummary(pageId: Long, home: HomeViewModel, settings: SettingsV
     val endlessX by home.carouselEndless.collectAsState()
     val endlessY by home.carouselEndlessVertical.collectAsState()
     val apps by settings.labeledApps.collectAsState()
-    val homeRows = rowsByPage[map.home?.id].orEmpty()
-    val dock = homeRows.find { it.type == PageRowType.SEARCH_BAR }
-    val panel = homeRows.find { it.type == PageRowType.PANEL }
     val areas = stringResource(R.string.swipe_areas_short)
     val nothing = stringResource(R.string.zones_result_nothing)
     val toPage = stringResource(R.string.zones_result_page)
     val parts = SwipeDirection.entries.map { d ->
         val z = zoneSet.zonesFor(pageId, d)
-        val text = if (z.isSplit) areas else when (val r = resolveSwipe(d, 0.5f, 0.5f, zoneSet, gestureActions, pageId, dock, panel, without.first, without.second, map, endlessX, endlessY)) {
+        val text = if (z.isSplit) areas else when (val r = resolveSwipe(d, 0.5f, 0.5f, zoneSet, gestureActions, pageId, rowsByPage, without.first, without.second, map, endlessX, endlessY)) {
             SwipeResult.ToPage -> map.neighbor(pageId, d.mapDirection, if (d.horizontal) endlessX else endlessY)?.let { pageLabel(it, allPages) } ?: toPage
             SwipeResult.Dock -> stringResource(R.string.zones_kind_dock)
             SwipeResult.Panel -> stringResource(R.string.zones_kind_panel)

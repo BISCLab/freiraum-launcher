@@ -467,17 +467,19 @@ fun BorderSection(
 ) {
     SettingsPreferenceGroup(title = stringResource(R.string.settings_element_border_label), icon = Icons.Filled.BorderStyle) {
         DraftSwitchRow(stringResource(R.string.look_border_show), enabled, onEnabled, summary = summary)
-        if (enabled) {
-            BorderWidthSlider(width, onWidth)
-            ColorPickerRow(
-                withAlpha = true,
-                title = stringResource(R.string.settings_element_border_color),
-                summary = colorSummary,
-                color = color,
-                onColorChange = onColor,
-                onReset = onResetColor,
-                resetLabel = resetLabel
-            )
+        SubRows(enabled) {
+            item(20.dp) { BorderWidthSlider(width, onWidth) }
+            item(28.dp) {
+                ColorPickerRow(
+                    withAlpha = true,
+                    title = stringResource(R.string.settings_element_border_color),
+                    summary = colorSummary,
+                    color = color,
+                    onColorChange = onColor,
+                    onReset = onResetColor,
+                    resetLabel = resetLabel
+                )
+            }
         }
     }
 }
@@ -511,8 +513,8 @@ fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementApp
         )
         if (!likeDesign) {
             DraftSwitchRow(stringResource(R.string.look_effect_depth), depthOn, { set(it, glowOn) }, summary = stringResource(R.string.look_effect_depth_summary))
-            if (depthOn) {
-                SettingsChoiceRow(
+            SubRows(depthOn) {
+                item(20.dp) { SettingsChoiceRow(
                     title = stringResource(R.string.look_effect_depth_style),
                     options = listOf(
                         com.bisc.flauncher.data.model.DepthStyle.RELIEF to stringResource(R.string.look_effect_style_relief),
@@ -523,11 +525,11 @@ fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementApp
                     onSelect = { onAppearanceChange(appearance.copy(depthStyle = it)) },
                     info = stringResource(R.string.look_effect_depth_style_info),
                     below = true
-                )
-                DepthSlider(appearance.depth, { onAppearanceChange(appearance.copy(depth = it)) })
+                ) }
+                item(20.dp) { DepthSlider(appearance.depth, { onAppearanceChange(appearance.copy(depth = it)) }) }
             }
             if (!forIcons) DraftSwitchRow(stringResource(R.string.look_effect_glow), glowOn, { set(depthOn, it) }, summary = stringResource(R.string.look_effect_glow_summary))
-            if (glowOn) {
+            SubRows(glowOn) { item(28.dp) {
                 val accent = MaterialTheme.colorScheme.primary.toArgb()
                 ColorPickerRow(
                     withAlpha = true,
@@ -540,6 +542,8 @@ fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementApp
                     onReset = if (appearance.glowColor != null) ({ onAppearanceChange(appearance.copy(glowColor = null)) }) else null,
                     resetLabel = stringResource(if (design?.glowBorder == true) R.string.look_effect_glow_color_design else R.string.look_effect_glow_color_accent)
                 )
+            }
+            item(20.dp) {
                 val motion = appearance.glowMotion ?: design?.motion ?: com.bisc.flauncher.data.design.EffectMotion.ONCE
                 SettingsChoiceRow(
                     title = stringResource(R.string.designs_effect_motion),
@@ -553,7 +557,7 @@ fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementApp
                     info = stringResource(R.string.designs_effect_slow_summary),
                     below = true
                 )
-            }
+            } }
         }
     }
 }
@@ -604,9 +608,10 @@ fun CaptionsRows(
     appearance: ElementAppearance,
     onAppearanceChange: (ElementAppearance) -> Unit
 ) {
-    run {
-        DraftSwitchRow(stringResource(R.string.settings_element_show_labels_label), showLabels, onShowLabelsChange)
-        if (showLabels) {
+    DraftSwitchRow(stringResource(R.string.settings_element_show_labels_label), showLabels, onShowLabelsChange)
+    // The color hangs under the switch on a guide line: it belongs to the captions.
+    SubRows(showLabels) {
+        item(28.dp) {
             ColorPickerRow(
                 withAlpha = true,
                 title = stringResource(R.string.settings_element_text_color_label),
@@ -680,7 +685,7 @@ fun SettingsEditPage(
                 topBar = {
                     androidx.compose.material3.TopAppBar(
                         windowInsets = settingsTopBarInsets(),
-                        title = { Text(title) },
+                        title = { Text(title, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                         navigationIcon = {
                             androidx.compose.material3.IconButton(onClick = guardedDismiss) {
                                 androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.settings_back))
@@ -752,7 +757,7 @@ fun SettingsFixedDialog(
                 topBar = {
                     androidx.compose.material3.TopAppBar(
                         windowInsets = settingsTopBarInsets(),
-                        title = { Text(title) },
+                        title = { Text(title, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                         navigationIcon = {
                             androidx.compose.material3.IconButton(onClick = onDismiss) {
                                 androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.settings_back))

@@ -94,6 +94,8 @@ fun MusicWidget(
     appearance: ElementAppearance = ElementAppearance(),
     cornerRadiusPercent: Int = com.bisc.flauncher.ui.theme.DEFAULT_CORNER_RADIUS_PERCENT,
     horizontalMargin: Dp = 0.dp,
+    /** This widget's own choice; null = as set before it was per widget. */
+    coverRounded: Boolean? = null,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     // Re-syncs with the media sessions every time the home screen comes back, not just once - 
@@ -136,7 +138,7 @@ fun MusicWidget(
                 actions = 0L, customActions = emptyList(), otherPlayers = emptyList(), isLive = false
             )
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                if (maxHeight >= FULL_MIN_HEIGHT) FullPlayer(shown, viewModel, maxHeight) else CompactPlayer(shown, viewModel)
+                if (maxHeight >= FULL_MIN_HEIGHT) FullPlayer(shown, viewModel, maxHeight, coverRounded) else CompactPlayer(shown, viewModel)
             }
         }
     }
@@ -306,7 +308,7 @@ private fun CustomActionIcon(action: com.bisc.flauncher.data.model.NowPlayingCus
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FullPlayer(info: NowPlayingInfo, viewModel: HomeViewModel, height: Dp) {
+private fun FullPlayer(info: NowPlayingInfo, viewModel: HomeViewModel, height: Dp, coverRounded: Boolean?) {
     val position = rememberLivePosition(info)
     // The cover takes whatever height the progress bar and the controls leave; the text beside it
     // fills that same height, a size up once there's room for it.
@@ -353,8 +355,9 @@ private fun FullPlayer(info: NowPlayingInfo, viewModel: HomeViewModel, height: D
                     )
                 }
             }
-            // Square like a real album cover, or rounded (Music widget settings).
-            val rounded by viewModel.musicCoverRounded.collectAsState()
+            // Square like a real album cover, or rounded (the widget's own look).
+            val roundedBefore by viewModel.musicCoverRounded.collectAsState()
+            val rounded = coverRounded ?: roundedBefore
             AlbumArt(info, artSize, if (rounded) RoundedCornerShape(16.dp) else RectangleShape, viewModel)
         }
 

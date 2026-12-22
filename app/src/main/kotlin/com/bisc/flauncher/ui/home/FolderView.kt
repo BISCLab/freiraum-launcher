@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.home
 
+import com.bisc.flauncher.data.model.extras
 import com.bisc.flauncher.ui.home.dock.shownContentColor
 import com.bisc.flauncher.ui.home.dock.shownBorderColor
 import com.bisc.flauncher.ui.stackElement
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -403,13 +405,14 @@ internal fun FolderWidgetRow(
     onLongPress: () -> Unit,
     onDismissMenu: () -> Unit,
     onEdit: () -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    /** Fills the room it is given instead of its rows' height (a widget in the Dock's place). */
+    fill: Boolean = false
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(PageRowDimens.spanHeight(PageRowDimens.rowUnitHeight, item.spanY))
-            .padding(bottom = 8.dp)
+            .then(if (fill) Modifier.fillMaxHeight() else Modifier.height(PageRowDimens.spanHeight(PageRowDimens.rowUnitHeight, item.spanY)).padding(bottom = 8.dp))
             .watchLongPress(onLongPress)
     ) {
         com.bisc.flauncher.ui.home.PieceMenu(expanded = menuExpanded, onDismissRequest = onDismissMenu) {
@@ -431,9 +434,9 @@ internal fun FolderWidgetRow(
                         onTimeClick = row.clockTimeAction().takeIf { it.type != com.bisc.flauncher.data.model.GestureActionType.NONE }?.let { action -> { onExecuteAction(action) } }
                     )
                 }
-                WidgetKind.MUSIC -> MusicWidget(appearance = item.appearance(), cornerRadiusPercent = item.cornerRadiusPercent)
-                WidgetKind.WEATHER -> WeatherWidget(appearance = item.appearance(), cornerRadiusPercent = item.cornerRadiusPercent, pagingButtons = item.pagingButtons)
-                WidgetKind.NOTES -> NotesWidget(appearance = item.appearance(), cornerRadiusPercent = item.cornerRadiusPercent, spanY = item.spanY, pagingButtons = item.pagingButtons)
+                WidgetKind.MUSIC -> MusicWidget(appearance = item.appearance(), cornerRadiusPercent = item.cornerRadiusPercent, coverRounded = item.extras.coverRounded)
+                WidgetKind.WEATHER -> WeatherWidget(appearance = item.appearance(), cornerRadiusPercent = item.cornerRadiusPercent, pagingButtons = item.pagingButtons, pagingLook = item.extras.arrows)
+                WidgetKind.NOTES -> NotesWidget(appearance = item.appearance(), cornerRadiusPercent = item.cornerRadiusPercent, spanY = item.spanY, pagingButtons = item.pagingButtons, pagingLook = item.extras.arrows)
                 WidgetKind.CATEGORIES -> com.bisc.flauncher.ui.home.widgets.CategoryWidget(row = item.asWidgetRow())
             }
             GridItemType.SYSTEM_WIDGET -> item.payload.toIntOrNull()?.let { appWidgetId ->

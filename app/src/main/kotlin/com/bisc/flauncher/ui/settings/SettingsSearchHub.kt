@@ -1,5 +1,11 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.filled.Check
+
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.TouchApp
@@ -115,21 +121,48 @@ fun SettingsSearchHubScreen(
             icon = Icons.Filled.TouchApp,
             subtitle = stringResource(R.string.search_hub_entries_summary)
         ) {
+            // Each opens its page on the preview with the field marked, so it is clear what is meant.
             @Composable
             fun Entry(entry: String, where: String, route: String) {
                 val scope by viewModel.searchScope(entry).collectAsState()
-                Link(searchEntryLabel(entry), where + " · " + searchScopeSummary(scope), route)
+                SettingsPreference(
+                    icon = null,
+                    title = searchEntryLabel(entry),
+                    summary = where + " · " + searchScopeSummary(scope),
+                    onClick = { StackStartOnPreview.arm(); navController.navigate(route) },
+                    trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+                )
             }
-            // The widget can sit on any page: it leads to the first that has it, else to the Dock of Home.
-            val widgetPages = allPages.filter { standIns[it.id] == com.bisc.flauncher.data.model.DockStandIn.SEARCH }
-            Entry(
-                SearchScopes.HOME,
-                if (widgetPages.isEmpty()) stringResource(R.string.search_widget_nowhere)
-                else pluralStringResource(R.plurals.search_widget_pages, widgetPages.size, widgetPages.size),
-                widgetPages.firstOrNull()?.let { "settings/pages/${it.id}/dock_search" }
-                    ?: allPages.find { it.isHome }?.let { "settings/pages/${it.id}/home/layout/dock" }
-                    ?: "settings/pages"
+            // A search field is a Dockart of a page: the list of pages says which have one and leads to their Dock.
+            val rowsByPage by home.rowsByPage.collectAsState()
+            val without by home.pagesWithoutDockPanel.collectAsState()
+            val widgetPages = allPages.filter { it.kind == com.bisc.flauncher.data.model.LauncherPageKind.ROWS }
+            fun kindOf(pageId: Long) = com.bisc.flauncher.ui.home.dockOf(rowsByPage, pageId).let { dock ->
+                com.bisc.flauncher.ui.home.dockKindOnPage(dock, com.bisc.flauncher.ui.home.dockOnPage(dock, pageId, without.first), standIns[pageId])
+            }
+            val withField = widgetPages.count { kindOf(it.id) == com.bisc.flauncher.data.model.DockStandIn.SEARCH }
+            var choosingPage by remember { mutableStateOf(false) }
+            SettingsPreference(
+                icon = null,
+                title = searchEntryLabel(SearchScopes.HOME),
+                summary = (if (withField == 0) stringResource(R.string.search_widget_nowhere)
+                    else pluralStringResource(R.plurals.search_widget_pages, withField, withField)),
+                onClick = { choosingPage = true },
+                trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
             )
+            if (choosingPage) {
+                val kindWords = dockKindWords()
+                val offWord = stringResource(R.string.stack_summary_off)
+                DockSearchPagesSheet(
+                    pages = widgetPages.map { page ->
+                        val kind = kindOf(page.id)
+                        Triple(page, kind?.let { kindWords.getValue(it) } ?: offWord, kind == com.bisc.flauncher.data.model.DockStandIn.SEARCH)
+                    },
+                    allPages = allPages,
+                    onPick = { page -> choosingPage = false; StackStartOnPreview.arm(); navController.navigate("settings/pages/${page.id}/home/layout/dock") },
+                    onDismiss = { choosingPage = false }
+                )
+            }
             Entry(SearchScopes.GESTURES, stringResource(R.string.pages_open_with), "settings/search/page")
             Entry(SearchScopes.APP_GRID, stringResource(R.string.settings_app_grid_search_field), "settings/app_grid/search_field")
             Entry(SearchScopes.APP_LIST, stringResource(R.string.settings_app_list_search_button), "settings/app_overview/search_button")
@@ -200,3 +233,44 @@ internal fun searchedFromCount(kind: SearchCategory, viewModel: SettingsViewMode
         val scope by viewModel.searchScope(entry).collectAsState()
         scope == null || kind in scope!!
     }
+
+/** The Widgets pages with what each one's Dock shows; those with a search field are ticked. A tap
+ *  opens that page's Dock. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun DockSearchPagesSheet(
+    pages: List<Triple<com.bisc.flauncher.data.model.LauncherPage, String, Boolean>>,
+    allPages: List<com.bisc.flauncher.data.model.LauncherPage>,
+    onPick: (com.bisc.flauncher.data.model.LauncherPage) -> Unit,
+    onDismiss: () -> Unit
+) {
+    androidx.compose.material3.ModalBottomSheet(
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        onDismissRequest = onDismiss
+    ) {
+        androidx.compose.foundation.layout.Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, bottom = 28.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+        ) {
+            Text(searchEntryLabel(SearchScopes.HOME), style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.search_hub_dock_pages_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SettingsPreferenceGroup {
+                pages.forEach { (page, state, hasField) ->
+                    SettingsPreference(
+                        icon = null,
+                        title = com.bisc.flauncher.ui.pageLabel(page, allPages),
+                        summary = state,
+                        onClick = { onPick(page) },
+                        trailing = {
+                            if (hasField) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            else Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        }
+                    )
+                }
+            }
+        }
+    }
+}

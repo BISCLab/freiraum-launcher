@@ -16,8 +16,8 @@ tracking, no proprietary libraries. Nothing leaves your phone.
   each swipe direction, each with its own job
 - Panorama: one wide picture across all start pages that moves along while you swipe
 - Pages are built from rows: element boxes and widgets on a tidy row grid
-- A Dock at the bottom and a pull-down Panel at the top, switched on or off per page; where the
-  Dock is off, a search field can take its spot
+- Every page has its own Dock at the bottom and its own pull-down Panel at the top, each switched
+  on or off; the Dock shows elements, a search field, a widget or empty room
 - Search function reachable from every page, each starting point can look only for some kinds (for example apps)
 - App list and App grid: one app collection in two views; a Categories page that can set itself up
 
@@ -34,7 +34,7 @@ boxes, folders, categories).
   - ready-made from what Android knows about an app (games, music, photos and more)
   - smart categories that fill themselves: newly installed, not used in a while, used often,
     without category, or your own rule (name contains, kind by Android, work and private apps)
-  - their own page, one category at a time with a Dock of symbols beside or under it, slide along it to switch; in the search function; a widget with chips to switch
+  - their own page, one category at a time with a floating bar of symbols beside or under it, slide along it and the cards glide along; in the search function; a widget with chips to switch
   - folders can follow a category and fill themselves
 
 ### Widgets

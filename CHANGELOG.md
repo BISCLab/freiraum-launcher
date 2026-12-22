@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+## 0.53.0
+- Settings card stacks: a tap on the open card always folds it, also when the page opened on it; it goes back to the card you came from, or else opens the next one
+- Categories page: the symbols sit in a category bar that floats in the Dock like a search field, with smaller symbols, optional names under them and a line that moves along with the cards; the bar and its background ("Bar background", can be off) each have their own look
+- Categories page: sliding along the bar moves the cards with the finger, smoothly between two categories, like the A-Z bar
+- Designs and Backgrounds are laid out alike: one group with find, add and the installed ones on a guide line ("Installed designs", "Installed packs"); restore and save sit under "Your own look"
+- Settings that belong to a switch above them (the charging animation's dot color, border width and color, 3D and glow options, notification dot options, own monochrome colors) hang under it, indented on a guide line
+- A widget page's gestures are a card of their own, "Gestures", below Preview, Parts and Adjust, instead of a section in the parts list
+- Pages & gestures: the page kind reads "Widget page" in the add sheet, without the extra heading; the line beside Edit is gone, its words are in the tip
+- A long title in the settings header ends in "…" instead of breaking mid-word
+- Paging buttons are set per widget: under Look, "Paging" (was "Move by") picks swiping or arrow buttons, and with buttons their symbol, color, border and opacity hang right below. Untouched they look as the design says; applying a design resets them
+- The rounded cover is set per music widget, under Look
+- Widgets list: each kind shows what holds for all of its widgets first, then "Placements" with every place it lies, a page's Panel and Dock named as such. A tap opens the page on the preview with the widget marked
+- Search function, Starting points: each place opens its page on the preview with the search field marked, so it is clear what is meant
+- The box behind a search field is now called "Field background" everywhere (it was "Search bar")
+- Content editor for Panel, Dock, folders and Element-Boxes: the tip sits above the grid, next to "Change grid". There you add and remove rows and set the places in each row (an Element-Box: its columns). Elements that no longer fit move to a free place
+- Adding works only through the + in the grid; the second + button and "Manage elements" in the add menu are gone
+- Whatever you add is picked right away, and its bar scrolls into sight, right under the grid, with large "Edit" and "Remove" buttons
+- Captions moved to the Look tab (folders: Window), with the text color hung under the switch
+- Switching a part on or off is a card of its own with just the part's name; off hides its options. Explanations moved into the tip
+- Dock and Panel per page: every Widgets page has its own Dock and its own Panel, with their own elements, widgets and look, set up right in that page's settings instead of through the start screen. New widget pages start with a copy of the start screen's, both on. Pages you had get copies too, so nothing changes until you edit them
+- Dock type: a Dock that is on shows its Elements, a Search field, a Widget one row tall or Empty room. Each type has its own tabs: with the search field you set up the field and the Dock's look, not its elements. Switched off, the page's widgets get the room as before
+- The search field in the Dock sits where the icons would, on the Dock's own surface with its color, border and corners. Each page has its own field: its look and what it searches. What a page leaves alone follows the design
+- Empty room can open something on a tap, picked like a gesture's target
+- Search function, Starting points: "Search field in the Dock" opens a list of your widget pages with what each Dock shows, instead of jumping to a Dock that has no search field
+- Plainer names: "Show" for Dock and Panel, "Elements", "Search field", "Widget" and "Empty room" as Dock types; the explanations moved into the tip
+
 ## 0.52.0
 - Categories page: the Dock is built like the one on Home, flush with the screen edge with only the free edge round and the system bar inside, its symbols as big as the Dock icons. Slide a finger along it to go through the categories. Its look stays its own
 - Add sheet: at most three quarters of the screen high. The elements are low tiles two a line, Widgets is one of them and slides over to the list of widgets, with a way back

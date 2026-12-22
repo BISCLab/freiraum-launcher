@@ -60,17 +60,11 @@ private fun rememberDockRow(pageId: Long, viewModel: HomeViewModel): PageRow? {
     return rowsByPage[pageId]?.find { it.type == PageRowType.SEARCH_BAR }
 }
 
-/** What the Dock holds, live: tap a slot to work on it, an empty one adds something; its rows and captions. In the Dock's tab of a page's stack. */
+/** What the Dock holds, live: tap a slot to work on it, an empty one adds something; and its rows. In the Dock's tab of a page's stack. */
 @Composable
 internal fun ColumnScope.DockContent(pageId: Long, navController: NavController, viewModel: HomeViewModel, lookOverride: com.bisc.flauncher.data.model.ElementAppearance? = null, cornerOverride: Int? = null) {
     val row = rememberDockRow(pageId, viewModel) ?: return
     RowContentEditor(row, RowCanvasKind.DOCK, lookOverride ?: row.appearance(), cornerOverride ?: row.cornerRadiusPercent, navController, viewModel)
-    CaptionsSection(
-        showLabels = row.showLabels,
-        onShowLabelsChange = { viewModel.setRowShowLabels(row, it) },
-        appearance = row.appearance(),
-        onAppearanceChange = { viewModel.setRowAppearance(row, it) }
-    )
 }
 
 /** The one chooser behind every +: the elements as tiles, and where they can go a Widgets tile that
@@ -92,8 +86,6 @@ internal fun AddElementChooserSheet(
     /** Where widgets can go too (folders, the Panel). */
     widgetTiles: List<SettingsTile> = emptyList(),
     widgetsOnlyTitle: String? = null,
-    /** The way to where the elements are set up. */
-    onManage: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     var pickingCategory by remember { mutableStateOf(false) }
@@ -163,13 +155,6 @@ internal fun AddElementChooserSheet(
                         modifier = Modifier.padding(start = 4.dp, bottom = 14.dp)
                     )
                     AddTileGrid(allTiles)
-                    if (onManage != null) {
-                        androidx.compose.material3.TextButton(onClick = onManage, modifier = Modifier.padding(top = 8.dp)) {
-                            Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.add_manage_elements))
-                        }
-                    }
                 }
             }
         }

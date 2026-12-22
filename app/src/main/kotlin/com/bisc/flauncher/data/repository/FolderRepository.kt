@@ -3,6 +3,7 @@ package com.bisc.flauncher.data.repository
 import android.content.Context
 import com.bisc.flauncher.data.db.FolderDao
 import com.bisc.flauncher.data.db.FolderItemDao
+import com.bisc.flauncher.data.model.holdsWidgets
 import com.bisc.flauncher.data.model.ElementAppearance
 import com.bisc.flauncher.data.model.Folder
 import com.bisc.flauncher.data.model.FolderIconMode
@@ -28,12 +29,18 @@ class FolderRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val folderDao: FolderDao,
     private val folderItemDao: FolderItemDao,
+    private val rowDao: com.bisc.flauncher.data.db.PageRowDao,
     private val settingsRepository: SettingsRepository,
     private val widgetHostManager: com.bisc.flauncher.util.SystemWidgetHostManager
 ) {
-    /** Every folder but the one that holds the Panel's widgets and those that hold Element-Boxes. */
-    val folders: Flow<List<Folder>> = kotlinx.coroutines.flow.combine(folderDao.observeAll(), settingsRepository.panelWidgetFolderId) { all, panelId ->
-        all.filter { it.id != panelId && !it.boxOnly }
+    /** The folders that hold the widgets of a page's Panel or Dock, named by those rows. */
+    private val holderIds: Flow<Set<Long>> = kotlinx.coroutines.flow.combine(rowDao.observeAll(), settingsRepository.panelWidgetFolderId) { rows, legacy ->
+        rows.filter { it.holdsWidgets }.mapNotNull { it.payload.toLongOrNull() }.toSet() + setOfNotNull(legacy)
+    }
+
+    /** Every folder but those that hold the widgets of a Panel or a Dock and those that hold Element-Boxes. */
+    val folders: Flow<List<Folder>> = kotlinx.coroutines.flow.combine(folderDao.observeAll(), holderIds) { all, holders ->
+        all.filter { it.id !in holders && !it.boxOnly }
     }
 
     /** What each Element-Box in a folder or the Panel shows, by the id its item names. */
@@ -42,13 +49,17 @@ class FolderRepository @Inject constructor(
     /** Every folder, the Panel's included. */
     val allFolders: Flow<List<Folder>> = folderDao.observeAll()
 
-    /** The folder holding the Panel's widgets, made on first use. */
-    suspend fun panelWidgetFolderId(): Long {
-        settingsRepository.panelWidgetFolderId.first()?.let { id -> if (folderDao.get(id) != null) return id }
-        val id = folderDao.insert(Folder(name = "Panel"))
-        settingsRepository.setPanelWidgetFolderId(id)
+    /** The folder holding the widgets of the Panel or Dock row [rowId], made on first use. */
+    suspend fun holderFolderId(rowId: Long): Long? {
+        val row = rowDao.getById(rowId)?.takeIf { it.holdsWidgets } ?: return null
+        row.payload.toLongOrNull()?.let { id -> if (folderDao.get(id) != null) return id }
+        val id = folderDao.insert(Folder(name = if (row.type == com.bisc.flauncher.data.model.PageRowType.PANEL) "Panel" else "Dock"))
+        rowDao.update(row.copy(payload = id.toString()))
         return id
     }
+
+    private suspend fun isHolder(folderId: Long): Boolean = holderIds.first().contains(folderId)
+
     val folderItems: Flow<List<FolderItem>> = folderItemDao.observeAll()
 
     suspend fun createFolder(name: String): Long = folderDao.insert(Folder(name = name))
@@ -259,8 +270,8 @@ class FolderRepository @Inject constructor(
         folderItemDao.delete(item)
         releaseWidget(item)
         dropBoxesOf(listOf(item))
-        // An empty Element-Box stays: it is filled again in its own editor.
-        if (folderItemDao.countForFolder(item.folderId) == 0 && folderDao.get(item.folderId)?.boxOnly != true) {
+        // An empty Element-Box stays: it is filled again in its own editor. So does a Panel's or Dock's.
+        if (folderItemDao.countForFolder(item.folderId) == 0 && folderDao.get(item.folderId)?.boxOnly != true && !isHolder(item.folderId)) {
             folderDao.get(item.folderId)?.let { folderDao.delete(it) }
             return true
         }

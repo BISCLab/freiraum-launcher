@@ -16,6 +16,7 @@ import com.bisc.flauncher.data.model.PageRowType
 import com.bisc.flauncher.data.model.SearchCategory
 import com.bisc.flauncher.data.model.WidgetKind
 import com.bisc.flauncher.data.model.isWidget
+import com.bisc.flauncher.data.model.holdsWidgets
 import com.bisc.flauncher.ui.home.HomeViewModel
 import com.bisc.flauncher.util.matchesAllWordStarts
 
@@ -51,9 +52,10 @@ internal fun rememberWidgetHits(viewModel: HomeViewModel, query: String, active:
     val otherWord = stringResource(R.string.widgets_android)
     val inFolder = stringResource(R.string.stack_usage_in_folder)
     val panelWord = stringResource(R.string.settings_home_panel_label)
+    val dockWord = stringResource(R.string.settings_home_dock_label)
     val pageNames = pages.associate { it.id to com.bisc.flauncher.ui.pageLabel(it, pages) }
     val kindNames = BUILT_IN_KINDS.associateWith { com.bisc.flauncher.ui.settings.widgetKindLabel(it) }
-    return remember(query, active, rowsByPage, pages, folders, folderItems, boxes, withoutDockPanel, pageNames, kindNames) {
+    return remember(query, active, rowsByPage, pages, folders, folderItems, boxes, withoutDockPanel, pageNames, kindNames, dockWord) {
         if (query.isBlank() || SearchCategory.WIDGETS !in active) return@remember emptyList()
         // Name and symbol of a widget; null = not worth finding (a spacer).
         fun named(builtIn: Boolean, system: Boolean, payload: String): Pair<String, androidx.compose.ui.graphics.vector.ImageVector>? = when {
@@ -70,19 +72,25 @@ internal fun rememberWidgetHits(viewModel: HomeViewModel, query: String, active:
                     add(WidgetHit("row_${row.id}", title, pageNames[page.id].orEmpty(), icon, pageId = page.id))
                 }
             }
-            // The Panel opens where it is: on Home, else on the first page that has it.
-            val home = pages.find { it.isHome }
-            val panel = home?.let { rowsByPage[it.id] }?.find { it.type == PageRowType.PANEL }
-            val panelPage = (listOfNotNull(home) + rowPages).firstOrNull { com.bisc.flauncher.ui.home.panelOnPage(panel, it.id, withoutDockPanel.second) }
+            // A page's Panel and Dock keep their widgets in a folder of their own; found where they are on.
+            val holders = rowPages.flatMap { rowsByPage[it.id].orEmpty() }.filter { it.holdsWidgets }
+                .mapNotNull { row -> row.payload.toLongOrNull()?.let { it to row } }.toMap()
             folderItems.forEach { (folderId, items) ->
                 if (folderId in boxes) return@forEach
                 val folder = folders.find { it.id == folderId }
-                if (folder == null && panelPage == null) return@forEach
+                val holder = holders[folderId]?.takeIf { row ->
+                    if (row.type == PageRowType.PANEL) com.bisc.flauncher.ui.home.panelOnPage(row, row.pageId, withoutDockPanel.second)
+                    else com.bisc.flauncher.ui.home.dockOnPage(row, row.pageId, withoutDockPanel.first)
+                }
+                if (folder == null && holder == null) return@forEach
                 items.filter { it.type.isWidget }.forEach { item ->
                     val (title, icon) = named(item.type == GridItemType.WIDGET, item.type == GridItemType.SYSTEM_WIDGET, item.payload) ?: return@forEach
                     add(
-                        if (folder != null) WidgetHit("item_${item.id}", title, "$inFolder ${folder.name}", icon, folderId = folder.id)
-                        else WidgetHit("item_${item.id}", title, panelWord, icon, pageId = panelPage?.id, panel = true)
+                        when {
+                            folder != null -> WidgetHit("item_${item.id}", title, "$inFolder ${folder.name}", icon, folderId = folder.id)
+                            holder?.type == PageRowType.PANEL -> WidgetHit("item_${item.id}", title, "$panelWord · ${pageNames[holder.pageId].orEmpty()}", icon, pageId = holder.pageId, panel = true)
+                            else -> WidgetHit("item_${item.id}", title, "$dockWord · ${pageNames[holder?.pageId].orEmpty()}", icon, pageId = holder?.pageId)
+                        }
                     )
                 }
             }

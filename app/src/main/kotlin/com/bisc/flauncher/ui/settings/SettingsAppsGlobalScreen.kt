@@ -188,17 +188,21 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
                             },
                             info = stringResource(R.string.icons_mono_colors_info)
                         )
-                        if (own) {
-                            ColorPickerRow(
-                                title = stringResource(R.string.icons_mono_symbol),
-                                color = style.monoSymbol ?: 0xFF1B1D22.toInt(),
-                                onColorChange = { all.style.value = style.copy(monoSymbol = it) }
-                            )
-                            ColorPickerRow(
-                                title = stringResource(R.string.icons_mono_surface),
-                                color = style.monoSurface ?: 0xFFE6E8EC.toInt(),
-                                onColorChange = { all.style.value = style.copy(monoSurface = it) }
-                            )
+                        SubRows(own) {
+                            item(28.dp) {
+                                ColorPickerRow(
+                                    title = stringResource(R.string.icons_mono_symbol),
+                                    color = style.monoSymbol ?: 0xFF1B1D22.toInt(),
+                                    onColorChange = { all.style.value = style.copy(monoSymbol = it) }
+                                )
+                            }
+                            item(28.dp) {
+                                ColorPickerRow(
+                                    title = stringResource(R.string.icons_mono_surface),
+                                    color = style.monoSurface ?: 0xFFE6E8EC.toInt(),
+                                    onColorChange = { all.style.value = style.copy(monoSurface = it) }
+                                )
+                            }
                         }
                     }
                 }
@@ -240,20 +244,24 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
                     stringResource(R.string.settings_dots_show), all.dots.value, { all.dots.value = it },
                     summary = stringResource(if (all.dots.value && !access) R.string.settings_dots_no_access else R.string.settings_dots_show_summary)
                 )
-                if (all.dots.value && !access) {
-                    SettingsPreference(icon = null, title = stringResource(R.string.settings_dots_grant), onClick = { com.bisc.flauncher.util.openNotificationAccessSettings(context) })
-                }
-                if (all.dots.value) {
-                    DraftSwitchRow(stringResource(R.string.settings_dots_count), dotLook.count, { all.dotLook.value = dotLook.copy(count = it) }, summary = stringResource(R.string.settings_dots_count_summary))
-                    val accent = MaterialTheme.colorScheme.primary.toArgb()
-                    ColorPickerRow(
-                        title = stringResource(R.string.settings_dots_color),
-                        summary = if (dotLook.color == null) stringResource(R.string.look_effect_glow_color_accent) else null,
-                        color = dotLook.color ?: accent,
-                        onColorChange = { all.dotLook.value = dotLook.copy(color = it) },
-                        onReset = if (dotLook.color != null) ({ all.dotLook.value = dotLook.copy(color = null) }) else null,
-                        resetLabel = stringResource(R.string.look_effect_glow_color_accent)
-                    )
+                SubRows(all.dots.value) {
+                    if (!access) item(28.dp) {
+                        SettingsPreference(icon = null, title = stringResource(R.string.settings_dots_grant), onClick = { com.bisc.flauncher.util.openNotificationAccessSettings(context) })
+                    }
+                    item(28.dp) {
+                        DraftSwitchRow(stringResource(R.string.settings_dots_count), dotLook.count, { all.dotLook.value = dotLook.copy(count = it) }, summary = stringResource(R.string.settings_dots_count_summary))
+                    }
+                    item(28.dp) {
+                        val accent = MaterialTheme.colorScheme.primary.toArgb()
+                        ColorPickerRow(
+                            title = stringResource(R.string.settings_dots_color),
+                            summary = if (dotLook.color == null) stringResource(R.string.look_effect_glow_color_accent) else null,
+                            color = dotLook.color ?: accent,
+                            onColorChange = { all.dotLook.value = dotLook.copy(color = it) },
+                            onReset = if (dotLook.color != null) ({ all.dotLook.value = dotLook.copy(color = null) }) else null,
+                            resetLabel = stringResource(R.string.look_effect_glow_color_accent)
+                        )
+                    }
                 }
             }
         }

@@ -30,12 +30,14 @@ fun searchScopeDraft(draft: StackDraft, viewModel: SettingsViewModel, entry: Str
 /** The name of a way into the search. */
 @Composable
 fun searchEntryLabel(entry: String): String = stringResource(
-    when (entry) {
-        SearchScopes.HOME -> R.string.search_entry_home
-        SearchScopes.GESTURES -> R.string.search_entry_gestures
-        SearchScopes.APP_GRID -> R.string.settings_pages_app_grid
-        SearchScopes.APP_LIST -> R.string.settings_section_app_overview
-        else -> R.string.settings_categories_page
+    when {
+        entry == SearchScopes.HOME || SearchScopes.isDock(entry) -> R.string.search_entry_home
+        else -> when (entry) {
+            SearchScopes.GESTURES -> R.string.search_entry_gestures
+            SearchScopes.APP_GRID -> R.string.settings_pages_app_grid
+            SearchScopes.APP_LIST -> R.string.settings_section_app_overview
+            else -> R.string.settings_categories_page
+        }
     }
 )
 
@@ -57,7 +59,7 @@ fun SearchScopeSection(entry: String, scope: Set<SearchCategory>?, onChange: (Se
         when (entry) {
             SearchScopes.GESTURES -> R.string.search_scope_info_gestures
             SearchScopes.HOME -> R.string.search_scope_info_widget
-            else -> R.string.search_scope_info
+            else -> if (SearchScopes.isDock(entry)) R.string.search_scope_info_widget else R.string.search_scope_info
         }
     )) {
         SettingsChoiceRow(

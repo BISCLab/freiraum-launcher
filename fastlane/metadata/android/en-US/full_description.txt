@@ -6,7 +6,7 @@
 <li>Gestures per page: a preview shows where each swipe leads; split the screen into areas for each swipe direction, each with its own job</li>
 <li>Pages are built from rows: element boxes and widgets on a tidy row grid</li>
 <li>Panorama: one wide picture across all start pages that moves along while you swipe</li>
-<li>A Dock at the bottom and a pull-down Panel at the top, switched on or off per page</li>
+<li>Every page has its own Dock at the bottom and its own pull-down Panel at the top; the Dock shows elements, a search field, a widget or empty room</li>
 <li>Search function reachable from every page, each starting point can look only for some kinds; App list and App grid as one app collection; a Categories page that can set itself up</li>
 </ul>
 
@@ -23,7 +23,7 @@
 <li>Sort apps and other elements; one app can be in several</li>
 <li>Ready-made from what Android knows about an app: games, music, photos and more</li>
 <li>Smart categories that fill themselves: newly installed, not used in a while, used often, without category, or your own rule</li>
-<li>Their own page, one category at a time with a Dock of symbols to slide along, results in the search function, and a widget with chips to switch</li>
+<li>Their own page, one category at a time with a floating bar of symbols to slide along, results in the search function, and a widget with chips to switch</li>
 <li>Folders can follow a category and fill themselves</li>
 </ul>
 

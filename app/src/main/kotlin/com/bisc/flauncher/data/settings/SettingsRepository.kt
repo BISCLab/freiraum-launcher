@@ -34,6 +34,7 @@ import com.bisc.flauncher.ui.theme.defaultBoxFillColorFor
 import com.bisc.flauncher.ui.theme.isDark
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -506,7 +507,9 @@ class SettingsRepository @Inject constructor(
             field = look(CATEGORIES_FIELD_LOOK), fieldCorner = p[CATEGORIES_FIELD_CORNER_KEY],
             chip = look(CATEGORIES_CHIP_LOOK), chipCorner = p[CATEGORIES_CHIP_CORNER_KEY],
             card = look(CATEGORIES_CARD_LOOK), cardCorner = p[CATEGORIES_CARD_CORNER_KEY],
-            labels = p[CATEGORIES_LABELS_KEY] ?: true
+            labels = p[CATEGORIES_LABELS_KEY] ?: true,
+            barLabels = p[CATEGORIES_BAR_LABELS_KEY] ?: false,
+            barBackground = p[CATEGORIES_BAR_BACK_KEY] ?: true
         )
     }
 
@@ -521,6 +524,8 @@ class SettingsRepository @Inject constructor(
             put(CATEGORIES_CHIP_CORNER_KEY, look.chipCorner)
             put(CATEGORIES_CARD_CORNER_KEY, look.cardCorner)
             p[CATEGORIES_LABELS_KEY] = look.labels
+            p[CATEGORIES_BAR_LABELS_KEY] = look.barLabels
+            p[CATEGORIES_BAR_BACK_KEY] = look.barBackground
         }
     }
 
@@ -747,6 +752,24 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    /** The field in a page's Dock: its own parts, the rest from the shared one designs set. */
+    fun dockFieldLook(pageId: Long): Flow<SearchBarLook> =
+        combine(searchBarLook(SearchBars.dockOf(pageId)), searchBarLook(SearchBars.DOCK)) { own, shared ->
+            own.copy(field = own.field ?: shared.field, fieldCorner = own.fieldCorner ?: shared.fieldCorner)
+        }.distinctUntilChanged()
+
+    /** A new page's Dock field starts like the one of the page it was copied from. */
+    suspend fun copyDockField(fromPageId: Long, pageId: Long) {
+        setSearchBarLook(SearchBars.dockOf(pageId), searchBarLook(SearchBars.dockOf(fromPageId)).first())
+        dataStore.edit { prefs ->
+            val key = stringPreferencesKey("search_scope_${SearchScopes.dockOf(fromPageId)}")
+            prefs[key]?.let { prefs[stringPreferencesKey("search_scope_${SearchScopes.dockOf(pageId)}")] = it }
+        }
+    }
+
+    /** The page's Dock field follows the shared one again. */
+    suspend fun resetDockFieldLook(pageId: Long) = setSearchBarLook(SearchBars.dockOf(pageId), SearchBarLook())
+
     /** The field in place of the Dock used to follow the search function's; it keeps that look as its own. */
     suspend fun migrateDockSearchField() {
         val marker = booleanPreferencesKey("dock_search_field_migrated")
@@ -918,6 +941,7 @@ class SettingsRepository @Inject constructor(
     /** What the search of one entry point ([SearchScopes]) looks in; null = everything the search function searches. */
     fun searchScope(entry: String): Flow<Set<SearchCategory>?> = dataStore.data.map { prefs ->
         val stored = prefs[stringPreferencesKey("search_scope_$entry")]
+            ?: if (SearchScopes.isDock(entry)) prefs[stringPreferencesKey("search_scope_${SearchScopes.HOME}")] else null
         when {
             stored == null -> SearchScopes.default(entry)
             stored == SearchScopes.ALL -> null
@@ -1248,7 +1272,7 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setPanelWidgetFolderId(id: Long) = dataStore.edit { it[PANEL_WIDGET_FOLDER_KEY] = id }
 
-    /** Pages that leave out Home's Dock, and pages that leave out its Panel. */
+    /** Pages whose own Dock is off, and pages whose own Panel is off. */
     val pagesWithoutDock: Flow<Set<Long>> = dataStore.data.map { p -> p[PAGES_WITHOUT_DOCK_KEY].orEmpty().mapNotNull { it.toLongOrNull() }.toSet() }
     val pagesWithoutPanel: Flow<Set<Long>> = dataStore.data.map { p -> p[PAGES_WITHOUT_PANEL_KEY].orEmpty().mapNotNull { it.toLongOrNull() }.toSet() }
 
@@ -1257,7 +1281,7 @@ class SettingsRepository @Inject constructor(
         p[PAGES_WITHOUT_DOCK_KEY] = if (shows) now - pageId.toString() else now + pageId.toString()
     }
 
-    /** What each page shows in place of the Dock when the Dock is not on it; missing = nothing. */
+    /** Each page's Dockart while its Dock is on; missing = the Dock with its elements. */
     val pageDockStandIns: Flow<Map<Long, com.bisc.flauncher.data.model.DockStandIn>> = dataStore.data.map { p ->
         p[PAGE_DOCK_STAND_INS_KEY].orEmpty().mapNotNull { entry ->
             val (id, name) = entry.split(':').takeIf { it.size == 2 } ?: return@mapNotNull null
@@ -1268,8 +1292,13 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setPageDockStandIn(pageId: Long, standIn: com.bisc.flauncher.data.model.DockStandIn) = dataStore.edit { p ->
         val others = p[PAGE_DOCK_STAND_INS_KEY].orEmpty().filterNot { it.startsWith("$pageId:") }.toSet()
-        p[PAGE_DOCK_STAND_INS_KEY] = if (standIn == com.bisc.flauncher.data.model.DockStandIn.NONE) others else others + "$pageId:${standIn.name}"
+        p[PAGE_DOCK_STAND_INS_KEY] = if (standIn == com.bisc.flauncher.data.model.DockStandIn.DOCK) others else others + "$pageId:${standIn.name}"
     }
+
+    /** Whether the Dock and the Panel were already given to every page (they used to be Home's only). */
+    val dockPerPageDone: Flow<Boolean> = dataStore.data.map { it[DOCK_PER_PAGE_DONE_KEY] ?: false }
+
+    suspend fun setDockPerPageDone() = dataStore.edit { it[DOCK_PER_PAGE_DONE_KEY] = true }
 
     suspend fun setPageShowsPanel(pageId: Long, shows: Boolean) = dataStore.edit { p ->
         val now = p[PAGES_WITHOUT_PANEL_KEY].orEmpty()
@@ -1788,6 +1817,8 @@ class SettingsRepository @Inject constructor(
         private val CATEGORIES_CHIP_CORNER_KEY = intPreferencesKey("categories_chip_corner")
         private val CATEGORIES_CARD_CORNER_KEY = intPreferencesKey("categories_card_corner")
         private val CATEGORIES_LABELS_KEY = booleanPreferencesKey("categories_labels")
+        private val CATEGORIES_BAR_LABELS_KEY = booleanPreferencesKey("categories_bar_labels")
+        private val CATEGORIES_BAR_BACK_KEY = booleanPreferencesKey("categories_bar_back")
         private val BASE_BORDER_COLOR_KEY = intPreferencesKey("base_border_color")
         private const val BASE_LOOK = "base_look"
         private val BASE_CONTENT_COLOR_KEY = intPreferencesKey("base_content_color")
@@ -1802,6 +1833,7 @@ class SettingsRepository @Inject constructor(
         private val PAGES_WITHOUT_DOCK_KEY = stringSetPreferencesKey("pages_without_dock")
         private val PAGE_DOCK_STAND_INS_KEY = stringSetPreferencesKey("page_dock_stand_ins")
         private val PANEL_WIDGET_FOLDER_KEY = androidx.datastore.preferences.core.longPreferencesKey("panel_widget_folder_id")
+        private val DOCK_PER_PAGE_DONE_KEY = androidx.datastore.preferences.core.booleanPreferencesKey("dock_per_page_done")
         private val PAGES_WITHOUT_PANEL_KEY = stringSetPreferencesKey("pages_without_panel")
         private val APP_GRID_FIELD_CORNER_KEY = intPreferencesKey("app_grid_field_corner_percent")
         private val DESIGN_EFFECTS_KEY = stringPreferencesKey("design_effects")

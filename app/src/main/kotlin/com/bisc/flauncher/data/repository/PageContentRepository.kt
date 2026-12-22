@@ -27,6 +27,7 @@ import com.bisc.flauncher.data.model.ElementAppearance
 import com.bisc.flauncher.data.model.PageRow
 import com.bisc.flauncher.data.model.PageRowType
 import com.bisc.flauncher.data.model.withAppearance
+import com.bisc.flauncher.data.model.holdsWidgets
 import com.bisc.flauncher.data.model.withDockRows
 import com.bisc.flauncher.data.model.withPanelRows
 import com.bisc.flauncher.data.model.WidgetKind
@@ -50,7 +51,8 @@ class PageContentRepository @Inject constructor(
     private val entryDao: RowEntryDao,
     private val settingsRepository: SettingsRepository,
     private val actionButtonRepository: ActionButtonRepository,
-    private val folderItemDao: com.bisc.flauncher.data.db.FolderItemDao
+    private val folderItemDao: com.bisc.flauncher.data.db.FolderItemDao,
+    private val folderDao: com.bisc.flauncher.data.db.FolderDao
 ) {
     val allPages: Flow<List<LauncherPage>> = pageDao.observeAll()
 
@@ -194,17 +196,69 @@ class PageContentRepository @Inject constructor(
             entryDao.insert(RowEntry(pageRowId = dockRowId, orderIndex = order++, type = GridItemType.ACTION_BUTTON, payload = settingsButtonId.toString()))
         }
 
-        // The Dock and the Panel belong to Home and show on every page; other pages never carry
-        // their own (older versions copied them onto new pages, and a backup may still contain them).
-        pageDao.getAllOnce().filter { !it.isHome }.forEach { page ->
-            rowDao.getForPage(page.id)
-                .filter { it.type == PageRowType.SEARCH_BAR || it.type == PageRowType.PANEL }
-                .forEach { rowDao.delete(it) }
-        }
+        giveDockAndPanelToEveryPage(homeId)
 
         // Self-healing check on every start: a page is one fixed screen, so anything that doesn't fit
         // moves on. A no-op once everything fits (the common case), so safe to run every time.
         pageDao.getAllOnce().filter { it.kind == LauncherPageKind.ROWS }.forEach { rebalancePageOverflow(it.id) }
+    }
+
+    /** Every Widgets page has a Dock and a Panel of its own; a page without them gets copies of
+     *  Home's. The first time, Home's Panel takes over the one folder all Panels' widgets were in, and
+     *  a search field or empty row that stood in for a Dock that was off becomes the Dockart of a Dock
+     *  that is on. */
+    private suspend fun giveDockAndPanelToEveryPage(homeId: Long) {
+        val firstTime = !settingsRepository.dockPerPageDone.first()
+        if (firstTime) {
+            val shared = settingsRepository.panelWidgetFolderId.first()
+            rowDao.getForPage(homeId).find { it.type == PageRowType.PANEL }?.let { panel ->
+                if (shared != null && panel.payload.toLongOrNull() == null) rowDao.update(panel.copy(payload = shared.toString()))
+            }
+        }
+        val widgetPages = pageDao.getAllOnce().filter { it.kind == LauncherPageKind.ROWS }
+        widgetPages.filter { !it.isHome }.forEach { copyDockAndPanel(homeId, it.id) }
+        if (firstTime) {
+            val withoutDock = settingsRepository.pagesWithoutDock.first()
+            val kinds = settingsRepository.pageDockStandIns.first()
+            widgetPages.forEach { page ->
+                kinds[page.id] ?: return@forEach
+                val dock = rowDao.getForPage(page.id).find { it.type == PageRowType.SEARCH_BAR } ?: return@forEach
+                if (page.id in withoutDock || !dock.enabled) {
+                    settingsRepository.setPageShowsDock(page.id, true)
+                    if (!dock.enabled) rowDao.update(dock.copy(enabled = true))
+                } else {
+                    settingsRepository.setPageDockStandIn(page.id, com.bisc.flauncher.data.model.DockStandIn.DOCK)
+                }
+            }
+            settingsRepository.setDockPerPageDone()
+        }
+    }
+
+    /** Gives [pageId] copies of [fromPageId]'s Dock and Panel where it has none: their elements, and of
+     *  their widgets the built-in ones and Element-Boxes. An app widget shows in one place only.
+     *  [switchedOn] for a new page, whose Dock and Panel start on. */
+    private suspend fun copyDockAndPanel(fromPageId: Long, pageId: Long, switchedOn: Boolean = false) {
+        val have = rowDao.getForPage(pageId)
+        rowDao.getForPage(fromPageId).filter { it.holdsWidgets && have.none { own -> own.type == it.type } }.forEach { source ->
+            val holder = source.payload.toLongOrNull()?.let { copyWidgetFolder(it) }
+            val newId = rowDao.insert(source.copy(id = 0, pageId = pageId, payload = holder?.toString() ?: "", enabled = switchedOn || source.enabled))
+            entryDao.entriesForRow(source.id).forEach { entryDao.insert(it.copy(id = 0, pageRowId = newId)) }
+            if (source.type == PageRowType.SEARCH_BAR) settingsRepository.copyDockField(fromPageId, pageId)
+        }
+    }
+
+    private suspend fun copyWidgetFolder(folderId: Long): Long? {
+        val folder = folderDao.get(folderId) ?: return null
+        val newId = folderDao.insert(folder.copy(id = 0))
+        folderItemDao.itemsForFolder(folderId).forEach { item ->
+            when (item.type) {
+                GridItemType.SYSTEM_WIDGET -> Unit
+                GridItemType.ELEMENT_BOX -> item.payload.toLongOrNull()?.let { copyWidgetFolder(it) }
+                    ?.let { box -> folderItemDao.insert(item.copy(id = 0, folderId = newId, payload = box.toString())) }
+                else -> folderItemDao.insert(item.copy(id = 0, folderId = newId))
+            }
+        }
+        return newId
     }
 
     /** Finds [intent]'s current default handler, then resolves that same package's actual
@@ -321,12 +375,10 @@ class PageContentRepository @Inject constructor(
         return newId
     }
 
-    /** How a new Widgets page starts: without the status bar, and without the Dock and the Panel,
-     *  which only the start screen has from the beginning; each page can switch them on. */
+    /** How a new Widgets page starts: without the status bar, with copies of Home's Dock and Panel. */
     private suspend fun startsBare(pageId: Long) {
         settingsRepository.setPageHideStatusBar(pageId, true)
-        settingsRepository.setPageShowsDock(pageId, false)
-        settingsRepository.setPageShowsPanel(pageId, false)
+        pageDao.getHomePage()?.let { copyDockAndPanel(it.id, pageId, switchedOn = true) }
     }
 
     /** A new, empty Widgets page on [spot], with Home's background. */
@@ -354,22 +406,6 @@ class PageContentRepository @Inject constructor(
                 else -> page
             }
             if (moved != page) pageDao.update(moved)
-        }
-        // The Dock and the Panel belong to the start screen: they move along with their contents, and
-        // the two pages swap whether they show them and what stands in for the Dock.
-        if (old != null) {
-            rowDao.getForPage(old.id)
-                .filter { it.type == PageRowType.SEARCH_BAR || it.type == PageRowType.PANEL }
-                .forEach { rowDao.update(it.copy(pageId = next.id)) }
-            val withoutDock = settingsRepository.pagesWithoutDock.first()
-            val withoutPanel = settingsRepository.pagesWithoutPanel.first()
-            val standIns = settingsRepository.pageDockStandIns.first()
-            settingsRepository.setPageShowsDock(next.id, old.id !in withoutDock)
-            settingsRepository.setPageShowsDock(old.id, next.id !in withoutDock)
-            settingsRepository.setPageShowsPanel(next.id, old.id !in withoutPanel)
-            settingsRepository.setPageShowsPanel(old.id, next.id !in withoutPanel)
-            settingsRepository.setPageDockStandIn(next.id, standIns[old.id] ?: com.bisc.flauncher.data.model.DockStandIn.NONE)
-            settingsRepository.setPageDockStandIn(old.id, standIns[next.id] ?: com.bisc.flauncher.data.model.DockStandIn.NONE)
         }
         renumberByMap()
     }
@@ -446,10 +482,6 @@ class PageContentRepository @Inject constructor(
         return id
     }
 
-    /** Home's Dock when it's switched on - it shows on every page, so every page reserves room for it. */
-    private suspend fun homeDockRow(): PageRow? =
-        pageDao.getHomePage()?.let { home -> rowDao.getForPage(home.id).find { it.type == PageRowType.SEARCH_BAR } }
-
     /**
      * [pageId]'s row grid, computed exactly like HomeScreen lays the page out: how many row units fit,
      * and the unit height stretched so they fill the page (see [com.bisc.flauncher.ui.home.PageRowDimens.stretchedUnit]).
@@ -459,17 +491,15 @@ class PageContentRepository @Inject constructor(
         val insets = systemInsetsPx()
         val hidesStatusBar = settingsRepository.pageHideStatusBar(pageId).first()
         val topInsetPx = if (hidesStatusBar) insets.cutoutTop else maxOf(insets.statusBarTop, insets.cutoutTop)
-        val dock = homeDockRow()
+        val dock = rowDao.getForPage(pageId).find { it.type == PageRowType.SEARCH_BAR }
+        val dockOn = com.bisc.flauncher.ui.home.dockOnPage(dock, pageId, settingsRepository.pagesWithoutDock.first())
+        val kind = com.bisc.flauncher.ui.home.dockKindOnPage(dock, dockOn, settingsRepository.pageDockStandIns.first()[pageId])
         return com.bisc.flauncher.ui.home.PageGrid.of(
             windowHeight = (windowHeightPx() / density).dp,
             topInset = (topInsetPx / density).dp,
             navigationBar = (insets.navigationBottom / density).dp,
-            dock = dock,
-            keepsRoom = com.bisc.flauncher.ui.home.keepsDockRoom(
-                dock,
-                com.bisc.flauncher.ui.home.dockOnPage(dock, pageId, settingsRepository.pagesWithoutDock.first()),
-                settingsRepository.pageDockStandIns.first()[pageId]
-            )
+            dock = com.bisc.flauncher.ui.home.dockForRoom(dock, kind),
+            keepsRoom = com.bisc.flauncher.ui.home.keepsDockRoom(dock, dockOn)
         )
     }
 
@@ -603,11 +633,16 @@ class PageContentRepository @Inject constructor(
      *  page since size, height or column changes can push it over its budget. */
     suspend fun saveRow(row: PageRow) {
         rowDao.update(row.copy(columns = row.columns.coerceIn(GridConstants.MIN_ELEMENT_BOX_COLUMNS, GridConstants.MAX_ELEMENT_BOX_COLUMNS)))
-        // The Dock's size and whether it is on decide every page's room.
-        if (row.type == PageRowType.SEARCH_BAR) rebalanceAllPages() else rebalancePageOverflow(row.pageId)
+        // A page's own Dock decides its room.
+        rebalancePageOverflow(row.pageId)
     }
 
-    /** Re-fits every page, after something that changes how much room they all have (the Dock). */
+    /** Re-fits [pageId], after its Dock was switched or its Dockart changed. */
+    suspend fun rebalancePage(pageId: Long) {
+        rebalancePageOverflow(pageId)
+    }
+
+    /** Re-fits every page, after something that changes how much room they all have. */
     suspend fun rebalanceAllPages() {
         pageDao.getAllOnce().filter { it.kind == LauncherPageKind.ROWS }.forEach { rebalancePageOverflow(it.id) }
     }
@@ -802,7 +837,7 @@ class PageContentRepository @Inject constructor(
 
     suspend fun setRowEnabled(row: PageRow, enabled: Boolean) {
         rowDao.update(row.copy(enabled = enabled))
-        if (row.type == PageRowType.SEARCH_BAR) rebalanceAllPages()
+        if (row.type == PageRowType.SEARCH_BAR) rebalancePageOverflow(row.pageId)
     }
 
     suspend fun setRowShowLabels(row: PageRow, showLabels: Boolean) {

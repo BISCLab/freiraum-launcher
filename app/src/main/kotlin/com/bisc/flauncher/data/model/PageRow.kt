@@ -41,6 +41,8 @@ data class PageRow(
     val edgeToEdge: Boolean = false,
     /** Paging buttons instead of swiping, for widgets with several pages (weather, notes). */
     val pagingButtons: Boolean = false,
+    /** What the widget sets for itself beyond its look, see [WidgetExtras]. */
+    val widgetExtras: String? = null,
     val columns: Int = 5,
     val clockStyle: String = ClockStyle.DIGITAL,
     val clockDateActionType: String = GestureActionType.NONE.name,
@@ -91,6 +93,15 @@ data class PageRow(
     // not here). Default "5" matches the Dock's existing 5x1 default footprint.
     val dockRowColumns: String = "5"
 )
+
+/** A page's Panel and Dock rows keep their widgets in a folder of their own, whose id is their [PageRow.payload]. */
+val PageRow.holdsWidgets: Boolean get() = type == PageRowType.PANEL || type == PageRowType.SEARCH_BAR
+
+/** The tap action of a Dock shown as empty room (Dockart Leerraum), kept in the clock's time-action
+ *  columns, which a Dock row has no other use for. */
+fun PageRow.blankAction(): GestureAction = clockTimeAction()
+
+fun PageRow.withBlankAction(action: GestureAction): PageRow = copy(clockTimeActionType = action.type.name, clockTimeActionPayload = action.payload)
 
 /** Parses [PageRow.panelRowColumns] into one column count per sub-row; always at least one row. */
 fun PageRow.panelRows(): List<Int> =

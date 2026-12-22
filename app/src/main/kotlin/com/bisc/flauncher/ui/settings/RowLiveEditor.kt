@@ -18,6 +18,7 @@ internal fun PillIconSizes(scale: Float, content: @Composable () -> Unit) {
  *  remove it. Same bar as in the live folder. */
 @Composable
 internal fun RowEntrySelectionBar(
+    key: Any?,
     title: String,
     canMoveBack: Boolean,
     canMoveOn: Boolean,
@@ -27,6 +28,7 @@ internal fun RowEntrySelectionBar(
     onClose: () -> Unit
 ) {
     FolderSelectionBar(
+        key = key,
         title = title,
         isWidget = false,
         span = 1,

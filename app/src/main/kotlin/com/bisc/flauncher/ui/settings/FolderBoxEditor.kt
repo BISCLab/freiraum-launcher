@@ -77,7 +77,6 @@ internal fun FolderElementAdding(
             onAddCategory = { id -> viewModel.addCategoryToFolder(folderId, id) },
             widgetTiles = widgetTiles,
             widgetsOnlyTitle = widgetsOnlyTitle,
-            onManage = { onClose(); navController.navigate("settings/elements") },
             onDismiss = onClose
         )
     }
@@ -221,7 +220,6 @@ internal fun FolderBoxEditor(
                     viewModel = viewModel,
                     onRows = { draft = draft.withRows(it) }
                 )
-                CaptionsSection(draft.showLabels, { draft = draft.copy(showLabelsOverrideEnabled = true, showLabels = it) }, look, { draft = draft.withBoxLook(it) })
             },
             StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
                 ElementAppearanceSection(
@@ -230,6 +228,7 @@ internal fun FolderBoxEditor(
                     corner = draft.cornerPercent ?: com.bisc.flauncher.ui.theme.DEFAULT_CORNER_RADIUS_PERCENT,
                     onCornerChange = { draft = draft.copy(cornerPercent = it) }
                 )
+                CaptionsSection(draft.showLabels, { draft = draft.copy(showLabelsOverrideEnabled = true, showLabels = it) }, look, { draft = draft.withBoxLook(it) })
             }
         ))
         SettingsPreferenceGroup {

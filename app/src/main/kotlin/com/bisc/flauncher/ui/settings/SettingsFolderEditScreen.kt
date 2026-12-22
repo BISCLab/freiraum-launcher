@@ -175,8 +175,6 @@ internal fun ColumnScope.FolderEditor(
                 homeViewModel = homeViewModel,
                 widgetFit = { editing -> com.bisc.flauncher.ui.home.folderWidgetMaxSpan(folder, items, editing, showLabels) }
             )
-            // Names under the apps.
-            CaptionsSection(showLabels, { window.value = win.copy(labels = it) }, look, { window.value = win.copy(own = true, look = it) })
         },
         StackTab(stringResource(R.string.stack_el_folder_window), TabIcons.Window) {
             // A look of its own, with the way back to the design's.
@@ -189,6 +187,8 @@ internal fun ColumnScope.FolderEditor(
                 )
             }
             ElementAppearanceSection(appearance = look, onAppearanceChange = { window.value = win.copy(own = true, look = it) }, corner = shownCorner, onCornerChange = { window.value = win.copy(own = true, corner = it) })
+            // Names under the apps.
+            CaptionsSection(showLabels, { window.value = win.copy(labels = it) }, look, { window.value = win.copy(own = true, look = it) })
         },
         StackTab(stringResource(R.string.stack_el_folder_icon), TabIcons.Symbol) {
             PartIntro(stringResource(R.string.settings_folder_tile_info))

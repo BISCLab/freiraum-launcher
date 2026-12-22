@@ -37,6 +37,8 @@ data class FolderItem(
     val cornerRadiusPercent: Int = com.bisc.flauncher.ui.theme.DEFAULT_CORNER_RADIUS_PERCENT,
     /** See PageRow.pagingButtons. */
     val pagingButtons: Boolean = false,
+    /** See PageRow.widgetExtras. */
+    val widgetExtras: String? = null,
     val elementBorderColor: Int? = null,
     val elementBorderWidth: Float = 1f,
     val elementContentColor: Int? = null,
@@ -68,6 +70,7 @@ fun FolderItem.asWidgetRow(): PageRow = PageRow(
     spanY = spanY,
     cornerRadiusPercent = cornerRadiusPercent,
     pagingButtons = pagingButtons,
+    widgetExtras = widgetExtras,
     clockStyle = clockStyle,
     clockDateActionType = clockDateActionType,
     clockDateActionPayload = clockDateActionPayload,
@@ -84,6 +87,7 @@ fun FolderItem.withWidgetRow(row: PageRow): FolderItem = copy(
     spanY = row.spanY,
     cornerRadiusPercent = row.cornerRadiusPercent,
     pagingButtons = row.pagingButtons,
+    widgetExtras = row.widgetExtras,
     clockStyle = row.clockStyle,
     clockDateActionType = row.clockDateActionType,
     clockDateActionPayload = row.clockDateActionPayload,

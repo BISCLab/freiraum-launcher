@@ -72,9 +72,6 @@ internal data class PageWays(val gestures: List<HomeGesture>, val bySymbol: Bool
 internal fun rememberTakenGestures(home: HomeViewModel): Map<HomeGesture, String> {
     val rowsByPage by home.rowsByPage.collectAsState()
     val pages by home.pages.collectAsState()
-    val homeRows = rowsByPage[pages.find { it.isHome }?.id].orEmpty()
-    val dock = homeRows.find { it.type == PageRowType.SEARCH_BAR }
-    val panel = homeRows.find { it.type == PageRowType.PANEL }
     val without by home.pagesWithoutDockPanel.collectAsState()
     val pageMap by home.pageMap.collectAsState()
     val endlessVertical by home.carouselEndlessVertical.collectAsState()
@@ -83,7 +80,7 @@ internal fun rememberTakenGestures(home: HomeViewModel): Map<HomeGesture, String
     val byMap = stringResource(R.string.settings_gesture_locked_by_map)
     // Taken on every page: out of reach. Taken on some: still free on the others.
     return HomeGesture.entries.mapNotNull { g ->
-        com.bisc.flauncher.ui.home.gestureClaim(g, dock, panel, pages.map { it.id }, without.first, without.second, pageMap, endlessVertical)
+        com.bisc.flauncher.ui.home.gestureClaim(g, rowsByPage, pages.map { it.id }, without.first, without.second, pageMap, endlessVertical)
             ?.takeIf { it.everywhere }
             ?.let { g to when (it.owner) { com.bisc.flauncher.ui.home.GestureOwner.MAP -> byMap; com.bisc.flauncher.ui.home.GestureOwner.DOCK -> byDock; com.bisc.flauncher.ui.home.GestureOwner.PANEL -> byPanel } }
     }.toMap()

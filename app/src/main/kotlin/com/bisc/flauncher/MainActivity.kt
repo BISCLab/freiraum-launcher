@@ -442,7 +442,7 @@ class MainActivity : ComponentActivity() {
                             arguments = listOf(navArgument("pageId") { type = NavType.LongType })
                         ) { backStackEntry ->
                             val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
-                            com.bisc.flauncher.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "dock_search")
+                            com.bisc.flauncher.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "dock")
                         }
                         settingsComposable(
                             "settings/pages/{pageId}/home/layout/dock",
@@ -688,7 +688,7 @@ class MainActivity : ComponentActivity() {
                             com.bisc.flauncher.ui.settings.SettingsCategoriesPageScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "page")
                         }
                         // Ways in to one part, e.g. from Colors & corners.
-                        listOf("header", "chips", "search_field", "cards").forEach { element ->
+                        listOf("header", "chips", "bar_back", "search_field", "cards").forEach { element ->
                             settingsComposable("settings/categories/$element") {
                                 com.bisc.flauncher.ui.settings.SettingsCategoriesPageScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
                             }

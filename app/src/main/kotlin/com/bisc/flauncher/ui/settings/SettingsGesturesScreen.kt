@@ -73,8 +73,7 @@ internal fun EditableGestureList(viewModel: SettingsViewModel, home: com.bisc.fl
     val labeledApps by viewModel.labeledApps.collectAsState()
     val browsableApps by viewModel.labeledApps.collectAsState()
     val allPages by viewModel.allPages.collectAsState()
-    val homeDockRow by viewModel.homeDockRow.collectAsState()
-    val homePanelRow by viewModel.homePanelRow.collectAsState()
+    val rowsByPage by home.rowsByPage.collectAsState()
     // Mirrors the reservation HomeScreen's detectHomeGestures actually enforces - a gesture claimed
     // by the Dock/Panel can't also be rebound here, shown locked with a reason instead of hidden.
     val carousel by home.pages.collectAsState()
@@ -85,7 +84,7 @@ internal fun EditableGestureList(viewModel: SettingsViewModel, home: com.bisc.fl
     val byPanel = stringResource(R.string.settings_gesture_locked_by_panel)
     val byMap = stringResource(R.string.settings_gesture_locked_by_map)
     val lockedReason: (HomeGesture) -> String? = { gesture ->
-        com.bisc.flauncher.ui.home.gestureClaim(gesture, homeDockRow, homePanelRow, carousel.map { it.id }, without.first, without.second, pageMap, endlessVertical)
+        com.bisc.flauncher.ui.home.gestureClaim(gesture, rowsByPage, carousel.map { it.id }, without.first, without.second, pageMap, endlessVertical)
             ?.takeIf { it.everywhere }
             ?.let { when (it.owner) { com.bisc.flauncher.ui.home.GestureOwner.MAP -> byMap; com.bisc.flauncher.ui.home.GestureOwner.DOCK -> byDock; com.bisc.flauncher.ui.home.GestureOwner.PANEL -> byPanel } }
     }

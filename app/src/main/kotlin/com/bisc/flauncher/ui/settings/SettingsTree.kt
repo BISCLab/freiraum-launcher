@@ -368,6 +368,13 @@ fun TreeToggle(
     }
 }
 
+/** Rows that belong to the row above them, like a switch and what it turns on: indented on a guide
+ *  line, shown while [shown]. */
+@Composable
+internal fun SubRows(shown: Boolean = true, branch: TreeBranch.() -> Unit) {
+    AnimatedVisibility(shown) { Column { TreeBranchBody(branch) } }
+}
+
 /** The items of a branch, each with its piece of the guide line and an elbow into it; the line ends
  *  in the last elbow. */
 @Composable

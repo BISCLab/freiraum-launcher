@@ -195,8 +195,9 @@ fun SettingsAnimationsScreen(navController: NavController, onBack: () -> Unit, v
                         },
                         treeText = null
                     )
-                    if (a == Anim.CHARGING && charging) {
-                        AccentOverrideRows(title = stringResource(R.string.anim_charging_color), own = chargingColor, global = accent, onChange = viewModel::setChargingAnimationColor)
+                    // The color belongs to the charging animation: it hangs under it on a guide line.
+                    if (a == Anim.CHARGING) SubRows(charging) {
+                        item(28.dp) { AccentOverrideRows(title = stringResource(R.string.anim_charging_color), own = chargingColor, global = accent, onChange = viewModel::setChargingAnimationColor) }
                     }
                 }
             }

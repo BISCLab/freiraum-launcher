@@ -247,7 +247,6 @@ private fun HomeAppGrid(
 internal fun WidgetsPageBody(
     viewModel: HomeViewModel,
     page: com.bisc.flauncher.data.model.LauncherPage,
-    homeDockRow: com.bisc.flauncher.data.model.PageRow?,
     pageWithoutDock: Boolean,
     pageBackgroundCache: androidx.compose.runtime.snapshots.SnapshotStateMap<Long, BackgroundConfig>,
     topInset: androidx.compose.ui.unit.Dp,
@@ -277,12 +276,13 @@ internal fun WidgetsPageBody(
     // Neither the dock nor the Panel render inline - both float outside the pager
     // as their own overlays (see the floating dock Box and Panel overlay below).
     val withoutPinnedSearchBar = pageRows.filter { it.type != PageRowType.SEARCH_BAR && it.type != PageRowType.PANEL }
-    // Home's Dock floats over every page, flush to the screen's bottom edge: content
-    // reserves its exact height (1 or 2 rows, captions) plus the nav bar inset, and
-    // keeps the same gap above it as between its own rows.
-    val dockOn = homeDockRow?.enabled == true && !pageWithoutDock
-    // Without the Dock, a search field or an empty row can keep its room; the rows then stay as with the Dock.
-    val keptDock = homeDockRow?.takeIf { keepsDockRoom(it, dockOn, standIns[page.id]) }
+    // The page's own Dock floats over it, flush to the screen's bottom edge: content
+    // reserves its exact height (1 or 2 rows, captions, or one row for another Dockart)
+    // plus the nav bar inset, and keeps the same gap above it as between its own rows.
+    val ownDock = dockOf(rowsByPage, page.id)
+    val dockOn = ownDock?.enabled == true && !pageWithoutDock
+    val roomDock = dockForRoom(ownDock, dockKindOnPage(ownDock, dockOn, standIns[page.id]))
+    val keptDock = roomDock?.takeIf { keepsDockRoom(ownDock, dockOn) }
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val reservedForDock = keptDock?.let { DockDimens.height(it) + PageRowDimens.rowSpacing }?.plus(navigationBar)
     // Starts from the last known config, so a page re-entering composition while swiping
@@ -332,7 +332,7 @@ internal fun WidgetsPageBody(
         if (twoColumns) RowLayout(PageRowDimens.twoColumnUnit(viewport, rowUnitCounts[page.id] ?: 0), PageRowDimens.rowSpacing)
         // Without the Dock (and nothing in its place) the rows grow with their gaps to fill its room;
         // the same rule as PageGrid, which counts the page's rows.
-        else pageRowLayout(viewport, rowUnitCounts[page.id] ?: 0, homeDockRow, keptDock != null)
+        else pageRowLayout(viewport, rowUnitCounts[page.id] ?: 0, roomDock, keptDock != null)
     }
     CompositionLocalProvider(
         LocalSurfaceIsDark provides pageSurfaceIsDark,

@@ -34,8 +34,8 @@ internal fun SearchFieldLookOptions(look: SearchBarLook, onChange: (SearchBarLoo
 /** The bar a place's search field sits in: shown or not, its look and its inner corners. */
 @Composable
 internal fun SearchPanelOptions(look: SearchBarLook, onChange: (SearchBarLook) -> Unit) {
-    StackShowSwitch(stringResource(R.string.stack_show), look.panelShown, { onChange(look.copy(panelShown = it)) }, summary = stringResource(R.string.search_panel_info))
-    StackDimmed(!look.panelShown) {
+    StackShowSwitch(stringResource(R.string.search_panel_title), look.panelShown, { onChange(look.copy(panelShown = it)) }, info = stringResource(R.string.search_panel_info))
+    StackShown(look.panelShown) {
         // Drawn while off too, faintly, so the look can be set before it is switched on.
         val panel = shownSearchBarPanel(look)
         ElementAppearanceSection(
@@ -59,28 +59,18 @@ internal fun rememberLookSummary(): (com.bisc.flauncher.data.model.ElementAppear
     return { look -> if (look != null) own else automatic }
 }
 
-/** The search field widget in the Dock's place: its field and the bar around it, each with the
- *  way back to the design's look. */
+/** The search field on a Dock: its look, with the way back to the design's. The Dock around it
+ *  keeps the Dock's own look. */
 @Composable
-internal fun DockSearchWidgetOptions(draft: com.bisc.flauncher.data.model.SearchBarLook, onChange: (com.bisc.flauncher.data.model.SearchBarLook) -> Unit) {
+internal fun DockSearchFieldOptions(draft: com.bisc.flauncher.data.model.SearchBarLook, shared: com.bisc.flauncher.data.model.SearchBarLook, onChange: (com.bisc.flauncher.data.model.SearchBarLook) -> Unit) {
     SettingsTree {
-        TreeFrame(stringResource(R.string.settings_app_grid_search_field), androidx.compose.material.icons.Icons.Filled.Search, { null }, null, null, startOpen = false, keepComposed = true) {
+        TreeFrame(stringResource(R.string.dock_search_field_look), androidx.compose.material.icons.Icons.Filled.Search, { null }, null, null, startOpen = false, keepComposed = true) {
             TreeBranchBody {
                 item(40.dp) {
-                    if (draft.field != null) SettingsPreferenceGroup {
-                        SettingsPreference(icon = null, title = stringResource(R.string.color_back_to_all), summary = stringResource(R.string.search_fields_reset_summary), onClick = { onChange(draft.copy(field = null)) })
+                    if (draft.field != shared.field || draft.fieldCorner != shared.fieldCorner) SettingsPreferenceGroup {
+                        SettingsPreference(icon = null, title = stringResource(R.string.color_back_to_all), summary = stringResource(R.string.search_fields_reset_summary), onClick = { onChange(draft.copy(field = shared.field, fieldCorner = shared.fieldCorner)) })
                     }
                     SearchFieldLookOptions(draft, onChange)
-                }
-            }
-        }
-        TreeFrame(stringResource(R.string.search_panel_title), androidx.compose.material.icons.Icons.Filled.ViewAgenda, { null }, null, null, startOpen = false, keepComposed = true) {
-            TreeBranchBody {
-                item(40.dp) {
-                    if (draft.panel != null) SettingsPreferenceGroup {
-                        SettingsPreference(icon = null, title = stringResource(R.string.color_back_to_all), summary = stringResource(R.string.search_fields_reset_summary), onClick = { onChange(draft.copy(panel = null)) })
-                    }
-                    SearchPanelOptions(draft, onChange)
                 }
             }
         }

@@ -6,6 +6,9 @@ object SearchBars {
     const val GRID = "app_grid"
     const val DOCK = "dock"
     val PLACES = listOf(TEXT, GRID, DOCK)
+
+    /** A page's own field in its Dock; what it leaves unset follows [DOCK], which designs set. */
+    fun dockOf(pageId: Long) = "dock_p$pageId"
 }
 
 /**

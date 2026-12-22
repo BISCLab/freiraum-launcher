@@ -268,7 +268,7 @@ object DesignJson {
         i.dotColor?.let { put("dotColor", hex(it)) }
     }
 
-    private fun appearance(json: JSONObject) = ElementAppearance(
+    internal fun appearance(json: JSONObject) = ElementAppearance(
         fillMode = if (json.optString("style") == "NONE") ElementFillMode.NONE else ElementFillMode.COLOR,
         fill = ColorFill(
             mode = if (json.optString("fillMode") == "GRADIENT") FillMode.GRADIENT else FillMode.SOLID,
@@ -288,7 +288,7 @@ object DesignJson {
         glowMotion = json.optString("glowMotion").let { v -> EffectMotion.entries.firstOrNull { it.name == v } }
     )
 
-    private fun appearanceJson(a: ElementAppearance) = JSONObject().apply {
+    internal fun appearanceJson(a: ElementAppearance) = JSONObject().apply {
         put("style", a.fillMode.name)
         put("fill", hex(a.fill.color))
         put("fill2", hex(a.fill.secondaryColor))

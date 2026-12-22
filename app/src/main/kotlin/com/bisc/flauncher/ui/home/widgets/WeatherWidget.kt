@@ -94,10 +94,13 @@ fun WeatherWidget(
     cornerRadiusPercent: Int = com.bisc.flauncher.ui.theme.DEFAULT_CORNER_RADIUS_PERCENT,
     horizontalMargin: Dp = 0.dp,
     pagingButtons: Boolean = false,
+    /** This widget's own paging buttons; null = the design's. */
+    pagingLook: com.bisc.flauncher.data.model.WidgetPaging? = null,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val snapshot by viewModel.weather.collectAsState()
-    val paging by viewModel.widgetPaging.collectAsState()
+    val designPaging by viewModel.widgetPaging.collectAsState()
+    val paging = pagingLook ?: designPaging
 
     WidgetCard(modifier = modifier, appearance = appearance, cornerRadiusPercent = cornerRadiusPercent, horizontalMargin = horizontalMargin) {
         val weather = snapshot

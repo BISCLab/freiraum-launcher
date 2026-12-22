@@ -682,6 +682,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
             if (current != null) {
                 val index = shownMembers.indexOf(current)
                 RowEntrySelectionBar(
+                    key = current.type to current.payload,
                     title = categoryMemberLabel(current, apps, websites, places, contacts),
                     canMoveBack = index > 0,
                     canMoveOn = index < shownMembers.lastIndex,

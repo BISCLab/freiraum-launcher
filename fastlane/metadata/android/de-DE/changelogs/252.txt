@@ -1,0 +1,7 @@
+• Eigenes Dock und Panel pro Seite: Elemente, Suchfeld, Widget oder Leerraum
+• Suchfeld pro Seite, „Feldhintergrund“ dahinter
+• Inhalts-Editor: Raster-Modus, + nur im Raster
+• Pfeiltasten und Cover pro Widget
+• Kategorien: schwebende Leiste, kleinere Symbole, flüssiges Wischen
+• Gesten als eigene Karte, Karten klappen per Tipp zu
+• Designs und Hintergründe gleich sortiert

@@ -135,8 +135,8 @@ fun SettingsAppOverviewScreen(
             ownLook = railLook.value != null,
             onResetLook = { railLook.value = null },
         ) {
-            StackShowSwitch(stringResource(R.string.stack_show), showAz.value, { showAz.value = it })
-            StackDimmed(!showAz.value) {
+            StackShowSwitch(stringResource(R.string.settings_app_overview_az_index_label), showAz.value, { showAz.value = it })
+            StackShown(showAz.value) {
                 ElementAppearanceSection(rail, { railLook.value = it }, corner = railCorner.value, onCornerChange = { railCorner.value = it })
             }
         },
@@ -150,8 +150,8 @@ fun SettingsAppOverviewScreen(
             ownLook = buttonLook.value != null,
             onResetLook = { buttonLook.value = null },
         ) {
-            StackShowSwitch(stringResource(R.string.stack_show), showButton.value, { showButton.value = it }, summary = stringResource(R.string.settings_app_list_search_button_summary))
-            StackDimmed(!showButton.value) {
+            StackShowSwitch(stringResource(R.string.settings_app_list_search_button), showButton.value, { showButton.value = it }, info = stringResource(R.string.settings_app_list_search_button_summary))
+            StackShown(showButton.value) {
                 SearchScopeSection(com.bisc.flauncher.data.model.SearchScopes.APP_LIST, scope.value, { scope.value = it }, viewModel)
                 ElementAppearanceSection(button, { buttonLook.value = it }, corner = buttonCorner.value, onCornerChange = { buttonCorner.value = it })
             }

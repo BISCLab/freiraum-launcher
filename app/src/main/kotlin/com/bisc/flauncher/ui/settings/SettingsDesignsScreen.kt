@@ -4,6 +4,8 @@ import com.bisc.flauncher.ui.theme.depthEffect
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Inventory2
 import com.bisc.flauncher.ui.home.dock.elementFill
 import androidx.compose.foundation.verticalScroll
 
@@ -156,7 +158,8 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
-        SettingsPreferenceGroup {
+        // Like the backgrounds: find, add, and the installed ones on a guide line, in one group.
+        SettingsPreferenceGroup(title = stringResource(R.string.designs_title), icon = Icons.Filled.Brush) {
             SettingsPreference(
                 icon = null,
                 title = stringResource(R.string.designs_find),
@@ -171,10 +174,10 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
                 onClick = { importLauncher.launch(arrayOf("*/*")) },
                 trailing = null
             )
-        }
-        if (designs.isNotEmpty()) {
-            SettingsPreferenceGroup(title = stringResource(R.string.designs_installed), icon = Icons.Filled.Brush) {
-                designs.forEach { design ->
+            SettingsPreference(icon = Icons.Filled.Inventory2, title = stringResource(R.string.designs_installed), onClick = null, trailing = null)
+            androidx.compose.foundation.layout.Column {
+                TreeBranchBody {
+                designs.forEach { design -> item(28.dp) {
                     SettingsPreference(
                         icon = null,
                         title = design.displayName(german),
@@ -197,12 +200,12 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
                             }
                         }
                     )
+                } }
                 }
             }
-        }
-        val activeEffects = effects
-        if (activeEffects != null && activeEffects.glowBorder) {
-            SettingsPreferenceGroup {
+            // How the active design's glow moves: right under the designs.
+            val activeEffects = effects
+            if (activeEffects != null && activeEffects.glowBorder) {
                 SettingsChoiceRow(
                     title = stringResource(R.string.designs_effect_motion),
                     options = listOf(
@@ -217,7 +220,8 @@ fun SettingsDesignsScreen(navController: NavController, onBack: () -> Unit, view
                 )
             }
         }
-        SettingsPreferenceGroup {
+        // Your own look: back to it, or kept as a design.
+        SettingsPreferenceGroup(title = stringResource(R.string.designs_own_group), icon = Icons.Filled.Person) {
             if (activeId != null) {
                 SettingsPreference(
                     icon = null,

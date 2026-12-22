@@ -102,8 +102,8 @@ fun SettingsAppGridScreen(
             ownLook = barLook.value.field != null,
             onResetLook = { barLook.value = barLook.value.copy(field = null) },
         ) {
-            StackShowSwitch(stringResource(R.string.stack_show), barShown, { on -> position.value = if (on) lastPosition else AppGridBarPosition.NONE })
-            StackDimmed(!barShown) {
+            StackShowSwitch(stringResource(R.string.settings_app_grid_search_field), barShown, { on -> position.value = if (on) lastPosition else AppGridBarPosition.NONE })
+            StackShown(barShown) {
                 SearchScopeSection(SearchScopes.APP_GRID, scope.value, { scope.value = it }, viewModel)
                 SettingsPreferenceGroup {
                     SettingsChoiceRow(

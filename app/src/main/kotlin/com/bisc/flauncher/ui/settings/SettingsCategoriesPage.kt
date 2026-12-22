@@ -28,6 +28,7 @@ import com.bisc.flauncher.ui.home.LocalAppIconLoader
 import com.bisc.flauncher.ui.home.LocalSurfaceIsDark
 import com.bisc.flauncher.ui.home.dock.BackgroundFill
 import com.bisc.flauncher.ui.home.dock.resolveElementColors
+import com.bisc.flauncher.ui.home.dock.readsDark
 import com.bisc.flauncher.ui.home.search.rememberSurfaceIsDark
 
 /**
@@ -61,8 +62,10 @@ fun SettingsCategoriesPageScreen(
     val cardLook = draft.field<ElementAppearance?>("card_look", stored.card) {}
     val cardCorner = draft.field<Int?>("card_corner", stored.cardCorner) {}
     val labels = draft.field("labels", stored.labels) {}
+    val barLabels = draft.field("bar_labels", stored.barLabels) {}
+    val barBack = draft.field("bar_back", stored.barBackground) {}
     val pageLook = com.bisc.flauncher.data.model.CategoriesPageLook(
-        fieldLook.value, fieldCorner.value, chipLook.value, chipCorner.value, cardLook.value, cardCorner.value, labels.value
+        fieldLook.value, fieldCorner.value, chipLook.value, chipCorner.value, cardLook.value, cardCorner.value, labels.value, barLabels.value, barBack.value
     )
     draft.saveTogether("page_look") { home.setCategoriesPageLook(pageLook) }
     val (boxLook, boxCorner) = home.categoryBoxLook.collectAsState().value
@@ -124,8 +127,8 @@ fun SettingsCategoriesPageScreen(
             draftKeys = listOf("search", "search_scope"),
             anchor = Offset(0.5f, 0.5f)
         ) {
-            StackShowSwitch(stringResource(R.string.stack_show), showSearch.value, { showSearch.value = it }, summary = stringResource(R.string.settings_categories_search_field_summary))
-            StackDimmed(!showSearch.value) {
+            StackShowSwitch(stringResource(R.string.settings_categories_search_field), showSearch.value, { showSearch.value = it }, info = stringResource(R.string.settings_categories_search_field_summary))
+            StackShown(showSearch.value) {
                 SearchScopeSection(com.bisc.flauncher.data.model.SearchScopes.CATEGORIES, scope.value, { scope.value = it }, settings)
             }
         },
@@ -158,10 +161,10 @@ fun SettingsCategoriesPageScreen(
             id = "chips", number = 4,
             title = stringResource(R.string.stack_el_category_bar),
             summary = barName,
-            draftKeys = listOf("bar", "chip_look", "chip_corner"),
+            draftKeys = listOf("bar", "bar_labels", "field_look", "field_corner"),
             anchor = Offset(0.5f, 0.5f),
-            ownLook = chipLook.value != null || chipCorner.value != null,
-            onResetLook = { chipLook.value = null; chipCorner.value = null },
+            ownLook = fieldLook.value != null || fieldCorner.value != null,
+            onResetLook = { fieldLook.value = null; fieldCorner.value = null },
         ) {
             SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_bar_place), icon = Icons.Filled.VerticalAlignBottom, info = stringResource(R.string.settings_categories_bar_info)) {
                 RadioPreference(stringResource(R.string.settings_categories_bar_bottom), "BOTTOM", bar.value, onSelect = { bar.value = it }, summary = stringResource(R.string.settings_categories_bar_bottom_summary))
@@ -169,8 +172,18 @@ fun SettingsCategoriesPageScreen(
                 RadioPreference(stringResource(R.string.settings_categories_bar_left), "LEFT", bar.value, onSelect = { bar.value = it }, summary = stringResource(R.string.settings_categories_bar_side_summary))
                 RadioPreference(stringResource(R.string.settings_categories_bar_right), "RIGHT", bar.value, onSelect = { bar.value = it }, summary = stringResource(R.string.settings_categories_bar_side_summary))
             }
+            SettingsPreferenceGroup {
+                DraftSwitchRow(stringResource(R.string.categories_bar_labels), barLabels.value, { barLabels.value = it })
+            }
             PartIntro(stringResource(R.string.categories_bar_look_intro))
-            ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(chipLook.value, boxLook), { chipLook.value = it }, corner = chipCorner.value ?: boxCorner, onCornerChange = { chipCorner.value = it })
+            // Automatic: like a search field lying on the background under it.
+            val under = if (barBack.value) com.bisc.flauncher.ui.home.dock.followBase(chipLook.value, boxLook).readsDark(dark) else dark
+            ElementAppearanceSection(
+                com.bisc.flauncher.ui.home.dock.followBase(fieldLook.value, com.bisc.flauncher.ui.home.search.automaticFieldInBar(under)),
+                { fieldLook.value = it },
+                corner = fieldCorner.value ?: 100,
+                onCornerChange = { fieldCorner.value = it }
+            )
             SettingsPreferenceGroup {
                 SettingsPreference(
                     icon = null,
@@ -179,6 +192,21 @@ fun SettingsCategoriesPageScreen(
                     onClick = { navController.navigate("settings/elements/categories") },
                     trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
                 )
+            }
+        },
+        StackElement(
+            id = "bar_back", number = 5,
+            title = stringResource(R.string.stack_el_category_bar_back),
+            summary = if (!barBack.value) off else if (chipLook.value != null || chipCorner.value != null) own else automatic,
+            shown = barBack.value,
+            draftKeys = listOf("bar_back", "chip_look", "chip_corner"),
+            anchor = Offset(0.9f, 0.5f),
+            ownLook = chipLook.value != null || chipCorner.value != null,
+            onResetLook = { chipLook.value = null; chipCorner.value = null },
+        ) {
+            StackShowSwitch(stringResource(R.string.stack_el_category_bar_back), barBack.value, { barBack.value = it }, info = stringResource(R.string.categories_bar_back_info))
+            StackShown(barBack.value) {
+                ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(chipLook.value, boxLook), { chipLook.value = it }, corner = chipCorner.value ?: boxCorner, onCornerChange = { chipCorner.value = it })
             }
         }
     )

@@ -20,15 +20,9 @@ private fun rememberPanelRow(pageId: Long, viewModel: HomeViewModel): PageRow? {
 }
 
 
-/** What the Panel holds, live: widgets and elements in place, its rows and captions. In the Panel's tab of a page's stack. */
+/** What the Panel holds, live: widgets and elements in place, and its rows. In the Panel's tab of a page's stack. */
 @Composable
 internal fun ColumnScope.PanelContent(pageId: Long, navController: NavController, viewModel: HomeViewModel, lookOverride: com.bisc.flauncher.data.model.ElementAppearance? = null, cornerOverride: Int? = null) {
     val row = rememberPanelRow(pageId, viewModel) ?: return
     RowContentEditor(row, RowCanvasKind.PANEL, lookOverride ?: row.appearance(), cornerOverride ?: row.cornerRadiusPercent, navController, viewModel)
-    CaptionsSection(
-        showLabels = row.showLabels,
-        onShowLabelsChange = { viewModel.setRowShowLabels(row, it) },
-        appearance = row.appearance(),
-        onAppearanceChange = { viewModel.setRowAppearance(row, it) }
-    )
 }

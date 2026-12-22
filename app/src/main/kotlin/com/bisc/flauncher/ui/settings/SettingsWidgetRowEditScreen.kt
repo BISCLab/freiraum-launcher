@@ -15,6 +15,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.dp
+import com.bisc.flauncher.data.model.withExtras
+import com.bisc.flauncher.data.model.extras
+import com.bisc.flauncher.data.model.ElementAppearance
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
@@ -80,12 +87,13 @@ internal fun rememberWidgetLimits(pageId: Long, row: PageRow, viewModel: HomeVie
     val allPages by viewModel.allPages.collectAsState()
     val isBuiltIn = row.type == PageRowType.WIDGET
     val minSpan = if (isBuiltIn) WidgetKind.minSpan(row.payload) else 1
-    val homePageId = allPages.find { it.isHome }?.id
-    val homeDock = rowsByPage[homePageId].orEmpty().find { it.type == PageRowType.SEARCH_BAR }
+    val ownDock = com.bisc.flauncher.ui.home.dockOf(rowsByPage, pageId)
     val withoutDockPanel by viewModel.pagesWithoutDockPanel.collectAsState()
     val standIns by viewModel.pageDockStandIns.collectAsState()
-    // The Dock's room is kept by the Dock or by something in its place.
-    val keepsRoom = com.bisc.flauncher.ui.home.keepsDockRoom(homeDock, com.bisc.flauncher.ui.home.dockOnPage(homeDock, pageId, withoutDockPanel.first), standIns[pageId])
+    // The page's own Dock keeps its room while it is on, whatever its Dockart.
+    val dockOn = com.bisc.flauncher.ui.home.dockOnPage(ownDock, pageId, withoutDockPanel.first)
+    val keepsRoom = com.bisc.flauncher.ui.home.keepsDockRoom(ownDock, dockOn)
+    val homeDock = com.bisc.flauncher.ui.home.dockForRoom(ownDock, com.bisc.flauncher.ui.home.dockKindOnPage(ownDock, dockOn, standIns[pageId]))
     val rowUnitCounts by viewModel.rowUnitCounts.collectAsState()
     val unitCount = rowUnitCounts[pageId] ?: 0
     val hidesStatusBar by remember(pageId) { viewModel.pageHideStatusBar(pageId) }.collectAsState(initial = true)
@@ -196,31 +204,26 @@ internal fun ColumnScope.WidgetParts(
                 DraftSwitchRow(stringResource(R.string.settings_widgets_edge_to_edge_label), row.edgeToEdge, { onRow(row.copy(edgeToEdge = it)) }, info = stringResource(R.string.settings_widgets_edge_to_edge_summary))
             }
         }
+        // What only some widgets have, still part of their look: each widget its own.
+        if (isBuiltIn && (row.payload == WidgetKind.WEATHER || row.payload == WidgetKind.NOTES)) {
+            val designPaging by viewModel.widgetPaging.collectAsState()
+            PagingSection(row, onRow, designPaging)
+        }
+        if (isBuiltIn && row.payload == WidgetKind.MUSIC) {
+            val roundedBefore by viewModel.musicCoverRounded.collectAsState()
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_music_cover_label), icon = Icons.Filled.Album) {
+                DraftSwitchRow(
+                    stringResource(R.string.settings_music_cover_rounded),
+                    row.extras.coverRounded ?: roundedBefore,
+                    { onRow(row.withExtras(row.extras.copy(coverRounded = it))) },
+                    info = stringResource(R.string.settings_music_cover_rounded_info)
+                )
+            }
+        }
             }
             WidgetPart.OWN -> {
         if (isBuiltIn && row.payload == WidgetKind.CATEGORIES) {
             CategoryWidgetSettings(config = categoryConfig, onChange = { onCategoryConfig(it) }, navController = navController, viewModel = viewModel)
-        }
-        if (isBuiltIn && (row.payload == WidgetKind.WEATHER || row.payload == WidgetKind.NOTES)) {
-            SettingsPreferenceGroup(
-                title = stringResource(R.string.settings_widget_paging_mode), icon = Icons.Filled.ViewCarousel,
-                info = stringResource(R.string.settings_widget_paging_mode_row_info)
-            ) {
-                SettingsChoiceRow(
-                    title = null,
-                    options = listOf(false to stringResource(R.string.settings_widget_paging_gesture), true to stringResource(R.string.settings_widget_paging_buttons)),
-                    selected = row.pagingButtons,
-                    onSelect = { onRow(row.copy(pagingButtons = it)) }
-                )
-                if (row.pagingButtons) {
-                    SettingsPreference(
-                        icon = null,
-                        title = stringResource(R.string.settings_widget_paging_title),
-                        summary = stringResource(R.string.settings_widget_paging_summary),
-                        onClick = { navController.navigate("settings/appearance/widget_paging") }
-                    )
-                }
-            }
         }
         // What holds for all weather and music widgets is set in one place, under Widgets.
         if (isBuiltIn && row.payload == WidgetKind.WEATHER) {
@@ -434,5 +437,87 @@ internal fun WidgetEditor(
                 TextButton(onClick = { confirmingRemove = false }) { Text(stringResource(R.string.widget_notes_cancel)) }
             }
         )
+    }
+}
+
+/**
+ * How a widget with several pages turns them ("Seitenwechsel"): by swiping or with paging buttons.
+ * With buttons, their look hangs below on the guide line, this widget's own; untouched they look as
+ * the design says.
+ */
+@Composable
+private fun PagingSection(row: PageRow, onRow: (PageRow) -> Unit, designPaging: com.bisc.flauncher.data.model.WidgetPaging) {
+    val extras = row.extras
+    val arrows = extras.arrows ?: designPaging
+    fun setArrows(next: com.bisc.flauncher.data.model.WidgetPaging?) = onRow(row.withExtras(extras.copy(arrows = next)))
+    // Untouched, a button is a faint tint of the widget's own text color: a change starts from that.
+    val ink = com.bisc.flauncher.ui.home.dock.resolveElementColors(row.appearance()).contentColor
+    val base = arrows.appearance ?: com.bisc.flauncher.ui.home.dock.BaseColors.look
+        ?: ElementAppearance(fill = com.bisc.flauncher.data.model.ColorFill(color = ink.copy(alpha = 0.10f).toArgb()), contentColor = ink.toArgb())
+    SettingsPreferenceGroup(
+        title = stringResource(R.string.settings_widget_paging_mode), icon = Icons.Filled.ViewCarousel,
+        info = stringResource(R.string.settings_widget_paging_mode_row_info)
+    ) {
+        SettingsChoiceRow(
+            title = null,
+            options = listOf(false to stringResource(R.string.settings_widget_paging_gesture), true to stringResource(R.string.settings_widget_paging_buttons)),
+            selected = row.pagingButtons,
+            onSelect = { onRow(row.copy(pagingButtons = it)) }
+        )
+        androidx.compose.animation.AnimatedVisibility(row.pagingButtons) {
+            androidx.compose.foundation.layout.Column {
+                TreeBranchBody {
+                    item(40.dp) {
+                        // The buttons as they will be, a pair upright and a pair wide.
+                        androidx.compose.foundation.layout.Row(
+                            Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides ink) {
+                                com.bisc.flauncher.ui.home.widgets.PagingButton(false, 30.dp, 40.dp, arrows, true, {})
+                                com.bisc.flauncher.ui.home.widgets.PagingButton(true, 30.dp, 40.dp, arrows, true, {})
+                                Spacer(Modifier.width(12.dp))
+                                com.bisc.flauncher.ui.home.widgets.PagingButton(false, 44.dp, 26.dp, arrows, true, {})
+                                com.bisc.flauncher.ui.home.widgets.PagingButton(true, 44.dp, 26.dp, arrows, true, {})
+                            }
+                        }
+                    }
+                    item(28.dp) {
+                        SettingsChoiceRow(
+                            title = stringResource(R.string.settings_widget_paging_symbol),
+                            options = com.bisc.flauncher.data.model.WidgetArrowStyle.entries.map { s ->
+                                s to stringResource(
+                                    when (s) {
+                                        com.bisc.flauncher.data.model.WidgetArrowStyle.CHEVRON -> R.string.settings_widget_arrow_chevron
+                                        com.bisc.flauncher.data.model.WidgetArrowStyle.TRIANGLE -> R.string.settings_widget_arrow_triangle
+                                        com.bisc.flauncher.data.model.WidgetArrowStyle.ARROW -> R.string.settings_widget_arrow_arrow
+                                    }
+                                )
+                            },
+                            selected = arrows.arrowStyle,
+                            onSelect = { setArrows(arrows.copy(arrowStyle = it)) }
+                        )
+                    }
+                    item(28.dp) {
+                        ColorPickerRow(
+                            title = stringResource(R.string.element_fill_mode_color),
+                            color = base.fill.color,
+                            onColorChange = { c -> setArrows(arrows.copy(appearance = base.copy(fillMode = com.bisc.flauncher.data.model.ElementFillMode.COLOR, fill = base.fill.copy(color = c)))) },
+                            withAlpha = true
+                        )
+                    }
+                    item(28.dp) {
+                        DraftSwitchRow(stringResource(R.string.settings_element_border_label), base.borderEnabled, { on -> setArrows(arrows.copy(appearance = base.copy(borderEnabled = on))) })
+                    }
+                    item(28.dp) {
+                        OpacitySlider(arrows.alphaPercent / 100f, { setArrows(arrows.copy(alphaPercent = kotlin.math.round(it * 100f).toInt())) }, summary = stringResource(R.string.settings_widget_paging_opacity_info))
+                    }
+                    if (extras.arrows != null) item(28.dp) {
+                        SettingsPreference(icon = null, title = stringResource(R.string.color_back_to_all), summary = stringResource(R.string.search_fields_reset_summary), onClick = { setArrows(null) })
+                    }
+                }
+            }
+        }
     }
 }

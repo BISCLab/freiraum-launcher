@@ -587,7 +587,7 @@ fun SettingsSubScreen(
         topBar = {
             TopAppBar(
                 windowInsets = settingsTopBarInsets(),
-                title = { Text(title) },
+                title = { Text(title, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = { guardLeave(onBack) }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.settings_back))

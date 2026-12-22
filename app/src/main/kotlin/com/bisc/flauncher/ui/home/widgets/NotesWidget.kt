@@ -67,10 +67,13 @@ fun NotesWidget(
     horizontalMargin: Dp = 0.dp,
     spanY: Int = 1,
     pagingButtons: Boolean = false,
+    /** This widget's own paging buttons; null = the design's. */
+    pagingLook: com.bisc.flauncher.data.model.WidgetPaging? = null,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val notes by viewModel.notes.collectAsState()
-    val paging by viewModel.widgetPaging.collectAsState()
+    val designPaging by viewModel.widgetPaging.collectAsState()
+    val paging = pagingLook ?: designPaging
     val buttons = pagingButtons
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // Hiding only affects this widget's own grid; the note stays visible everywhere else, so

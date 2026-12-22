@@ -112,6 +112,16 @@ internal fun ColumnScope.FolderContentEditor(
     var pendingRemoval by remember { mutableStateOf<FolderItem?>(null) }
     val colors = resolveElementColors(look)
     val fit = widgetFit?.invoke(null) ?: MAX_APP_WIDGET_ROWS
+    // What is added gets picked, so its bar is right there to go on with.
+    var before by remember { mutableStateOf<Set<Long>?>(null) }
+    androidx.compose.runtime.LaunchedEffect(items) {
+        val known = before ?: return@LaunchedEffect
+        items.firstOrNull { it.id !in known }?.let { added ->
+            before = null
+            pick(if (added.isWidget()) CanvasPick.Widget(added.id) else CanvasPick.Element(added.id))
+        }
+    }
+    fun startAdding() { before = items.map { it.id }.toSet(); adding = true }
 
     fun write(change: CanvasChange?) {
         change ?: return
@@ -176,14 +186,15 @@ internal fun ColumnScope.FolderContentEditor(
             )
         },
         onPick = pick,
-        onAdd = { slot, row -> viewModel.reserveFolderSlot(folderId, slot); addRow = row; addRows = null; adding = true },
+        onAdd = { slot, row -> viewModel.reserveFolderSlot(folderId, slot); addRow = row; addRows = null; startAdding() },
         onMoveElement = { id, slot -> write(model.moveElement(id, slot)) },
-        onWidgetRows = { first, count -> addRows = first to count; addRow = null; adding = true },
+        onWidgetRows = { first, count -> addRows = first to count; addRow = null; startAdding() },
         onMoveWidget = { id, group, position -> write(model.moveWidget(id, group, position)) },
         onRowWidth = { row, width -> write(model.setRowWidth(row, width)) },
-        onRemoveRow = { row -> write(model.removeRow(row)) }
+        onRemoveRow = { row -> write(model.removeRow(row)) },
+        onAddRow = { write(model.addRow()) },
+        howTo = howTo
     )
-    ContentToolbar(howTo) { viewModel.reserveFolderSlot(folderId, null); addRow = null; addRows = null; adding = true }
 
     val selected = items.find { it.id == (picked as? CanvasPick.Element)?.id ?: (picked as? CanvasPick.Widget)?.id }
     if (selected != null) {
@@ -198,6 +209,7 @@ internal fun ColumnScope.FolderContentEditor(
             minSpan
         ) else 1
         FolderSelectionBar(
+            key = selected.id,
             title = label(selected),
             isWidget = isWidget,
             showHeight = isWidget && selected.type != GridItemType.ELEMENT_BOX,
@@ -326,7 +338,9 @@ internal fun ColumnScope.RowContentEditor(
     look: ElementAppearance,
     cornerPercent: Int,
     navController: NavController,
-    viewModel: HomeViewModel
+    viewModel: HomeViewModel,
+    /** An Element-Box's columns changed in the grid mode (kept in the stack's draft). */
+    onColumns: ((Int) -> Unit)? = null
 ) {
     val rowEntriesByRow by viewModel.rowEntriesByRow.collectAsState()
     val entries = rowEntriesByRow[row.id].orEmpty()
@@ -336,9 +350,10 @@ internal fun ColumnScope.RowContentEditor(
     val allPages by viewModel.allPages.collectAsState()
     val pinnedContacts by viewModel.pinnedContacts.collectAsState()
     val actionButtons by viewModel.actionButtons.collectAsState()
-    val panelWidgets by viewModel.panelWidgets.collectAsState()
-    val panelFolderId by produceState<Long?>(null, kind) { if (kind == RowCanvasKind.PANEL) value = viewModel.panelWidgetFolderId() }
-    val widgets = if (kind == RowCanvasKind.PANEL) panelWidgets else emptyList()
+    val rowWidgets by viewModel.rowWidgets.collectAsState()
+    // This page's Panel keeps its widgets in a folder of its own.
+    val panelFolderId by produceState<Long?>(null, kind, row.id) { if (kind == RowCanvasKind.PANEL) value = viewModel.holderFolderId(row.id) }
+    val widgets = if (kind == RowCanvasKind.PANEL) rowWidgets[row.id].orEmpty() else emptyList()
     val ordered = remember(entries) { entries.sortedBy { it.orderIndex } }
     val pill = kind == RowCanvasKind.BOX && row.pillMode
     val shape = when (kind) {
@@ -373,6 +388,15 @@ internal fun ColumnScope.RowContentEditor(
     var pendingRemoval by remember { mutableStateOf<FolderItem?>(null) }
     val colors = resolveElementColors(look)
     val labels = row.showLabels && !pill
+    // What is added gets picked, so its bar is right there to go on with.
+    var before by remember { mutableStateOf<Pair<Set<Long>, Set<Long>>?>(null) }
+    androidx.compose.runtime.LaunchedEffect(entries, widgets) {
+        val (knownEntries, knownWidgets) = before ?: return@LaunchedEffect
+        val added = entries.firstOrNull { it.id !in knownEntries }?.let { CanvasPick.Element(it.id) }
+            ?: widgets.firstOrNull { it.id !in knownWidgets }?.let { CanvasPick.Widget(it.id) }
+        if (added != null) { before = null; pick(added) }
+    }
+    fun startAdding() { before = entries.map { it.id }.toSet() to widgets.map { it.id }.toSet(); adding = true }
 
     fun write(change: CanvasChange?) {
         change ?: return
@@ -434,26 +458,26 @@ internal fun ColumnScope.RowContentEditor(
             if (kind != RowCanvasKind.BOX) viewModel.reserveRowSlot(row.id, slot, if (slot >= model.cellCount) model.widths + List(model.rowOf(slot) - model.rowCount + 1) { model.ghostWidth } else null)
             addRow = r
             addRows = null
-            adding = true
+            startAdding()
         },
         onMoveElement = ::moveTo,
-        onWidgetRows = { first, count -> addRows = first to count; addRow = null; adding = true },
+        onWidgetRows = { first, count -> addRows = first to count; addRow = null; startAdding() },
         onMoveWidget = { id, group, position -> write(model.moveWidget(id, group, position)) },
         onRowWidth = { r, width -> write(model.setRowWidth(r, width)) },
-        onRemoveRow = { r -> write(model.removeRow(r)) }
+        onRemoveRow = { r -> write(model.removeRow(r)) },
+        onAddRow = { write(model.addRow()) },
+        howTo = stringResource(when (kind) { RowCanvasKind.PANEL -> R.string.canvas_howto_widgets; RowCanvasKind.DOCK -> R.string.canvas_howto; RowCanvasKind.BOX -> R.string.canvas_howto_box }),
+        columns = if (kind == RowCanvasKind.BOX && !pill && onColumns != null) row.columns else null,
+        columnRange = com.bisc.flauncher.data.model.GridConstants.MIN_ELEMENT_BOX_COLUMNS..com.bisc.flauncher.data.model.GridConstants.MAX_ELEMENT_BOX_COLUMNS,
+        onColumns = { onColumns?.invoke(it) }
     )
-    ContentToolbar(stringResource(when (kind) { RowCanvasKind.PANEL -> R.string.canvas_howto_widgets; RowCanvasKind.DOCK -> R.string.canvas_howto; RowCanvasKind.BOX -> R.string.canvas_howto_box })) {
-        if (kind != RowCanvasKind.BOX) viewModel.reserveRowSlot(row.id, null)
-        addRow = null
-        addRows = null
-        adding = true
-    }
 
     val selectedEntry = (picked as? CanvasPick.Element)?.let { p -> entries.find { it.id == p.id } }
     val selectedWidget = (picked as? CanvasPick.Widget)?.let { p -> widgets.find { it.id == p.id } }
     if (selectedEntry != null) {
         val slot = model.slotOf(selectedEntry.id) ?: 0
         RowEntrySelectionBar(
+            key = selectedEntry.id,
             title = entryName(selectedEntry),
             canMoveBack = slot > 0,
             canMoveOn = slot < (if (kind == RowCanvasKind.BOX) ordered.size else model.cellCount) - 1,
@@ -468,6 +492,7 @@ internal fun ColumnScope.RowContentEditor(
         val minSpan = if (isBuiltIn) WidgetKind.minSpan(selectedWidget.payload) else 1
         val maxSpan = maxOf(if (isBuiltIn) WidgetKind.maxSpan(selectedWidget.payload) else MAX_APP_WIDGET_ROWS, selectedWidget.spanY, minSpan)
         FolderSelectionBar(
+            key = -selectedWidget.id,
             title = widgetName(selectedWidget),
             isWidget = true,
             showHeight = selectedWidget.type != GridItemType.ELEMENT_BOX,
@@ -498,12 +523,12 @@ internal fun ColumnScope.RowContentEditor(
             adding = false
             val span = widgetSpan(widgetKind, rows, MAX_APP_WIDGET_ROWS)
             reserve(span)
-            viewModel.addPanelWidget(widgetKind, span)
+            viewModel.addRowWidget(row.id, widgetKind, span)
         },
         onElementBox = {
             adding = false
             reserve(null)
-            viewModel.addPanelElementBox { folderId, itemId -> navController.navigate("settings/folder/$folderId/widget/$itemId") }
+            viewModel.addRowElementBox(row.id) { folderId, itemId -> navController.navigate("settings/folder/$folderId/widget/$itemId") }
         },
         onAppWidget = {
             adding = false
@@ -584,7 +609,6 @@ private fun RowElementAdding(
             onAddCategory = { id -> viewModel.addCategoryEntryToRow(row.id, id) },
             widgetTiles = widgetTiles,
             widgetsOnlyTitle = widgetsOnlyTitle,
-            onManage = { onClose(); navController.navigate("settings/elements") },
             onDismiss = onClose
         )
     }

@@ -38,10 +38,13 @@ import com.bisc.flauncher.data.model.GridItemType
 import com.bisc.flauncher.data.model.PageRow
 import com.bisc.flauncher.data.model.PageRowType
 import com.bisc.flauncher.data.model.WidgetKind
+import com.bisc.flauncher.data.model.holdsWidgets
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.bisc.flauncher.ui.home.HomeViewModel
 
-/** One place a widget lies, and the way to it. */
-private class WidgetPlace(val label: String, val route: String)
+/** One place a widget lies, and the way to it; [preview] = the way leads to a page's stack, which
+ *  then opens on its preview with the widget marked. */
+private class WidgetPlace(val label: String, val route: String, val preview: Boolean = false)
 
 /** One kind of widget, [key] as in its route: which rows of pages and which items of folders are of it. */
 private class WidgetSort(
@@ -74,15 +77,10 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, star
     val folderItems by viewModel.folderItemsByFolder.collectAsState()
     val boxes by viewModel.boxFolders.collectAsState()
     val musicSources by viewModel.musicSources.collectAsState()
-    val coverRounded by viewModel.musicCoverRounded.collectAsState()
     val apps by viewModel.labeledApps.collectAsState()
     val withoutDockPanel by viewModel.pagesWithoutDockPanel.collectAsState()
     val standIns by viewModel.pageDockStandIns.collectAsState()
-    val homeId = pages.find { it.isHome }?.id
-    val homeRows = homeId?.let { rowsByPage[it] }.orEmpty()
-    val dock = homeRows.find { it.type == PageRowType.SEARCH_BAR }
-    val panel = homeRows.find { it.type == PageRowType.PANEL }
-    // The Dock and the Panel are only on pages of widgets.
+    // Each page of widgets has its own Dock and Panel.
     val rowPages = pages.filter { it.kind == com.bisc.flauncher.data.model.LauncherPageKind.ROWS }
     // Read again when coming back from the system's notification access page.
     var tick by remember { mutableIntStateOf(0) }
@@ -94,6 +92,7 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, star
 
     val inFolderWord = stringResource(R.string.stack_usage_in_folder)
     val panelWord = stringResource(R.string.settings_home_panel_label)
+    val dockWord = stringResource(R.string.settings_home_dock_label)
     val boxWord = stringResource(R.string.settings_rows_add_element_box)
     fun builtIn(kind: String): (PageRow) -> Boolean = { it.type == PageRowType.WIDGET && it.payload == kind }
     fun builtInItem(kind: String): (FolderItem) -> Boolean = { it.type == GridItemType.WIDGET && it.payload == kind }
@@ -117,13 +116,25 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, star
             val places = buildList {
                 pages.forEach { page ->
                     rowsByPage[page.id].orEmpty().filter(sort.onPage).forEach { row ->
-                        add(WidgetPlace(com.bisc.flauncher.ui.pageLabel(page, pages), "settings/pages/${page.id}/rows/${row.id}"))
+                        add(WidgetPlace(com.bisc.flauncher.ui.pageLabel(page, pages), "settings/pages/${page.id}/rows/${row.id}", preview = true))
                     }
                 }
                 folderItems.forEach { (folderId, items) ->
                     if (folderId in boxes) return@forEach
-                    val where = folders.find { it.id == folderId }?.let { "$inFolderWord ${it.name}" } ?: panelWord
-                    items.filter(sort.inFolder).forEach { item -> add(WidgetPlace(where, "settings/folder/$folderId/widget/${item.id}")) }
+                    val mine = items.filter(sort.inFolder)
+                    if (mine.isEmpty()) return@forEach
+                    val folder = folders.find { it.id == folderId }
+                    if (folder != null) {
+                        mine.forEach { item -> add(WidgetPlace("$inFolderWord ${folder.name}", "settings/folder/$folderId/widget/${item.id}")) }
+                        return@forEach
+                    }
+                    // A page's Panel or Dock keeps its widgets in a folder of its own: the place is that page's part.
+                    val holder = rowsByPage.values.flatten().firstOrNull { it.holdsWidgets && it.payload == folderId.toString() } ?: return@forEach
+                    val page = pages.find { it.id == holder.pageId } ?: return@forEach
+                    val isDock = holder.type == PageRowType.SEARCH_BAR
+                    val label = "${com.bisc.flauncher.ui.pageLabel(page, pages)} · ${if (isDock) dockWord else panelWord}"
+                    val route = if (isDock) "settings/pages/${page.id}/home/layout/dock" else "settings/pages/${page.id}/home/panel"
+                    mine.forEach { _ -> add(WidgetPlace(label, route, preview = true)) }
                 }
             }
             val info = when (sort.key) {
@@ -142,7 +153,6 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, star
                             trailing = { SelectedMark(musicAccess) }
                         )
                         MusicSourcesRow(sources = musicSources, apps = apps, loadIcon = viewModel::loadIcon, onSave = viewModel::setMusicSources, icon = Icons.Filled.LibraryMusic)
-                        DraftSwitchRow(stringResource(R.string.settings_music_cover_rounded), coverRounded, viewModel::setMusicCoverRounded, info = stringResource(R.string.settings_music_cover_rounded_info), icon = Icons.Filled.Album)
                     }
                     WidgetKind.WEATHER -> {
                         weather.let { snapshot ->
@@ -165,9 +175,7 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, star
                                 trailing = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) }
                             )
                         }
-                        PagingArrowsLink(navController)
                     }
-                    WidgetKind.NOTES -> PagingArrowsLink(navController)
                     WidgetKind.CATEGORIES -> SettingsPreference(
                         icon = Icons.AutoMirrored.Filled.Label,
                         title = stringResource(R.string.settings_pages_categories),
@@ -177,33 +185,22 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, star
             }
         }
         Kind(sorts.first())
-        // The start screen has the Dock and the Panel from the beginning; every other page switches
-        // them on for itself. Where the Dock is off, a search field or an empty row can hold its place.
-        if (dock != null) {
-            val searchWord = stringResource(R.string.dock_search_widget)
-            val blankWord = stringResource(R.string.dock_stand_in_blank)
+        // Every page of widgets has its own Dock and Panel and switches them on or off; a Dock that is
+        // on shows its elements or what its Dockart puts in their place.
+        run {
+            val kindWords = dockKindWords()
             val places = rowPages.mapNotNull { page ->
-                val on = com.bisc.flauncher.ui.home.dockOnPage(dock, page.id, withoutDockPanel.first)
+                val dock = com.bisc.flauncher.ui.home.dockOf(rowsByPage, page.id)
+                val kind = com.bisc.flauncher.ui.home.dockKindOnPage(dock, com.bisc.flauncher.ui.home.dockOnPage(dock, page.id, withoutDockPanel.first), standIns[page.id]) ?: return@mapNotNull null
                 val label = com.bisc.flauncher.ui.pageLabel(page, pages)
-                val route = "settings/pages/${page.id}/home/layout/dock"
-                val inPlace = com.bisc.flauncher.ui.home.standInOnPage(dock, on, standIns[page.id])
-                when {
-                    on -> WidgetPlace(label, route)
-                    inPlace == com.bisc.flauncher.data.model.DockStandIn.SEARCH -> WidgetPlace("$label · $searchWord", route)
-                    inPlace == com.bisc.flauncher.data.model.DockStandIn.BLANK -> WidgetPlace("$label · $blankWord", route)
-                    else -> null
-                }
+                WidgetPlace(if (kind == com.bisc.flauncher.data.model.DockStandIn.DOCK) label else "$label · ${kindWords.getValue(kind)}", "settings/pages/${page.id}/home/layout/dock", preview = true)
             }
-            KindFrame(stringResource(R.string.settings_home_dock_label), Icons.Filled.ViewDay, stringResource(R.string.widgets_what_dock), places, start == DOCK_KEY, navController, stringResource(R.string.widgets_nowhere_page_hint)) {
-                SettingsPreference(icon = Icons.Filled.Tune, title = stringResource(R.string.stack_set_up_dock), onClick = { navController.navigate("settings/pages/$homeId/home/layout/dock") })
-            }
+            KindFrame(stringResource(R.string.settings_home_dock_label), Icons.Filled.ViewDay, stringResource(R.string.widgets_what_dock), places, start == DOCK_KEY, navController, stringResource(R.string.widgets_nowhere_page_hint)) {}
         }
-        if (panel != null) {
-            val places = rowPages.filter { com.bisc.flauncher.ui.home.panelOnPage(panel, it.id, withoutDockPanel.second) }
-                .map { page -> WidgetPlace(com.bisc.flauncher.ui.pageLabel(page, pages), "settings/pages/${page.id}/home/panel") }
-            KindFrame(panelWord, Icons.Filled.Dashboard, stringResource(R.string.widgets_what_panel), places, start == PANEL_KEY, navController, stringResource(R.string.widgets_nowhere_page_hint)) {
-                SettingsPreference(icon = Icons.Filled.Tune, title = stringResource(R.string.stack_set_up_panel), onClick = { navController.navigate("settings/pages/$homeId/home/panel") })
-            }
+        run {
+            val places = rowPages.filter { com.bisc.flauncher.ui.home.panelOnPage(com.bisc.flauncher.ui.home.panelOf(rowsByPage, it.id), it.id, withoutDockPanel.second) }
+                .map { page -> WidgetPlace(com.bisc.flauncher.ui.pageLabel(page, pages), "settings/pages/${page.id}/home/panel", preview = true) }
+            KindFrame(panelWord, Icons.Filled.Dashboard, stringResource(R.string.widgets_what_panel), places, start == PANEL_KEY, navController, stringResource(R.string.widgets_nowhere_page_hint)) {}
         }
         sorts.drop(1).forEach { Kind(it) }
       }
@@ -212,8 +209,8 @@ fun SettingsWidgetsScreen(navController: NavController, onBack: () -> Unit, star
 
 /**
  * One kind of widget as a heading of the settings tree: closed it says in how many places it lies;
- * open it says what it does, lists those places (a tap goes there) and then [extra], what holds for
- * all widgets of the kind, all as rows of one card on the guide line.
+ * open it says what it does, then [extra], what holds for all widgets of the kind, and last
+ * "Stellen" with the places hung below on a guide line (a tap goes there).
  */
 @Composable
 private fun KindFrame(
@@ -230,20 +227,24 @@ private fun KindFrame(
     val nowhere = stringResource(R.string.widgets_nowhere)
     val count = if (places.isEmpty()) nowhere else pluralStringResource(R.plurals.widgets_places, places.size, places.size)
     SettingsPreferenceGroup(title = title, icon = icon, info = info, summary = count, startOpen = startOpen, openNote = what) {
-        if (places.isEmpty()) {
-            SettingsPreference(icon = Icons.Filled.Place, title = nowhere, summary = hint, onClick = null, trailing = null)
-        }
-        places.forEach { place -> SettingsPreference(icon = Icons.Filled.Place, title = place.label, onClick = { navController.navigate(place.route) }) }
         extra()
+        SettingsPreference(icon = Icons.Filled.Place, title = stringResource(R.string.widgets_places_title), summary = count, onClick = null, trailing = null)
+        androidx.compose.foundation.layout.Column {
+            TreeBranchBody {
+                if (places.isEmpty()) item(28.dp) {
+                    SettingsPreference(icon = null, title = nowhere, summary = hint, onClick = null, trailing = null)
+                }
+                places.forEach { place ->
+                    item(28.dp) {
+                        SettingsPreference(
+                            icon = null,
+                            title = place.label,
+                            onClick = { if (place.preview) StackStartOnPreview.arm(); navController.navigate(place.route) },
+                            trailing = { Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+                        )
+                    }
+                }
+            }
+        }
     }
-}
-
-/** The arrows of widgets that page with buttons (weather, notes) look alike everywhere. */
-@Composable
-private fun PagingArrowsLink(navController: NavController) {
-    SettingsPreference(
-        icon = Icons.Filled.SwapHoriz,
-        title = stringResource(R.string.settings_widget_paging_title),
-        onClick = { navController.navigate("settings/appearance/widget_paging") }
-    )
 }

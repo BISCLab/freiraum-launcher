@@ -6,7 +6,7 @@
 <li>Gesten pro Seite: eine Vorschau zeigt, wohin jedes Wischen führt; den Bildschirm für jede Wischrichtung in Bereiche teilen, jeder mit eigener Aufgabe</li>
 <li>Seiten bestehen aus Zeilen: Element-Boxen und Widgets in einem sauberen Zeilenraster</li>
 <li>Panorama: ein breites Bild über alle Startseiten, das beim Wischen mitläuft</li>
-<li>Ein Dock unten und ein herunterziehbares Panel oben, pro Seite an- oder abschaltbar</li>
+<li>Jede Seite hat ihr eigenes Dock unten und ihr eigenes herunterziehbares Panel oben; das Dock zeigt Elemente, ein Suchfeld, ein Widget oder Leerraum</li>
 <li>Suchfunktion von jeder Seite aus, jeder Startpunkt kann nur bestimmte Arten suchen; App-Liste und App-Raster als eine App-Sammlung; eine Kategorieseite, die sich selbst einrichten kann</li>
 </ul>
 
@@ -23,7 +23,7 @@
 <li>Apps und andere Elemente sortieren; eine App kann in mehreren sein</li>
 <li>Fertig von Android, je nachdem, was eine App über sich sagt: Spiele, Musik, Fotos und mehr</li>
 <li>Kluge Kategorien, die sich selbst füllen: neu installiert, lange nicht benutzt, oft benutzt, ohne Kategorie, oder deine eigene Regel</li>
-<li>Eine eigene Seite, eine Kategorie nach der anderen mit einem Dock aus Symbolen zum Durchwischen, Treffer in der Suchfunktion und ein Widget mit Chips zum Wechseln</li>
+<li>Eine eigene Seite, eine Kategorie nach der anderen mit einer schwebenden Leiste aus Symbolen zum Durchwischen, Treffer in der Suchfunktion und ein Widget mit Chips zum Wechseln</li>
 <li>Ordner können einer Kategorie folgen und füllen sich selbst</li>
 </ul>
 

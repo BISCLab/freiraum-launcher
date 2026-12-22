@@ -7,8 +7,8 @@ import com.bisc.flauncher.data.model.PageRow
 /** What takes a home gesture for itself instead of doing what the gesture is set to. */
 enum class GestureOwner { MAP, DOCK, PANEL }
 
-/** Who takes [gesture] on page [pageId]: a page next to it on the map, then a Dock that waits for a
- *  swipe up, then the Panel for a swipe down, each only where they are. Null = the gesture does what it is set to. The one rule
+/** Who takes [gesture] on page [pageId] with its own [dock] and [panel]: a page next to it on the map,
+ *  then a Dock that waits for a swipe up, then the Panel for a swipe down, each only where they are. Null = the gesture does what it is set to. The one rule
  *  for the home screen and every setting. */
 fun gestureOwner(
     gesture: HomeGesture, dock: PageRow?, panel: PageRow?, pageId: Long, pagesWithoutDock: Set<Long>, pagesWithoutPanel: Set<Long>,
@@ -27,10 +27,10 @@ fun gestureOwner(
 data class GestureClaim(val owner: GestureOwner, val everywhere: Boolean)
 
 fun gestureClaim(
-    gesture: HomeGesture, dock: PageRow?, panel: PageRow?, pageIds: List<Long>, pagesWithoutDock: Set<Long>, pagesWithoutPanel: Set<Long>,
+    gesture: HomeGesture, rowsByPage: Map<Long, List<PageRow>>, pageIds: List<Long>, pagesWithoutDock: Set<Long>, pagesWithoutPanel: Set<Long>,
     map: com.bisc.flauncher.data.model.PageMap? = null, endlessVertical: Boolean = false
 ): GestureClaim? {
-    val owners = pageIds.map { gestureOwner(gesture, dock, panel, it, pagesWithoutDock, pagesWithoutPanel, map, endlessVertical) }
+    val owners = pageIds.map { gestureOwner(gesture, dockOf(rowsByPage, it), panelOf(rowsByPage, it), it, pagesWithoutDock, pagesWithoutPanel, map, endlessVertical) }
     // The map named first: where a page lies that way, that is what the swipe does.
     val owner = owners.firstOrNull { it == GestureOwner.MAP } ?: owners.firstOrNull { it != null } ?: return null
     return GestureClaim(owner, owners.all { it != null })
@@ -53,9 +53,11 @@ sealed interface SwipeResult {
 fun resolveSwipe(
     direction: com.bisc.flauncher.data.model.SwipeDirection, x: Float, y: Float,
     zones: com.bisc.flauncher.data.model.SwipeZoneSet, gestureActions: Map<HomeGesture, com.bisc.flauncher.data.model.GestureAction>,
-    pageId: Long, dock: PageRow?, panel: PageRow?, pagesWithoutDock: Set<Long>, pagesWithoutPanel: Set<Long>,
+    pageId: Long, rowsByPage: Map<Long, List<PageRow>>, pagesWithoutDock: Set<Long>, pagesWithoutPanel: Set<Long>,
     map: com.bisc.flauncher.data.model.PageMap?, endlessHorizontal: Boolean, endlessVertical: Boolean
 ): SwipeResult {
+    val dock = dockOf(rowsByPage, pageId)
+    val panel = panelOf(rowsByPage, pageId)
     val endless = if (direction.horizontal) endlessHorizontal else endlessVertical
     val hasPage = map?.neighbor(pageId, direction.mapDirection, endless) != null
     val gesture = direction.gesture

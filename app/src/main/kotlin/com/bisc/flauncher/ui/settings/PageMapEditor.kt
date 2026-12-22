@@ -208,17 +208,12 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
                 vScroll.scrollTo((homeY - with(density) { 460.dp.toPx() } / 2).roundToInt().coerceAtLeast(0))
             }
             Column {
-            // What a tap does, and the way into editing without holding a page.
+            // The way into editing without holding a page; what a tap does is in the tip.
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp, top = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End
             ) {
-                Text(
-                    stringResource(if (editing) R.string.pages_hint_edit else R.string.pages_hint_tap),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
                 androidx.compose.material3.FilledTonalButton(onClick = { editing = !editing }) {
                     Icon(if (editing) Icons.Filled.Check else Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
@@ -415,7 +410,7 @@ private fun AddPageSheet(
 ) {
     ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-            SettingsPreferenceGroup(title = stringResource(R.string.pages_add_title), fold = false) {
+            SettingsPreferenceGroup(fold = false) {
                 KindRow(PageIconGlyph.forPageKind(LauncherPageKind.ROWS), stringResource(R.string.pages_kind_widgets), null, true, onPickWidgets)
                 listOf(LauncherPageKind.APP_LIST, LauncherPageKind.APP_GRID, LauncherPageKind.CATEGORIES).forEach { kind ->
                     val page = pages.find { it.kind == kind } ?: return@forEach
