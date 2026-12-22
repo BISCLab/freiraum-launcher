@@ -239,10 +239,10 @@ fun SettingsFolderScreen(
 @Composable
 fun SettingsFolderEditScreen(folderId: Long, navController: NavController, onBack: () -> Unit, startElement: String? = null) {
     val tab = when (startElement) {
-        "content" -> 0
-        "window" -> 1
+        "folder" -> 0
+        "content" -> 1
         "icon" -> 2
-        "folder" -> 3
+        "window" -> 3
         else -> 0
     }
     SettingsFolderScreen(navController, onBack, startElement = folderKey(folderId), startTab = tab)

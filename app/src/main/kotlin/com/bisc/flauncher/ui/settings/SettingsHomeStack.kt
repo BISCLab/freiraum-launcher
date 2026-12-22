@@ -1,5 +1,11 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.Widgets
@@ -121,7 +127,6 @@ fun SettingsHomeStackScreen(
     var addingRow by remember { mutableStateOf(false) }
     // Room left on the page as stored, counted like adding a row counts it; unknown = allowed.
     val freeUnits by androidx.compose.runtime.produceState<Int?>(null, pageId, savedOthers) { value = home.freeRowUnits(pageId) }
-    var confirmingRemove by remember { mutableStateOf(false) }
     val settingsVm: SettingsViewModel = hiltViewModel()
     val dockScopeEntry = com.bisc.flauncher.data.model.SearchScopes.dockOf(pageId)
     val widgetScope = searchScopeDraft(draft, settingsVm, dockScopeEntry)
@@ -174,7 +179,6 @@ fun SettingsHomeStackScreen(
     fun ColumnScope.RowTabs(saved: PageRow, index: Int) {
         val field = draft.field("row:${saved.id}", saved) {}
         val row = field.value
-        var removing by remember(saved.id) { mutableStateOf(false) }
         val place: @Composable ColumnScope.() -> Unit = {
             SettingsPreferenceGroup(title = stringResource(R.string.settings_search_bar_position_label), icon = Icons.Filled.VerticalAlignBottom) {
                 SettingsPreference(
@@ -193,9 +197,7 @@ fun SettingsHomeStackScreen(
                     }
                 )
             }
-            SettingsPreferenceGroup {
-                SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_rows_remove), onClick = { removing = true }, trailing = null)
-            }
+            DangerZone { home.removeRow(saved) }
         }
         if (saved.type == PageRowType.ELEMENT_BOX) {
             StackTabs(listOf(
@@ -221,13 +223,6 @@ fun SettingsHomeStackScreen(
                 if (row.widgetHasOwn()) StackTab(stringResource(R.string.row_tab_widget), TabIcons.Widget, part(WidgetPart.OWN)) else null,
                 StackTab(stringResource(R.string.row_tab_row), TabIcons.Row, place)
             ), start = tabFor("row_${saved.id}"))
-        }
-        if (removing) {
-            com.bisc.flauncher.ui.home.ConfirmRemoveDialog(
-                label = rowLabel(row),
-                onConfirm = { removing = false; home.removeRow(saved) },
-                onDismiss = { removing = false }
-            )
         }
     }
 
@@ -263,9 +258,8 @@ fun SettingsHomeStackScreen(
                 }
             }
             if (!isHome && thisPage != null) {
-                SettingsPreferenceGroup {
-                    SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_pages_remove), onClick = { confirmingRemove = true }, trailing = null)
-                }
+                val context = androidx.compose.ui.platform.LocalContext.current
+                DangerZone { home.removePage(context, thisPage); onBack() }
             }
         })
         panel?.let { row ->
@@ -281,10 +275,12 @@ fun SettingsHomeStackScreen(
                 anchor = Offset(0.92f, 1f),
             ) {
                 // A Panel switched off by older versions comes back with it.
-                StackShowSwitch(stringResource(R.string.settings_home_panel_label), row.enabled && here, { on ->
-                    showsPanel.value = on
-                    if (on && !row.enabled) panelEdit.value = row.copy(enabled = true).edit()
-                })
+                StackHeader(foldable = row.enabled && here) {
+                    StackShowSwitch(stringResource(R.string.settings_home_panel_label), row.enabled && here, { on ->
+                        showsPanel.value = on
+                        if (on && !row.enabled) panelEdit.value = row.copy(enabled = true).edit()
+                    })
+                }
                 if (row.enabled && here) {
                     StackTabs(listOf(
                         StackTab(stringResource(R.string.section_content), TabIcons.Content) { PanelContent(pageId, navController, home, row.appearance(), row.cornerRadiusPercent) },
@@ -322,20 +318,25 @@ fun SettingsHomeStackScreen(
                 anchor = Offset(0.92f, 0f),
             ) {
                 // A Dock switched off by older versions comes back with it.
-                StackShowSwitch(stringResource(R.string.settings_home_dock_label), on, { now ->
-                    showsDock.value = now
-                    if (now && !row.enabled) dockEdit.value = row.copy(enabled = true).edit()
-                })
+                // The Dock's kind belongs to the switch and holds for all tabs: one card with it, above them.
+                // Once a kind is picked, the card folds away so the sections have the room.
+                val tabsSlot = LocalStackTabsSlot.current
+                StackHeader(foldable = on) {
+                    StackShowSwitch(stringResource(R.string.settings_home_dock_label), on, { now ->
+                        showsDock.value = now
+                        if (now && !row.enabled) dockEdit.value = row.copy(enabled = true).edit()
+                    }, below = { DockKindRow(kind) { standIn.value = it; tabsSlot?.foldHeader() } })
+                }
                 if (on) {
-                    DockKindChoice(kind) { standIn.value = it }
                     val look = StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) { RowLook(row) { dockEdit.value = it.edit() } }
                     when (kind) {
                         DockStandIn.DOCK -> StackTabs(listOf(
                             StackTab(stringResource(R.string.section_content), TabIcons.Content) { DockContent(pageId, navController, home, row.appearance(), row.cornerRadiusPercent) },
-                            StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) { ElementsLook(row) { dockEdit.value = it.edit() } },
-                            StackTab(stringResource(R.string.settings_dock_visibility_label), TabIcons.Visibility) {
-                                SettingsPreferenceGroup {
-                                    DockVisibilityMode.entries.forEach { mode ->
+                            StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
+                                ElementsLook(row) { dockEdit.value = it.edit() }
+                                // Opening by a swipe up is a gesture's job now; offered only while still set.
+                                SettingsPreferenceGroup(title = stringResource(R.string.settings_dock_visibility_label), icon = Icons.Filled.Visibility) {
+                                    DockVisibilityMode.entries.filter { it != DockVisibilityMode.MANUAL || row.dockVisibilityMode == it }.forEach { mode ->
                                         RadioPreference(dockVisibilityModeLabel(mode), mode, row.dockVisibilityMode, onSelect = { dockEdit.value = row.copy(dockVisibilityMode = it).edit() })
                                     }
                                 }
@@ -422,14 +423,6 @@ fun SettingsHomeStackScreen(
             }
         }
     )
-    if (confirmingRemove && thisPage != null) {
-        val context = androidx.compose.ui.platform.LocalContext.current
-        com.bisc.flauncher.ui.home.ConfirmRemoveDialog(
-            label = com.bisc.flauncher.ui.pageLabel(thisPage, pages),
-            onConfirm = { confirmingRemove = false; home.removePage(context, thisPage); onBack() },
-            onDismiss = { confirmingRemove = false }
-        )
-    }
 }
 
 /** Gestures asked for without a page (the settings search, older links): the start screen's,
@@ -643,12 +636,38 @@ internal fun dockKindWords(): Map<DockStandIn, String> = mapOf(
     DockStandIn.BLANK to stringResource(R.string.dock_kind_blank)
 )
 
-/** What the Dock shows while it is on: its elements, a search field, a widget or empty room. */
+/** What the Dock shows while it is on, as a slim row in the Dock's switch card; a tap opens the
+ *  four kinds to pick from. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun DockKindChoice(current: DockStandIn, onChange: (DockStandIn) -> Unit) {
+private fun DockKindRow(current: DockStandIn, onChange: (DockStandIn) -> Unit) {
     val words = dockKindWords()
-    SettingsPreferenceGroup(title = stringResource(R.string.dock_kind_title), info = stringResource(R.string.dock_kind_info), icon = Icons.Filled.CropFree, fold = false) {
-        DockStandIn.entries.forEach { kind -> RadioPreference(words.getValue(kind), kind, current, onChange) }
+    var open by remember { mutableStateOf(false) }
+    val ink = MaterialTheme.colorScheme.onPrimaryContainer
+    androidx.compose.foundation.layout.Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable { open = true }
+            .heightIn(min = 56.dp)
+            .padding(start = 20.dp, end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Filled.CropFree, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
+        Text(stringResource(R.string.dock_kind_title), style = MaterialTheme.typography.titleSmall, color = ink.copy(alpha = 0.8f), modifier = Modifier.padding(start = 12.dp).weight(1f))
+        Text(words.getValue(current), style = MaterialTheme.typography.titleMedium, color = ink)
+        Icon(Icons.Filled.ExpandMore, contentDescription = null, tint = ink, modifier = Modifier.padding(start = 6.dp))
+    }
+    if (open) androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = { open = false },
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(stringResource(R.string.dock_kind_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp))
+            Text(stringResource(R.string.dock_kind_info), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp))
+            SettingsPreferenceGroup {
+                DockStandIn.entries.forEach { kind -> RadioPreference(words.getValue(kind), kind, current, onSelect = { onChange(it); open = false }) }
+            }
+        }
     }
 }
 

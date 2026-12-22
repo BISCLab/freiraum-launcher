@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 0.54.0
+- Apps: "Icons" is called "Basic settings" (with a symbol instead of the 0). Below it, under "Single apps", come the search and three groups that open and close, "Customized", "Hidden" and "Unchanged", closed at first and each with its count; a search lists its hits without them. The list level of Apps, Links, Addresses and the like is called "Overview"
+- Links, Addresses, Quick actions: with none made yet, the parts list and its "Add" row were missing; they show again
+- Search: with the category rail off, the bubble card says that the bubble comes with the rail and where to turn it on
+- Home Dock: the Dock kind sits in the Dock switch card, above the tabs, and opens a sheet. The Dock and Panel switch cards fold away as soon as you scroll the options or pick a kind, and come back only when you pull down at the top; a newly opened tab starts at its top. The Visibility tab is gone: it is part of Look now, without "Open with a swipe up" (gestures do that). Captions have their own titled group
+- Deleting is set apart everywhere: under "Danger zone" at the end, one red "Delete" button that you hold until it has filled up (1.5 seconds); letting go early cancels, a short tap says to hold it. It replaces the yes/no dialogs for elements, folders, categories, rows, Element-Boxes and pages
+- Element editors share one layout: "General" first (name on top, then what it does, Usage with "Add to …", delete at the end), then "Look" for everything you see. Folders: General, Content, Symbol, Window. Categories: General, Content, Look (with the color). Quick actions show the name above the target
+- Usage: an element placed nowhere says so in the heading; inside there is only "Add to …"
+- Widgets list: "Placements" is called "Usage" ("Uses" for more than one), as for elements, without a count under it; closed, a kind says "1 use" or "3 uses". A widget placed nowhere says so on that row, with how to place it
+- Elements: "Usage" reads "Uses" when there is more than one
+- Style: the "Portrait" tile and its sheet are called "Orientation" now; the switch inside still reads "Lock to portrait"
+- Indented items in a settings card are a small card of their own with round corners, and the row above them ends its card with round corners too. The group's guide line no longer points into them, it passes by
+- Backgrounds: with no wallpaper pack installed, "Installed packs" just says "None yet"
+
 ## 0.53.0
 - Settings card stacks: a tap on the open card always folds it, also when the page opened on it; it goes back to the card you came from, or else opens the next one
 - Categories page: the symbols sit in a category bar that floats in the Dock like a search field, with smaller symbols, optional names under them and a line that moves along with the cards; the bar and its background ("Bar background", can be off) each have their own look

@@ -89,9 +89,9 @@ private fun AppOverride.draft() = AppDraft(customLabel.orEmpty(), hiddenFromAppL
 private fun appKey(app: AppInfo) = "app:" + app.componentName.flattenToString()
 
 /**
- * Every app in one card stack: ⓪ "All apps" (shape, size, pack for all), then the apps, the ones
- * with something of their own first, with a search on top. A tap on an app shows its options in
- * two tabs, the app and its icon. Several apps can be changed and saved at once.
+ * Every app in one card stack: "Basic settings" (shape, size, pack for all) on top, then under
+ * "Single apps" a search and the apps in three closed groups: changed, hidden and unchanged. A search lists
+ * its hits without the groups. Several apps can be changed and saved at once.
  */
 @Composable
 fun SettingsAppsScreen(
@@ -108,27 +108,33 @@ fun SettingsAppsScreen(
     var filter by rememberSaveable { mutableStateOf("") }
     val all = rememberAllAppsDraft(stack, viewModel)
     val customized = stringResource(R.string.settings_manage_apps_customized_label)
-    val allLabel = stringResource(R.string.stack_all_apps)
+    val allLabel = stringResource(R.string.apps_unchanged)
+    val hiddenLabel = stringResource(R.string.apps_hidden_group)
+    // Changed, hidden (wherever, even if also changed), unchanged: one group each, in that order.
     val ordered = remember(apps, overrides) {
-        val (own, rest) = apps.partition { overrides[it.componentName.flattenToString()] != null }
-        own.map { it to true } + rest.map { it to false }
+        fun group(app: AppInfo): Int {
+            val o = overrides[app.componentName.flattenToString()] ?: return 2
+            return if (o.hiddenFromAppList || o.hiddenFromSearch || o.hiddenFromAppGrid) 1 else 0
+        }
+        apps.map { it to group(it) }.sortedBy { it.second }
     }
 
     val elements = buildList {
         add(StackElement(
             id = "all", number = 0,
-            title = stringResource(R.string.settings_icons_label),
+            title = stringResource(R.string.apps_basics),
             summary = stringResource(R.string.stack_all_apps_summary),
             draftKeys = all.keys,
+            leading = { Icon(Icons.Filled.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp)) },
         ) { AllAppsOptions(all, viewModel) })
-        ordered.forEachIndexed { i, (app, own) ->
+        ordered.forEachIndexed { i, (app, group) ->
             val key = app.componentName.flattenToString()
             val override = overrides[key]
             add(StackElement(
                 id = appKey(app), number = i + 1,
                 title = override?.customLabel?.takeIf { it.isNotBlank() } ?: app.label,
                 summary = appSummary(override),
-                section = if (filter.isBlank()) (if (own) customized else allLabel) else null,
+                section = if (filter.isBlank()) listOf(customized, hiddenLabel, allLabel)[group] else null,
                 inList = filter.isBlank() || app.label.contains(filter, ignoreCase = true) || override?.customLabel?.contains(filter, ignoreCase = true) == true,
                 draftKeys = listOf(appKey(app)),
                 anchor = androidx.compose.ui.geometry.Offset(1f, 0f),
@@ -158,7 +164,15 @@ fun SettingsAppsScreen(
             elements = elements,
             startElement = startElement,
             firstCard = StackCard.ELEMENTS,
-            listHeader = { StackSearchField(filter, { filter = it }, stringResource(R.string.settings_manage_apps_search_hint)) }
+            listHeader = {
+                Column(Modifier.padding(horizontal = 8.dp)) {
+                    Text(stringResource(R.string.apps_single_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
+                    Text(stringResource(R.string.apps_single_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                StackSearchField(filter, { filter = it }, stringResource(R.string.settings_manage_apps_search_hint))
+            },
+            listHeaderAfter = "all",
+            foldSections = true
         ) { _, _ ->
             val selected = LocalStackSelected.current
             val ink = if (dark) Color.White else Color.Black
@@ -255,7 +269,7 @@ private fun ColumnScope.AppEditor(
     val codeTitle = stringResource(R.string.settings_manage_apps_reveal_search_code)
     val codeInfo = stringResource(R.string.settings_manage_apps_reveal_search_code_description)
     StackTabs(listOf(
-        StackTab(stringResource(R.string.stack_el_app), TabIcons.App) {
+        StackTab(stringResource(R.string.stack_tab_general), TabIcons.App) {
             SettingsTree {
                 TreeSection(
                     title = stringResource(R.string.settings_manage_apps_name_label),
@@ -330,7 +344,7 @@ private fun ColumnScope.AppEditor(
                     }
                 }
                 TreeSection(
-                    title = stringResource(R.string.stack_usage_title),
+                    title = usageTitle(usages.size),
                     icon = Icons.Filled.Place,
                     summary = usages.joinToString(", ") { it.label }.ifBlank { stringResource(R.string.stack_usage_none) }
                 ) {
@@ -338,7 +352,7 @@ private fun ColumnScope.AppEditor(
                 }
             }
         },
-        StackTab(stringResource(R.string.stack_el_app_symbol), TabIcons.Symbol) {
+        StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
             val preview = com.bisc.flauncher.ui.home.rememberAppIcon(app.componentName, viewModel::loadIcon)
             SettingsTree {
                 TreeSection(

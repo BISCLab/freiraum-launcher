@@ -105,7 +105,6 @@ internal fun ColumnScope.FolderEditor(
     val folderItems by viewModel.folderItems.collectAsState()
     val globalCardAppearance by viewModel.folderCardAppearance.collectAsState()
     val globalShowLabels by viewModel.folderShowLabels.collectAsState()
-    var confirmingDelete by remember { mutableStateOf(false) }
 
     val itemsByFolder = remember(folderItems) { folderItems.groupBy { it.folderId } }
     val items = itemsByFolder[folderId].orEmpty()
@@ -160,6 +159,18 @@ internal fun ColumnScope.FolderEditor(
     val usages = rememberUsages(GridItemType.FOLDER, folderId.toString(), homeViewModel)
 
     StackTabs(listOf(
+        StackTab(stringResource(R.string.stack_tab_general), TabIcons.Folder) {
+            OutlinedTextField(
+                value = name.value,
+                onValueChange = { name.value = it },
+                label = { Text(stringResource(R.string.settings_folder_name_label)) },
+                singleLine = true,
+                shape = SettingsTextFieldShape,
+                modifier = Modifier.fillMaxWidth()
+            )
+            UsagesGroup(usages, navController, GridItemType.FOLDER, folderId.toString(), homeViewModel)
+            DangerZone(note = stringResource(R.string.settings_folder_delete_confirm_message)) { viewModel.deleteFolder(folder) }
+        },
         StackTab(stringResource(R.string.section_content), TabIcons.Content) {
             // The folder itself, live: tap a part to work on it, a + adds something right there.
             FolderContentEditor(
@@ -176,7 +187,19 @@ internal fun ColumnScope.FolderEditor(
                 widgetFit = { editing -> com.bisc.flauncher.ui.home.folderWidgetMaxSpan(folder, items, editing, showLabels) }
             )
         },
-        StackTab(stringResource(R.string.stack_el_folder_window), TabIcons.Window) {
+        StackTab(stringResource(R.string.stack_el_symbol), TabIcons.Symbol) {
+            PartIntro(stringResource(R.string.settings_folder_tile_info))
+            TileFaceEditor(
+                face = face.value,
+                onChange = { face.value = it },
+                autoSurface = com.bisc.flauncher.ui.home.folderAutoSurface(),
+                letter = name.value,
+                content = items.filter { it.type == GridItemType.APP }.take(4).map { com.bisc.flauncher.ui.home.TileContent.App(android.content.ComponentName.unflattenFromString(it.payload)) },
+                contentSummary = stringResource(R.string.tile_content_folder),
+                viewModel = viewModel
+            )
+        },
+        StackTab(stringResource(R.string.stack_tab_window), TabIcons.Window) {
             // A look of its own, with the way back to the design's.
             if (win.own) SettingsPreferenceGroup {
                 SettingsPreference(
@@ -189,32 +212,6 @@ internal fun ColumnScope.FolderEditor(
             ElementAppearanceSection(appearance = look, onAppearanceChange = { window.value = win.copy(own = true, look = it) }, corner = shownCorner, onCornerChange = { window.value = win.copy(own = true, corner = it) })
             // Names under the apps.
             CaptionsSection(showLabels, { window.value = win.copy(labels = it) }, look, { window.value = win.copy(own = true, look = it) })
-        },
-        StackTab(stringResource(R.string.stack_el_folder_icon), TabIcons.Symbol) {
-            PartIntro(stringResource(R.string.settings_folder_tile_info))
-            TileFaceEditor(
-                face = face.value,
-                onChange = { face.value = it },
-                autoSurface = com.bisc.flauncher.ui.home.folderAutoSurface(),
-                letter = name.value,
-                content = items.filter { it.type == GridItemType.APP }.take(4).map { com.bisc.flauncher.ui.home.TileContent.App(android.content.ComponentName.unflattenFromString(it.payload)) },
-                contentSummary = stringResource(R.string.tile_content_folder),
-                viewModel = viewModel
-            )
-        },
-        StackTab(stringResource(R.string.stack_el_folder), TabIcons.Folder) {
-            OutlinedTextField(
-                value = name.value,
-                onValueChange = { name.value = it },
-                label = { Text(stringResource(R.string.settings_folder_name_label)) },
-                singleLine = true,
-                shape = SettingsTextFieldShape,
-                modifier = Modifier.fillMaxWidth()
-            )
-            UsagesGroup(usages, navController, GridItemType.FOLDER, folderId.toString(), homeViewModel)
-            SettingsPreferenceGroup {
-                SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_folder_delete), onClick = { confirmingDelete = true }, trailing = null)
-            }
         }
     ), start = startTab)
 
@@ -227,22 +224,6 @@ internal fun ColumnScope.FolderEditor(
         )
     }
 
-    if (confirmingDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmingDelete = false },
-            title = { Text(stringResource(R.string.settings_folder_delete)) },
-            text = { Text(stringResource(R.string.settings_folder_delete_confirm_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmingDelete = false
-                    viewModel.deleteFolder(folder)
-                }) { Text(stringResource(R.string.settings_folder_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.widget_notes_cancel)) }
-            }
-        )
-    }
 }
 
 /** Largest an app widget in a folder can be, in rows - less if the folder would no longer fit the screen. */

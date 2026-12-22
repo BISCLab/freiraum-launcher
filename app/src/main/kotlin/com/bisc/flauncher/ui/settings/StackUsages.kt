@@ -88,6 +88,10 @@ internal fun addPlaces(type: GridItemType): Triple<Boolean, Boolean, Boolean> = 
     else -> Triple(false, false, false)
 }
 
+/** "Usage", or "Uses" for more than one. */
+@Composable
+internal fun usageTitle(count: Int): String = stringResource(if (count > 1) R.string.stack_usages_title else R.string.stack_usage_title)
+
 /** The places as a list, each a way there; with none, a line that says so. With [home], a row at
  *  the end adds the element ([type], [payload]) to one more place. */
 @Composable
@@ -97,13 +101,15 @@ internal fun UsagesGroup(
     type: GridItemType? = null,
     payload: String? = null,
     home: HomeViewModel? = null,
-    title: String? = stringResource(R.string.stack_usage_title)
+    title: String? = usageTitle(usages.size)
 ) {
     var adding by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val (rows, inFolders, inCategories) = type?.let(::addPlaces) ?: Triple(false, false, false)
     val canAdd = home != null && payload != null && rows
-    SettingsPreferenceGroup(title = title, icon = Icons.Filled.Place) {
-        if (usages.isEmpty()) {
+    val none = stringResource(R.string.stack_usage_none)
+    // Nowhere yet: said in the heading; inside only the way to place it.
+    SettingsPreferenceGroup(title = title, icon = Icons.Filled.Place, summary = if (usages.isEmpty()) none else null) {
+        if (usages.isEmpty() && !canAdd) {
             SettingsPreference(icon = null, title = stringResource(R.string.stack_usage_none), onClick = null, trailing = null)
         }
         usages.forEach { u ->

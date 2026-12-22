@@ -195,7 +195,6 @@ internal fun FolderBoxEditor(
     androidx.compose.runtime.LaunchedEffect(box.rowColumns) { if (draft.rowColumns != box.rowColumns) draft = draft.copy(rowColumns = box.rowColumns) }
     val folderItems by viewModel.folderItems.collectAsState()
     val items = remember(folderItems, box.id) { folderItems.filter { it.folderId == box.id } }
-    var confirmingRemove by remember { mutableStateOf(false) }
     val rowShape = draft.rows()
     val look = draft.boxLook()
 
@@ -231,15 +230,6 @@ internal fun FolderBoxEditor(
                 CaptionsSection(draft.showLabels, { draft = draft.copy(showLabelsOverrideEnabled = true, showLabels = it) }, look, { draft = draft.withBoxLook(it) })
             }
         ))
-        SettingsPreferenceGroup {
-            SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.element_box_remove), onClick = { confirmingRemove = true }, trailing = null)
-        }
-    }
-    if (confirmingRemove) {
-        com.bisc.flauncher.ui.home.ConfirmRemoveDialog(
-            label = stringResource(R.string.settings_rows_add_element_box),
-            onConfirm = { confirmingRemove = false; viewModel.removeFolderItem(item); onBack() },
-            onDismiss = { confirmingRemove = false }
-        )
+        DangerZone { viewModel.removeFolderItem(item); onBack() }
     }
 }

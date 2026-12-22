@@ -1,0 +1,8 @@
+• Delete by holding a red button in the "Danger zone"
+• Element editors: General first, then Look
+• Home Dock: kind sits with its switch and folds away while scrolling
+• Dock visibility moved to Look, captions own group
+• Apps: Basic settings, then Customized, Hidden, Unchanged
+• "Usage" everywhere, "Overview" for lists
+• Add row back for empty Links, Addresses, Quick actions
+• Rounder indented cards in settings

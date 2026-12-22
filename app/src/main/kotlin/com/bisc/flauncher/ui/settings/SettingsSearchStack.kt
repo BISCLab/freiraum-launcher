@@ -260,7 +260,7 @@ fun SettingsSearchFullScreen(
             onResetLook = { bubbleLook.value = null },
         ) {
             Text(
-                stringResource(R.string.stack_bubble_note),
+                stringResource(if (railShown.value) R.string.stack_bubble_note else R.string.stack_bubble_off),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

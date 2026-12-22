@@ -376,11 +376,7 @@ fun SettingsPreferenceGroup(
     if (title != null && fold) return TreeGroup(title, info, subtitle, summary, icon, startOpen, openNote, content)
     Column(modifier = Modifier.fillMaxWidth()) {
         if (title != null) SettingsGroupLabel(title, info = info, subtitle = subtitle)
-        Column(
-            modifier = Modifier.accessibleOutline(SettingsCardShape).clip(SettingsCardShape),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-            content = content
-        )
+        CardColumn(content)
     }
 }
 

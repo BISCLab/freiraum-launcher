@@ -228,12 +228,10 @@ private fun KindFrame(
     val count = if (places.isEmpty()) nowhere else pluralStringResource(R.plurals.widgets_places, places.size, places.size)
     SettingsPreferenceGroup(title = title, icon = icon, info = info, summary = count, startOpen = startOpen, openNote = what) {
         extra()
-        SettingsPreference(icon = Icons.Filled.Place, title = stringResource(R.string.widgets_places_title), summary = count, onClick = null, trailing = null)
-        androidx.compose.foundation.layout.Column {
+        // Nowhere yet: said on the row itself, with how to place it, instead of a lone item below.
+        SettingsPreference(icon = Icons.Filled.Place, title = usageTitle(places.size), summary = if (places.isEmpty()) "$nowhere. $hint" else null, onClick = null, trailing = null)
+        if (places.isNotEmpty()) androidx.compose.foundation.layout.Column {
             TreeBranchBody {
-                if (places.isEmpty()) item(28.dp) {
-                    SettingsPreference(icon = null, title = nowhere, summary = hint, onClick = null, trailing = null)
-                }
                 places.forEach { place ->
                     item(28.dp) {
                         SettingsPreference(

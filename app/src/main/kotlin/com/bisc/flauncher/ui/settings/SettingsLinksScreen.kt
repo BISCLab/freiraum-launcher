@@ -113,11 +113,10 @@ private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navC
     val urlValid = com.bisc.flauncher.util.linkAddress(website.url) != null
     // A wrong address is not written; the field says what is wrong.
     stack.saveTogether(key) { if (website != saved && urlValid) viewModel.updateWebsite(website) }
-    var confirmingDelete by remember { mutableStateOf(false) }
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.WEBSITE, saved.id.toString(), home)
 
     StackTabs(listOf(
-        StackTab(stringResource(R.string.stack_el_link), TabIcons.Link) {
+        StackTab(stringResource(R.string.stack_tab_general), TabIcons.Link) {
             SettingsPreferenceGroup {
                 OutlinedTextField(
                     value = website.label,
@@ -144,11 +143,9 @@ private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navC
                 onChange = { item.value = item.value.copy(browserApp = it) }
             )
             UsagesGroup(usages, navController, com.bisc.flauncher.data.model.GridItemType.WEBSITE, saved.id.toString(), home)
-            SettingsPreferenceGroup {
-                SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_elements_delete_link), onClick = { confirmingDelete = true }, trailing = null)
-            }
+            DangerZone { viewModel.removeWebsite(saved) }
         },
-        StackTab(stringResource(R.string.stack_el_symbol), TabIcons.Symbol) {
+        StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
             PartIntro(stringResource(R.string.element_tile_info))
             TileFaceEditor(
                 face = website.face(),
@@ -164,11 +161,4 @@ private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navC
         }
     ))
 
-    if (confirmingDelete) {
-        ConfirmRemoveDialog(
-            label = website.label,
-            onConfirm = { viewModel.removeWebsite(saved); confirmingDelete = false },
-            onDismiss = { confirmingDelete = false }
-        )
-    }
 }

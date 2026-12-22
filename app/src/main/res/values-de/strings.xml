@@ -169,11 +169,9 @@
     <string name="settings_elements_address_hint">Adresse</string>
     <string name="settings_elements_navigation_app_label">Navigations-App</string>
     <string name="settings_elements_app_default">Systemstandard</string>
-    <string name="settings_elements_delete_address">Ort löschen</string>
     <string name="settings_elements_links_title">Links</string>
     <string name="settings_elements_add_link">Link hinzufügen</string>
     <string name="settings_elements_browser_app_label">Browser</string>
-    <string name="settings_elements_delete_link">Link löschen</string>
     <string name="settings_elements_actionbuttons_title">Schnellaktionen</string>
     <string name="settings_elements_actionbuttons_picker_empty">Du hast noch keine Schnellaktionen. Leg eine unter Einstellungen → Apps &amp; Elemente → Schnellaktionen an.</string>
     <string name="settings_elements_add_actionbutton">Schnellaktion hinzufügen</string>
@@ -186,7 +184,6 @@
     <string name="settings_elements_actionbutton_action_shortcut">App-Verknüpfung</string>
     <string name="action_shortcut_picture">Bild der Verknüpfung</string>
     <string name="action_shortcut_picture_summary">So, wie die App sie zeigt</string>
-    <string name="settings_elements_delete_actionbutton">Schnellaktion löschen</string>
 
     <string name="settings_dock_visibility_label">Sichtbarkeit</string>
     <string name="settings_dock_visibility_always">Immer sichtbar</string>
@@ -237,7 +234,6 @@
     <string name="settings_folder_create">Ordner erstellen</string>
     <string name="settings_folder_edit_title">Ordner bearbeiten</string>
     <string name="settings_folder_name_label">Name</string>
-    <string name="settings_folder_delete">Ordner löschen</string>
     <string name="settings_folder_delete_confirm_message">Der Ordner und alles darin werden für immer gelöscht.</string>
     <string name="settings_folder_widget_app_widget">App-Widget</string>
     <string name="settings_folder_icon_pack_choose_icon">Symbol auswählen</string>
@@ -293,7 +289,6 @@
     <string name="settings_pages_other_label">Funktionsseiten</string>
     <string name="settings_pages_add_template_label">Ausgangspunkt</string>
     <string name="settings_pages_add_template_blank">Leere Seite</string>
-    <string name="settings_pages_remove">Seite löschen</string>
     <string name="settings_pages_rename">Seite umbenennen</string>
     <string name="settings_pages_rename_hint">Seitenname</string>
     <string name="settings_page_icon_title">Symbol</string>
@@ -318,7 +313,6 @@
     <string name="settings_rows_add_search_bar">Dock</string>
     <string name="settings_rows_size_title">Widget-Höhe</string>
     <string name="settings_rows_save">Speichern</string>
-    <string name="settings_rows_remove">Zeile entfernen</string>
     <string name="settings_widgets_edit_title">Widget bearbeiten</string>
     <string name="settings_page_full_title">Diese Seite ist voll</string>
     <string name="settings_page_full_message">Das passt hier nicht mehr mit drauf. Soll eine neue Seite dafür her?</string>
@@ -727,7 +721,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_reset_global_short">Global</string>
     <string name="settings_look_custom">Eigenes Aussehen</string>
     <string name="settings_look_reset">Designvorgabe</string>
-    <string name="settings_search_bubble_label">Leisten-Blase</string>
+    <string name="settings_search_bubble_label">Leistenblase</string>
     <string name="settings_search_web_intro_web">Tippst du auf die Web-Karte, öffnet sich die erste Suchmaschine. Die anderen stehen direkt darunter zur Auswahl. Mit einem Icon-Pack kannst du auf ein Icon tippen und ein anderes wählen.</string>
     <string name="settings_search_web_intro_ai">Tippst du auf die KI-Karte, geht deine Frage an die erste App. Die anderen stehen direkt darunter zur Auswahl. Mit einem Icon-Pack kannst du auf ein Icon tippen und ein anderes wählen.</string>
     <string name="link_open_failed">Dieser Link ließ sich nicht öffnen</string>
@@ -753,15 +747,14 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="widgets_android">Widgets anderer Apps</string>
     <string name="widgets_what_box">Zeigt deine Elemente nebeneinander, in Reihen. Wie ein kleiner offener Ordner.</string>
     <string name="widgets_what_android">Widgets, die deine anderen Apps mitbringen.</string>
-    <string name="widgets_places_title">Stellen</string>
     <string name="widgets_nowhere">Noch nirgends</string>
     <string name="widgets_nowhere_hint">Leg es mit dem + einer Seite, eines Ordners oder des Panels hin.</string>
     <string name="widgets_nowhere_page_hint">Schalt es mit dem + einer Seite ein.</string>
     <string name="widgets_for_all_hint">Gilt für alle Widgets dieser Art</string>
     <string name="widgets_music_link">Musikquellen und Cover</string>
     <plurals name="widgets_places">
-        <item quantity="one">An 1 Stelle</item>
-        <item quantity="other">An %d Stellen</item>
+        <item quantity="one">1 Verwendung</item>
+        <item quantity="other">%d Verwendungen</item>
     </plurals>
     <string name="widgets_categories">Die Apps einer Kategorie, mit Chips zum Wechseln</string>
     <string name="widgets_spacer">Freier Platz zwischen Zeilen</string>
@@ -806,7 +799,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_card_elements_short">Apps, Widgets, Ordner, Orte, Links, Aktionen</string>
     <string name="settings_card_system_short">Berechtigungen, Sprache, Sicherung</string>
     <string name="element_box_howto">Tipp auf ein +, um dort etwas hinzuzufügen. Tipp auf ein Element, um es zu bearbeiten oder zu entfernen. Halte es gedrückt und zieh es an einen anderen Platz. Zeilen und Plätze legst du unter „Raster ändern“ fest. Elemente und Zeilen gelten sofort, Beschriftung und Aussehen nach dem Speichern.</string>
-    <string name="element_box_remove">Element-Box entfernen</string>
     <string name="settings_weather_source_label">Datenquelle</string>
     <string name="settings_app_overview_behavior_label_search">App-Liste: Verhalten</string>
     <string name="settings_app_grid_behavior_label_search">App-Raster: Verhalten</string>
@@ -937,7 +929,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_category_pick_apps">Apps</string>
     <string name="settings_category_pick_elements">Elemente</string>
     <string name="settings_category_pick_elements_summary">Links, Orte, Kontakte und Verknüpfungen</string>
-    <string name="settings_category_delete">Kategorie löschen</string>
     <string name="settings_category_apps_done" tools:ignore="PluralsCandidate">Fertig (%1$d gewählt)</string>
     <string name="settings_category_no_elements">Du hast noch keine Links, Orte, Kontakte oder Verknüpfungen. Leg sie unter Elemente an oder füg sie ins Dock, ins Panel oder in einen Ordner ein.</string>
     <string name="settings_categories_picker_empty">Noch keine Kategorien. Leg welche unter Elemente → Kategorien an.</string>
@@ -1055,7 +1046,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_search_found_title">Ergebnisarten</string>
     <string name="settings_search_found_summary">Was die Suchfunktion findet, und in welcher Reihenfolge</string>
     <string name="stack_level_preview">Vorschau</string>
-    <string name="stack_level_list">Liste</string>
+    <string name="stack_level_list">Übersicht</string>
     <string name="stack_view_label">Ansicht</string>
     <string name="stack_level_parts">Bestandteile</string>
     <string name="stack_level_adjust">Anpassung</string>
@@ -1094,11 +1085,9 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="icons_fill_small">Kleine Icons auffüllen</string>
     <string name="icons_fill_small_summary">Ist ein Icon kleiner als seine Form, füllt eine Fläche in seiner Farbe den Rest. So wirken alle gleich groß.</string>
     <string name="icons_border_summary">Hilft auf hellen oder bunten Hintergründen.</string>
-    <string name="stack_el_folder">Ordner</string>
     <string name="stack_places_intro">Orte, die du mit einem Tipp in deiner Navi-App öffnest.</string>
     <string name="stack_links_intro">Webseiten, die du mit einem Tipp öffnest.</string>
     <string name="stack_buttons_intro">Ein Tipp, und es passiert: eine App-Verknüpfung, das Panel, das Dock, eine Seite oder eine Einstellung.</string>
-    <string name="stack_all_apps">Alle Apps</string>
     <string name="stack_all_apps_summary">Form, Größe, Icon-Pack, Aussehen, Benachrichtigungspunkte</string>
     <string name="pages_start_badge">Start</string>
     <string name="pages_gestures_in_use">%1$d von %2$d belegt</string>
@@ -1113,25 +1102,19 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="pages_way_none">Noch kein Weg</string>
     <string name="pages_swipe_info">Seitlich wischen, die Startseite in der Mitte.</string>
     <string name="pages_open_info">Öffnen sich über allem, mit einer Geste.</string>
-    <string name="stack_el_address">Adresse</string>
-    <string name="stack_el_link">Link</string>
     <string name="stack_el_action_button">Schnellaktion</string>
     <string name="stack_el_symbol">Symbol</string>
-    <string name="stack_el_app">App</string>
-    <string name="stack_el_app_symbol">App-Symbol</string>
-    <string name="stack_el_folder_icon">Ordnersymbol</string>
-    <string name="stack_el_folder_window">Ordnerfenster</string>
+    <string name="stack_tab_general">Allgemein</string>
+    <string name="stack_tab_window">Fenster</string>
     <string name="stack_state_symbols">Symbole</string>
     <string name="stack_state_page">Seite</string>
     <string name="stack_state_closed">Geschlossen</string>
     <string name="stack_state_open">Geöffnet</string>
     <string name="stack_usage_title">Verwendung</string>
+    <string name="stack_usages_title">Verwendungen</string>
     <string name="stack_usage_none">Noch nirgends platziert</string>
     <string name="stack_usage_row">Zeile</string>
     <string name="stack_usage_in_folder">Im Ordner</string>
-    <string name="stack_el_category">Kategorie</string>
-    <string name="stack_el_category_icon">Kategoriesymbol</string>
-    <string name="stack_el_category_card">Karte</string>
     <string name="stack_category_page_place">Kategorien-Seite</string>
     <string name="stack_content_pick_hint">Tipp auf ein Element in der Karte, um es zu verschieben oder zu entfernen.</string>
     <string name="stack_new_category_title">Neue Kategorie</string>
@@ -1147,7 +1130,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_summary_only_panel">Nur bei offenem Panel</string>
     <string name="stack_row_position_value">%1$d von %2$d</string>
     <string name="stack_page_summary_search">Bild oder Farbe, Textfarbe, Statusleiste, Öffnen mit, Name</string>
-    <string name="stack_bubble_note">Die Sprechblase erscheint, wenn du mit dem Finger über die Kategorie-Leiste fährst.</string>
+    <string name="stack_bubble_off">Die Blase gehört zur Kategorienleiste. Schalte die Leiste unter 3 ein, dann erscheint auch die Blase.</string>
+    <string name="stack_bubble_note">Die Blase erscheint, wenn du mit dem Finger über die Kategorienleiste fährst.</string>
     <string name="stack_summary_only_keyboard">Nur mit offener Tastatur</string>
     <string name="stack_state_keyboard">Tastatur</string>
     <string name="stack_el_category_content">Inhalt</string>
@@ -1371,7 +1355,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="swipe_areas_short">Bereiche</string>
     <string name="gestures_more">Weitere Gesten</string>
     <string name="pages_endless">Endlos blättern</string>
-    <string name="settings_lock_portrait_short">Hochformat</string>
+    <string name="settings_lock_portrait_short">Ausrichtung</string>
     <string name="lock_portrait_on">Gesperrt</string>
     <string name="lock_portrait_off">Dreht mit</string>
     <string name="search_hub_keyboard">Tastatur</string>
@@ -1477,4 +1461,13 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="dock_blank_info">Den Leerraum sieht man nicht. Tippst du darauf, öffnet sich das Ziel.</string>
     <string name="dock_search_field_look">Aussehen des Felds</string>
     <string name="search_hub_dock_pages_hint">Das Suchfeld ist eine Dockart. Wähle eine Seite, um ihr Dock einzustellen.</string>
+    <string name="danger_zone">Gefahrenzone</string>
+    <string name="danger_delete">Löschen</string>
+    <string name="danger_hold">Zum Löschen gedrückt halten</string>
+    <string name="captions_title">Beschriftung</string>
+    <string name="apps_basics">Grundeinstellungen</string>
+    <string name="apps_single_title">Einzelne Apps</string>
+    <string name="apps_single_hint">Was du hier änderst, gilt nur für diese eine App.</string>
+    <string name="apps_unchanged">Unverändert</string>
+    <string name="apps_hidden_group">Ausgeblendet</string>
 </resources>

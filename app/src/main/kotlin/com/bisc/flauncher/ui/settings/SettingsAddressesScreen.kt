@@ -113,11 +113,10 @@ private fun ColumnScope.PlaceEditor(saved: SavedMapTarget, stack: StackDraft, na
     val target = item.value.copy(tileFace = face.value)
     // Stored as one place.
     stack.saveTogether(key) { if (target != saved) viewModel.updateMapTarget(target) }
-    var confirmingDelete by remember { mutableStateOf(false) }
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.MAP_TARGET, saved.id.toString(), home)
 
     StackTabs(listOf(
-        StackTab(stringResource(R.string.stack_el_address), TabIcons.Place) {
+        StackTab(stringResource(R.string.stack_tab_general), TabIcons.Place) {
             SettingsPreferenceGroup {
                 OutlinedTextField(
                     value = target.label,
@@ -141,11 +140,9 @@ private fun ColumnScope.PlaceEditor(saved: SavedMapTarget, stack: StackDraft, na
                 onChange = { item.value = item.value.copy(navigationApp = it) }
             )
             UsagesGroup(usages, navController, com.bisc.flauncher.data.model.GridItemType.MAP_TARGET, saved.id.toString(), home)
-            SettingsPreferenceGroup {
-                SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_elements_delete_address), onClick = { confirmingDelete = true }, trailing = null)
-            }
+            DangerZone { viewModel.removeMapTarget(saved) }
         },
-        StackTab(stringResource(R.string.stack_el_symbol), TabIcons.Symbol) {
+        StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
             PartIntro(stringResource(R.string.element_tile_info))
             TileFaceEditor(
                 face = target.face(),
@@ -161,11 +158,4 @@ private fun ColumnScope.PlaceEditor(saved: SavedMapTarget, stack: StackDraft, na
         }
     ))
 
-    if (confirmingDelete) {
-        ConfirmRemoveDialog(
-            label = target.label,
-            onConfirm = { viewModel.removeMapTarget(saved); confirmingDelete = false },
-            onDismiss = { confirmingDelete = false }
-        )
-    }
 }

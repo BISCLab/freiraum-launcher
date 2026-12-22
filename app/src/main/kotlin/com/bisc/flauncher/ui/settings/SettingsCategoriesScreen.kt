@@ -257,8 +257,8 @@ fun SettingsCategoriesScreen(
 @Composable
 fun SettingsCategoryDetailScreen(categoryId: Long, navController: NavController, onBack: () -> Unit, startElement: String? = null) {
     val tab = when (startElement) {
-        "icon" -> 1
-        "card" -> 2
+        "card" -> 1
+        "icon" -> 2
         else -> 0
     }
     SettingsCategoriesScreen(navController, onBack, startElement = categoryKey(categoryId), startTab = tab)
@@ -582,7 +582,6 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
     val contacts by homeViewModel.pinnedContacts.collectAsState()
     var pickingApps by remember { mutableStateOf(false) }
     var pickingElements by remember { mutableStateOf(false) }
-    var confirmingDelete by remember { mutableStateOf(false) }
     var picked by remember(categoryId) { mutableStateOf<CategoryMember?>(null) }
     val rule = saved.smartRule
     // Shown like the category will show them: in the own order, else apps by name and the rest after.
@@ -628,7 +627,7 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
     }
 
     StackTabs(listOf(
-        StackTab(stringResource(R.string.stack_el_category), TabIcons.Category) {
+        StackTab(stringResource(R.string.stack_tab_general), TabIcons.Category) {
             SettingsPreferenceGroup {
                 Box(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp)) {
                     OutlinedTextField(
@@ -641,36 +640,10 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
                     )
                 }
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.category_color_title), icon = Icons.Filled.Palette, info = stringResource(R.string.category_color_info)) {
-                AutomaticColorPicker(
-                    title = stringResource(R.string.settings_category_color),
-                    custom = draft.color,
-                    automaticSeed = categoryColor(draft.copy(color = null)).toArgb(),
-                    onChange = { color.value = it },
-                    ownGroup = false
-                )
-            }
             UsagesGroup(usages, navController, GridItemType.CATEGORY, categoryId.toString(), homeViewModel)
-            SettingsPreferenceGroup {
-                SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_category_delete), onClick = { confirmingDelete = true }, trailing = null)
-            }
+            DangerZone { viewModel.deleteCategory(saved) }
         },
-        StackTab(stringResource(R.string.stack_el_category_icon), TabIcons.Symbol) {
-            PartIntro(stringResource(R.string.settings_category_tile_info))
-            TileFaceEditor(
-                face = draft.face(),
-                onChange = { tile.value = it.toJson() },
-                autoSurface = categoryColor(draft),
-                letter = draft.name,
-                content = shownMembers.take(4).map { member ->
-                    if (member.type == GridItemType.APP) com.bisc.flauncher.ui.home.TileContent.App(ComponentName.unflattenFromString(member.payload))
-                    else com.bisc.flauncher.ui.home.TileContent.Element(memberTypeIcon(member.type))
-                },
-                contentSummary = stringResource(R.string.tile_content_category),
-                viewModel = viewModel
-            )
-        },
-        StackTab(stringResource(R.string.stack_el_category_card), TabIcons.Content) {
+        StackTab(stringResource(R.string.section_content), TabIcons.Content) {
             PartIntro(stringResource(if (rule != null) R.string.section_content_smart else R.string.section_content_own))
             CategoryLiveCard(
                 draft, shownMembers, homeViewModel,
@@ -721,6 +694,30 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
                     )
                 }
             }
+        },
+        StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
+            SettingsPreferenceGroup(title = stringResource(R.string.category_color_title), icon = Icons.Filled.Palette, info = stringResource(R.string.category_color_info)) {
+                AutomaticColorPicker(
+                    title = stringResource(R.string.settings_category_color),
+                    custom = draft.color,
+                    automaticSeed = categoryColor(draft.copy(color = null)).toArgb(),
+                    onChange = { color.value = it },
+                    ownGroup = false
+                )
+            }
+            PartIntro(stringResource(R.string.settings_category_tile_info))
+            TileFaceEditor(
+                face = draft.face(),
+                onChange = { tile.value = it.toJson() },
+                autoSurface = categoryColor(draft),
+                letter = draft.name,
+                content = shownMembers.take(4).map { member ->
+                    if (member.type == GridItemType.APP) com.bisc.flauncher.ui.home.TileContent.App(ComponentName.unflattenFromString(member.payload))
+                    else com.bisc.flauncher.ui.home.TileContent.Element(memberTypeIcon(member.type))
+                },
+                contentSummary = stringResource(R.string.tile_content_category),
+                viewModel = viewModel
+            )
         }
     ), start = startTab)
 
@@ -755,13 +752,6 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
                 draftMembers.value = if (on) (list - (type to payload)) + (type to payload) else list - (type to payload)
             },
             onDismiss = { pickingElements = false }
-        )
-    }
-    if (confirmingDelete) {
-        ConfirmRemoveDialog(
-            label = saved.name,
-            onConfirm = { viewModel.deleteCategory(saved); confirmingDelete = false },
-            onDismiss = { confirmingDelete = false }
         )
     }
 }

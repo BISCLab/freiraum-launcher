@@ -376,7 +376,6 @@ internal fun WidgetEditor(
     viewModel: HomeViewModel
 ) {
     var row by rememberDraft(savedRow)
-    var confirmingRemove by remember { mutableStateOf(false) }
     val categoryConfigs by viewModel.categoryWidgetConfigs.collectAsState()
     val categoryKey = com.bisc.flauncher.data.model.CategoryWidgetConfig.keyFor(savedRow)
     val savedCategoryConfig = categoryConfigs[categoryKey] ?: com.bisc.flauncher.data.model.CategoryWidgetConfig()
@@ -422,21 +421,7 @@ internal fun WidgetEditor(
             if (row.widgetHasLook()) StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look, part(WidgetPart.LOOK)) else null,
             if (row.widgetHasOwn()) StackTab(stringResource(R.string.row_tab_widget), TabIcons.Widget, part(WidgetPart.OWN)) else null
         ))
-        SettingsPreferenceGroup {
-            SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_rows_remove), onClick = { confirmingRemove = true }, trailing = null)
-        }
-    }
-    if (confirmingRemove) {
-        AlertDialog(
-            onDismissRequest = { confirmingRemove = false },
-            title = { Text(stringResource(R.string.settings_rows_remove)) },
-            confirmButton = {
-                TextButton(onClick = { confirmingRemove = false; onRemove(row); onBack() }) { Text(stringResource(R.string.settings_rows_remove)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmingRemove = false }) { Text(stringResource(R.string.widget_notes_cancel)) }
-            }
-        )
+        DangerZone { onRemove(row); onBack() }
     }
 }
 

@@ -46,6 +46,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -308,11 +311,7 @@ internal fun TreeGroup(title: String, info: String?, subtitle: String?, summary:
                 .padding(start = GuideIndent, top = 8.dp)
         ) {
             CompositionLocalProvider(LocalTreeLevel provides level + 1, LocalTreeRows provides rows) {
-                Column(
-                    modifier = Modifier.accessibleOutline(SettingsCardShape).clip(SettingsCardShape),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                    content = content
-                )
+                CardColumn(content)
             }
         }
     }
@@ -382,10 +381,22 @@ internal fun TreeBranchBody(branch: TreeBranch.() -> Unit) {
     val nodes = TreeBranch().apply(branch).nodes
     val level = LocalTreeLevel.current
     val line = MaterialTheme.colorScheme.primary.copy(alpha = if (level == 0) 0.55f else 0.35f)
-    CompositionLocalProvider(LocalTreeLevel provides level + 1) {
+    // Inside a card the items are a small card of their own, and the card's run above (and below)
+    // gets round corners where they meet it.
+    val cuts = LocalCardCuts.current
+    val key = androidx.compose.runtime.remember { Any() }
+    if (cuts != null) androidx.compose.runtime.DisposableEffect(cuts) { onDispose { cuts.blocks.remove(key) } }
+    // Its rows hang on this branch's line, not on the line of the group around it.
+    CompositionLocalProvider(LocalTreeLevel provides level + 1, LocalTreeRows provides null, LocalCardCuts provides null) {
+      Column(if (cuts != null) Modifier.fillMaxWidth().onGloballyPositioned { cuts.place(key, it) } else Modifier.fillMaxWidth()) {
         nodes.forEachIndexed { i, (anchor, content) ->
             val last = i == nodes.lastIndex
-            val top = 8.dp
+            val top = if (cuts != null && i > 0) 2.dp else 8.dp
+            val r = CardCornerRadius
+            val itemShape = RoundedCornerShape(
+                topStart = if (i == 0) r else 0.dp, topEnd = if (i == 0) r else 0.dp,
+                bottomStart = if (last) r else 0.dp, bottomEnd = if (last) r else 0.dp
+            )
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -405,8 +416,67 @@ internal fun TreeBranchBody(branch: TreeBranch.() -> Unit) {
                         drawPath(path, line, style = Stroke(w, cap = StrokeCap.Round))
                     }
                     .padding(start = GuideIndent, top = top)
-            ) { content() }
+            ) {
+                if (cuts != null) Column(Modifier.fillMaxWidth().clip(itemShape)) { content() } else content()
+            }
         }
+      }
+    }
+}
+
+/** The corner of the settings cards. */
+private val CardCornerRadius = 12.dp
+
+/** The blocks of indented items inside a card, told to it so it can round its rows where they meet
+ *  them: the row above a block ends the run with round corners, a row below starts a new one. */
+internal class CardCuts {
+    internal val blocks = mutableStateMapOf<Any, androidx.compose.ui.geometry.Rect>()
+    internal var card: LayoutCoordinates? = null
+
+    fun place(key: Any, block: LayoutCoordinates) {
+        val c = card?.takeIf { it.isAttached && block.isAttached } ?: return
+        if (c.findRootCoordinates() !== block.findRootCoordinates()) return
+        val topLeft = c.localPositionOf(block, Offset.Zero)
+        val rect = androidx.compose.ui.geometry.Rect(topLeft, Size(block.size.width.toFloat(), block.size.height.toFloat()))
+        if (blocks[key] != rect) blocks[key] = rect
+    }
+}
+
+internal val LocalCardCuts = compositionLocalOf<CardCuts?> { null }
+
+/** The column of a settings card: clipped round, and round again where indented blocks cut it. */
+@Composable
+internal fun CardColumn(content: @Composable ColumnScope.() -> Unit) {
+    val cuts = androidx.compose.runtime.remember { CardCuts() }
+    Column(
+        modifier = Modifier
+            .accessibleOutline(SettingsCardShape)
+            .clip(SettingsCardShape)
+            .onGloballyPositioned { cuts.card = it }
+            .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                if (cuts.blocks.isEmpty()) return@drawWithContent
+                val r = CardCornerRadius.toPx()
+                val gap = 2.dp.toPx()
+                val w = size.width
+                fun clear(path: Path) = drawPath(path, Color.Black, blendMode = androidx.compose.ui.graphics.BlendMode.Clear)
+                cuts.blocks.values.forEach { block ->
+                    val b = block.top - gap
+                    if (b > r) {
+                        clear(Path().apply { moveTo(0f, b); lineTo(r, b); arcTo(androidx.compose.ui.geometry.Rect(0f, b - 2 * r, 2 * r, b), 90f, 90f, false); close() })
+                        clear(Path().apply { moveTo(w, b); lineTo(w, b - r); arcTo(androidx.compose.ui.geometry.Rect(w - 2 * r, b - 2 * r, w, b), 0f, 90f, false); close() })
+                    }
+                    val t = block.bottom + gap
+                    if (t < size.height - r) {
+                        clear(Path().apply { moveTo(0f, t); lineTo(0f, t + r); arcTo(androidx.compose.ui.geometry.Rect(0f, t, 2 * r, t + 2 * r), 180f, 90f, false); close() })
+                        clear(Path().apply { moveTo(w, t); lineTo(w - r, t); arcTo(androidx.compose.ui.geometry.Rect(w - 2 * r, t, w, t + 2 * r), 270f, 90f, false); close() })
+                    }
+                }
+            },
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        CompositionLocalProvider(LocalCardCuts provides cuts) { content() }
     }
 }
 

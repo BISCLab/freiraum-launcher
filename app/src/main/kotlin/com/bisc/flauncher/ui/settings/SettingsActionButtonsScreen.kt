@@ -154,28 +154,11 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
     var pickingShortcutApp by remember { mutableStateOf(false) }
     val shortcutApp by viewModel.shortcutPickerForApp.collectAsState()
     val shortcuts by viewModel.availableShortcuts.collectAsState()
-    var confirmingDelete by remember { mutableStateOf(false) }
     val usages = rememberUsages(com.bisc.flauncher.data.model.GridItemType.ACTION_BUTTON, saved.id.toString(), home)
     fun set(change: (ActionButton) -> ActionButton) { item.value = change(item.value) }
 
     StackTabs(listOf(
-        StackTab(stringResource(R.string.action_target_tab), TabIcons.Action) {
-            // One tile per target, as with the gestures; the app shortcut, page or setting it goes to
-            // is picked right after the tap and stands in its tile.
-            @Composable
-            fun tile(type: ActionButtonActionType, label: Int, sub: String? = null, onClick: () -> Unit) =
-                TargetOption(stringResource(label), sub.takeIf { button.actionType == type }, button.actionType == type, iconBadge(actionButtonActionIcon(type)), onClick)
-            val targetPage = allPages.find { it.id == button.actionPageId }
-            val targetSetting = SettingsShortcuts.all.find { it.action == button.androidSettingAction }
-            // One wide tile each, so every name fits in the same size.
-            TargetGrid(listOf(TargetGroup(null, listOf(
-                tile(ActionButtonActionType.SHORTCUT, R.string.settings_elements_actionbutton_action_shortcut, shortcutName(button)) { pickingShortcutApp = true },
-                tile(ActionButtonActionType.PAGE, R.string.settings_elements_actionbutton_action_page, targetPage?.let { pageLabel(it, allPages) }) { showPagePicker = true },
-                tile(ActionButtonActionType.PANEL, R.string.settings_elements_actionbutton_action_panel) { set { it.copy(actionType = ActionButtonActionType.PANEL, actionPageId = null) } },
-                tile(ActionButtonActionType.DOCK, R.string.settings_elements_actionbutton_action_dock) { set { it.copy(actionType = ActionButtonActionType.DOCK, actionPageId = null) } },
-                tile(ActionButtonActionType.ANDROID_SETTING, R.string.settings_elements_actionbutton_action_setting, targetSetting?.let { stringResource(it.labelRes) }) { showSettingPicker = true },
-                tile(ActionButtonActionType.LAUNCHER_SETTINGS, R.string.settings_elements_actionbutton_action_launcher_settings) { set { it.copy(actionType = ActionButtonActionType.LAUNCHER_SETTINGS, actionPageId = null) } }
-            ))), perRow = 1)
+        StackTab(stringResource(R.string.stack_tab_general), TabIcons.Action) {
             SettingsPreferenceGroup {
                 OutlinedTextField(
                     value = button.label,
@@ -185,12 +168,26 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
+            // One tile per target, as with the gestures; the app shortcut, page or setting it goes to
+            // is picked right after the tap and stands in its tile.
+            @Composable
+            fun tile(type: ActionButtonActionType, label: Int, sub: String? = null, onClick: () -> Unit) =
+                TargetOption(stringResource(label), sub.takeIf { button.actionType == type }, button.actionType == type, iconBadge(actionButtonActionIcon(type)), onClick)
+            val targetPage = allPages.find { it.id == button.actionPageId }
+            val targetSetting = SettingsShortcuts.all.find { it.action == button.androidSettingAction }
+            // One wide tile each, so every name fits in the same size.
+            TargetGrid(listOf(TargetGroup(stringResource(R.string.action_target_tab), listOf(
+                tile(ActionButtonActionType.SHORTCUT, R.string.settings_elements_actionbutton_action_shortcut, shortcutName(button)) { pickingShortcutApp = true },
+                tile(ActionButtonActionType.PAGE, R.string.settings_elements_actionbutton_action_page, targetPage?.let { pageLabel(it, allPages) }) { showPagePicker = true },
+                tile(ActionButtonActionType.PANEL, R.string.settings_elements_actionbutton_action_panel) { set { it.copy(actionType = ActionButtonActionType.PANEL, actionPageId = null) } },
+                tile(ActionButtonActionType.DOCK, R.string.settings_elements_actionbutton_action_dock) { set { it.copy(actionType = ActionButtonActionType.DOCK, actionPageId = null) } },
+                tile(ActionButtonActionType.ANDROID_SETTING, R.string.settings_elements_actionbutton_action_setting, targetSetting?.let { stringResource(it.labelRes) }) { showSettingPicker = true },
+                tile(ActionButtonActionType.LAUNCHER_SETTINGS, R.string.settings_elements_actionbutton_action_launcher_settings) { set { it.copy(actionType = ActionButtonActionType.LAUNCHER_SETTINGS, actionPageId = null) } }
+            ))), perRow = 1)
             UsagesGroup(usages, navController, com.bisc.flauncher.data.model.GridItemType.ACTION_BUTTON, saved.id.toString(), home)
-            SettingsPreferenceGroup {
-                SettingsPreference(icon = Icons.Filled.DeleteOutline, title = stringResource(R.string.settings_elements_delete_actionbutton), onClick = { confirmingDelete = true }, trailing = null)
-            }
+            DangerZone { viewModel.removeActionButton(saved) }
         },
-        StackTab(stringResource(R.string.stack_el_symbol), TabIcons.Symbol) {
+        StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
             PartIntro(stringResource(R.string.element_tile_info))
             // An app shortcut brings its own picture; picking a symbol or a letter replaces it.
             if (button.actionType == ActionButtonActionType.SHORTCUT && button.shortcutId != null) SettingsPreferenceGroup {
@@ -249,13 +246,6 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
                 viewModel.dismissShortcutPicker()
             },
             onDismiss = viewModel::dismissShortcutPicker
-        )
-    }
-    if (confirmingDelete) {
-        ConfirmRemoveDialog(
-            label = button.label,
-            onConfirm = { viewModel.removeActionButton(saved); confirmingDelete = false },
-            onDismiss = { confirmingDelete = false }
         )
     }
 }

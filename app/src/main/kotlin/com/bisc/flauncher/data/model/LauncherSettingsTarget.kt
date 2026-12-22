@@ -101,7 +101,7 @@ object LauncherSettingsTargets {
         LauncherSettingsTarget(R.string.settings_statusbar_label, "settings/appearance/statusbar",
             listOf("statusleiste", "ausblenden", "status bar", "hide")),
         LauncherSettingsTarget(R.string.settings_lock_portrait, "settings/appearance",
-            listOf("hochformat", "querformat", "drehen", "portrait", "landscape", "rotate")),
+            listOf("hochformat", "querformat", "ausrichtung", "drehen", "portrait", "landscape", "orientation", "rotate")),
         LauncherSettingsTarget(R.string.settings_motion_label, "settings/appearance/animations",
             listOf("animationen", "bewegung", "zoom", "wellen", "ladeanimation", "laden",
                 "animations", "motion", "ripples", "charging animation")),

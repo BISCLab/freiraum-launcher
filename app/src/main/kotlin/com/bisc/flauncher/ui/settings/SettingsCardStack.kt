@@ -97,6 +97,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
@@ -322,6 +323,10 @@ fun SettingsCardStackScreen(
     firstCard: StackCard = StackCard.SCREEN,
     /** On top of the list: a search. */
     listHeader: (@Composable () -> Unit)? = null,
+    /** The part [listHeader] follows instead of sitting on top, e.g. the search under ⓪. */
+    listHeaderAfter: String? = null,
+    /** The list's section headings open and close, closed at first, each with its count. */
+    foldSections: Boolean = false,
     /** A row in the list that makes a new part, below the parts there are. */
     listAdd: StackListAdd? = null,
     /** The list card's name when its parts are not elements, e.g. "Gestures". */
@@ -331,7 +336,7 @@ fun SettingsCardStackScreen(
     /** What the replica can stand on; the first is used when the chosen one is not among them. */
     backdrops: List<ReplicaBackdrop> = ReplicaBackdrop.entries,
     /** A stack of elements of one kind (apps, folders, gestures) instead of a page's parts: the list
-     *  level is called "Liste", the preview is named after the chosen element, and choosing one
+     *  level is called "Übersicht", the preview is named after the chosen element, and choosing one
      *  zooms the preview in on it. */
     collection: Boolean = false,
     /** The preview takes touches itself (its parts are buttons) instead of the stack picking parts from it. */
@@ -360,6 +365,8 @@ fun SettingsCardStackScreen(
     val selected = elements.find { it.id == selectedId } ?: elements.first()
     val host = remember { StackSubPageHost() }
     val markers = remember { StackMarkers() }
+    // Kept here so the list's open sections stay open while a part is being adjusted.
+    val openSections = remember { mutableStateOf(emptySet<String>()) }
     markers.ghosted = elements.filter { !it.shown }.map { it.id }.toSet()
     // The levels gone through, for Back; opening one already on the way goes back to it.
     var historyText by rememberSaveable { mutableStateOf("") }
@@ -440,7 +447,7 @@ fun SettingsCardStackScreen(
             // Parts that are no part of the page (its gestures) get a card of their own on narrow screens.
             val ownCards = elements.filter { it.ownCard }
             val parts = if (columns < 3) elements.filter { !it.ownCard } else elements
-            val list = @Composable { ElementsCard(parts, selected, draft, listHeader, listAdd, markers.listFocus, { markers.listFocus = null }, onChoose = choose) }
+            val list = @Composable { ElementsCard(parts, selected, draft, listHeader, listAdd, markers.listFocus, { markers.listFocus = null }, onChoose = choose, headerAfter = listHeaderAfter, openSections = openSections.takeIf { foldSections }) }
             val ownList = @Composable { ElementsCard(ownCards, selected, draft, null, null, null, {}, onChoose = choose, intro = false) }
             val adjust = @Composable {
                 androidx.compose.runtime.CompositionLocalProvider(LocalStackSubPageHost provides host) {
@@ -463,12 +470,13 @@ fun SettingsCardStackScreen(
                         content = { when (it) { StackCard.SCREEN -> screen(); StackCard.ELEMENTS -> list(); StackCard.ADJUST -> adjust(); StackCard.OWN -> ownList() } }
                     )
                 }
+                // One part only (a single look): no list to choose from, unless the list is where new ones are made.
+                val single = elements.size == 1 && listAdd == null
                 if (columns == 2) Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(gap)) {
                     Column(Modifier.weight(1f)) { WideColumn(StackCard.SCREEN, selected, draft.changed(selected.draftKeys)) { screen() } }
-                    levels(if (elements.size == 1) listOf(StackCard.ADJUST) else listOfNotNull(StackCard.ELEMENTS, StackCard.ADJUST, StackCard.OWN.takeIf { ownCards.isNotEmpty() }), Modifier.weight(1f))
+                    levels(if (single) listOf(StackCard.ADJUST) else listOfNotNull(StackCard.ELEMENTS, StackCard.ADJUST, StackCard.OWN.takeIf { ownCards.isNotEmpty() }), Modifier.weight(1f))
                 } else levels(
-                    // One part only (a single look): no list to choose from.
-                    if (elements.size == 1) listOf(StackCard.SCREEN, StackCard.ADJUST) else StackCard.entries.filter { it != StackCard.OWN || ownCards.isNotEmpty() },
+                    if (single) listOf(StackCard.SCREEN, StackCard.ADJUST) else StackCard.entries.filter { it != StackCard.OWN || ownCards.isNotEmpty() },
                     Modifier.fillMaxSize().padding(horizontal = 8.dp)
                 )
             } else Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -613,7 +621,8 @@ private fun LevelHead(card: StackCard, open: Boolean, selected: StackElement, ch
         Text(label, style = MaterialTheme.typography.titleSmall, color = ink.copy(alpha = 0.75f), maxLines = 1)
         val subject = when (card) {
             StackCard.ADJUST -> selected.title
-            StackCard.ELEMENTS -> LocalListName.current
+            // A collection's page title already says what the overview holds.
+            StackCard.ELEMENTS -> if (LocalCollection.current) null else LocalListName.current
             StackCard.SCREEN -> if (LocalCollection.current) selected.title else null
             StackCard.OWN -> null
         }
@@ -999,9 +1008,15 @@ private fun ElementsCard(
     onFocused: () -> Unit,
     onChoose: (StackElement) -> Unit,
     /** The line on top saying what the list is; off on a card whose head already says it. */
-    intro: Boolean = true
+    intro: Boolean = true,
+    headerAfter: String? = null,
+    /** The open sections, when sections fold; null = they do not. */
+    openSections: androidx.compose.runtime.MutableState<Set<String>>? = null
 ) {
-    val shown = elements.filter { it.inList }
+    val listed = elements.filter { it.inList }
+    val folded = { e: StackElement -> openSections != null && e.section != null && e.section !in openSections.value }
+    val shown = listed.filter { !folded(it) }
+    val headerAt = headerAfter?.takeIf { id -> shown.any { it.id == id } }
     // Right after the part it follows, or at the end.
     val addAfter = add?.let { a -> shown.find { it.id == a.after }?.id ?: shown.lastOrNull()?.id }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -1009,10 +1024,21 @@ private fun ElementsCard(
     var lit by remember { mutableStateOf<String?>(null) }
     androidx.compose.runtime.LaunchedEffect(focus) {
         val id = focus ?: return@LaunchedEffect
-        val keys = mutableListOf("intro")
-        shown.forEachIndexed { i, e ->
-            if (e.section != null && e.section != shown.getOrNull(i - 1)?.section) keys += "section_${e.section}"
+        // A part in a closed section: open it first.
+        listed.find { it.id == id }?.section?.let { s ->
+            if (openSections != null && s !in openSections.value) {
+                openSections.value = openSections.value + s
+                androidx.compose.runtime.withFrameNanos { }
+            }
+        }
+        val now = listed.filter { !folded(it) }
+        val keys = mutableListOf<String>()
+        if (headerAt == null) keys += "intro"
+        listed.forEachIndexed { i, e ->
+            if (e.section != null && e.section != listed.getOrNull(i - 1)?.section) keys += "section_${e.section}"
+            if (e !in now) return@forEachIndexed
             keys += e.id
+            if (e.id == headerAt) keys += "intro"
             if (add != null && e.id == addAfter) keys += "add"
         }
         val index = keys.indexOf(id)
@@ -1038,7 +1064,7 @@ private fun ElementsCard(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        if (intro) item(key = "intro") {
+        if (intro && headerAt == null) item(key = "intro") {
             if (header != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 4.dp)) { header() }
             } else {
@@ -1050,10 +1076,15 @@ private fun ElementsCard(
                 )
             }
         }
-        shown.forEachIndexed { i, e ->
+        listed.forEachIndexed { i, e ->
             val section = e.section
-            if (intro && section != null && section != shown.getOrNull(i - 1)?.section) {
-                item(key = "section_$section") {
+            if (intro && section != null && section != listed.getOrNull(i - 1)?.section) {
+                if (openSections != null) item(key = "section_$section") {
+                    val open = section in openSections.value
+                    SectionFold(section, listed.count { it.section == section }, open) {
+                        openSections.value = if (open) openSections.value - section else openSections.value + section
+                    }
+                } else item(key = "section_$section") {
                     Text(
                         section,
                         style = MaterialTheme.typography.titleSmall,
@@ -1062,6 +1093,7 @@ private fun ElementsCard(
                     )
                 }
             }
+            if (folded(e)) return@forEachIndexed
             item(key = e.id) {
                 val chosen = e === selected
                 val changed = draft.changed(e.draftKeys)
@@ -1100,9 +1132,35 @@ private fun ElementsCard(
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            if (header != null && e.id == headerAt) item(key = "intro") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)) { header() }
+            }
             if (add != null && e.id == addAfter) item(key = "add") { StackAddRow(add.label, add.onClick, add.blockedBy) }
         }
         if (add != null && addAfter == null) item(key = "add") { StackAddRow(add.label, add.onClick, add.blockedBy) }
+    }
+}
+
+/** A section heading in a list that opens and closes the parts under it, with how many there are. */
+@Composable
+private fun SectionFold(title: String, count: Int, open: Boolean, onToggle: () -> Unit) {
+    val turn by androidx.compose.animation.core.animateFloatAsState(if (open) 180f else 0f, label = "fold")
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(onClick = onToggle)
+            .semantics { role = Role.Button }
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        Text(count.toString(), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.Filled.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.graphicsLayer { rotationZ = turn })
     }
 }
 
@@ -1147,9 +1205,34 @@ class StackTabsSlot {
     var content by mutableStateOf<(@Composable () -> Unit)?>(null)
     /** The open section; kept here so the buttons on top and the options below always agree. */
     val tab = androidx.compose.runtime.mutableIntStateOf(0)
+    /** What sits above the buttons and folds away on scrolling (the Dock's switch and kind). */
+    var header by mutableStateOf<(@Composable () -> Unit)?>(null)
+    var headerOwner: Any? = null
+    var foldable by mutableStateOf(false)
+    /** How much of the header is folded away, in pixels. */
+    val fold = androidx.compose.runtime.mutableFloatStateOf(0f)
+    var foldRequests by androidx.compose.runtime.mutableIntStateOf(0)
+    /** Folds the header away, e.g. once the Dock's kind is picked. */
+    fun foldHeader() { foldRequests++ }
 }
 
 val LocalStackTabsSlot = staticCompositionLocalOf<StackTabsSlot?> { null }
+
+/** Puts [content] above the section buttons, where it folds away while the options scroll up and
+ *  comes back by pulling down at their top. [foldable] false keeps it open (nothing to scroll to). */
+@Composable
+internal fun StackHeader(foldable: Boolean = true, content: @Composable () -> Unit) {
+    val slot = LocalStackTabsSlot.current
+    if (slot == null) { content(); return }
+    val latest = androidx.compose.runtime.rememberUpdatedState(content)
+    val token = remember { Any() }
+    DisposableEffect(slot) {
+        slot.headerOwner = token
+        slot.header = { latest.value() }
+        onDispose { if (slot.headerOwner === token) { slot.headerOwner = null; slot.header = null } }
+    }
+    androidx.compose.runtime.SideEffect { slot.foldable = foldable }
+}
 
 /** Sections inside one part's options, for parts with several sides (a folder: folder, icon,
  *  window, contents). [start] picks the first one shown. */
@@ -1252,15 +1335,59 @@ private fun AdjustCard(element: StackElement, changed: Boolean, host: StackSubPa
         // The options stay composed under an open detail page, which lives inside them.
         androidx.compose.runtime.key(element.id) {
             val tabsSlot = remember { StackTabsSlot() }
-            Column(Modifier.fillMaxSize().hideIf(sub != null)) {
+            val scroll = rememberScrollState()
+            val headHeight = remember { IntArray(1) }
+            val fold = tabsSlot.fold
+            val foldable = tabsSlot.header != null && tabsSlot.foldable
+            // Scrolling up first folds the header away; only pulling down at the top by hand brings it
+            // back, so a fling to the top does not.
+            val folding = remember(tabsSlot) {
+                object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                    override fun onPreScroll(available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+                        if (tabsSlot.header == null || !tabsSlot.foldable || available.y >= 0f) return Offset.Zero
+                        val f = fold.floatValue
+                        val take = minOf(-available.y, headHeight[0] - f).coerceAtLeast(0f)
+                        fold.floatValue = f + take
+                        return Offset(0f, -take)
+                    }
+                    override fun onPostScroll(consumed: Offset, available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+                        if (available.y <= 0f || source != androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput) return Offset.Zero
+                        val f = minOf(fold.floatValue, headHeight[0].toFloat())
+                        val give = minOf(available.y, f)
+                        fold.floatValue = f - give
+                        return Offset(0f, give)
+                    }
+                }
+            }
+            LaunchedEffect(foldable) { if (!foldable) fold.floatValue = 0f }
+            LaunchedEffect(tabsSlot.foldRequests) {
+                if (tabsSlot.foldRequests > 0 && foldable) androidx.compose.animation.core.animate(fold.floatValue, headHeight[0].toFloat()) { v, _ -> fold.floatValue = v }
+            }
+            // A new section starts at its top.
+            LaunchedEffect(tabsSlot.tab.intValue) { scroll.scrollTo(0) }
+            Column(Modifier.fillMaxSize().hideIf(sub != null).nestedScroll(folding)) {
                 AdjustHead(element, changed, showTitle)
+                tabsSlot.header?.let { head ->
+                    Box(
+                        Modifier
+                            .padding(horizontal = 12.dp)
+                            .clipToBounds()
+                            .layout { m, c ->
+                                val p = m.measure(c.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+                                headHeight[0] = p.height
+                                val h = (p.height - fold.floatValue.toInt()).coerceAtLeast(0)
+                                layout(p.width, h) { p.place(0, h - p.height) }
+                            }
+                            .padding(top = 8.dp)
+                    ) { head() }
+                }
                 tabsSlot.content?.let { Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp)) { it() } }
                 androidx.compose.runtime.CompositionLocalProvider(LocalStackTabsSlot provides tabsSlot) {
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(scroll)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                     content = element.options
@@ -1329,7 +1456,16 @@ private fun Modifier.hideIf(hidden: Boolean): Modifier = layout { measurable, co
 /** Turns a part on or off: a card of its own above its options, the part's name and a switch, its
  *  tip behind the bulb. Off, the options below go ([StackShown]). */
 @Composable
-internal fun StackShowSwitch(title: String, checked: Boolean, onChange: (Boolean) -> Unit, info: String? = null, enabled: Boolean = true) {
+internal fun StackShowSwitch(
+    title: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    info: String? = null,
+    enabled: Boolean = true,
+    /** What belongs to the switch itself and holds for all of the part's tabs (the Dock's kind),
+     *  inside the same card under it, while on. */
+    below: (@Composable () -> Unit)? = null
+) {
     val scheme = androidx.compose.material3.MaterialTheme.colorScheme
     @Suppress("NAME_SHADOWING") val info = info.takeIf { LocalShowSettingsTips.current }
     var tipOpen by androidx.compose.runtime.saveable.rememberSaveable(info) { androidx.compose.runtime.mutableStateOf(false) }
@@ -1360,6 +1496,12 @@ internal fun StackShowSwitch(title: String, checked: Boolean, onChange: (Boolean
                 color = ink.copy(alpha = 0.8f),
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
             )
+        }
+        if (below != null) androidx.compose.animation.AnimatedVisibility(checked) {
+            Column {
+                androidx.compose.material3.HorizontalDivider(color = scheme.primary.copy(alpha = 0.25f), modifier = Modifier.padding(horizontal = 16.dp))
+                below()
+            }
         }
     }
 }

@@ -168,11 +168,9 @@
     <string name="settings_elements_address_hint">Address</string>
     <string name="settings_elements_navigation_app_label">Navigation app</string>
     <string name="settings_elements_app_default">System default</string>
-    <string name="settings_elements_delete_address">Delete place</string>
     <string name="settings_elements_links_title">Links</string>
     <string name="settings_elements_add_link">Add link</string>
     <string name="settings_elements_browser_app_label">Browser</string>
-    <string name="settings_elements_delete_link">Delete link</string>
     <string name="settings_elements_actionbuttons_title">Quick actions</string>
     <string name="settings_elements_actionbuttons_picker_empty">You have no quick actions yet. Make one under Settings → Apps &amp; elements → Quick actions.</string>
     <string name="settings_elements_add_actionbutton">Add quick action</string>
@@ -185,7 +183,6 @@
     <string name="settings_elements_actionbutton_action_shortcut">App shortcut</string>
     <string name="action_shortcut_picture">Picture of the shortcut</string>
     <string name="action_shortcut_picture_summary">The way the app shows it</string>
-    <string name="settings_elements_delete_actionbutton">Delete quick action</string>
 
     <string name="settings_dock_visibility_label">Visibility</string>
     <string name="settings_dock_visibility_always">Always visible</string>
@@ -228,7 +225,6 @@
     <string name="settings_folder_create">Create folder</string>
     <string name="settings_folder_edit_title">Edit folder</string>
     <string name="settings_folder_name_label">Name</string>
-    <string name="settings_folder_delete">Delete folder</string>
     <string name="settings_folder_delete_confirm_message">The folder and everything in it are deleted for good.</string>
     <string name="settings_folder_widget_app_widget">App widget</string>
     <string name="settings_folder_icon_pack_choose_icon">Choose icon</string>
@@ -292,7 +288,6 @@
     <string name="settings_pages_other_label">Function pages</string>
     <string name="settings_pages_add_template_label">Start from</string>
     <string name="settings_pages_add_template_blank">Blank page</string>
-    <string name="settings_pages_remove">Delete page</string>
     <string name="settings_pages_rename">Rename page</string>
     <string name="settings_pages_rename_hint">Page name</string>
     <string name="settings_page_icon_title">Icon</string>
@@ -317,7 +312,6 @@
     <string name="settings_rows_add_search_bar">Dock</string>
     <string name="settings_rows_size_title">Widget height</string>
     <string name="settings_rows_save">Save</string>
-    <string name="settings_rows_remove">Remove row</string>
     <string name="settings_widgets_edit_title">Edit widget</string>
     <string name="settings_page_full_title">This page is full</string>
     <string name="settings_page_full_message">This won\'t fit here anymore. Make a new page for it?</string>
@@ -753,15 +747,14 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="widgets_android">Widgets from other apps</string>
     <string name="widgets_what_box">Shows your elements side by side, in rows. Like a small open folder.</string>
     <string name="widgets_what_android">Widgets your other apps bring along.</string>
-    <string name="widgets_places_title">Placements</string>
     <string name="widgets_nowhere">Nowhere yet</string>
     <string name="widgets_nowhere_hint">Put it somewhere with the + of a page, a folder or the Panel.</string>
     <string name="widgets_nowhere_page_hint">Switch it on with the + of a page.</string>
     <string name="widgets_for_all_hint">Holds for all widgets of this kind</string>
     <string name="widgets_music_link">Music sources and cover</string>
     <plurals name="widgets_places">
-        <item quantity="one">In 1 place</item>
-        <item quantity="other">In %d places</item>
+        <item quantity="one">1 use</item>
+        <item quantity="other">%d uses</item>
     </plurals>
     <string name="widgets_categories">The apps of a category, with chips to switch</string>
     <string name="widgets_spacer">Free room between rows</string>
@@ -806,7 +799,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_card_elements_short">Apps, widgets, folders, places, links, actions</string>
     <string name="settings_card_system_short">Permissions, language, backup</string>
     <string name="element_box_howto">Tap a + to add something there. Tap an element to edit or remove it. Hold it and drag it to another place. Rows and places are set under Change grid. Elements and rows apply right away, captions and look after saving.</string>
-    <string name="element_box_remove">Remove element box</string>
     <string name="settings_weather_source_label">Data source</string>
     <string name="settings_app_overview_behavior_label_search">App list: behavior</string>
     <string name="settings_app_grid_behavior_label_search">App grid: behavior</string>
@@ -937,7 +929,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_category_pick_apps">Apps</string>
     <string name="settings_category_pick_elements">Elements</string>
     <string name="settings_category_pick_elements_summary">Links, places, contacts and shortcuts</string>
-    <string name="settings_category_delete">Delete category</string>
     <string name="settings_category_apps_done" tools:ignore="PluralsCandidate">Done (%1$d picked)</string>
     <string name="settings_category_no_elements">You have no links, places, contacts or shortcuts yet. Make them under Elements, or put them in the Dock, the Panel or a folder.</string>
     <string name="settings_categories_picker_empty">No categories yet. Make some under Elements → Categories.</string>
@@ -1055,7 +1046,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_search_found_title">Result types</string>
     <string name="settings_search_found_summary">What the search function finds, and in which order</string>
     <string name="stack_level_preview">Preview</string>
-    <string name="stack_level_list">List</string>
+    <string name="stack_level_list">Overview</string>
     <string name="stack_view_label">View</string>
     <string name="stack_level_parts">Components</string>
     <string name="stack_level_adjust">Adjust</string>
@@ -1094,11 +1085,9 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="icons_fill_small">Fill out small icons</string>
     <string name="icons_fill_small_summary">If an icon is smaller than its shape, a fill in its own color covers the rest. That way all look the same size.</string>
     <string name="icons_border_summary">Helps on light or colorful backgrounds.</string>
-    <string name="stack_el_folder">Folder</string>
     <string name="stack_places_intro">Places you open in your maps app with one tap.</string>
     <string name="stack_links_intro">Web pages you open with one tap.</string>
     <string name="stack_buttons_intro">One tap and it happens: an app shortcut, the Panel, the Dock, a page or a setting.</string>
-    <string name="stack_all_apps">All apps</string>
     <string name="stack_all_apps_summary">Shape, size, icon pack, look, notification dots</string>
     <string name="pages_start_badge">Start</string>
     <string name="pages_gestures_in_use">%1$d of %2$d in use</string>
@@ -1113,25 +1102,19 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="pages_way_none">No way yet</string>
     <string name="pages_swipe_info">Swipe sideways, the start page in the middle.</string>
     <string name="pages_open_info">Open over everything, with a gesture.</string>
-    <string name="stack_el_address">Address</string>
-    <string name="stack_el_link">Link</string>
     <string name="stack_el_action_button">Quick action</string>
     <string name="stack_el_symbol">Symbol</string>
-    <string name="stack_el_app">App</string>
-    <string name="stack_el_app_symbol">App icon</string>
-    <string name="stack_el_folder_icon">Folder icon</string>
-    <string name="stack_el_folder_window">Folder window</string>
+    <string name="stack_tab_general">General</string>
+    <string name="stack_tab_window">Window</string>
     <string name="stack_state_symbols">Symbols</string>
     <string name="stack_state_page">Page</string>
     <string name="stack_state_closed">Closed</string>
     <string name="stack_state_open">Open</string>
     <string name="stack_usage_title">Usage</string>
+    <string name="stack_usages_title">Uses</string>
     <string name="stack_usage_none">Not placed anywhere yet</string>
     <string name="stack_usage_row">Row</string>
     <string name="stack_usage_in_folder">In folder</string>
-    <string name="stack_el_category">Category</string>
-    <string name="stack_el_category_icon">Category icon</string>
-    <string name="stack_el_category_card">Card</string>
     <string name="stack_category_page_place">Categories page</string>
     <string name="stack_content_pick_hint">Tap an item in the card to move or remove it.</string>
     <string name="stack_new_category_title">New category</string>
@@ -1147,6 +1130,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="stack_summary_only_panel">Only with the Panel open</string>
     <string name="stack_row_position_value">%1$d of %2$d</string>
     <string name="stack_page_summary_search">Picture or color, text color, status bar, open with, name</string>
+    <string name="stack_bubble_off">The bubble belongs to the category rail. Turn the rail on under 3 and the bubble comes with it.</string>
     <string name="stack_bubble_note">The bubble shows while your finger runs along the category rail.</string>
     <string name="stack_summary_only_keyboard">Only with the keyboard open</string>
     <string name="stack_state_keyboard">Keyboard</string>
@@ -1371,7 +1355,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="swipe_areas_short">Areas</string>
     <string name="gestures_more">More gestures</string>
     <string name="pages_endless">Endless paging</string>
-    <string name="settings_lock_portrait_short">Portrait</string>
+    <string name="settings_lock_portrait_short">Orientation</string>
     <string name="lock_portrait_on">Locked</string>
     <string name="lock_portrait_off">Rotates</string>
     <string name="search_hub_keyboard">Keyboard</string>
@@ -1477,4 +1461,13 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="dock_blank_info">The empty room can\'t be seen. Tap it and the target opens.</string>
     <string name="dock_search_field_look">Look of the field</string>
     <string name="search_hub_dock_pages_hint">The search field is a Dock type. Pick a page to set up its Dock.</string>
+    <string name="danger_zone">Danger zone</string>
+    <string name="danger_delete">Delete</string>
+    <string name="danger_hold">Hold to delete</string>
+    <string name="captions_title">Captions</string>
+    <string name="apps_basics">Basic settings</string>
+    <string name="apps_single_title">Single apps</string>
+    <string name="apps_single_hint">What you change here holds only for that one app.</string>
+    <string name="apps_unchanged">Unchanged</string>
+    <string name="apps_hidden_group">Hidden</string>
 </resources>

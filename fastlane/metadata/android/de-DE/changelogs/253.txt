@@ -1,0 +1,8 @@
+• Löschen durch Halten eines roten Knopfs in der „Gefahrenzone“
+• Element-Editoren: zuerst Allgemein, dann Aussehen
+• Startbildschirm-Dock: Dockart beim Schalter, klappt beim Scrollen weg
+• Dock-Sichtbarkeit unter Aussehen, Beschriftung eigene Gruppe
+• Apps: Grundeinstellungen, dann Angepasst, Ausgeblendet, Unverändert
+• Überall „Verwendung“, „Übersicht“ für Listen
+• Hinzufügen wieder da bei leeren Links, Adressen, Schnellaktionen
+• Eingerückte Einträge als eigene runde Karten

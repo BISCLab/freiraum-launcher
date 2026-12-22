@@ -593,7 +593,7 @@ fun CaptionsSection(
     onShowLabelsChange: (Boolean) -> Unit,
     appearance: ElementAppearance,
     onAppearanceChange: (ElementAppearance) -> Unit,
-    title: String? = null
+    title: String? = stringResource(R.string.captions_title)
 ) {
     SettingsPreferenceGroup(title = title, icon = androidx.compose.material.icons.Icons.Filled.TextFields) {
         CaptionsRows(showLabels, onShowLabelsChange, appearance, onAppearanceChange)
