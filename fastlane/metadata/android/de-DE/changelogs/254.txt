@@ -1,0 +1,7 @@
+• Browserauswahl zeigt wieder alle installierten Browser
+• Standardbrowser und Standard-Karten-App, eigene Wahl für Web-/Kartensuche und einzelne Links oder Orte
+• Überall dieselbe Auswahl
+• Einführung: neuer Schritt für den Standardbrowser
+• Ordner, Kategorien, Links, Orte: zuerst Grundeinstellungen
+• Neuer Ordner auch ohne Apps
+• Kein Flackern beim Öffnen von Apps

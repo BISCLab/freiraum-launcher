@@ -1021,6 +1021,20 @@ class SettingsRepository @Inject constructor(
 
     val searchMapsApp: Flow<String?> = dataStore.data.map { it[SEARCH_MAPS_APP_KEY] }
 
+    /** The web search's own browser; null = the default browser. */
+    val webSearchBrowserApp: Flow<String?> = dataStore.data.map { it[WEB_SEARCH_BROWSER_APP_KEY] }
+
+    suspend fun setWebSearchBrowserApp(packageName: String?) {
+        dataStore.edit { if (packageName == null) it.remove(WEB_SEARCH_BROWSER_APP_KEY) else it[WEB_SEARCH_BROWSER_APP_KEY] = packageName }
+    }
+
+    /** The map search's own app; null = the default maps app. */
+    val mapSearchApp: Flow<String?> = dataStore.data.map { it[MAP_SEARCH_APP_KEY] }
+
+    suspend fun setMapSearchApp(packageName: String?) {
+        dataStore.edit { if (packageName == null) it.remove(MAP_SEARCH_APP_KEY) else it[MAP_SEARCH_APP_KEY] = packageName }
+    }
+
     suspend fun setSearchMapsApp(packageName: String?) {
         dataStore.edit { if (packageName == null) it.remove(SEARCH_MAPS_APP_KEY) else it[SEARCH_MAPS_APP_KEY] = packageName }
     }
@@ -1796,6 +1810,8 @@ class SettingsRepository @Inject constructor(
         private val SEARCH_ENGINES_KEY = stringPreferencesKey("search_engines")
         private val SEARCH_BROWSER_APP_KEY = stringPreferencesKey("search_browser_app")
         private val SEARCH_MAPS_APP_KEY = stringPreferencesKey("search_maps_app")
+        private val WEB_SEARCH_BROWSER_APP_KEY = stringPreferencesKey("web_search_browser_app")
+        private val MAP_SEARCH_APP_KEY = stringPreferencesKey("map_search_app")
         private fun searchIncludeKey(storageKey: String) = booleanPreferencesKey("search_include_$storageKey")
         // A new key: the keyboard opens by itself for everyone again, once, since search needs it.
         private val SEARCH_KEYBOARD_OPEN_KEY = booleanPreferencesKey("search_keyboard_open")

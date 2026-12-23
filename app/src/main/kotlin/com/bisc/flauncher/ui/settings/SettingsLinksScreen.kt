@@ -1,5 +1,8 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -40,7 +43,7 @@ fun SettingsLinksScreen(navController: NavController, onBack: () -> Unit, startE
     val home: HomeViewModel = hiltViewModel()
     val stack: StackDraft = viewModel()
     val websites by viewModel.pinnedWebsites.collectAsState()
-    val browser = stack.field("browser_default", viewModel.searchBrowserApp.collectAsState().value) { viewModel.setSearchBrowserApp(it) }
+    val defaultBrowser = viewModel.searchBrowserApp.collectAsState().value
     var adding by remember { mutableStateOf(false) }
     val sorted = websites.sortedBy { it.label.lowercase() }
     fun shown(w: PinnedWebsite): PinnedWebsite {
@@ -48,21 +51,16 @@ fun SettingsLinksScreen(navController: NavController, onBack: () -> Unit, startE
         return item.copy(tileFace = DraftField(stack, linkKey(w.id) + ":face", w.tileFace).value)
     }
 
+    val singleLinks = stringResource(R.string.links_single)
     val elements = buildList {
         add(StackElement(
             id = "all", number = 0,
-            title = stringResource(R.string.settings_elements_links_title),
+            title = stringResource(R.string.apps_basics),
             summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, websites.size, websites.size),
-            draftKeys = listOf("browser_default")
+            leading = { androidx.compose.material3.Icon(Icons.Filled.Tune, contentDescription = null, tint = androidx.compose.material3.MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp)) }
         ) {
             PartIntro(stringResource(R.string.stack_links_intro))
-            ElementAppGroup(
-                title = stringResource(R.string.links_app_for_all),
-                pickTitle = stringResource(R.string.settings_search_browser_pick),
-                own = browser.value, shared = null, likeAll = null,
-                uri = "https://example.com", browsable = true,
-                onChange = { browser.value = it }
-            )
+            DefaultAppGroup(browserSort(), defaultBrowser, stringResource(R.string.links_default_hint), "settings/system/browser", navController)
         })
         sorted.forEachIndexed { i, w ->
             val s = shown(w)
@@ -70,10 +68,11 @@ fun SettingsLinksScreen(navController: NavController, onBack: () -> Unit, startE
                 id = linkKey(w.id), number = i + 1,
                 title = s.label,
                 summary = s.url.takeIf { it.isNotBlank() },
+                section = singleLinks,
                 draftKeys = listOf(linkKey(w.id) + ":item", linkKey(w.id) + ":face"),
                 anchor = androidx.compose.ui.geometry.Offset(1f, 0f),
                 leading = { ElementTile(s.face(), s.label, 32.dp, androidx.compose.material3.MaterialTheme.colorScheme.onSurface, Icons.Filled.Language) }
-            ) { LinkEditor(w, stack, navController, home, viewModel, browser.value) })
+            ) { LinkEditor(w, stack, navController, home, viewModel, defaultBrowser) })
         }
     }
 
@@ -135,13 +134,9 @@ private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navC
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
-            ElementAppGroup(
-                title = stringResource(R.string.settings_elements_browser_app_label),
-                pickTitle = stringResource(R.string.settings_search_browser_pick),
-                own = website.browserApp, shared = sharedApp, likeAll = stringResource(R.string.links_like_all),
-                uri = "https://example.com", browsable = true,
-                onChange = { item.value = item.value.copy(browserApp = it) }
-            )
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_elements_browser_app_label), icon = Icons.Filled.Public) {
+                OpenWithRow(browserSort(), website.browserApp, isDefault = false, defaultApp = sharedApp, onChange = { item.value = item.value.copy(browserApp = it) })
+            }
             UsagesGroup(usages, navController, com.bisc.flauncher.data.model.GridItemType.WEBSITE, saved.id.toString(), home)
             DangerZone { viewModel.removeWebsite(saved) }
         },

@@ -27,8 +27,8 @@ boxes, folders, categories).
 - Apps, folders, places, links, contacts, shortcuts and quick actions
 - "Add to …" in each element's settings puts it on a page, into a folder or into a category, and
   "Where it is" lists every place it is in
-- One browser and one map app for all links, places and the web and map search; each link or place
-  can still have its own
+- A default browser and maps app for all links, places and the web and map search; the web search,
+  the map search and each link or place can still have their own
 - "Add to home screen" from other apps, for example a website from the browser
 - **Categories**: sort apps and other elements, one app can be in several
   - ready-made from what Android knows about an app (games, music, photos and more)

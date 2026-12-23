@@ -470,8 +470,10 @@ fun SettingsCardStackScreen(
                         content = { when (it) { StackCard.SCREEN -> screen(); StackCard.ELEMENTS -> list(); StackCard.ADJUST -> adjust(); StackCard.OWN -> ownList() } }
                     )
                 }
-                // One part only (a single look): no list to choose from, unless the list is where new ones are made.
-                val single = elements.size == 1 && listAdd == null
+                // One part only (a single look): no list to choose from, unless the list is where new ones
+                // are made. A stack that starts on its list keeps it: while its parts still load there
+                // is only ⓪ for a moment, and the list must not fold away and back.
+                val single = elements.size == 1 && listAdd == null && firstCard != StackCard.ELEMENTS
                 if (columns == 2) Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(gap)) {
                     Column(Modifier.weight(1f)) { WideColumn(StackCard.SCREEN, selected, draft.changed(selected.draftKeys)) { screen() } }
                     levels(if (single) listOf(StackCard.ADJUST) else listOfNotNull(StackCard.ELEMENTS, StackCard.ADJUST, StackCard.OWN.takeIf { ownCards.isNotEmpty() }), Modifier.weight(1f))

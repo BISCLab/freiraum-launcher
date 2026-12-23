@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.foundation.Image
@@ -158,6 +159,10 @@ fun SettingsSearchWebScreen(navController: NavController, onBack: () -> Unit, pa
                 title = stringResource(R.string.settings_search_web_add_engine),
                 onClick = { addingEngine = true }
             )
+        }
+        // The web search's own browser; without one it takes the default browser.
+        SettingsPreferenceGroup(title = stringResource(R.string.settings_elements_browser_app_label), icon = Icons.Filled.Public) {
+            OpenWithRow(browserSort(), viewModel.webSearchBrowserApp.collectAsState().value, isDefault = false, defaultApp = viewModel.searchBrowserApp.collectAsState().value, onChange = { viewModel.setWebSearchBrowserApp(it) })
         }
 
         }

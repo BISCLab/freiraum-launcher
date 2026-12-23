@@ -14,7 +14,7 @@
 <ul>
 <li>Alles, was du antippen kannst, ist ein Element: Apps, Ordner, Orte, Links, Kontakte, Verknüpfungen, Schnellaktionen und Kategorien. Einmal einrichten, dann überall ablegen</li>
 <li>„Hinzufügen zu …“ legt ein Element auf eine Seite, in einen Ordner oder in eine Kategorie</li>
-<li>Ein Browser und eine Karten-App für alle Links, Orte und die Web- und Kartensuche; jeder Link und Ort kann trotzdem seine eigene haben</li>
+<li>Ein Standardbrowser und eine Standard-Karten-App für alle Links, Orte und die Web- und Kartensuche; die Suchen und jeder Link und Ort können trotzdem ihre eigene haben</li>
 <li>„Zum Startbildschirm hinzufügen“ aus anderen Apps, zum Beispiel eine Webseite aus dem Browser</li>
 </ul>
 

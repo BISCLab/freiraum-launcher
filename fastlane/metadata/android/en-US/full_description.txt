@@ -14,7 +14,7 @@
 <ul>
 <li>Everything you can tap is an element: apps, folders, places, links, contacts, shortcuts, quick actions and categories. Set it up once, then place it in the Dock, the Panel, element boxes, folders or categories</li>
 <li>"Add to …" puts an element on a page, into a folder or into a category</li>
-<li>One browser and one map app for all links, places and the web and map search; each link or place can still have its own</li>
+<li>A default browser and maps app for all links, places and the web and map search; the searches and each link or place can still have their own</li>
 <li>"Add to home screen" from other apps, for example a website from the browser</li>
 </ul>
 

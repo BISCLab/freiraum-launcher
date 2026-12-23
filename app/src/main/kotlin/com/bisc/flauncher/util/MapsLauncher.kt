@@ -17,4 +17,4 @@ fun launchMapTarget(context: Context, target: SavedMapTarget) {
 
 /** Free-text place/address search - the maps-search command result. */
 fun launchMapsQuery(context: Context, query: String): Boolean =
-    startView(context, "geo:0,0?q=${Uri.encode(query.trim())}".toUri(), ExternalApps.maps)
+    startView(context, "geo:0,0?q=${Uri.encode(query.trim())}".toUri(), ExternalApps.mapSearch ?: ExternalApps.maps)

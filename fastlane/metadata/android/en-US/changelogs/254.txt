@@ -1,0 +1,7 @@
+• Browser picker lists all installed browsers again
+• Default browser and maps app, with own choice for web/map search and single links or places
+• Same picker look everywhere
+• Tour: new step for the default browser
+• Folders, Categories, Links, Places: Basic settings first
+• New folder without apps
+• No flicker when Apps opens

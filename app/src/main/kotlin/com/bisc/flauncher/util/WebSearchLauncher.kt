@@ -7,7 +7,7 @@ import com.bisc.flauncher.data.model.WebEngine
 
 /** Opens a web search for [query] in the chosen browser, or the device default. */
 fun launchWebSearch(context: Context, query: String, engine: WebEngine): Boolean =
-    startView(context, engine.urlFor(query.trim()).toUri(), ExternalApps.browser)
+    startView(context, engine.urlFor(query.trim()).toUri(), ExternalApps.webSearch ?: ExternalApps.browser)
 
 /** Opens the default mail app composing to [address]. */
 fun launchEmailTo(context: Context, address: String) {

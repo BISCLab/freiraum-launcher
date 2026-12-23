@@ -436,7 +436,6 @@
     <string name="settings_search_include_maps">Maps / navigation</string>
     <string name="settings_search_include_shortcuts">Shortcuts</string>
     <string name="settings_search_open_with_default">System default</string>
-    <string name="settings_search_open_with_clear">Use system default</string>
     <string name="settings_search_open_with_info">The browser and maps app apply everywhere in Freiraum: for links, saved places and the search function. Usually Freiraum uses the ones set in Android; here you can pick others just for Freiraum. If the chosen app cannot open something, the usual one steps in. You set the AI apps in the search function.</string>
     <string name="settings_search_browser_title">Browser</string>
     <string name="settings_search_browser_pick">Choose browser</string>
@@ -1234,22 +1233,15 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="stack_add_section_pages">Pages</string>
     <string name="stack_add_section_folders">Folder</string>
     <string name="stack_add_section_categories">Category</string>
-    <string name="places_app_for_all">Map app for all places</string>
-    <string name="places_like_all">Standard</string>
-    <string name="links_app_for_all">Browser for all links</string>
-    <string name="links_like_all">Standard</string>
-    <string name="open_with_intro_browser">One browser for everything: the web search in the search function and every link without its own. If it cannot open something, the one from Android takes over.</string>
-    <string name="open_with_intro_maps">One map app for everything: the map search in the search function and every place without its own. If it cannot open something, the one from Android takes over.</string>
-    <string name="open_with_for_all_browser">Browser for everything</string>
-    <string name="open_with_for_all_maps">Map app for everything</string>
-    <string name="open_with_system_summary">The one Android opens</string>
-    <string name="open_with_used_for">Used for</string>
+    <string name="open_with_intro_browser">The default browser opens everything from Freiraum: the web search and every link. If one of them should take another, set that under Usage or right there.</string>
+    <string name="open_with_intro_maps">The default maps app opens everything from Freiraum: the map search and every place. If one of them should take another, set that under Usage or right there.</string>
+    <string name="open_with_used_for">Usage</string>
     <string name="open_with_web_search">Web search</string>
     <string name="open_with_web_search_summary">Search engines in the search function</string>
     <string name="open_with_map_search">Map search</string>
     <string name="open_with_map_search_summary">Searching places in the search function</string>
-    <string name="open_with_links_all">All links use it</string>
-    <string name="open_with_places_all">All places use it</string>
+    <string name="open_with_links_all">All take the default browser</string>
+    <string name="open_with_places_all">All take the default maps app</string>
     <plurals name="open_with_links_own">
         <item quantity="one">%d link has its own browser</item>
         <item quantity="other">%d links have their own browser</item>
@@ -1258,8 +1250,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
         <item quantity="one">%d place has its own app</item>
         <item quantity="other">%d places have their own app</item>
     </plurals>
-    <string name="open_with_all_links_this">Use for all links</string>
-    <string name="open_with_all_places_this">Use for all places</string>
+    <string name="open_with_all_links_this">Reset all links to the default browser</string>
+    <string name="open_with_all_places_this">Reset all places to the default maps app</string>
     <string name="panorama_mode_title">Start pages</string>
     <string name="panorama_mode_single">One by one</string>
     <string name="stack_usage_in_category">In category</string>
@@ -1340,7 +1332,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="tree_hidden_everywhere">Hidden everywhere</string>
     <string name="tree_choose_icon">Choose another icon</string>
     <string name="tree_all_off">All off</string>
-    <string name="folders_behavior">Behavior</string>
     <string name="add_row_show_here">Show on this page</string>
     <string name="widgets_what_dock">Your most important elements at the bottom edge. Every page has its own Dock and switches it on or off. Instead of the elements it can show a search field, a widget or empty room.</string>
     <string name="widgets_what_panel">You pull it down from the top. It lies over the page and takes no room from it. Every page has its own Panel.</string>
@@ -1470,4 +1461,18 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="apps_single_hint">What you change here holds only for that one app.</string>
     <string name="apps_unchanged">Unchanged</string>
     <string name="apps_hidden_group">Hidden</string>
+    <string name="browser_default_title">Default browser</string>
+    <string name="maps_default_title">Default maps app</string>
+    <string name="open_with_android_now">Android opens %s right now</string>
+    <string name="open_with_android_asks">Android asks each time</string>
+    <string name="open_with_android_default">Android\'s default</string>
+    <string name="links_default_hint">Holds for every link without its own browser</string>
+    <string name="places_default_hint">Holds for every place without its own maps app</string>
+    <string name="welcome_browser_title">Default browser</string>
+    <string name="welcome_browser_text">Which browser should Freiraum open links and the web search in? You can change it any time under System → Browser.</string>
+    <string name="settings_folder_creator_create_empty">Create without apps</string>
+    <string name="folders_single">Single folders</string>
+    <string name="categories_single">Single categories</string>
+    <string name="links_single">Single links</string>
+    <string name="places_single">Single places</string>
 </resources>

@@ -436,7 +436,6 @@
     <string name="settings_search_include_maps">Karten / Navigation</string>
     <string name="settings_search_include_shortcuts">Verknüpfungen</string>
     <string name="settings_search_open_with_default">Systemstandard</string>
-    <string name="settings_search_open_with_clear">Systemstandard verwenden</string>
     <string name="settings_search_open_with_info">Browser und Karten-App gelten überall in Freiraum: für Links, gespeicherte Orte und die Suchfunktion. Normalerweise nimmt Freiraum die aus Android, hier kannst du andere nur für Freiraum wählen. Klappt es mit der gewählten App nicht, springt die normale ein. Die KI-Apps stellst du in der Suchfunktion ein.</string>
     <string name="settings_search_browser_title">Browser</string>
     <string name="settings_search_browser_pick">Browser auswählen</string>
@@ -1234,22 +1233,15 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_add_section_pages">Seiten</string>
     <string name="stack_add_section_folders">Ordner</string>
     <string name="stack_add_section_categories">Kategorie</string>
-    <string name="places_app_for_all">Karten-App für alle Orte</string>
-    <string name="places_like_all">Standard</string>
-    <string name="links_app_for_all">Browser für alle Links</string>
-    <string name="links_like_all">Standard</string>
-    <string name="open_with_intro_browser">Ein Browser für alles: die Websuche in der Suchfunktion und alle Links ohne eigenen. Kann er etwas nicht öffnen, springt der von Android ein.</string>
-    <string name="open_with_intro_maps">Eine Karten-App für alles: die Kartensuche in der Suchfunktion und alle Orte ohne eigene. Kann sie etwas nicht öffnen, springt die von Android ein.</string>
-    <string name="open_with_for_all_browser">Browser für alles</string>
-    <string name="open_with_for_all_maps">Karten-App für alles</string>
-    <string name="open_with_system_summary">Die, die Android öffnet</string>
-    <string name="open_with_used_for">Gilt für</string>
+    <string name="open_with_intro_browser">Der Standardbrowser öffnet alles aus Freiraum: die Websuche und jeden Link. Soll etwas davon einen anderen nehmen, stell das unter Verwendung oder dort einzeln ein.</string>
+    <string name="open_with_intro_maps">Die Standard-Karten-App öffnet alles aus Freiraum: die Kartensuche und jeden Ort. Soll etwas davon eine andere nehmen, stell das unter Verwendung oder dort einzeln ein.</string>
+    <string name="open_with_used_for">Verwendung</string>
     <string name="open_with_web_search">Websuche</string>
     <string name="open_with_web_search_summary">Suchmaschinen in der Suchfunktion</string>
     <string name="open_with_map_search">Kartensuche</string>
     <string name="open_with_map_search_summary">Orte suchen in der Suchfunktion</string>
-    <string name="open_with_links_all">Alle Links nehmen ihn</string>
-    <string name="open_with_places_all">Alle Orte nehmen sie</string>
+    <string name="open_with_links_all">Alle nehmen den Standardbrowser</string>
+    <string name="open_with_places_all">Alle nehmen die Standard-Karten-App</string>
     <plurals name="open_with_links_own">
         <item quantity="one">%d Link hat einen eigenen Browser</item>
         <item quantity="other">%d Links haben einen eigenen Browser</item>
@@ -1258,8 +1250,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
         <item quantity="one">%d Ort hat eine eigene App</item>
         <item quantity="other">%d Orte haben eine eigene App</item>
     </plurals>
-    <string name="open_with_all_links_this">Für alle Links verwenden</string>
-    <string name="open_with_all_places_this">Für alle Orte verwenden</string>
+    <string name="open_with_all_links_this">Alle Links auf Standardbrowser zurücksetzen</string>
+    <string name="open_with_all_places_this">Alle Orte auf Standard-Karten-App zurücksetzen</string>
     <string name="panorama_mode_title">Startseiten</string>
     <string name="panorama_mode_single">Einzeln</string>
     <string name="stack_usage_in_category">In Kategorie</string>
@@ -1340,7 +1332,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="tree_hidden_everywhere">Überall ausgeblendet</string>
     <string name="tree_choose_icon">Anderes Icon wählen</string>
     <string name="tree_all_off">Alles aus</string>
-    <string name="folders_behavior">Verhalten</string>
     <string name="add_row_show_here">Auf dieser Seite zeigen</string>
     <string name="widgets_what_dock">Deine wichtigsten Elemente am unteren Rand. Jede Seite hat ihr eigenes Dock und schaltet es selbst an oder aus. Statt der Elemente kann es ein Suchfeld, ein Widget oder Leerraum zeigen.</string>
     <string name="widgets_what_panel">Ziehst du von oben herunter. Es liegt über der Seite und nimmt ihr keinen Platz weg. Jede Seite hat ihr eigenes Panel.</string>
@@ -1470,4 +1461,18 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="apps_single_hint">Was du hier änderst, gilt nur für diese eine App.</string>
     <string name="apps_unchanged">Unverändert</string>
     <string name="apps_hidden_group">Ausgeblendet</string>
+    <string name="browser_default_title">Standardbrowser</string>
+    <string name="maps_default_title">Standard-Karten-App</string>
+    <string name="open_with_android_now">Android öffnet gerade %s</string>
+    <string name="open_with_android_asks">Android fragt jedes Mal</string>
+    <string name="open_with_android_default">Standard in Android</string>
+    <string name="links_default_hint">Gilt für jeden Link ohne eigenen Browser</string>
+    <string name="places_default_hint">Gilt für jeden Ort ohne eigene Karten-App</string>
+    <string name="welcome_browser_title">Standardbrowser</string>
+    <string name="welcome_browser_text">Mit welchem Browser soll Freiraum Links und die Websuche öffnen? Ändern kannst du das jederzeit unter System → Browser.</string>
+    <string name="settings_folder_creator_create_empty">Ohne Apps erstellen</string>
+    <string name="folders_single">Einzelne Ordner</string>
+    <string name="categories_single">Einzelne Kategorien</string>
+    <string name="links_single">Einzelne Links</string>
+    <string name="places_single">Einzelne Orte</string>
 </resources>

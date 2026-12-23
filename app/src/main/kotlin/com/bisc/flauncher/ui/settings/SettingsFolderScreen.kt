@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.material.icons.filled.Tune
 import com.bisc.flauncher.ui.home.folderScrim
 import com.bisc.flauncher.ui.home.folderSurfaceDark
 import androidx.compose.material.icons.filled.FolderOpen
@@ -112,11 +113,13 @@ fun SettingsFolderScreen(
     fun face(f: Folder) = DraftField(stack, folderKey(f.id) + ":face", f.face()).value
     fun window(f: Folder) = DraftField(stack, folderKey(f.id) + ":window", f.windowEdit(storedLook, storedLabels)).value
 
+    val singleFolders = stringResource(R.string.folders_single)
     val elements = buildList {
         // How every folder behaves; their look comes with the design or is set per folder.
         add(StackElement(
             id = BEHAVIOR, number = 0,
-            title = stringResource(R.string.folders_behavior),
+            title = stringResource(R.string.apps_basics),
+            leading = { Icon(androidx.compose.material.icons.Icons.Filled.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp)) },
             summary = listOfNotNull(
                 stringResource(R.string.settings_element_show_labels_label).takeIf { all.labels.value },
                 stringResource(R.string.settings_folder_hide_status_bar).takeIf { all.hideStatus.value },
@@ -140,6 +143,7 @@ fun SettingsFolderScreen(
                 title = name(f).ifBlank { f.name },
                 summary = pluralStringResource(R.plurals.hub_content_count, items.size, items.size),
                 inList = f.id !in nested,
+                section = singleFolders,
                 draftKeys = listOf(folderKey(f.id) + ":name", folderKey(f.id) + ":face", folderKey(f.id) + ":window"),
                 anchor = androidx.compose.ui.geometry.Offset(1f, 0f),
                 leading = { FolderIcon(folder = f, previewItems = items, modifier = Modifier.size(32.dp), face = face(f), around = MaterialTheme.colorScheme.onSurface) }

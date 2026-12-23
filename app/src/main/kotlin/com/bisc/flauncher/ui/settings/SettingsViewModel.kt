@@ -610,6 +610,10 @@ class SettingsViewModel @Inject constructor(
         repository.searchBrowserApp.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val searchMapsApp: StateFlow<String?> =
         repository.searchMapsApp.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val webSearchBrowserApp: StateFlow<String?> =
+        repository.webSearchBrowserApp.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val mapSearchApp: StateFlow<String?> =
+        repository.mapSearchApp.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val searchEngines: StateFlow<List<WebEngine>> =
         repository.searchEngines.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val baseLook: StateFlow<ElementAppearance?> = repository.baseLook.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -1059,6 +1063,14 @@ class SettingsViewModel @Inject constructor(
 
     fun setSearchBrowserApp(packageName: String?) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchBrowserApp(packageName) }
+    }
+
+    fun setWebSearchBrowserApp(packageName: String?) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setWebSearchBrowserApp(packageName) }
+    }
+
+    fun setMapSearchApp(packageName: String?) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setMapSearchApp(packageName) }
     }
 
     fun setSearchMapsApp(packageName: String?) {

@@ -97,10 +97,10 @@ import com.bisc.flauncher.ui.settings.PermissionGroups
 import com.bisc.flauncher.ui.settings.SettingsViewModel
 import kotlinx.coroutines.launch
 
-private enum class WelcomeStep { HELLO, SHAPE, GESTURES, ELEMENTS, WIDGETS, SETTINGS, PERMISSIONS }
+private enum class WelcomeStep { HELLO, SHAPE, GESTURES, ELEMENTS, WIDGETS, BROWSER, SETTINGS, PERMISSIONS }
 
 /** The first-start tour: welcome with light or dark and a quick setup, then the shape, gestures,
- *  elements, widgets, where the settings are and where to get designs and wallpapers, and the
+ *  elements, widgets, the default browser, where the settings are and where to get designs and wallpapers, and the
  *  permissions. Freiraum's own look (Modern) is set in the tour's mode. Skippable at any point;
  *  shown once. */
 @Composable
@@ -187,6 +187,13 @@ fun WelcomeWalkthrough(
                         }
                         WelcomeStep.WIDGETS -> WelcomePage(R.string.welcome_widgets_title, R.string.welcome_widgets_text, illustrationWeight = 0f) {
                             WidgetsOverview()
+                        }
+                        WelcomeStep.BROWSER -> WelcomePage(R.string.welcome_browser_title, R.string.welcome_browser_text, illustrationWeight = 0f) {
+                            val chosen by settingsViewModel.searchBrowserApp.collectAsState()
+                            com.bisc.flauncher.ui.settings.ChoiceList(
+                                com.bisc.flauncher.ui.settings.openWithOptions(com.bisc.flauncher.ui.settings.browserSort(), chosen, isDefault = true, defaultApp = null) { settingsViewModel.setSearchBrowserApp(it) },
+                                Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                            )
                         }
                         WelcomeStep.PERMISSIONS -> WelcomePage(R.string.welcome_permissions_title, R.string.welcome_permissions_text, illustrationWeight = 0f) {
                             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

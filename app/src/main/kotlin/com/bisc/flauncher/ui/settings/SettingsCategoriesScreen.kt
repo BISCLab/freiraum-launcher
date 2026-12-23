@@ -141,11 +141,13 @@ fun SettingsCategoriesScreen(
         )
     }
 
+    val singleCategories = stringResource(R.string.categories_single)
     val elements = buildList {
         add(StackElement(
             id = "all", number = 0,
-            title = stringResource(R.string.settings_pages_categories),
-            summary = pluralStringResource(R.plurals.hub_content_count, categories.size, categories.size)
+            title = stringResource(R.string.apps_basics),
+            summary = pluralStringResource(R.plurals.hub_content_count, categories.size, categories.size),
+            leading = { Icon(androidx.compose.material.icons.Icons.Filled.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp)) }
         ) {
             PartIntro(stringResource(R.string.settings_categories_intro))
             SettingsPreferenceGroup {
@@ -176,6 +178,7 @@ fun SettingsCategoriesScreen(
                 summary = if (c.smartRule != null) stringResource(R.string.settings_categories_tile_smart, count) else pluralStringResource(R.plurals.hub_content_count, count, count),
                 draftKeys = listOf("name", "color", "tile", "rule_param", "manual", "members").map { "${categoryKey(c.id)}:$it" },
                 anchor = androidx.compose.ui.geometry.Offset(1f, 0f),
+                section = singleCategories,
                 leading = { CategoryBadge(d, 32.dp) }
             ) { CategoryEditor(c, stack, if (categoryKey(c.id) == startElement) startTab else 0, navController, viewModel, home) })
         }

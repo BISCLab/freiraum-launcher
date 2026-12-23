@@ -115,48 +115,6 @@ internal fun installedAppLabel(pkg: String?): String? {
     }
 }
 
-/**
- * The app places or links open in. For all of them ([own] = the shared setting, [likeAll] null) the
- * row offers the system default to go back to; for one ([likeAll] set) it says what all use and
- * offers to go back to that.
- */
-@Composable
-internal fun ElementAppGroup(
-    title: String,
-    pickTitle: String,
-    own: String?,
-    shared: String?,
-    likeAll: String?,
-    uri: String,
-    browsable: Boolean,
-    onChange: (String?) -> Unit
-) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    var picking by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    val system = androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.settings_elements_app_default)
-    val sharedLabel = installedAppLabel(shared) ?: system
-    SettingsPreferenceGroup(title = title, icon = androidx.compose.material.icons.Icons.Filled.OpenInNew) {
-        SettingsPreference(
-            icon = null,
-            title = installedAppLabel(own) ?: (likeAll ?: system),
-            summary = if (own == null && likeAll != null) sharedLabel else null,
-            onClick = { picking = true },
-            trailing = null
-        )
-    }
-    if (picking) {
-        AppPickerDialog(
-            title = pickTitle,
-            clearLabel = likeAll ?: androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.settings_search_open_with_clear),
-            apps = androidx.compose.runtime.remember(uri) { appsHandling(context, uri, browsable) },
-            selectedPackage = own,
-            onPick = { onChange(it); picking = false },
-            onClear = { onChange(null); picking = false },
-            onDismiss = { picking = false }
-        )
-    }
-}
-
 /** A heading with a line under it, over a list where ⓪ has nothing to set. */
 @Composable
 internal fun CollectionHeading(title: String, text: String) {

@@ -378,7 +378,8 @@ internal fun appsHandling(context: android.content.Context, uri: String, browsab
     val pm = context.packageManager
     val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, uri.toUri())
     if (browsable) intent.addCategory(android.content.Intent.CATEGORY_BROWSABLE)
-    return pm.queryIntentActivities(intent, 0)
+    // MATCH_ALL: without it, Android lists only its default browser once one is set.
+    return pm.queryIntentActivities(intent, android.content.pm.PackageManager.MATCH_ALL)
         .map { PickableApp(it.activityInfo.packageName, it.loadLabel(pm).toString()) }
         .distinctBy { it.packageName }
         .sortedBy { it.label.lowercase() }

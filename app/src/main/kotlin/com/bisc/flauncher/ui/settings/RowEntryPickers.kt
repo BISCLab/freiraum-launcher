@@ -121,14 +121,16 @@ fun FolderCreatorSheet(
         val q = query.trim()
         if (q.isEmpty()) apps else apps.filter { it.label.contains(q, ignoreCase = true) }
     }
-    val canCreate = name.isNotBlank() && selected.isNotEmpty()
+    // Apps are optional here: a folder can start empty and be filled later.
+    val canCreate = name.isNotBlank()
+    val createLabel = stringResource(if (selected.isEmpty()) R.string.settings_folder_creator_create_empty else R.string.settings_folder_creator_create)
 
     SettingsFixedDialog(
         title = stringResource(R.string.settings_folder_creator_title),
         onDismiss = onDismiss,
         actions = {
             TextButton(onClick = { onCreate(name, selected.toList()) }, enabled = canCreate) {
-                Text(stringResource(R.string.settings_folder_creator_create))
+                Text(createLabel)
             }
         },
         bottomBar = {
@@ -137,7 +139,7 @@ fun FolderCreatorSheet(
                 enabled = canCreate,
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                Text(stringResource(R.string.settings_folder_creator_create))
+                Text(createLabel)
             }
         }
     ) {

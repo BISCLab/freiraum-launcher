@@ -74,12 +74,22 @@ fun ChoicePanel(title: String, options: List<ChoiceOption>, onDismiss: () -> Uni
                 .padding(16.dp)
         ) {
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 8.dp, top = 6.dp, bottom = 16.dp))
+            // As tall as the screen allows, so most lists fit without scrolling.
+            ChoiceList(options, Modifier.heightIn(max = (screenHeight * 0.85f - 140.dp).coerceAtLeast(300.dp)).verticalScroll(rememberScrollState()))
+            if (footer != null) {
+                Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) { footer() }
+            }
+        }
+    }
+}
+
+/** The options of a [ChoicePanel] as they look there, also for a page of its own (the tour). */
+@Composable
+fun ChoiceList(options: List<ChoiceOption>, modifier: Modifier = Modifier) {
             Column(
                 modifier = Modifier
-                    // As tall as the screen allows, so most lists fit without scrolling.
-                    .heightIn(max = (screenHeight * 0.85f - 140.dp).coerceAtLeast(300.dp))
                     .clip(RoundedCornerShape(22.dp))
-                    .verticalScroll(rememberScrollState()),
+                    .then(modifier),
                 verticalArrangement = Arrangement.spacedBy(PIECE_GAP)
             ) {
                 options.forEach { option ->
@@ -116,11 +126,6 @@ fun ChoicePanel(title: String, options: List<ChoiceOption>, onDismiss: () -> Uni
                     }
                 }
             }
-            if (footer != null) {
-                Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) { footer() }
-            }
-        }
-    }
 }
 
 /** A plain action under the choices, e.g. going back to the default. */

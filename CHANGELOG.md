@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.54.1
+- Folders, Categories, Links, Places: the first entry is "Basic settings" with a symbol instead of the 0 (folders: was "Behavior"), and the single ones follow under "Single folders", "Single categories" and so on, as in Apps
+- New folder: apps are optional; with none picked the button reads "Create without apps"
+- Apps and other lists that start on their overview no longer show the first entry's options for a moment while they load
+- Browser and maps app: the pickers list every installed browser or maps app again (Android showed only its default one). One look for every pick, as a window: first "System default" (with what Android opens right now) or the default app, then every app, Android's default marked
+- Browser and Maps app pages: a "Default browser" (or "Default maps app") that opens everything without its own, then "Usage": the web search (or map search) can take its own right there, links and places lead to their list. The web search also has its browser under Search engines
+- Links and Addresses: "Basic settings" with a symbol instead of the 0, showing the default app and leading to its page; each link or place picks its own browser or maps app the same way
+- Tour: a new step to pick the default browser
+
 ## 0.54.0
 - Apps: "Icons" is called "Basic settings" (with a symbol instead of the 0). Below it, under "Single apps", come the search and three groups that open and close, "Customized", "Hidden" and "Unchanged", closed at first and each with its count; a search lists its hits without them. The list level of Apps, Links, Addresses and the like is called "Overview"
 - Links, Addresses, Quick actions: with none made yet, the parts list and its "Add" row were missing; they show again

@@ -4,10 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 
-/** The browser and maps app picked in the settings; null means the system default. */
+/** The browser and maps app picked in the settings; null means the system default. The web and
+ *  map search can each have their own; null there means the default one. */
 object ExternalApps {
     @Volatile var browser: String? = null
     @Volatile var maps: String? = null
+    @Volatile var webSearch: String? = null
+    @Volatile var mapSearch: String? = null
 }
 
 /** Opens [uri] in [preferredPackage] if that app takes it, otherwise in the system default; false if nothing could open it. */

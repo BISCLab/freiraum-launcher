@@ -1,5 +1,8 @@
 package com.bisc.flauncher.ui.settings
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -40,7 +43,7 @@ fun SettingsAddressesScreen(navController: NavController, onBack: () -> Unit, st
     val home: HomeViewModel = hiltViewModel()
     val stack: StackDraft = viewModel()
     val targets by viewModel.savedMapTargets.collectAsState()
-    val mapsApp = stack.field("maps_default", viewModel.searchMapsApp.collectAsState().value) { viewModel.setSearchMapsApp(it) }
+    val defaultMaps = viewModel.searchMapsApp.collectAsState().value
     var adding by remember { mutableStateOf(false) }
     val sorted = targets.sortedBy { it.label.lowercase() }
     // What is drawn: the draft where there is one.
@@ -49,21 +52,16 @@ fun SettingsAddressesScreen(navController: NavController, onBack: () -> Unit, st
         return item.copy(tileFace = DraftField(stack, placeKey(t.id) + ":face", t.tileFace).value)
     }
 
+    val singlePlaces = stringResource(R.string.places_single)
     val elements = buildList {
         add(StackElement(
             id = "all", number = 0,
-            title = stringResource(R.string.settings_elements_addresses_title),
+            title = stringResource(R.string.apps_basics),
             summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, targets.size, targets.size),
-            draftKeys = listOf("maps_default")
+            leading = { androidx.compose.material3.Icon(Icons.Filled.Tune, contentDescription = null, tint = androidx.compose.material3.MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp)) }
         ) {
             PartIntro(stringResource(R.string.stack_places_intro))
-            ElementAppGroup(
-                title = stringResource(R.string.places_app_for_all),
-                pickTitle = stringResource(R.string.settings_search_maps_pick),
-                own = mapsApp.value, shared = null, likeAll = null,
-                uri = "geo:0,0?q=test", browsable = false,
-                onChange = { mapsApp.value = it }
-            )
+            DefaultAppGroup(mapsSort(), defaultMaps, stringResource(R.string.places_default_hint), "settings/system/maps", navController)
         })
         sorted.forEachIndexed { i, t ->
             val s = shown(t)
@@ -71,10 +69,11 @@ fun SettingsAddressesScreen(navController: NavController, onBack: () -> Unit, st
                 id = placeKey(t.id), number = i + 1,
                 title = s.label,
                 summary = s.address.takeIf { it.isNotBlank() },
+                section = singlePlaces,
                 draftKeys = listOf(placeKey(t.id) + ":item", placeKey(t.id) + ":face"),
                 anchor = androidx.compose.ui.geometry.Offset(1f, 0f),
                 leading = { ElementTile(s.face(), s.label, 32.dp, androidx.compose.material3.MaterialTheme.colorScheme.onSurface, Icons.Filled.Place) }
-            ) { PlaceEditor(t, stack, navController, home, viewModel, mapsApp.value) })
+            ) { PlaceEditor(t, stack, navController, home, viewModel, defaultMaps) })
         }
     }
 
@@ -132,13 +131,9 @@ private fun ColumnScope.PlaceEditor(saved: SavedMapTarget, stack: StackDraft, na
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
-            ElementAppGroup(
-                title = stringResource(R.string.settings_elements_navigation_app_label),
-                pickTitle = stringResource(R.string.settings_search_maps_pick),
-                own = target.navigationApp, shared = sharedApp, likeAll = stringResource(R.string.places_like_all),
-                uri = "geo:0,0?q=test", browsable = false,
-                onChange = { item.value = item.value.copy(navigationApp = it) }
-            )
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_elements_navigation_app_label), icon = Icons.Filled.Map) {
+                OpenWithRow(mapsSort(), target.navigationApp, isDefault = false, defaultApp = sharedApp, onChange = { item.value = item.value.copy(navigationApp = it) })
+            }
             UsagesGroup(usages, navController, com.bisc.flauncher.data.model.GridItemType.MAP_TARGET, saved.id.toString(), home)
             DangerZone { viewModel.removeMapTarget(saved) }
         },
