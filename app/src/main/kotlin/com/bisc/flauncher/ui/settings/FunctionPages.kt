@@ -95,7 +95,10 @@ internal fun rememberPageWays(page: LauncherPage, home: HomeViewModel): PageWays
         g !in taken && gestureActions[g]?.type == GestureActionType.PAGE && gestureActions[g]?.payload?.toLongOrNull() == page.id
     }
     val links = rememberUsages(GridItemType.PAGE, page.id.toString(), home)
-    val button = buttons.any { it.actionType == ActionButtonActionType.PAGE && it.actionPageId == page.id }
+    val button = buttons.any {
+        (it.actionType == ActionButtonActionType.PAGE && it.actionPageId == page.id) ||
+            (it.actionType == ActionButtonActionType.SEARCH && page.kind == com.bisc.flauncher.data.model.LauncherPageKind.SEARCH)
+    }
     return PageWays(gestures, links.isNotEmpty() || button)
 }
 

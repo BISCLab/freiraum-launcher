@@ -1,0 +1,3 @@
+• The Dock no longer blinks when the next page has the same Dock
+• Frosted glass no longer drops out while pages blend into each other
+• Quick actions: "Search" is a target of its own, no longer under "Page"

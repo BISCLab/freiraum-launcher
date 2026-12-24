@@ -176,6 +176,7 @@
     <string name="settings_elements_add_actionbutton">Add quick action</string>
     <string name="settings_elements_actionbutton_name_hint">Name</string>
     <string name="settings_elements_actionbutton_action_panel">Panel</string>
+    <string name="settings_elements_actionbutton_action_search">Search</string>
     <string name="settings_elements_actionbutton_action_dock">Dock</string>
     <string name="settings_elements_actionbutton_action_page">Page</string>
     <string name="settings_elements_actionbutton_action_setting">Android setting</string>

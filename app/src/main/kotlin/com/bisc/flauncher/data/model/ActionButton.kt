@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 /** What an [ActionButton] does when tapped. Unlike a plain [GridItemType.PAGE] link, it can also
  *  trigger the Panel/Dock directly, jump straight into a curated Android settings screen, or open
  *  FLauncher's own Settings - instead of navigating anywhere inside the app's pages. */
-enum class ActionButtonActionType { PAGE, PANEL, DOCK, ANDROID_SETTING, LAUNCHER_SETTINGS, SHORTCUT }
+enum class ActionButtonActionType { PAGE, PANEL, DOCK, ANDROID_SETTING, LAUNCHER_SETTINGS, SHORTCUT, SEARCH }
 
 /** A global "Action button" Element (see Settings -> Elements -> Action buttons): a named action
  *  (open a page, open the Panel/Dock, open an Android settings screen, or open FLauncher's own

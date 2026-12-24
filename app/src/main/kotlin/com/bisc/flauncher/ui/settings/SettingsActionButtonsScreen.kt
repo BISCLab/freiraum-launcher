@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Dashboard
@@ -183,15 +184,18 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
             }
             // One tile per target, as with the gestures; the app shortcut, page or setting it goes to
             // is picked right after the tap and stands in its tile.
+            val targetPage = allPages.find { it.id == button.actionPageId }
+            // A button from before that opens the search page counts as "Search".
+            val shownType = if (button.actionType == ActionButtonActionType.PAGE && targetPage?.kind == com.bisc.flauncher.data.model.LauncherPageKind.SEARCH) ActionButtonActionType.SEARCH else button.actionType
             @Composable
             fun tile(type: ActionButtonActionType, label: Int, sub: String? = null, onClick: () -> Unit) =
-                TargetOption(stringResource(label), sub.takeIf { button.actionType == type }, button.actionType == type, iconBadge(actionButtonActionIcon(type)), onClick)
-            val targetPage = allPages.find { it.id == button.actionPageId }
+                TargetOption(stringResource(label), sub.takeIf { shownType == type }, shownType == type, iconBadge(actionButtonActionIcon(type)), onClick)
             val targetSetting = SettingsShortcuts.all.find { it.action == button.androidSettingAction }
             // One wide tile each, so every name fits in the same size.
             TargetGrid(listOf(TargetGroup(stringResource(R.string.action_target_tab), listOf(
                 tile(ActionButtonActionType.SHORTCUT, R.string.settings_elements_actionbutton_action_shortcut, shortcutName(button)) { pickingShortcutApp = true },
                 tile(ActionButtonActionType.PAGE, R.string.settings_elements_actionbutton_action_page, targetPage?.let { pageLabel(it, allPages) }) { showPagePicker = true },
+                tile(ActionButtonActionType.SEARCH, R.string.settings_elements_actionbutton_action_search) { set { it.copy(actionType = ActionButtonActionType.SEARCH, actionPageId = null) } },
                 tile(ActionButtonActionType.PANEL, R.string.settings_elements_actionbutton_action_panel) { set { it.copy(actionType = ActionButtonActionType.PANEL, actionPageId = null) } },
                 tile(ActionButtonActionType.DOCK, R.string.settings_elements_actionbutton_action_dock) { set { it.copy(actionType = ActionButtonActionType.DOCK, actionPageId = null) } },
                 tile(ActionButtonActionType.ANDROID_SETTING, R.string.settings_elements_actionbutton_action_setting, targetSetting?.let { stringResource(it.labelRes) }) { showSettingPicker = true },
@@ -230,7 +234,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
 
     if (showPagePicker) {
         PagePickerSheet(
-            pages = allPages,
+            // The search has a target of its own.
+            pages = allPages.filter { it.kind != com.bisc.flauncher.data.model.LauncherPageKind.SEARCH },
             onPageSelected = { page -> set { it.copy(actionType = ActionButtonActionType.PAGE, actionPageId = page.id) }; showPagePicker = false },
             onDismiss = { showPagePicker = false }
         )
@@ -271,6 +276,7 @@ internal fun actionButtonActionIcon(type: ActionButtonActionType) = when (type) 
     ActionButtonActionType.ANDROID_SETTING -> Icons.Filled.Settings
     ActionButtonActionType.LAUNCHER_SETTINGS -> Icons.Filled.Tune
     ActionButtonActionType.SHORTCUT -> Icons.AutoMirrored.Filled.Shortcut
+    ActionButtonActionType.SEARCH -> Icons.Filled.Search
 }
 
 /** The name of the app shortcut a quick action opens, read from its app. */

@@ -1,0 +1,3 @@
+• Dock flackert beim Seitenwechsel nicht mehr, wenn die nächste Seite dasselbe Dock hat
+• Milchglas fällt beim Überblenden der Seiten nicht mehr kurz aus
+• Schnellaktionen: „Suche“ ist ein eigenes Ziel, nicht mehr unter „Seite“

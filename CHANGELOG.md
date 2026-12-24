@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.55.1
+- Quick actions: "Search" is a target of its own, no longer hidden under "Page"; quick actions that opened the search page show as "Search"
+- Dock: switching to a page with the same Dock no longer blinks; it stays as it is and only a different Dock or Dock kind fades in
+- Frosted glass no longer drops out for a moment when the background changes, for example while blending into the next page
+
 ## 0.55.0
 - New effect "Frosted glass" next to 3D and the glowing border: the background behind a part shows blurred through its see-through fill, with a slider for how strong (Android 12 and newer). On the pages, the App list, the App grid, the Categories page, in the search and in the settings previews. Designs can bring it
 - New designs to download: Glass Light and Glass Dark, frosted glass with a fine bright edge, the search in sections

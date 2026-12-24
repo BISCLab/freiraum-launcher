@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.automirrored.filled.Shortcut
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Dashboard
@@ -448,6 +449,7 @@ internal fun actionButtonDefaultIcon(type: com.bisc.flauncher.data.model.ActionB
     com.bisc.flauncher.data.model.ActionButtonActionType.ANDROID_SETTING -> Icons.Filled.Settings
     com.bisc.flauncher.data.model.ActionButtonActionType.LAUNCHER_SETTINGS -> Icons.Filled.Tune
     com.bisc.flauncher.data.model.ActionButtonActionType.SHORTCUT -> Icons.AutoMirrored.Filled.Shortcut
+    com.bisc.flauncher.data.model.ActionButtonActionType.SEARCH -> Icons.Filled.Search
     else -> Icons.Filled.ViewCarousel
 }
 

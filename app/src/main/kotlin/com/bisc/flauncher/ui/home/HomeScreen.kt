@@ -5,6 +5,7 @@ import com.bisc.flauncher.ui.home.dock.shownBorderColor
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.slideOutVertically
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.graphics.luminance
@@ -299,6 +300,7 @@ fun HomeScreen(
             }
             com.bisc.flauncher.data.model.ActionButtonActionType.PANEL -> viewModel.openOverview()
             com.bisc.flauncher.data.model.ActionButtonActionType.DOCK -> dockExpanded = true
+            com.bisc.flauncher.data.model.ActionButtonActionType.SEARCH -> viewModel.openSearchFrom(com.bisc.flauncher.data.model.SearchScopes.HOME)
             com.bisc.flauncher.data.model.ActionButtonActionType.ANDROID_SETTING -> {
                 button.androidSettingAction?.let { action -> launchSettingsShortcut(context, action) }
             }
@@ -427,7 +429,11 @@ fun HomeScreen(
 
         // The shown page's Dock, over the page, never under a page's widget; another page's fades in.
         if (!(folderOpen && folderHideDock)) {
-            androidx.compose.animation.Crossfade(targetState = currentPageId, modifier = Modifier.fillMaxSize(), animationSpec = tween(180), label = "dock") { pageId ->
+            // Only a different Dock (or kind) fades in; the same one on the next page stays put,
+            // instead of being built anew and blinking while two copies fade over each other.
+            DockCrossfade(currentPageId, { id ->
+                dockOf(rowsByPage, id)?.let { d -> d.id to dockKindOnPage(d, dockOnPage(d, id, withoutDockPanel.first), viewModel.pageDockStandIns.value[id]) }
+            }) { pageId ->
                 Box(Modifier.fillMaxSize()) {
                     HomeDockForPage(viewModel, pageId, dockExpanded, dockCanCollapse, { dockExpanded = false }, onOpenPageLink, onActionButtonClick, iconSizeScale, { pageContentAlpha }, openPageById, openSettingsFromGesture)
                 }
@@ -1310,4 +1316,12 @@ private fun androidx.compose.foundation.layout.BoxScope.HomeDockForPage(
                 .graphicsLayer { alpha = pageContentAlpha() }
         )
     }
+}
+
+/** Fades to another page's Dock only when [key] differs; with the same key the shown one stays. */
+@OptIn(androidx.compose.animation.ExperimentalAnimationApi::class)
+@Composable
+private fun DockCrossfade(pageId: Long, key: (Long) -> Any?, content: @Composable (Long) -> Unit) {
+    androidx.compose.animation.core.updateTransition(pageId, label = "dock")
+        .Crossfade(modifier = Modifier.fillMaxSize(), animationSpec = tween(180), contentKey = key) { content(it) }
 }
