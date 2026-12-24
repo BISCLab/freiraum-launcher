@@ -170,14 +170,8 @@ fun SettingsSearchHubScreen(
         }
 
         // How it is built and looks: straight into its card stack, on the preview.
-        SettingsPreferenceGroup {
-            SettingsPreference(
-                icon = Icons.Filled.Brush,
-                title = stringResource(R.string.search_hub_look),
-                summary = stringResource(R.string.search_hub_look_parts),
-                onClick = { StackStartOnPreview.arm(); navController.navigate("settings/search/look") },
-                trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
-            )
+        TreeLink(stringResource(R.string.search_hub_look), Icons.Filled.Brush, stringResource(R.string.search_hub_look_parts)) {
+            StackStartOnPreview.arm(); navController.navigate("settings/search/look")
         }
 
         // The keyboard it comes with.

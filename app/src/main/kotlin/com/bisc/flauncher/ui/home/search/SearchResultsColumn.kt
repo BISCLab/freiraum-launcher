@@ -186,7 +186,7 @@ fun SearchResultsColumn(
                 SearchCategory.CONTACTS -> if (shownContactResults.isNotEmpty()) 1 else 0
                 SearchCategory.SETTINGS -> if (shownSettingsResults.isNotEmpty()) 1 else 0
                 SearchCategory.WEBSITES -> if (shownWebsiteResults.isNotEmpty()) 1 else 0
-                SearchCategory.PLACES -> (if (shownMapTargetResults.isNotEmpty()) 1 else 0) + (if (showMaps) 1 else 0)
+                SearchCategory.PLACES -> if (shownMapTargetResults.isNotEmpty() || showMaps) 1 else 0
                 SearchCategory.SHORTCUTS -> if (shownShortcutResults.isNotEmpty()) 1 else 0
                 SearchCategory.ACTIONS -> if (shownActionResults.isNotEmpty()) 1 else 0
                 SearchCategory.WIDGETS -> if (shownWidgetResults.isNotEmpty()) 1 else 0
@@ -279,22 +279,17 @@ fun SearchResultsColumn(
                     SearchCategory.WEBSITES -> sectionCard(cards[category] ?: 0, dimmed(category), onClearFocus, category, shownWebsiteResults, categoryColor(category), cardAppearance, isExpanded(category), { toggleExpanded(category) }) { website ->
                         ResultRow(leading = { Icon(Icons.Filled.Bookmark, contentDescription = null, modifier = Modifier.size(28.dp), tint = categoryColor(category)) }, title = website.label, onClick = { onWebsiteClick(website) })
                     }
-                    SearchCategory.PLACES -> {
-                        sectionCard(cards[category] ?: 0, dimmed(category), onClearFocus, category, shownMapTargetResults, categoryColor(category), cardAppearance, isExpanded(category), { toggleExpanded(category) }) { target ->
-                            ResultRow(
-                                leading = { Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(28.dp), tint = categoryColor(category)) },
-                                title = target.label,
-                                subtitle = target.address.takeIf { it.isNotBlank() },
-                                onClick = { onMapTargetClick(target) }
-                            )
-                        }
-                        if (showMaps) {
-                            add("maps_command") {
-                                ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, boxed = false) {
-                                    CommandRow(icon = Icons.Filled.Place, color = categoryColor(category), text = stringResource(R.string.search_command_maps, query), prominent = false, onClick = onMapsCommand)
-                                }
-                            }
-                        }
+                    // The saved places and, below them, the search on the map: one section.
+                    SearchCategory.PLACES -> sectionCard(
+                        cards[category] ?: 0, dimmed(category), onClearFocus, category, shownMapTargetResults, categoryColor(category), cardAppearance, isExpanded(category), { toggleExpanded(category) },
+                        extra = if (showMaps) { { CommandRow(icon = Icons.Filled.Place, color = categoryColor(category), text = stringResource(R.string.search_command_maps, query), prominent = false, onClick = onMapsCommand) } } else null
+                    ) { target ->
+                        ResultRow(
+                            leading = { Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(28.dp), tint = categoryColor(category)) },
+                            title = target.label,
+                            subtitle = target.address.takeIf { it.isNotBlank() },
+                            onClick = { onMapTargetClick(target) }
+                        )
                     }
                     SearchCategory.SHORTCUTS -> sectionCard(cards[category] ?: 0, dimmed(category), onClearFocus, category, shownShortcutResults, categoryColor(category), cardAppearance, isExpanded(category), { toggleExpanded(category) }) { result ->
                         ResultRow(
@@ -323,7 +318,7 @@ fun SearchResultsColumn(
                     }
                     SearchCategory.LABELS -> if (shownCategoryResults.isNotEmpty()) {
                         add(category.name) {
-                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus) {
+                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, title = stringResource(R.string.settings_pages_categories).takeIf { sections }, titleColor = categoryColor(category)) {
                                 shownCategoryResults.forEach { hit ->
                                     CategoryHitRow(hit, categoryColor(category), onClick = { onCategoryClick(hit.category) })
                                     if (hit.apps.isNotEmpty()) {
@@ -346,7 +341,7 @@ fun SearchResultsColumn(
                     }
                     SearchCategory.WEB -> if (showWeb) {
                         add(category.name) {
-                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, boxed = false, title = stringResource(R.string.search_filter_web).takeIf { sections }, titleColor = categoryColor(category)) {
+                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, title = stringResource(R.string.search_filter_web).takeIf { sections }, titleColor = categoryColor(category)) {
                                 val withEngine = stringResource(R.string.search_command_web_with)
                                 CommandChoicesContent(webChoices, text = { withEngine.format(query, it.label) }, tint = categoryColor(category), prominent = !hasDirectResults, onRun = onWebCommand)
                             }
@@ -354,7 +349,7 @@ fun SearchResultsColumn(
                     }
                     SearchCategory.AI -> if (showAi) {
                         add(category.name) {
-                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, boxed = false, title = stringResource(R.string.search_filter_ai).takeIf { sections }, titleColor = categoryColor(category)) {
+                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, title = stringResource(R.string.search_filter_ai).takeIf { sections }, titleColor = categoryColor(category)) {
                                 val askApp = stringResource(R.string.search_command_ai)
                                 CommandChoicesContent(aiChoices, text = { askApp.format(it.label, query) }, tint = categoryColor(category), prominent = !hasDirectResults && !showWeb, onRun = onAiCommand)
                             }
@@ -399,16 +394,22 @@ private fun <T> CardList.sectionCard(
     cardAppearance: ElementAppearance,
     expanded: Boolean,
     onToggleExpand: () -> Unit,
+    /** A row after the results, like the search on the map; with it the section shows even without results. */
+    extra: (@Composable () -> Unit)? = null,
     row: @Composable (T) -> Unit
 ) {
-    if (results.isEmpty()) return
+    if (results.isEmpty() && extra == null) return
     add(category.name) {
-        ResultCard(cardAppearance, order = order, dimmed = dimmed, onUndim = onUndim, title = stringResource(category.sectionTitleRes), titleColor = color, boxed = false) {
+        ResultCard(cardAppearance, order = order, dimmed = dimmed, onUndim = onUndim, title = stringResource(category.sectionTitleRes), titleColor = color) {
             val shown = if (expanded || results.size <= SECTION_COLLAPSED_LIMIT) results else results.take(SECTION_COLLAPSED_LIMIT)
             val lines = LocalResultSections.current
             shown.forEachIndexed { i, item ->
                 if (i > 0 && lines) RowDivider()
                 row(item)
+            }
+            if (extra != null) {
+                if (shown.isNotEmpty() && lines) RowDivider()
+                extra()
             }
             if (results.size > SECTION_COLLAPSED_LIMIT) {
                 TextButton(onClick = onToggleExpand) {
@@ -447,8 +448,8 @@ private val LocalResultCardShape = staticCompositionLocalOf { RoundedCornerShape
 private val LocalResultSections = staticCompositionLocalOf { false }
 
 /** One result card. [dimmed] greys it out while another category is picked in the rail; a tap on
- *  it then only ends that, it doesn't open anything. As sections, [title] stands above it with a
- *  line below, and only a [boxed] one (apps, the calculator) keeps its surface. */
+ *  it then only ends that, it doesn't open anything. As sections, [title] stands above the box
+ *  with a line below. */
 @Composable
 private fun ResultCard(
     appearance: ElementAppearance,
@@ -457,7 +458,6 @@ private fun ResultCard(
     onUndim: () -> Unit = {},
     title: String? = null,
     titleColor: Color = Color.Unspecified,
-    boxed: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val alpha by androidx.compose.animation.core.animateFloatAsState(if (dimmed) 0.3f else 1f, label = "cardDim")
@@ -486,12 +486,8 @@ private fun ResultCard(
     Box(arriving) {
         Column(Modifier.fillMaxWidth()) {
             if (title != null) SectionHeading(title)
-            if (boxed) {
-                DockPanelSurface(appearance = appearance, shape = LocalResultCardShape.current, effectTarget = "cards", modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { content() }
-                }
-            } else {
-                Column(Modifier.fillMaxWidth()) { content() }
+            DockPanelSurface(appearance = appearance, shape = LocalResultCardShape.current, effectTarget = "cards", modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { content() }
             }
         }
         if (dimmed) Box(Modifier.matchParentSize().noRippleClickable(onClick = onUndim))

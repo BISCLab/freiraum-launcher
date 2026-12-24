@@ -1320,7 +1320,12 @@ private fun androidx.compose.foundation.layout.BoxScope.HomeDockForPage(
 
 /** What a Dock shows, apart from which page it belongs to: two pages' Docks that look alike match. */
 private fun dockLooksKey(dock: com.bisc.flauncher.data.model.PageRow, kind: com.bisc.flauncher.data.model.DockStandIn?, entries: List<com.bisc.flauncher.data.model.RowEntry>?): Any =
-    Triple(dock.copy(id = 0, pageId = 0, orderIndex = 0), kind, entries.orEmpty().map { it.type to it.payload })
+    Triple(
+        // A page's copy of the Dock holds its widgets in a folder of its own: that only counts when it shows them.
+        dock.copy(id = 0, pageId = 0, orderIndex = 0, payload = if (kind == com.bisc.flauncher.data.model.DockStandIn.WIDGET) dock.payload else ""),
+        kind,
+        entries.orEmpty().map { Triple(it.orderIndex, it.type, it.payload) }
+    )
 
 /** Fades to another page's Dock only when [key] differs; with the same key the shown one stays. */
 @OptIn(androidx.compose.animation.ExperimentalAnimationApi::class)

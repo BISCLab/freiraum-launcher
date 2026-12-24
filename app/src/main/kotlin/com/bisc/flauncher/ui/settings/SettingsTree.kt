@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,7 +54,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -296,17 +296,15 @@ internal fun TreeGroup(title: String, info: String?, subtitle: String?, summary:
                     val endX = GuideIndent.toPx()
                     val ys = rows.rows.values.map { it.first }.sorted().ifEmpty { listOf((8.dp + 32.dp).toPx()) }
                     val lastY = ys.last()
-                    drawLine(line, Offset(x, 0f), Offset(x, lastY - r), w, cap = StrokeCap.Round)
-                    ys.forEach { y ->
-                        val path = Path().apply {
-                            if (y == lastY) {
-                                moveTo(x, y - r)
-                                arcTo(androidx.compose.ui.geometry.Rect(Offset(x, y - 2 * r), Size(2 * r, 2 * r)), 180f, -90f, false)
-                            } else moveTo(x, y)
-                            lineTo(endX, y)
-                        }
-                        drawPath(path, line, style = Stroke(w, cap = StrokeCap.Round))
+                    // One path, so the see-through line never doubles where its pieces meet.
+                    val path = Path().apply {
+                        moveTo(x, 0f)
+                        lineTo(x, lastY - r)
+                        arcTo(androidx.compose.ui.geometry.Rect(Offset(x, lastY - 2 * r), Size(2 * r, 2 * r)), 180f, -90f, false)
+                        lineTo(endX, lastY)
+                        ys.forEach { y -> if (y != lastY) { moveTo(x, y); lineTo(endX, y) } }
                     }
+                    drawPath(path, line, style = Stroke(w))
                 }
                 .padding(start = GuideIndent, top = 8.dp)
         ) {
@@ -406,14 +404,15 @@ internal fun TreeBranchBody(branch: TreeBranch.() -> Unit) {
                         val r = ElbowRadius.toPx()
                         val w = 2.dp.toPx()
                         val endX = GuideIndent.toPx() - 4.dp.toPx()
-                        if (!last) drawLine(line, Offset(x, 0f), Offset(x, size.height), w)
+                        // One path with flat ends: the pieces of the items above and below meet edge to
+                        // edge, and the see-through line never doubles.
                         val path = Path().apply {
                             moveTo(x, 0f)
-                            lineTo(x, y - r)
+                            if (!last) { lineTo(x, size.height); moveTo(x, y - r) } else lineTo(x, y - r)
                             arcTo(androidx.compose.ui.geometry.Rect(Offset(x, y - 2 * r), Size(2 * r, 2 * r)), 180f, -90f, false)
                             lineTo(endX, y)
                         }
-                        drawPath(path, line, style = Stroke(w, cap = StrokeCap.Round))
+                        drawPath(path, line, style = Stroke(w))
                     }
                     .padding(start = GuideIndent, top = top)
             ) {
@@ -477,6 +476,32 @@ internal fun CardColumn(content: @Composable ColumnScope.() -> Unit) {
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         CompositionLocalProvider(LocalCardCuts provides cuts) { content() }
+    }
+}
+
+/** A main heading that leads to a screen of its own instead of opening: looks like the others, with
+ *  an arrow to the side. */
+@Composable
+internal fun TreeLink(title: String, icon: ImageVector?, summary: String?, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 68.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        TreeMark(icon, main = true, open = false)
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!summary.isNullOrBlank()) {
+                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

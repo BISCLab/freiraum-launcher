@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.55.3
+- Dock: the next page's Dock no longer flickers when it was copied from Home's (a copy kept a widget folder of its own, which counted as a different Dock)
+- Settings: guide lines no longer look patchy where their pieces met
+- Search settings: "Layout and look" looks like the other headings
+- Search results as sections: every section has its heading and its box, so the look of result cards applies to all; "Search on the map" sits in the Places section
+
 ## 0.55.2
 - Dock: no more flicker when moving between Home and the pages next to it, as long as their Docks look alike
 - A background picture that can't be read or stored now says so, instead of nothing happening

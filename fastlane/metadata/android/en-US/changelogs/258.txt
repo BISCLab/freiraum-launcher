@@ -1,0 +1,4 @@
+• The Dock no longer flickers between Home and the pages next to it
+• Guide lines in the settings look even again
+• Search: "Layout and look" looks like the other headings
+• Search results as sections: every section has its heading and box, "Search on the map" sits under Places

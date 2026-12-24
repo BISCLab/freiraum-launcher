@@ -1,0 +1,4 @@
+• Dock flackert nicht mehr beim Wechsel zwischen Home und den Seiten daneben
+• Leitlinien in den Einstellungen sind wieder gleichmäßig
+• Suchfunktion: „Aufbau und Aussehen“ sieht aus wie die anderen Punkte
+• Suchergebnisse als Abschnitte: jeder Abschnitt mit Überschrift und Kasten, „Auf der Karte suchen“ steht bei den Orten
