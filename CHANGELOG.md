@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 0.55.0
+- New effect "Frosted glass" next to 3D and the glowing border: the background behind a part shows blurred through its see-through fill, with a slider for how strong (Android 12 and newer). On the pages, the App list, the App grid, the Categories page, in the search and in the settings previews. Designs can bring it
+- New designs to download: Glass Light and Glass Dark, frosted glass with a fine bright edge, the search in sections
+- Search results can be shown as sections: a heading over each kind with a fine line, apps in one box, everything else as plain rows with lines between. Under Search function, Result cards, "Results": Cards or Sections. Designs can bring it
+- The designs to download (Minimalism, Neon, 3D, Neumorphism) bring the look of links, places, quick actions and folders (Minimalism and Neumorphism: categories too)
+- Search function: "Structure and look" is one row that opens the card stack right on the preview; the extra list of parts in between is gone
+- Look for all is back: the Basic settings of links, places, quick actions, folders and categories have a "Look" tab (folders: "Symbol" and "Window") with fill, border and corners for all of them. Each single one has "Like the basic settings" on its look tab; switched off, it keeps a look of its own. Ones already styled keep theirs. Designs bring and save these looks too
+- Quick actions have "Basic settings" first, like links and places, and the single ones under "Single quick actions"
+- Folders, Basic settings: the window's look, corners and labels for all folders are back under "Window"
+- Basic settings say on top that they hold for all and a single one set differently wins; the tour's settings step says it too
+- Folders, Basic settings: "Show labels" sits with "Hide status bar" and "Hide Dock" in one group, "Open folder"
+- The pickers for adding a link or place show its own tile face
+- Links and places show their own tile face (symbol or letter, color, shape) in folders, in the content editor and in a pill-style Dock too, not just a plain globe or pin
+
 ## 0.54.1
 - Folders, Categories, Links, Places: the first entry is "Basic settings" with a symbol instead of the 0 (folders: was "Behavior"), and the single ones follow under "Single folders", "Single categories" and so on, as in Apps
 - New folder: apps are optional; with none picked the button reads "Create without apps"

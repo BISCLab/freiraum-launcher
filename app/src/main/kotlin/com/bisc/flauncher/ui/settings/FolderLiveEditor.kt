@@ -1,5 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
+import com.bisc.flauncher.ui.home.cellShape
+import com.bisc.flauncher.data.model.face
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 
 import androidx.compose.runtime.getValue
@@ -90,7 +92,35 @@ internal fun FolderItemIcon(
     itemsByFolder: Map<Long, List<FolderItem>>,
     loadIcon: (ComponentName) -> androidx.compose.ui.graphics.ImageBitmap?,
     loadPackIcon: (String, String) -> androidx.compose.ui.graphics.ImageBitmap?,
-    actionButtons: List<com.bisc.flauncher.data.model.ActionButton> = emptyList()
+    actionButtons: List<com.bisc.flauncher.data.model.ActionButton> = emptyList(),
+    websites: List<com.bisc.flauncher.data.model.PinnedWebsite> = emptyList(),
+    places: List<com.bisc.flauncher.data.model.SavedMapTarget> = emptyList(),
+    around: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface
+) {
+    // Links and places in their own tile face, as in the folder itself.
+    val website = if (item.type == GridItemType.WEBSITE) websites.find { it.id == item.payload.toLongOrNull() } else null
+    val place = if (item.type == GridItemType.MAP_TARGET) places.find { it.id == item.payload.toLongOrNull() } else null
+    when {
+        website != null -> com.bisc.flauncher.ui.home.TileFaceView(
+            website.face(), com.bisc.flauncher.ui.home.dock.UNSET_APP_SLOT_COLOR, website.label,
+            modifier = Modifier.size(size), shape = com.bisc.flauncher.ui.home.LocalIconShape.current.cellShape(size * (16f / 56f)), around = around, defaultSymbol = Icons.Filled.Language
+        )
+        place != null -> com.bisc.flauncher.ui.home.TileFaceView(
+            place.face(), com.bisc.flauncher.ui.home.dock.UNSET_APP_SLOT_COLOR, place.label,
+            modifier = Modifier.size(size), shape = com.bisc.flauncher.ui.home.LocalIconShape.current.cellShape(size * (16f / 56f)), around = around, defaultSymbol = Icons.Filled.Place
+        )
+        else -> FolderItemGlyph(item, size, folders, itemsByFolder, loadIcon, actionButtons)
+    }
+}
+
+@Composable
+private fun FolderItemGlyph(
+    item: FolderItem,
+    size: Dp,
+    folders: List<Folder>,
+    itemsByFolder: Map<Long, List<FolderItem>>,
+    loadIcon: (ComponentName) -> androidx.compose.ui.graphics.ImageBitmap?,
+    actionButtons: List<com.bisc.flauncher.data.model.ActionButton>
 ) {
     when (item.type) {
         GridItemType.ACTION_BUTTON -> com.bisc.flauncher.ui.home.ActionButtonFace(actionButtons.find { it.id == item.payload.toLongOrNull() }, size)

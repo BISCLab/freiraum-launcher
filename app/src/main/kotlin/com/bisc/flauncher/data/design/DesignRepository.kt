@@ -155,7 +155,8 @@ class DesignRepository @Inject constructor(
             return base.copy(
                 effect = from?.effect ?: com.bisc.flauncher.data.model.ElementEffect.DESIGN,
                 depth = from?.depth ?: com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH,
-                depthStyle = from?.depthStyle ?: com.bisc.flauncher.data.model.DepthStyle.RELIEF
+                depthStyle = from?.depthStyle ?: com.bisc.flauncher.data.model.DepthStyle.RELIEF,
+                frost = from?.frost
             )
         }
         fun <T> pick(on: Boolean, a: T?, b: T?): T? = if (on) b ?: a else a
@@ -169,6 +170,7 @@ class DesignRepository @Inject constructor(
             accent = pick(colors, now.accent, next.accent),
             font = pick(colors, now.font, next.font),
             keyboardCapColor = pick(colors, now.keyboardCapColor, next.keyboardCapColor),
+            searchSections = if (shapes) next.searchSections else now.searchSections,
             baseBorderColor = if (colors) next.baseBorderColor else now.baseBorderColor,
             baseContentColor = if (colors) next.baseContentColor else now.baseContentColor,
             categoryColors = if (colors) next.categoryColors else now.categoryColors,
@@ -178,6 +180,13 @@ class DesignRepository @Inject constructor(
             box = look(now.box, next.box),
             widget = look(now.widget ?: now.box, next.widget ?: next.box),
             elements = DESIGN_ELEMENTS.mapNotNull { k -> look(now.elements[k], next.elements[k])?.let { k to it } }.toMap(),
+            // Fill, colors and border with the colors, the corners with the shapes.
+            tiles = com.bisc.flauncher.data.model.TileLooks.byName.keys.mapNotNull { k ->
+                val c = if (colors) next.tiles[k] else now.tiles[k]
+                val s = if (shapes) next.tiles[k] else now.tiles[k]
+                (c ?: com.bisc.flauncher.data.model.TileFace()).copy(corners = s?.corners, cornerPercent = s?.cornerPercent)
+                    .takeUnless { it.lookIsDefault }?.let { k to it }
+            }.toMap(),
             effects = if (effects) next.effects else now.effects,
             pageColor = if (colors) next.pageColor else now.pageColor,
             icons = mixIcons(now.icons, next.icons, colors, shapes, effects),
@@ -257,6 +266,8 @@ class DesignRepository @Inject constructor(
         design.font?.let { settingsRepository.setFontPreference(it) }
         design.cornerRadiusPercent?.let { settingsRepository.setDefaultCornerRadiusPercent(it) }
         DESIGN_ELEMENTS.forEach { settingsRepository.setElementAppearanceByName(it, design.elements[it]) }
+        com.bisc.flauncher.data.model.TileLooks.byName.keys.forEach { settingsRepository.setTileLook(it, design.tiles[it]?.toJson()) }
+        settingsRepository.setSearchResultsSections(design.searchSections)
         // The search field in each page's Dock takes the design's look again.
         pageContentRepository.allPages.first().forEach { settingsRepository.resetDockFieldLook(it.id) }
         design.keyboardCapColor?.let { settingsRepository.setSearchKeyboardCapColor(it) }
@@ -405,7 +416,11 @@ class DesignRepository @Inject constructor(
             dock = homeRows.firstOrNull { it.type == PageRowType.SEARCH_BAR }?.appearance(),
             panel = homeRows.firstOrNull { it.type == PageRowType.PANEL }?.appearance(),
             elements = DESIGN_ELEMENTS.mapNotNull { key -> settingsRepository.elementAppearanceOrNull(key)?.let { key to it } }.toMap(),
+            tiles = com.bisc.flauncher.data.model.TileLooks.byName.keys.mapNotNull { k ->
+                com.bisc.flauncher.data.model.TileFace.fromJson(settingsRepository.tileLook(k).first())?.let { k to it }
+            }.toMap(),
             keyboardCapColor = settingsRepository.searchKeyboardCapColor.first(),
+            searchSections = settingsRepository.searchResultsSections.first(),
             baseBorderColor = settingsRepository.baseBorderColor.first(),
             baseContentColor = settingsRepository.baseContentColor.first(),
             effects = settingsRepository.designEffects.first(),

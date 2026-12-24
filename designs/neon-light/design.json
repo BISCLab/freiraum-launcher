@@ -247,5 +247,43 @@
     "depthStyle": "RELIEF",
     "monochrome": false,
     "dotColor": "#FFEC4899"
+  },
+  "tiles": {
+    "website": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFFFFFFF",
+      "surfaceAlpha": 0.85,
+      "border": true,
+      "borderColor": "#FF00C27A",
+      "borderWidth": 1.5,
+      "symbolColor": "#FF00A869"
+    },
+    "place": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFFFFFFF",
+      "surfaceAlpha": 0.85,
+      "border": true,
+      "borderColor": "#FF00C27A",
+      "borderWidth": 1.5,
+      "symbolColor": "#FF00A869"
+    },
+    "action": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFFFFFFF",
+      "surfaceAlpha": 0.85,
+      "border": true,
+      "borderColor": "#FF00C27A",
+      "borderWidth": 1.5,
+      "symbolColor": "#FF00A869"
+    },
+    "folder": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFFFFFFF",
+      "surfaceAlpha": 0.85,
+      "border": true,
+      "borderColor": "#FF00C27A",
+      "borderWidth": 1.5,
+      "symbolColor": "#FF00A869"
+    }
   }
 }

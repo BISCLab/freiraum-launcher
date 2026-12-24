@@ -3,6 +3,7 @@ package com.bisc.flauncher.ui.settings
 import androidx.compose.material.icons.automirrored.filled.Shortcut
 import com.bisc.flauncher.data.model.showsShortcutPicture
 import com.bisc.flauncher.data.model.face
+import com.bisc.flauncher.data.model.ownFace
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -63,21 +66,32 @@ fun SettingsActionButtonsScreen(navController: NavController, onBack: () -> Unit
         return item.copy(tileFace = DraftField(stack, buttonKey(b.id) + ":face", b.tileFace).value)
     }
 
+    val baseLook = rememberBaseLook("action", stack, viewModel)
+    val singleButtons = stringResource(R.string.buttons_single)
     val elements = buildList {
         add(StackElement(
             id = "all", number = 0,
-            title = stringResource(R.string.settings_elements_actionbuttons_title),
+            title = stringResource(R.string.apps_basics),
             summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, buttons.size, buttons.size),
-            // Nothing to set for all of them: a heading over the list instead of a card.
-            inList = false
+            draftKeys = listOf(baseLookKey("action")),
+            leading = { Icon(androidx.compose.material.icons.Icons.Filled.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp)) }
         ) {
-            PartIntro(stringResource(R.string.stack_buttons_intro))
+            BasicsNote()
+            StackTabs(listOf(
+                StackTab(stringResource(R.string.stack_tab_general), TabIcons.Action) {
+                    PartIntro(stringResource(R.string.stack_buttons_intro))
+                },
+                StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
+                    BaseTileLookSection(baseLook, com.bisc.flauncher.ui.home.dock.UNSET_APP_SLOT_COLOR)
+                }
+            ))
         })
         sorted.forEachIndexed { i, b ->
             val s = shown(b)
             add(StackElement(
                 id = buttonKey(b.id), number = i + 1,
                 title = s.label,
+                section = singleButtons,
                 draftKeys = listOf(buttonKey(b.id) + ":item", buttonKey(b.id) + ":face"),
                 anchor = androidx.compose.ui.geometry.Offset(1f, 0f),
                 leading = { com.bisc.flauncher.ui.home.ActionButtonTile(s, 32.dp, RoundedCornerShape(9.dp), MaterialTheme.colorScheme.onSurface) }
@@ -94,8 +108,7 @@ fun SettingsActionButtonsScreen(navController: NavController, onBack: () -> Unit
         home = home,
         elements = elements,
         items = sorted.map { b -> val s = shown(b); CollectionItem(buttonKey(b.id), s.label) { size, ink -> com.bisc.flauncher.ui.home.ActionButtonTile(s, size, RoundedCornerShape(size * 0.28f), ink) } },
-        listAdd = StackListAdd(stringResource(R.string.settings_elements_add_actionbutton)) { adding = true },
-        listHeader = { CollectionHeading(stringResource(R.string.settings_elements_actionbuttons_title), stringResource(R.string.stack_buttons_intro)) }
+        listAdd = StackListAdd(stringResource(R.string.settings_elements_add_actionbutton)) { adding = true }
     )
 
     if (adding) {
@@ -201,7 +214,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.ActionButtonEditor(
                 )
             }
             TileFaceEditor(
-                face = button.face(),
+                face = button.ownFace(),
+                base = com.bisc.flauncher.data.model.TileLooks.action.current ?: com.bisc.flauncher.data.model.TileFace(),
                 onChange = { face.value = it.toJson() },
                 autoSurface = com.bisc.flauncher.ui.home.dock.UNSET_APP_SLOT_COLOR,
                 letter = button.label,

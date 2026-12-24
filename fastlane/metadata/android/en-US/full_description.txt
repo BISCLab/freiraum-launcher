@@ -49,8 +49,8 @@
 <li>App icons: shape, border, 3D and one-color icons (Android 13+) in the system's colors or your own; notification dots with the number and a color of their own</li>
 <li>Fill (color or gradient), border, text color, corners and effect for every part, with live previews</li>
 <li>Every search field the same size and in the same spot, in a search bar from edge to edge that can be switched off</li>
-<li>Effects per part: none, 3D, a glowing border or both, with or without a design; 3D as relief, soft (soft UI) or pressed in</li>
-<li>Modern light and dark in the app, more designs like Minimalism, Neon, 3D and Neumorphism to download; a design can bring a page color and the look of the icons; when applying, you choose what to take over: colors, shapes, effects</li>
+<li>Effects per part: 3D, a glowing border and frosted glass (Android 12+), alone or together, with or without a design; 3D as relief, soft (soft UI) or pressed in</li>
+<li>Modern light and dark in the app, more designs like Minimalism, Neon, 3D, Neumorphism and Glass to download; a design can bring a page color and the look of the icons; when applying, you choose what to take over: colors, shapes, effects</li>
 <li>Wallpapers to download, with pictures for every page and the lock screen</li>
 <li>Keyboard strip over the keyboard and a charging animation</li>
 <li>Seven gestures: swipe up and down, double tap, long press, two fingers up and down, pinch</li>

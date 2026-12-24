@@ -1,5 +1,6 @@
 package com.bisc.flauncher.ui.settings
 
+import com.bisc.flauncher.data.model.face
 import android.content.ComponentName
 import androidx.compose.foundation.Image
 import androidx.compose.material.icons.filled.Check
@@ -286,7 +287,7 @@ fun SavedMapTargetPickerSheet(
                 )
             } else {
                 targets.forEach { target ->
-                    SettingsPreference(icon = Icons.Filled.Place, title = target.label, onClick = { onSelect(target) }, trailing = null)
+                    SettingsPreference(icon = null, leading = { ElementTile(target.face(), target.label, 28.dp, MaterialTheme.colorScheme.onSurface, Icons.Filled.Place) }, title = target.label, onClick = { onSelect(target) }, trailing = null)
                 }
             }
             SettingsPreference(icon = Icons.Filled.Add, title = stringResource(R.string.sidebar_maps_add), onClick = onAddNew, trailing = null)
@@ -317,7 +318,7 @@ fun SavedWebsitePickerSheet(
                 )
             } else {
                 websites.forEach { website ->
-                    SettingsPreference(icon = Icons.Filled.Language, title = website.label, onClick = { onSelect(website) }, trailing = null)
+                    SettingsPreference(icon = null, leading = { ElementTile(website.face(), website.label, 28.dp, MaterialTheme.colorScheme.onSurface, Icons.Filled.Language) }, title = website.label, onClick = { onSelect(website) }, trailing = null)
                 }
             }
             SettingsPreference(icon = Icons.Filled.Add, title = stringResource(R.string.sidebar_website_add), onClick = onAddNew, trailing = null)

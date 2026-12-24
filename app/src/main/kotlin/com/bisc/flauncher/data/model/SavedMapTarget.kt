@@ -25,7 +25,10 @@ data class SavedMapTarget(
 )
 
 /** How it looks as a tile; from before [TileFace], read from its symbol and colors. */
-fun SavedMapTarget.face(): TileFace = TileFace.fromJson(tileFace) ?: TileFace(
+fun SavedMapTarget.face(): TileFace = ownFace().over(TileLooks.place.current)
+
+/** Its face as set on it, without the basic settings' look. */
+fun SavedMapTarget.ownFace(): TileFace = TileFace.fromJson(tileFace) ?: TileFace(
     kind = TileKind.SYMBOL,
     symbol = iconKey,
     surface = if (backgroundColor != null) TileSurface.COLOR else TileSurface.AUTO,

@@ -48,8 +48,8 @@
 <li>App-Icons: Form, Rahmen, 3D und einfarbige Icons (Android 13+) in Systemfarben oder eigenen; Benachrichtigungspunkte mit Anzahl und eigener Farbe</li>
 <li>Füllung (Farbe oder Verlauf), Rahmen, Textfarbe, Ecken und Effekt für jedes Teil, mit Live-Vorschau</li>
 <li>Alle Suchfelder gleich groß und an derselben Stelle, in einer abschaltbaren Suchleiste von Rand zu Rand</li>
-<li>Effekte pro Teil: keiner, 3D, Leuchtrand oder beides, mit oder ohne Design; 3D als Relief, weich (Soft UI) oder eingedrückt</li>
-<li>Modern hell und dunkel in der App, weitere Designs wie Minimalismus, Neon, 3D und Neumorphismus zum Laden; ein Design kann eine Seitenfarbe und das Aussehen der Icons mitbringen; beim Anwenden wählst du, was du übernimmst: Farben, Formen, Effekte</li>
+<li>Effekte pro Teil: 3D, Leuchtrand und Milchglas (Android 12+), einzeln oder zusammen, mit oder ohne Design; 3D als Relief, weich (Soft UI) oder eingedrückt</li>
+<li>Modern hell und dunkel in der App, weitere Designs wie Minimalismus, Neon, 3D, Neumorphismus und Glas zum Laden; ein Design kann eine Seitenfarbe und das Aussehen der Icons mitbringen; beim Anwenden wählst du, was du übernimmst: Farben, Formen, Effekte</li>
 <li>Wallpaper zum Laden, mit Bildern für jede Seite und den Sperrbildschirm</li>
 <li>Tastaturleiste über der Tastatur und eine Ladeanimation</li>
 <li>Sieben Gesten: nach oben und unten wischen, Doppeltippen, langes Drücken, zwei Finger nach oben und unten, Zusammenziehen</li>

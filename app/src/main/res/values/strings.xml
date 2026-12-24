@@ -567,7 +567,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="welcome_gestures_title">Gestures</string>
     <string name="welcome_gestures_text">This is how you get everywhere. Tap a gesture and choose what it opens. You can change it any time under Settings → Pages → Gestures.</string>
     <string name="welcome_settings_title">Settings</string>
-    <string name="welcome_settings_text">The button with the sliders in the Dock opens the settings. If you remove it, you find them through the search function or in the app info of Freiraum. Small tips there show you what is possible. You can switch them off under System.</string>
+    <string name="welcome_settings_text">The button with the sliders in the Dock opens the settings. If you remove it, you find them through the search function or in the app info of Freiraum. Small tips there show you what is possible. You can switch them off under System. Apps, folders, categories, links and places start with "Basic settings": they hold for all. Below, single ones can be set differently.</string>
     <string name="welcome_looks_text">Ready-made designs and wallpapers are on our page to download. That saves you many steps. You add them under Style.</string>
     <string name="welcome_looks_open">See designs and wallpapers</string>
     <string name="welcome_permissions_title">Permissions</string>
@@ -1261,7 +1261,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="stack_add_where_page_folder">A page or a folder</string>
     <string name="stack_add_where_page">A page</string>
     <string name="look_effect_label">Effect</string>
-    <string name="look_effect_info">Switch on 3D, the glowing border or both. 3D lifts the part off the page with shadows: as a relief, soft or pressed in. The glowing border shines in your accent color or a color of its own and can move.</string>
+    <string name="look_effect_info">Switch on 3D, the glowing border, frosted glass or several. 3D lifts the part off the page with shadows: as a relief, soft or pressed in. The glowing border shines in your accent color or a color of its own and can move. Frosted glass blurs the background behind the part; it shows when the fill is see-through.</string>
     <string name="look_effect_info_icons">3D gives all app icons shadows: as a relief, soft or pressed in. Places, links and quick actions beside the apps get it too.</string>
     <string name="look_effect_depth_style">3D style</string>
     <string name="look_effect_style_relief">Relief</string>
@@ -1290,7 +1290,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="search_hub_entries">Starting points</string>
     <string name="search_hub_entries_summary">Each place is set up with its page. A tap here takes you right there.</string>
     <string name="search_hub_look">Layout and look</string>
-    <string name="search_hub_look_summary">Each part opens in the preview, with the same number</string>
     <string name="search_entry_home">Search field in the Dock</string>
     <string name="search_entry_gestures">Gestures and links</string>
     <string name="search_kind_searched_from">It is searched from these starting points</string>
@@ -1475,4 +1474,23 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="categories_single">Single categories</string>
     <string name="links_single">Single links</string>
     <string name="places_single">Single places</string>
+    <string name="tile_look_title">Look</string>
+    <string name="tile_look_like_basics">Like the basic settings</string>
+    <string name="tile_look_like_basics_on">Fill, border and corners come from the basic settings.</string>
+    <string name="tile_look_like_basics_off">Its own fill, border and corners.</string>
+    <string name="tile_base_look_info">This is how all of them look that have no look of their own.</string>
+    <string name="tile_base_ink">Symbol and text color</string>
+    <string name="buttons_single">Single quick actions</string>
+    <string name="search_results_style">Results</string>
+    <string name="search_results_style_cards">Cards</string>
+    <string name="search_results_style_sections">Sections</string>
+    <string name="search_results_style_info">Cards: each kind of result in its own box. Sections: a heading over each kind, apps in one box, everything else as plain rows with fine lines between.</string>
+    <string name="look_effect_frost">Frosted glass</string>
+    <string name="look_effect_frost_summary">The background shows blurred through a see-through fill</string>
+    <string name="look_effect_frost_old_android">Needs Android 12 or newer</string>
+    <string name="look_effect_frost_amount">Blur</string>
+    <string name="slider_light">Light</string>
+    <string name="slider_strong">Strong</string>
+    <string name="stack_basics_hint">Holds for all of them. What you set differently on a single one wins there.</string>
+    <string name="search_hub_look_parts">Background, search field, field background, category rail, result cards, rail bubble</string>
 </resources>

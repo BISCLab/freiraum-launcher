@@ -1,0 +1,373 @@
+{
+  "format": 1,
+  "id": "glass-dark",
+  "name": "Glass Dark",
+  "name_de": "Glas Dunkel",
+  "author": "BISC Lab",
+  "version": "1.1",
+  "theme": "DARK",
+  "accent": "#FF5FD4F0",
+  "font": "SYSTEM",
+  "cornerRadiusPercent": 100,
+  "widgetCornerRadiusPercent": 70,
+  "box": {
+    "style": "COLOR",
+    "fill": "#FFFFFFFF",
+    "fillMode": "GRADIENT",
+    "opacity": 0.14,
+    "border": true,
+    "borderWidth": 1.0,
+    "fill2": "#FFD8E6EC",
+    "direction": "TOP_TO_BOTTOM",
+    "borderColor": "#4DFFFFFF",
+    "contentColor": "#FFFFFFFF"
+  },
+  "widget": {
+    "style": "COLOR",
+    "fill": "#FFFFFFFF",
+    "fillMode": "GRADIENT",
+    "opacity": 0.14,
+    "border": true,
+    "borderWidth": 1.0,
+    "fill2": "#FFD8E6EC",
+    "direction": "TOP_TO_BOTTOM",
+    "borderColor": "#4DFFFFFF",
+    "contentColor": "#FFFFFFFF"
+  },
+  "dock": {
+    "style": "COLOR",
+    "fill": "#FFFFFFFF",
+    "fillMode": "GRADIENT",
+    "opacity": 0.14,
+    "border": true,
+    "borderWidth": 1.0,
+    "fill2": "#FFD8E6EC",
+    "direction": "TOP_TO_BOTTOM",
+    "borderColor": "#4DFFFFFF",
+    "contentColor": "#FFFFFFFF"
+  },
+  "panel": {
+    "style": "COLOR",
+    "fill": "#FFFFFFFF",
+    "fillMode": "GRADIENT",
+    "opacity": 0.14,
+    "border": true,
+    "borderWidth": 1.0,
+    "fill2": "#FFD8E6EC",
+    "direction": "TOP_TO_BOTTOM",
+    "borderColor": "#4DFFFFFF",
+    "contentColor": "#FFFFFFFF"
+  },
+  "corners": {
+    "dock": 100,
+    "panel": 70,
+    "search_button": 100,
+    "alphabet_rail": 100,
+    "category_rail": 100,
+    "search_field": 100,
+    "element_boxes": 70,
+    "folders": 70,
+    "widgets": 70,
+    "search_results": 70,
+    "menus": 60,
+    "category_field": 100,
+    "category_chips": 100,
+    "category_cards": 70
+  },
+  "elements": {
+    "search_results": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "GRADIENT",
+      "opacity": 0.14,
+      "border": true,
+      "borderWidth": 1.0,
+      "fill2": "#FFD8E6EC",
+      "direction": "TOP_TO_BOTTOM",
+      "borderColor": "#4DFFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "folder_card": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "GRADIENT",
+      "opacity": 0.14,
+      "border": true,
+      "borderWidth": 1.0,
+      "fill2": "#FFD8E6EC",
+      "direction": "TOP_TO_BOTTOM",
+      "borderColor": "#4DFFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "categories_card": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "GRADIENT",
+      "opacity": 0.14,
+      "border": true,
+      "borderWidth": 1.0,
+      "fill2": "#FFD8E6EC",
+      "direction": "TOP_TO_BOTTOM",
+      "borderColor": "#4DFFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "search_category_rail": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "GRADIENT",
+      "opacity": 0.14,
+      "border": true,
+      "borderWidth": 1.0,
+      "fill2": "#FFD8E6EC",
+      "direction": "TOP_TO_BOTTOM",
+      "borderColor": "#4DFFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "search_alphabet_rail": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "GRADIENT",
+      "opacity": 0.14,
+      "border": true,
+      "borderWidth": 1.0,
+      "fill2": "#FFD8E6EC",
+      "direction": "TOP_TO_BOTTOM",
+      "borderColor": "#4DFFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "search_header_letter": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "GRADIENT",
+      "opacity": 0.14,
+      "border": true,
+      "borderWidth": 1.0,
+      "fill2": "#FFD8E6EC",
+      "direction": "TOP_TO_BOTTOM",
+      "borderColor": "#4DFFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "widget_arrow": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "GRADIENT",
+      "opacity": 0.14,
+      "border": true,
+      "borderWidth": 1.0,
+      "fill2": "#FFD8E6EC",
+      "direction": "TOP_TO_BOTTOM",
+      "borderColor": "#4DFFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "app_list_scroll_bubble": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "GRADIENT",
+      "opacity": 0.14,
+      "border": true,
+      "borderWidth": 1.0,
+      "fill2": "#FFD8E6EC",
+      "direction": "TOP_TO_BOTTOM",
+      "borderColor": "#4DFFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "search_field": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "SOLID",
+      "opacity": 0.12,
+      "border": true,
+      "borderWidth": 1.0,
+      "borderColor": "#59FFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "dock_search_field": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "SOLID",
+      "opacity": 0.12,
+      "border": true,
+      "borderWidth": 1.0,
+      "borderColor": "#59FFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "app_list_search_field": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "SOLID",
+      "opacity": 0.12,
+      "border": true,
+      "borderWidth": 1.0,
+      "borderColor": "#59FFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "app_list_search_button": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "SOLID",
+      "opacity": 0.12,
+      "border": true,
+      "borderWidth": 1.0,
+      "borderColor": "#59FFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "app_grid_search_bar": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "SOLID",
+      "opacity": 0.12,
+      "border": true,
+      "borderWidth": 1.0,
+      "borderColor": "#59FFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "categories_field": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "SOLID",
+      "opacity": 0.12,
+      "border": true,
+      "borderWidth": 1.0,
+      "borderColor": "#59FFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "categories_chip": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "SOLID",
+      "opacity": 0.12,
+      "border": true,
+      "borderWidth": 1.0,
+      "borderColor": "#59FFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "search_appearance": {
+      "style": "NONE",
+      "fill": "#FF000000",
+      "fillMode": "SOLID",
+      "opacity": 1.0,
+      "border": false,
+      "borderWidth": 1.0,
+      "contentColor": "#FFFFFFFF"
+    },
+    "app_menu": {
+      "style": "COLOR",
+      "fill": "#FF16232A",
+      "fillMode": "SOLID",
+      "opacity": 0.88,
+      "border": true,
+      "borderWidth": 1.0,
+      "borderColor": "#33FFFFFF",
+      "contentColor": "#FFFFFFFF"
+    },
+    "search_rail_bubble": {
+      "style": "COLOR",
+      "fill": "#FFFFFFFF",
+      "fillMode": "SOLID",
+      "opacity": 0.28,
+      "border": true,
+      "borderWidth": 1.0,
+      "borderColor": "#66FFFFFF",
+      "contentColor": "#FFFFFFFF"
+    }
+  },
+  "tiles": {
+    "website": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFFFFFFF",
+      "surfaceAlpha": 0.16,
+      "border": true,
+      "borderColor": "#59FFFFFF",
+      "borderWidth": 1.0,
+      "symbolColor": "#FFFFFFFF"
+    },
+    "place": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFFFFFFF",
+      "surfaceAlpha": 0.16,
+      "border": true,
+      "borderColor": "#59FFFFFF",
+      "borderWidth": 1.0,
+      "symbolColor": "#FFFFFFFF"
+    },
+    "action": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFFFFFFF",
+      "surfaceAlpha": 0.16,
+      "border": true,
+      "borderColor": "#59FFFFFF",
+      "borderWidth": 1.0,
+      "symbolColor": "#FFFFFFFF"
+    },
+    "folder": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFFFFFFF",
+      "surfaceAlpha": 0.16,
+      "border": true,
+      "borderColor": "#59FFFFFF",
+      "borderWidth": 1.0,
+      "symbolColor": "#FFFFFFFF"
+    },
+    "category": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFFFFFFF",
+      "surfaceAlpha": 0.16,
+      "border": true,
+      "borderColor": "#59FFFFFF",
+      "borderWidth": 1.0,
+      "symbolColor": "#FFFFFFFF"
+    }
+  },
+  "searchResults": "SECTIONS",
+  "keyboardCapColor": "#FF1A262C",
+  "effects": {
+    "glowBorder": false,
+    "glowColors": [],
+    "motion": "STILL",
+    "targets": [],
+    "depth": 0.3,
+    "depthTargets": [
+      "dock",
+      "panel",
+      "folders",
+      "cards",
+      "widgets",
+      "search",
+      "rail",
+      "buttons",
+      "menus"
+    ],
+    "depthStyle": "RELIEF",
+    "frost": 0.6,
+    "frostTargets": [
+      "dock",
+      "panel",
+      "folders",
+      "cards",
+      "widgets",
+      "search",
+      "rail",
+      "buttons"
+    ]
+  },
+  "categoryColors": [
+    "#FF5FD4F0",
+    "#FFFF9F7A",
+    "#FF7BE0A8",
+    "#FFB9A4FF",
+    "#FFFFD36E",
+    "#FF7CC4FF"
+  ],
+  "icons": {
+    "shape": "SQUIRCLE",
+    "cornerPercent": 44,
+    "fillSmall": false,
+    "border": false,
+    "borderWidth": 1.0,
+    "borderColor": "#CCFFFFFF",
+    "effect": false,
+    "depth": 0.6,
+    "depthStyle": "RELIEF",
+    "monochrome": false
+  }
+}

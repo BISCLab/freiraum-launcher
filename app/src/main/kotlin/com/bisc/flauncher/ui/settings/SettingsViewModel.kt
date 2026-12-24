@@ -995,6 +995,11 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchResultsAppearance(appearance) }
     }
 
+    val searchResultsSections: StateFlow<Boolean> =
+        repository.searchResultsSections.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    fun setSearchResultsSections(on: Boolean) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setSearchResultsSections(on) }
+    }
     val searchResultsEdgeToEdge: StateFlow<Boolean> =
         repository.searchResultsEdgeToEdge.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
@@ -1067,6 +1072,12 @@ class SettingsViewModel @Inject constructor(
 
     fun setWebSearchBrowserApp(packageName: String?) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setWebSearchBrowserApp(packageName) }
+    }
+
+    /** Saves a kind's basic tile look; null or a plain default clears it. */
+    fun setTileLook(kind: String, face: com.bisc.flauncher.data.model.TileFace?) {
+        val json = face?.takeUnless { it.lookIsDefault }?.toJson()
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setTileLook(kind, json) }
     }
 
     fun setMapSearchApp(packageName: String?) {

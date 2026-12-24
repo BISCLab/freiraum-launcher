@@ -109,5 +109,42 @@
     "monochrome": true,
     "monoSymbol": "#FF4A4A4F",
     "monoSurface": "#00000000"
+  },
+  "tiles": {
+    "website": {
+      "surface": "NONE",
+      "border": true,
+      "borderColor": "#FF4A4A4F",
+      "borderWidth": 1.0,
+      "symbolColor": "#FF4A4A4F"
+    },
+    "place": {
+      "surface": "NONE",
+      "border": true,
+      "borderColor": "#FF4A4A4F",
+      "borderWidth": 1.0,
+      "symbolColor": "#FF4A4A4F"
+    },
+    "action": {
+      "surface": "NONE",
+      "border": true,
+      "borderColor": "#FF4A4A4F",
+      "borderWidth": 1.0,
+      "symbolColor": "#FF4A4A4F"
+    },
+    "folder": {
+      "surface": "NONE",
+      "border": true,
+      "borderColor": "#FF4A4A4F",
+      "borderWidth": 1.0,
+      "symbolColor": "#FF4A4A4F"
+    },
+    "category": {
+      "surface": "NONE",
+      "border": true,
+      "borderColor": "#FF4A4A4F",
+      "borderWidth": 1.0,
+      "symbolColor": "#FF4A4A4F"
+    }
   }
 }

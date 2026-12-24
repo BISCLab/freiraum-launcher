@@ -35,7 +35,8 @@ data class RailColors(
     val depth: Float = com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH,
     val glowColor: Int? = null,
     val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null,
-    val depthStyle: com.bisc.flauncher.data.model.DepthStyle = com.bisc.flauncher.data.model.DepthStyle.RELIEF
+    val depthStyle: com.bisc.flauncher.data.model.DepthStyle = com.bisc.flauncher.data.model.DepthStyle.RELIEF,
+    val frost: Float? = null
 )
 
 val LocalRailColors = compositionLocalOf { automaticRailColors(false) }
@@ -61,7 +62,7 @@ fun automaticRailAppearance(surfaceIsDark: Boolean): ElementAppearance =
 /** Rail colors resolved from a custom appearance. */
 fun customRailColors(appearance: ElementAppearance, surfaceIsDark: Boolean): RailColors {
     val c = resolveElementColors(appearance, surfaceIsDark)
-    return RailColors(c.background, c.backgroundAlpha, c.borderColor, c.borderWidth, c.showBorder, c.contentColor, c.effect, c.depth, c.glowColor, c.glowMotion, c.depthStyle)
+    return RailColors(c.background, c.backgroundAlpha, c.borderColor, c.borderWidth, c.showBorder, c.contentColor, c.effect, c.depth, c.glowColor, c.glowMotion, c.depthStyle, c.frost)
 }
 
 /** How bright a part's own fill is. */

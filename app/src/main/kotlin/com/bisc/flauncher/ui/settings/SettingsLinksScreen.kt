@@ -27,6 +27,7 @@ import androidx.navigation.NavController
 import com.bisc.flauncher.R
 import com.bisc.flauncher.data.model.PinnedWebsite
 import com.bisc.flauncher.data.model.face
+import com.bisc.flauncher.data.model.ownFace
 import com.bisc.flauncher.ui.home.ConfirmRemoveDialog
 import com.bisc.flauncher.ui.home.HomeViewModel
 import com.bisc.flauncher.ui.home.dock.AddWebsiteDialog
@@ -51,16 +52,26 @@ fun SettingsLinksScreen(navController: NavController, onBack: () -> Unit, startE
         return item.copy(tileFace = DraftField(stack, linkKey(w.id) + ":face", w.tileFace).value)
     }
 
+    val baseLook = rememberBaseLook("website", stack, viewModel)
     val singleLinks = stringResource(R.string.links_single)
     val elements = buildList {
         add(StackElement(
             id = "all", number = 0,
             title = stringResource(R.string.apps_basics),
             summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, websites.size, websites.size),
+            draftKeys = listOf(baseLookKey("website")),
             leading = { androidx.compose.material3.Icon(Icons.Filled.Tune, contentDescription = null, tint = androidx.compose.material3.MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp)) }
         ) {
-            PartIntro(stringResource(R.string.stack_links_intro))
-            DefaultAppGroup(browserSort(), defaultBrowser, stringResource(R.string.links_default_hint), "settings/system/browser", navController)
+            BasicsNote()
+            StackTabs(listOf(
+                StackTab(stringResource(R.string.stack_tab_general), TabIcons.Link) {
+                    PartIntro(stringResource(R.string.stack_links_intro))
+                    DefaultAppGroup(browserSort(), defaultBrowser, stringResource(R.string.links_default_hint), "settings/system/browser", navController)
+                },
+                StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
+                    BaseTileLookSection(baseLook, com.bisc.flauncher.ui.home.dock.UNSET_APP_SLOT_COLOR)
+                }
+            ))
         })
         sorted.forEachIndexed { i, w ->
             val s = shown(w)
@@ -143,7 +154,8 @@ private fun ColumnScope.LinkEditor(saved: PinnedWebsite, stack: StackDraft, navC
         StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
             PartIntro(stringResource(R.string.element_tile_info))
             TileFaceEditor(
-                face = website.face(),
+                face = website.ownFace(),
+                base = com.bisc.flauncher.data.model.TileLooks.website.current ?: com.bisc.flauncher.data.model.TileFace(),
                 onChange = { face.value = it.toJson() },
                 autoSurface = com.bisc.flauncher.ui.home.dock.UNSET_APP_SLOT_COLOR,
                 letter = website.label,

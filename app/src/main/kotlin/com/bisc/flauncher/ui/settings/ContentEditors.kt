@@ -164,7 +164,7 @@ internal fun ColumnScope.FolderContentEditor(
                         .clickable(onClick = onTap)
                         .padding(4.dp)
                 ) {
-                    FolderItemIcon(item, icon, folders, itemsByFolder, viewModel::loadIcon, viewModel::loadPackIcon, actionButtons)
+                    FolderItemIcon(item, icon, folders, itemsByFolder, viewModel::loadIcon, viewModel::loadPackIcon, actionButtons, pinnedWebsites, savedMapTargets, colors.contentColor)
                     if (showLabels) com.bisc.flauncher.ui.FitText(
                         label(item),
                         color = colors.contentColor,

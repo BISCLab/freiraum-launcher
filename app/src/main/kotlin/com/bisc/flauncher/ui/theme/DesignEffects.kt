@@ -103,7 +103,8 @@ private fun rememberGlowAngle(effects: DesignEffects): State<Float> {
 fun Modifier.designGlow(shape: Shape, target: String, colors: com.bisc.flauncher.ui.home.dock.ElementColors?): Modifier =
     designGlow(
         shape, target, ownEdge = colors?.showBorder == true, effect = colors?.effect ?: ElementEffect.DESIGN, depth = colors?.depth ?: DEFAULT_EFFECT_DEPTH,
-        glowColor = colors?.glowColor, glowMotion = colors?.glowMotion, depthStyle = colors?.depthStyle ?: DepthStyle.RELIEF
+        glowColor = colors?.glowColor, glowMotion = colors?.glowMotion, depthStyle = colors?.depthStyle ?: DepthStyle.RELIEF,
+        frost = colors?.frost
     )
 
 @Composable
@@ -119,9 +120,12 @@ fun Modifier.designGlow(
     /** The part's own glow motion; null = the design's, or once. */
     glowMotion: EffectMotion? = null,
     /** How the part's own 3D looks; under the design, the design's. */
-    depthStyle: DepthStyle = DepthStyle.RELIEF
+    depthStyle: DepthStyle = DepthStyle.RELIEF,
+    /** The part's own frosted glass; null = as the design says, 0 = off. */
+    frost: Float? = null
 ): Modifier {
     val design = LocalDesignEffects.current
+    val frostAmount = frost ?: design?.takeIf { target in it.frostTargets }?.frost ?: 0f
     val withDepth = when (effect) {
         ElementEffect.DESIGN -> design != null && design.depth > 0f && target in design.depthTargets
         ElementEffect.DEPTH, ElementEffect.BOTH -> true
@@ -134,7 +138,8 @@ fun Modifier.designGlow(
     }
     val amount = if (effect == ElementEffect.DESIGN) design?.depth ?: 0f else depth
     val style = if (effect == ElementEffect.DESIGN) design?.depthStyle ?: DepthStyle.RELIEF else depthStyle
-    val relief = if (withDepth && amount > 0f) Modifier.depthEffect(shape, amount, style, edge = !ownEdge) else Modifier
+    val relief = (if (withDepth && amount > 0f) Modifier.depthEffect(shape, amount, style, edge = !ownEdge) else Modifier)
+        .frostBehind(shape, frostAmount)
     if (!withGlow) return this.then(relief)
     // The part's own color, else the design's glow, else the accent.
     val accent = androidx.compose.material3.MaterialTheme.colorScheme.primary

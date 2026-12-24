@@ -39,7 +39,10 @@ val ActionButton.showsShortcutPicture: Boolean
     get() = actionType == ActionButtonActionType.SHORTCUT && tileFace == null && iconKey == null && shortcutPackage != null && shortcutId != null
 
 /** How it looks as a tile; from before [TileFace], read from its symbol and colors. */
-fun ActionButton.face(): TileFace = TileFace.fromJson(tileFace) ?: TileFace(
+fun ActionButton.face(): TileFace = ownFace().over(TileLooks.action.current)
+
+/** Its face as set on it, without the basic settings' look. */
+fun ActionButton.ownFace(): TileFace = TileFace.fromJson(tileFace) ?: TileFace(
     kind = TileKind.SYMBOL,
     symbol = iconKey,
     surface = if (backgroundColor != null) TileSurface.COLOR else TileSurface.AUTO,

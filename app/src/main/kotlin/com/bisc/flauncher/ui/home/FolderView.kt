@@ -523,7 +523,11 @@ private fun FolderContentCell(
             GridItemType.MAP_TARGET -> {
                 val targetId = remember(item.payload) { item.payload.toLongOrNull() }
                 val target = savedMapTargets.find { it.id == targetId }
-                Icon(imageVector = Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(56.dp))
+                // Its own tile face, as in the Dock and on pages.
+                TileFaceView(
+                    target?.face() ?: com.bisc.flauncher.data.model.TileFace(kind = com.bisc.flauncher.data.model.TileKind.SYMBOL), com.bisc.flauncher.ui.home.dock.UNSET_APP_SLOT_COLOR, target?.label.orEmpty(),
+                    modifier = Modifier.size(56.dp), shape = LocalIconShape.current.cellShape(16.dp), around = androidx.compose.material3.LocalContentColor.current, defaultSymbol = Icons.Filled.Place
+                )
                 if (showLabel) {
                     Spacer(Modifier.height(6.dp))
                     GridLabel(target?.label.orEmpty())
@@ -532,7 +536,10 @@ private fun FolderContentCell(
             GridItemType.WEBSITE -> {
                 val websiteId = remember(item.payload) { item.payload.toLongOrNull() }
                 val website = pinnedWebsites.find { it.id == websiteId }
-                Icon(imageVector = Icons.Filled.Language, contentDescription = null, modifier = Modifier.size(56.dp))
+                TileFaceView(
+                    website?.face() ?: com.bisc.flauncher.data.model.TileFace(kind = com.bisc.flauncher.data.model.TileKind.SYMBOL), com.bisc.flauncher.ui.home.dock.UNSET_APP_SLOT_COLOR, website?.label.orEmpty(),
+                    modifier = Modifier.size(56.dp), shape = LocalIconShape.current.cellShape(16.dp), around = androidx.compose.material3.LocalContentColor.current, defaultSymbol = Icons.Filled.Language
+                )
                 if (showLabel) {
                     Spacer(Modifier.height(6.dp))
                     GridLabel(website?.label.orEmpty())

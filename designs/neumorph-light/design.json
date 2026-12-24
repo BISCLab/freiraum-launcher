@@ -375,5 +375,32 @@
     "#FF7C3AED",
     "#FFD97706",
     "#FF0891B2"
-  ]
+  ],
+  "tiles": {
+    "website": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFE6E8EC",
+      "symbolColor": "#FF16181C"
+    },
+    "place": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFE6E8EC",
+      "symbolColor": "#FF16181C"
+    },
+    "action": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFE6E8EC",
+      "symbolColor": "#FF16181C"
+    },
+    "folder": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFE6E8EC",
+      "symbolColor": "#FF16181C"
+    },
+    "category": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFE6E8EC",
+      "symbolColor": "#FF16181C"
+    }
+  }
 }

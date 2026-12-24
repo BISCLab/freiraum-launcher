@@ -126,7 +126,7 @@ fun SettingsAppsScreen(
             summary = stringResource(R.string.stack_all_apps_summary),
             draftKeys = all.keys,
             leading = { Icon(Icons.Filled.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp)) },
-        ) { AllAppsOptions(all, viewModel) })
+        ) { BasicsNote(); AllAppsOptions(all, viewModel) })
         ordered.forEachIndexed { i, (app, group) ->
             val key = app.componentName.flattenToString()
             val override = overrides[key]

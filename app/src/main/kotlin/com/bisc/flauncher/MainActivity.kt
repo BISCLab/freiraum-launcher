@@ -307,6 +307,8 @@ class MainActivity : ComponentActivity() {
                             com.bisc.flauncher.ui.home.AppMenuProvider(
                                 onEdit = { component -> navController.navigate("settings/apps/edit/" + android.net.Uri.encode(component.flattenToString())) }
                             ) {
+                            // The pages' background, for the frosted glass of what lies on it.
+                            com.bisc.flauncher.ui.theme.FrostArea {
                             HomeScreen(
                                 onNavigateToSettings = { route ->
                                     // Deeper screens open on top of the settings start page, so back
@@ -316,6 +318,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 homeButtonPressCount = homeButtonPressCount
                             )
+                            }
                             }
                         }
                         settingsComposable("settings") {

@@ -266,5 +266,35 @@
     "depthStyle": "RELIEF",
     "monochrome": false,
     "dotColor": "#FFD93036"
+  },
+  "tiles": {
+    "website": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFFFFFFF",
+      "surfaceColor2": "#FFE9ECF1",
+      "gradientDirection": "TOP_TO_BOTTOM",
+      "symbolColor": "#FF1B1D22"
+    },
+    "place": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFFFFFFF",
+      "surfaceColor2": "#FFE9ECF1",
+      "gradientDirection": "TOP_TO_BOTTOM",
+      "symbolColor": "#FF1B1D22"
+    },
+    "action": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFFFFFFF",
+      "surfaceColor2": "#FFE9ECF1",
+      "gradientDirection": "TOP_TO_BOTTOM",
+      "symbolColor": "#FF1B1D22"
+    },
+    "folder": {
+      "surface": "COLOR",
+      "surfaceColor": "#FFFFFFFF",
+      "surfaceColor2": "#FFE9ECF1",
+      "gradientDirection": "TOP_TO_BOTTOM",
+      "symbolColor": "#FF1B1D22"
+    }
   }
 }

@@ -23,7 +23,10 @@ data class PinnedWebsite(
 )
 
 /** How it looks as a tile; from before [TileFace], read from its symbol and colors. */
-fun PinnedWebsite.face(): TileFace = TileFace.fromJson(tileFace) ?: TileFace(
+fun PinnedWebsite.face(): TileFace = ownFace().over(TileLooks.website.current)
+
+/** Its face as set on it, without the basic settings' look. */
+fun PinnedWebsite.ownFace(): TileFace = TileFace.fromJson(tileFace) ?: TileFace(
     kind = TileKind.SYMBOL,
     symbol = iconKey,
     surface = if (backgroundColor != null) TileSurface.COLOR else TileSurface.AUTO,

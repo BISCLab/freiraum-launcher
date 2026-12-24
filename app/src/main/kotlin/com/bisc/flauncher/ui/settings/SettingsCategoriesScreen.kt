@@ -10,6 +10,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import com.bisc.flauncher.ui.stackElement
 import androidx.compose.foundation.layout.fillMaxSize
 import com.bisc.flauncher.data.model.face
+import com.bisc.flauncher.data.model.ownFace
 import android.content.ComponentName
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -141,14 +142,19 @@ fun SettingsCategoriesScreen(
         )
     }
 
+    val baseLook = rememberBaseLook("category", stack, viewModel)
     val singleCategories = stringResource(R.string.categories_single)
     val elements = buildList {
         add(StackElement(
             id = "all", number = 0,
             title = stringResource(R.string.apps_basics),
             summary = pluralStringResource(R.plurals.hub_content_count, categories.size, categories.size),
+            draftKeys = listOf(baseLookKey("category")),
             leading = { Icon(androidx.compose.material.icons.Icons.Filled.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp)) }
         ) {
+            BasicsNote()
+            StackTabs(listOf(
+                StackTab(stringResource(R.string.stack_tab_general), TabIcons.Category) {
             PartIntro(stringResource(R.string.settings_categories_intro))
             SettingsPreferenceGroup {
                 SettingsPreference(
@@ -168,6 +174,12 @@ fun SettingsCategoriesScreen(
                     }
                 }
             }
+                },
+                StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
+                    // "Automatic" is each category's own color; the first one stands for all.
+                    BaseTileLookSection(baseLook, categories.firstOrNull()?.let { categoryColor(it) } ?: MaterialTheme.colorScheme.primary)
+                }
+            ))
         })
         categories.forEachIndexed { i, c ->
             val d = shown(c)
@@ -710,7 +722,8 @@ internal fun androidx.compose.foundation.layout.ColumnScope.CategoryEditor(
             }
             PartIntro(stringResource(R.string.settings_category_tile_info))
             TileFaceEditor(
-                face = draft.face(),
+                face = draft.ownFace(),
+                base = com.bisc.flauncher.data.model.TileLooks.category.current ?: com.bisc.flauncher.data.model.TileFace(),
                 onChange = { tile.value = it.toJson() },
                 autoSurface = categoryColor(draft),
                 letter = draft.name,

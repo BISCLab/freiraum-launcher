@@ -5,6 +5,7 @@ import androidx.compose.runtime.setValue
 
 import androidx.compose.material.icons.filled.TableRows
 import com.bisc.flauncher.data.model.face
+import com.bisc.flauncher.data.model.ownFace
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
@@ -125,7 +126,7 @@ internal fun ColumnScope.FolderEditor(
 
     // ---- The draft ----
     val name = draft.field(folderKey(folderId) + ":name", folder.name) { if (it.isNotBlank()) viewModel.renameFolder(folderId, it.trim()) }
-    val face = draft.field(folderKey(folderId) + ":face", folder.face()) { viewModel.setFolderTileFace(folderId, it) }
+    val face = draft.field(folderKey(folderId) + ":face", folder.ownFace()) { viewModel.setFolderTileFace(folderId, it) }
     // Fill and border of the window are kept apart (each can follow all folders on its own).
     val savedContent = if (folder.appearanceOverrideEnabled) folder.contentAppearance() else globalCardAppearance
     val savedBorder = if (folder.borderOverrideEnabled) folder.borderAppearance() else globalCardAppearance
@@ -196,7 +197,8 @@ internal fun ColumnScope.FolderEditor(
                 letter = name.value,
                 content = items.filter { it.type == GridItemType.APP }.take(4).map { com.bisc.flauncher.ui.home.TileContent.App(android.content.ComponentName.unflattenFromString(it.payload)) },
                 contentSummary = stringResource(R.string.tile_content_folder),
-                viewModel = viewModel
+                viewModel = viewModel,
+                base = com.bisc.flauncher.data.model.TileLooks.folder.current ?: com.bisc.flauncher.data.model.TileFace()
             )
         },
         StackTab(stringResource(R.string.stack_tab_window), TabIcons.Window) {

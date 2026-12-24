@@ -25,12 +25,13 @@ import com.bisc.flauncher.data.model.SavedMapTarget
         PinnedContact::class, ActionButton::class,
         com.bisc.flauncher.data.model.Category::class, com.bisc.flauncher.data.model.CategoryMember::class
     ],
-    version = 78,
+    version = 79,
     exportSchema = true,
     autoMigrations = [
         androidx.room.AutoMigration(from = 75, to = 76, spec = DropPartPictures::class),
         androidx.room.AutoMigration(from = 76, to = 77),
-        androidx.room.AutoMigration(from = 77, to = 78)
+        androidx.room.AutoMigration(from = 77, to = 78),
+        androidx.room.AutoMigration(from = 78, to = 79)
     ]
 )
 @TypeConverters(Converters::class)

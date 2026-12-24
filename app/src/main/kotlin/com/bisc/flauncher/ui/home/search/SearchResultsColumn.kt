@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -137,7 +138,9 @@ fun SearchResultsColumn(
     /** Each category with a card, and the position of its card in the list. */
     onCardsChange: (Map<SearchCategory, Int>) -> Unit = {},
     /** How far the card at a position has arrived while the search opens, 0 to 1. */
-    arrival: (Int) -> Float = { 1f }
+    arrival: (Int) -> Float = { 1f },
+    /** Sections instead of cards: a heading over each, apps in a box, everything else as plain rows. */
+    sections: Boolean = false
 ) {
     val sideMargin = if (edgeToEdge) 0.dp else com.bisc.flauncher.ui.home.dock.DockDimens.horizontalMargin
     val cardShape = RoundedCornerShape(SearchDimens.cornerRadius * ((cardCornerRadiusPercent ?: 100).coerceIn(0, 100) / 100f))
@@ -202,7 +205,7 @@ fun SearchResultsColumn(
     }
     fun dimmed(category: SearchCategory) = focus != null && focus != category
 
-    CompositionLocalProvider(LocalResultCardShape provides cardShape, LocalCardArrival provides arrival) {
+    CompositionLocalProvider(LocalResultCardShape provides cardShape, LocalCardArrival provides arrival, LocalResultSections provides sections) {
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         // Same edge fades as the app list: cards fade out toward the keyboard while there's more to
         // scroll, and toward the input bar once scrolled away from the top.
@@ -231,8 +234,7 @@ fun SearchResultsColumn(
                 when (category) {
                     SearchCategory.FAVORITES -> if (favoriteApps.isNotEmpty()) {
                         add(category.name) {
-                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus) {
-                                SectionTitle(stringResource(R.string.search_section_favorites), categoryColor(category))
+                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, title = stringResource(R.string.search_section_favorites), titleColor = categoryColor(category)) {
                                 AppTileGrid(
                                     apps = favoriteApps,
                                     expanded = true,
@@ -247,8 +249,7 @@ fun SearchResultsColumn(
                     }
                     SearchCategory.APPS -> if (shownAppResults.isNotEmpty()) {
                         add(category.name) {
-                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus) {
-                                SectionTitle(stringResource(R.string.search_section_apps), categoryColor(category))
+                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, title = stringResource(R.string.search_section_apps), titleColor = categoryColor(category)) {
                                 AppTileGrid(
                                     apps = shownAppResults,
                                     expanded = isExpanded(category),
@@ -289,7 +290,7 @@ fun SearchResultsColumn(
                         }
                         if (showMaps) {
                             add("maps_command") {
-                                ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus) {
+                                ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, boxed = false) {
                                     CommandRow(icon = Icons.Filled.Place, color = categoryColor(category), text = stringResource(R.string.search_command_maps, query), prominent = false, onClick = onMapsCommand)
                                 }
                             }
@@ -345,7 +346,7 @@ fun SearchResultsColumn(
                     }
                     SearchCategory.WEB -> if (showWeb) {
                         add(category.name) {
-                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus) {
+                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, boxed = false, title = stringResource(R.string.search_filter_web).takeIf { sections }, titleColor = categoryColor(category)) {
                                 val withEngine = stringResource(R.string.search_command_web_with)
                                 CommandChoicesContent(webChoices, text = { withEngine.format(query, it.label) }, tint = categoryColor(category), prominent = !hasDirectResults, onRun = onWebCommand)
                             }
@@ -353,7 +354,7 @@ fun SearchResultsColumn(
                     }
                     SearchCategory.AI -> if (showAi) {
                         add(category.name) {
-                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus) {
+                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, boxed = false, title = stringResource(R.string.search_filter_ai).takeIf { sections }, titleColor = categoryColor(category)) {
                                 val askApp = stringResource(R.string.search_command_ai)
                                 CommandChoicesContent(aiChoices, text = { askApp.format(it.label, query) }, tint = categoryColor(category), prominent = !hasDirectResults && !showWeb, onRun = onAiCommand)
                             }
@@ -402,10 +403,13 @@ private fun <T> CardList.sectionCard(
 ) {
     if (results.isEmpty()) return
     add(category.name) {
-        ResultCard(cardAppearance, order = order, dimmed = dimmed, onUndim = onUndim) {
-            SectionTitle(stringResource(category.sectionTitleRes), color)
+        ResultCard(cardAppearance, order = order, dimmed = dimmed, onUndim = onUndim, title = stringResource(category.sectionTitleRes), titleColor = color, boxed = false) {
             val shown = if (expanded || results.size <= SECTION_COLLAPSED_LIMIT) results else results.take(SECTION_COLLAPSED_LIMIT)
-            shown.forEach { row(it) }
+            val lines = LocalResultSections.current
+            shown.forEachIndexed { i, item ->
+                if (i > 0 && lines) RowDivider()
+                row(item)
+            }
             if (results.size > SECTION_COLLAPSED_LIMIT) {
                 TextButton(onClick = onToggleExpand) {
                     Text(stringResource(if (expanded) R.string.search_show_less else R.string.search_show_all))
@@ -439,30 +443,76 @@ private val LocalCardArrival = staticCompositionLocalOf<(Int) -> Float> { { 1f }
 /** Every card's shape, provided once by [SearchResultsColumn] instead of threaded through each call. */
 private val LocalResultCardShape = staticCompositionLocalOf { RoundedCornerShape(SearchDimens.cornerRadius) }
 
+/** Set by [SearchResultsColumn]: sections instead of cards. */
+private val LocalResultSections = staticCompositionLocalOf { false }
+
 /** One result card. [dimmed] greys it out while another category is picked in the rail; a tap on
- *  it then only ends that, it doesn't open anything. */
+ *  it then only ends that, it doesn't open anything. As sections, [title] stands above it with a
+ *  line below, and only a [boxed] one (apps, the calculator) keeps its surface. */
 @Composable
-private fun ResultCard(appearance: ElementAppearance, order: Int = 0, dimmed: Boolean = false, onUndim: () -> Unit = {}, content: @Composable () -> Unit) {
+private fun ResultCard(
+    appearance: ElementAppearance,
+    order: Int = 0,
+    dimmed: Boolean = false,
+    onUndim: () -> Unit = {},
+    title: String? = null,
+    titleColor: Color = Color.Unspecified,
+    boxed: Boolean = true,
+    content: @Composable () -> Unit
+) {
     val alpha by androidx.compose.animation.core.animateFloatAsState(if (dimmed) 0.3f else 1f, label = "cardDim")
     val arrival = LocalCardArrival.current
     val rise = with(LocalDensity.current) { 18.dp.toPx() }
-    DockPanelSurface(
-        appearance = appearance,
-        shape = LocalResultCardShape.current,
-        effectTarget = "cards",
-        modifier = Modifier.fillMaxWidth().stackElement("results", rank = order).graphicsLayer {
-            val p = arrival(order)
-            // Fades without a layer of its own, so a 3D shadow below the card shows from the start.
-            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
-            this.alpha = alpha * p
-            translationY = (1f - p) * rise
-        }
-    ) {
-        Box {
-            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { content() }
-            if (dimmed) Box(Modifier.matchParentSize().noRippleClickable(onClick = onUndim))
-        }
+    val sections = LocalResultSections.current
+    val arriving = Modifier.fillMaxWidth().stackElement("results", rank = order).graphicsLayer {
+        val p = arrival(order)
+        // Fades without a layer of its own, so a 3D shadow below the card shows from the start.
+        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+        this.alpha = alpha * p
+        translationY = (1f - p) * rise
     }
+    if (!sections) {
+        DockPanelSurface(appearance = appearance, shape = LocalResultCardShape.current, effectTarget = "cards", modifier = arriving) {
+            Box {
+                Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                    if (title != null) SectionTitle(title, titleColor)
+                    content()
+                }
+                if (dimmed) Box(Modifier.matchParentSize().noRippleClickable(onClick = onUndim))
+            }
+        }
+        return
+    }
+    Box(arriving) {
+        Column(Modifier.fillMaxWidth()) {
+            if (title != null) SectionHeading(title)
+            if (boxed) {
+                DockPanelSurface(appearance = appearance, shape = LocalResultCardShape.current, effectTarget = "cards", modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { content() }
+                }
+            } else {
+                Column(Modifier.fillMaxWidth()) { content() }
+            }
+        }
+        if (dimmed) Box(Modifier.matchParentSize().noRippleClickable(onClick = onUndim))
+    }
+}
+
+/** A section's heading over its results, with a fine line below. */
+@Composable
+private fun SectionHeading(text: String) {
+    val ink = androidx.compose.material3.LocalContentColor.current
+    Column(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 8.dp)) {
+        Text(text, style = MaterialTheme.typography.titleMedium, color = ink, modifier = Modifier.padding(bottom = 8.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(ink.copy(alpha = 0.2f)))
+    }
+}
+
+/** The fine line between two rows of a section, from where the text starts. */
+@Composable
+private fun RowDivider() {
+    val ink = androidx.compose.material3.LocalContentColor.current
+    Box(Modifier.fillMaxWidth().padding(start = 60.dp).height(1.dp).background(ink.copy(alpha = 0.15f)))
 }
 
 @Composable

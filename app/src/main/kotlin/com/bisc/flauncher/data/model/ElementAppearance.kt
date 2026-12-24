@@ -32,5 +32,11 @@ data class ElementAppearance(
     /** The glowing border's own color; null = the design's colors, or the accent. */
     val glowColor: Int? = null,
     /** How the glowing border moves; null = as the design says, or once on appearing. */
-    val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null
+    val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null,
+    /** Frosted glass: the background behind the part shows blurred through its fill, 0.1 (light)
+     *  to 1 (strong); null = as the design says, 0 = off. */
+    val frost: Float? = null
 )
+
+/** How strong frosted glass is when a part switches it on itself. */
+const val DEFAULT_FROST = 0.6f

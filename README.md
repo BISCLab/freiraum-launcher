@@ -58,10 +58,10 @@ boxes, folders, categories).
   that part, with live previews
 - Every search field the same size and in the same spot, in a search bar from edge to edge that
   can be switched off; look per place
-- **Effects**: 3D, a glowing border or both, chosen per part, with or without a design; 3D as
-  relief, soft (soft UI) or pressed in; the glow in its own color or the accent, still, once or
-  circling
-- **Designs**: Modern light and dark come with the app; Minimalism, Neon, 3D, Neumorphism and more
+- **Effects**: 3D, a glowing border and frosted glass (Android 12+), alone or together, chosen per
+  part, with or without a design; 3D as relief, soft (soft UI) or pressed in; the glow in its own
+  color or the accent, still, once or circling
+- **Designs**: Modern light and dark come with the app; Minimalism, Neon, 3D, Neumorphism, Glass and more
   to download or from any other source, see [designs](designs/README.md); a design can bring a page
   color and the look of the icons; when applying, you choose what to take over: colors, shapes,
   effects

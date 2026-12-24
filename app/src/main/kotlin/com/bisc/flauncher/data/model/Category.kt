@@ -88,7 +88,10 @@ data class CategoryWidgetConfig(
 
 /** How the category looks as a tile. Categories from before [TileFace] are read from their symbol
  *  ("none" = the first letter) and their color (0 = an outline only). */
-fun Category.face(): TileFace = TileFace.fromJson(tileFace) ?: run {
+fun Category.face(): TileFace = ownFace().over(TileLooks.category.current)
+
+/** Its face as set on it, without the basic settings' look. */
+fun Category.ownFace(): TileFace = TileFace.fromJson(tileFace) ?: run {
     val outline = color == 0
     when (val key = iconKey) {
         null -> TileFace(surface = if (outline) TileSurface.OUTLINE else TileSurface.AUTO)

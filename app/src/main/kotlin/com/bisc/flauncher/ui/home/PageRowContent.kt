@@ -884,19 +884,19 @@ fun PillRowEntries(
                             val targetId = remember(entry.payload) { entry.payload.toLongOrNull() }
                             val target = savedMapTargets.find { it.id == targetId }
                             Box(
-                                modifier = Modifier.fillMaxSize().background(UNSET_APP_SLOT_COLOR)
+                                modifier = Modifier.fillMaxSize()
                                     .clickable(enabled = target != null) { target?.let { launchMapTarget(context, it) } },
                                 contentAlignment = Alignment.Center
-                            ) { Icon(imageVector = Icons.Filled.Place, contentDescription = null, tint = Color.White) }
+                            ) { TileFaceView(target?.face() ?: TileFace(kind = TileKind.SYMBOL), UNSET_APP_SLOT_COLOR, target?.label.orEmpty(), modifier = Modifier.fillMaxSize(), defaultSymbol = Icons.Filled.Place) }
                         }
                         GridItemType.WEBSITE -> {
                             val websiteId = remember(entry.payload) { entry.payload.toLongOrNull() }
                             val website = pinnedWebsites.find { it.id == websiteId }
                             Box(
-                                modifier = Modifier.fillMaxSize().background(UNSET_APP_SLOT_COLOR)
+                                modifier = Modifier.fillMaxSize()
                                     .clickable(enabled = website != null) { website?.let { openWebsite(context, it) } },
                                 contentAlignment = Alignment.Center
-                            ) { Icon(imageVector = Icons.Filled.Language, contentDescription = null, tint = Color.White) }
+                            ) { TileFaceView(website?.face() ?: TileFace(kind = TileKind.SYMBOL), UNSET_APP_SLOT_COLOR, website?.label.orEmpty(), modifier = Modifier.fillMaxSize(), defaultSymbol = Icons.Filled.Language) }
                         }
                         GridItemType.PAGE -> {
                             val pageId = remember(entry.payload) { entry.payload.toLongOrNull() }

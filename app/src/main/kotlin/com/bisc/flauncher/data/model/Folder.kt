@@ -30,6 +30,8 @@ data class Folder(
     val elementGlowMotion: String? = null,
     /** See [DepthStyle]; null = relief. */
     val elementDepthStyle: String? = null,
+    /** Frosted glass: how strongly the background behind it is blurred; null = as the design says, 0 = off. */
+    val elementFrost: Float? = null,
     // Independent override flag for just the border columns below - same override-vs-global idea as
     // [appearanceOverrideEnabled], but covers only borderEnabled/elementBorderColor/elementBorderWidth
     // so Appearance and Border can each be reset to the shared global default on their own.
@@ -56,7 +58,10 @@ data class Folder(
 )
 
 /** How the folder looks as a tile; folders from before [TileFace] are read from their icon mode. */
-fun Folder.face(): TileFace = TileFace.fromJson(tileFace) ?: when (iconMode) {
+fun Folder.face(): TileFace = ownFace().over(TileLooks.folder.current)
+
+/** Its face as set on it, without the basic settings' look. */
+fun Folder.ownFace(): TileFace = TileFace.fromJson(tileFace) ?: when (iconMode) {
     FolderIconMode.AUTO_STACK -> TileFace()
     FolderIconMode.CUSTOM_COLOR -> TileFace(
         kind = TileKind.SYMBOL,
@@ -94,7 +99,8 @@ fun Folder.contentAppearance(): ElementAppearance = ElementAppearance(
     depth = elementDepth,
     depthStyle = depthStyleOf(elementDepthStyle),
     glowColor = elementGlowColor,
-    glowMotion = elementGlowMotion?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } }
+    glowMotion = elementGlowMotion?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } },
+    frost = elementFrost
 )
 
 /** Writes an [ElementAppearance]'s content fields back into this folder's override columns; its
@@ -111,7 +117,8 @@ fun Folder.withContentAppearance(appearance: ElementAppearance): Folder = copy(
     elementDepth = appearance.depth,
     elementDepthStyle = appearance.depthStyle.takeIf { it != DepthStyle.RELIEF }?.name,
     elementGlowColor = appearance.glowColor,
-    elementGlowMotion = appearance.glowMotion?.name
+    elementGlowMotion = appearance.glowMotion?.name,
+    elementFrost = appearance.frost
 )
 
 /** Border half (on/off, width, color) of this folder's appearance override, independent of

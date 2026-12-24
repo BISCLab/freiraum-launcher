@@ -1,6 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
 import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.FormatColorFill
 import androidx.compose.material.icons.filled.RoundedCorner
 import androidx.compose.animation.animateContentSize
@@ -92,10 +93,13 @@ internal fun TileFaceEditor(
     /** The kinds offered; a link or a place holds nothing, so "contents" is left out there. */
     kinds: List<TileKind> = TileKind.entries,
     /** The symbol when none is chosen, e.g. a globe for a link. */
-    defaultSymbol: androidx.compose.ui.graphics.vector.ImageVector? = null
+    defaultSymbol: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    /** The basic settings' look of its kind; given, the look can follow it (a switch on top of it). */
+    base: TileFace? = null
 ) {
     val onSurface = MaterialTheme.colorScheme.onSurface
     var choosingSymbol by remember { mutableStateOf(false) }
+    val following = base != null && face.followsBase
 
     // 1. What the tile shows.
     SettingsPreferenceGroup(title = stringResource(R.string.tile_kind_title), icon = Icons.Filled.Dashboard) {
@@ -120,7 +124,7 @@ internal fun TileFaceEditor(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    TileFaceView(sample, autoSurface, letter, modifier = Modifier.size(44.dp), around = onSurface, content = content, defaultSymbol = defaultSymbol)
+                    TileFaceView(sample.over(base), autoSurface, letter, modifier = Modifier.size(44.dp), around = onSurface, content = content, defaultSymbol = defaultSymbol)
                     Text(stringResource(label), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
                 }
             }
@@ -151,9 +155,19 @@ internal fun TileFaceEditor(
 
     // 3. How it looks, in the same words, order and controls as every other element.
     val fromPack = face.kind == TileKind.SYMBOL && face.packIcon != null
-    SurfaceLookSection(
+    if (base != null) {
+        SettingsPreferenceGroup(title = stringResource(R.string.tile_look_title), icon = Icons.Filled.Palette) {
+            DraftSwitchRow(
+                stringResource(R.string.tile_look_like_basics),
+                following,
+                { on -> onChange(if (on) face.withLookOf(TileFace()).copy(ownLook = false) else face.withLookOf(base).copy(ownLook = true)) },
+                summary = stringResource(if (following) R.string.tile_look_like_basics_on else R.string.tile_look_like_basics_off)
+            )
+        }
+    }
+    if (!following) SurfaceLookSection(
         face = face,
-        onChange = onChange,
+        onChange = { onChange(if (base != null) it.copy(ownLook = true) else it) },
         autoSurface = autoSurface,
         inkLabel = when {
             face.kind == TileKind.LETTER -> stringResource(R.string.settings_element_text_color_label)
@@ -170,6 +184,33 @@ internal fun TileFaceEditor(
 }
 
 private const val DEFAULT_SYMBOL = "star"
+
+internal fun baseLookKey(kind: String) = "base_look:$kind"
+
+/** A kind's basic tile look as a draft in [stack]; every tile of that kind shows it while the page is open. */
+@Composable
+internal fun rememberBaseLook(kind: String, stack: StackDraft, viewModel: SettingsViewModel): DraftField<String?> {
+    val slot = com.bisc.flauncher.data.model.TileLooks.byName.getValue(kind)
+    val field = stack.field(baseLookKey(kind), slot.saved?.toJson()) { viewModel.setTileLook(kind, TileFace.fromJson(it)) }
+    val face = TileFace.fromJson(field.value)
+    androidx.compose.runtime.SideEffect { slot.showPreview(face) }
+    androidx.compose.runtime.DisposableEffect(slot) { onDispose { slot.endPreview() } }
+    return field
+}
+
+/** The basic settings' look of a kind's tiles: fill, border, corners, for all without their own. */
+@Composable
+internal fun BaseTileLookSection(field: DraftField<String?>, autoSurface: Color) {
+    val face = TileFace.fromJson(field.value) ?: TileFace()
+    PartIntro(stringResource(R.string.tile_base_look_info))
+    SurfaceLookSection(
+        face = face,
+        onChange = { f -> field.value = f.takeUnless { it.lookIsDefault }?.toJson() },
+        autoSurface = autoSurface,
+        inkLabel = stringResource(R.string.tile_base_ink),
+        cornersFollowApps = true
+    )
+}
 
 /**
  * Fill, opacity, border and corners of a tile or a label, in the same words, order and controls as

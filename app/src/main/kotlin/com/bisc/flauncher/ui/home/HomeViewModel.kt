@@ -280,6 +280,8 @@ class HomeViewModel @Inject constructor(
     val searchResultsAppearance: StateFlow<ElementAppearance?> =
         settingsRepository.searchResultsAppearance.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    val searchResultsSections: StateFlow<Boolean> =
+        settingsRepository.searchResultsSections.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val searchResultsEdgeToEdge: StateFlow<Boolean> =
         settingsRepository.searchResultsEdgeToEdge.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 

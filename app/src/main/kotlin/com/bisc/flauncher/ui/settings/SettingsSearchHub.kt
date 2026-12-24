@@ -169,26 +169,15 @@ fun SettingsSearchHubScreen(
             Entry(SearchScopes.CATEGORIES, stringResource(R.string.settings_categories_search_field), "settings/categories/search_field")
         }
 
-        // How it is built and looks: its parts in the order of the preview's numbers.
-        SettingsPreferenceGroup(
-            title = stringResource(R.string.search_hub_look),
-            icon = Icons.Filled.Brush,
-            subtitle = stringResource(R.string.search_hub_look_summary)
-        ) {
-            val side = stringResource(if (atBottom) R.string.settings_app_grid_bar_bottom else R.string.settings_app_grid_bar_top)
-            val symbols = modes.count { (kind, mode) -> mode.rail && (kind != SearchCategory.AI || aiApps.isNotEmpty()) }
-            Link(stringResource(R.string.search_part_background), stringResource(R.string.stack_page_summary_search), "settings/search/page", 0)
-            Link(stringResource(R.string.settings_app_grid_search_field), side + " · " + lookSummary(barLook.field), "settings/search/field", 1)
-            Link(stringResource(R.string.search_panel_title), if (!barLook.panelShown) off else lookSummary(barLook.panel), "settings/search/panel", 2)
-            Link(
-                stringResource(R.string.settings_search_rail_label),
-                if (!railShown) off
-                else stringResource(if (railLeft) R.string.settings_search_rail_left else R.string.settings_search_rail_right) + " · " +
-                    pluralStringResource(R.plurals.search_rail_symbols_count, symbols, symbols),
-                "settings/search/rail", 3
+        // How it is built and looks: straight into its card stack, on the preview.
+        SettingsPreferenceGroup {
+            SettingsPreference(
+                icon = Icons.Filled.Brush,
+                title = stringResource(R.string.search_hub_look),
+                summary = stringResource(R.string.search_hub_look_parts),
+                onClick = { StackStartOnPreview.arm(); navController.navigate("settings/search/look") },
+                trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
             )
-            Link(stringResource(R.string.settings_search_results_label), lookSummary(resultsLook), "settings/search/results", 4)
-            Link(stringResource(R.string.settings_search_bubble_label), if (!railShown) off else lookSummary(bubbleLook), "settings/search/bubble", 5)
         }
 
         // The keyboard it comes with.

@@ -51,6 +51,7 @@ import com.bisc.flauncher.data.model.ElementFillMode
 import com.bisc.flauncher.data.model.Folder
 import com.bisc.flauncher.data.model.GridItemType
 import com.bisc.flauncher.data.model.face
+import com.bisc.flauncher.data.model.ownFace
 import com.bisc.flauncher.ui.home.FolderIcon
 import com.bisc.flauncher.ui.home.HomeViewModel
 import com.bisc.flauncher.ui.stackElement
@@ -110,7 +111,8 @@ fun SettingsFolderScreen(
     val storedLook by viewModel.folderCardAppearance.collectAsState()
     val storedLabels by viewModel.folderShowLabels.collectAsState()
     fun name(f: Folder) = DraftField(stack, folderKey(f.id) + ":name", f.name).value
-    fun face(f: Folder) = DraftField(stack, folderKey(f.id) + ":face", f.face()).value
+    val baseLook = rememberBaseLook("folder", stack, viewModel)
+    fun face(f: Folder) = DraftField(stack, folderKey(f.id) + ":face", f.ownFace()).value.over(com.bisc.flauncher.data.model.TileLooks.folder.current)
     fun window(f: Folder) = DraftField(stack, folderKey(f.id) + ":window", f.windowEdit(storedLook, storedLabels)).value
 
     val singleFolders = stringResource(R.string.folders_single)
@@ -125,16 +127,24 @@ fun SettingsFolderScreen(
                 stringResource(R.string.settings_folder_hide_status_bar).takeIf { all.hideStatus.value },
                 stringResource(R.string.settings_folder_hide_dock).takeIf { all.hideDock.value }
             ).joinToString(" · ").ifBlank { stringResource(R.string.tree_all_off) },
-            draftKeys = all.keys,
+            draftKeys = all.keys + baseLookKey("folder"),
             state = OPEN,
         ) {
-            SettingsPreferenceGroup {
-                DraftSwitchRow(stringResource(R.string.settings_element_show_labels_label), all.labels.value, { all.labels.value = it })
-            }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_folder_while_open), icon = androidx.compose.material.icons.Icons.Filled.FolderOpen) {
-                DraftSwitchRow(stringResource(R.string.settings_folder_hide_status_bar), all.hideStatus.value, { all.hideStatus.value = it })
-                DraftSwitchRow(stringResource(R.string.settings_folder_hide_dock), all.hideDock.value, { all.hideDock.value = it }, info = stringResource(R.string.settings_folder_hide_dock_summary))
-            }
+            BasicsNote()
+            StackTabs(listOf(
+                StackTab(stringResource(R.string.stack_el_symbol), TabIcons.Symbol) {
+                    BaseTileLookSection(baseLook, com.bisc.flauncher.ui.home.folderAutoSurface())
+                },
+                StackTab(stringResource(R.string.stack_tab_window), TabIcons.Window) {
+                    ElementAppearanceSection(appearance = all.look.value, onAppearanceChange = { all.look.value = it }, corner = all.corner.value, onCornerChange = { all.corner.value = it })
+                    // All of these are about the open folder: one group.
+                    SettingsPreferenceGroup(title = stringResource(R.string.settings_folder_while_open), icon = androidx.compose.material.icons.Icons.Filled.FolderOpen) {
+                        CaptionsRows(all.labels.value, { all.labels.value = it }, all.look.value, { all.look.value = it })
+                        DraftSwitchRow(stringResource(R.string.settings_folder_hide_status_bar), all.hideStatus.value, { all.hideStatus.value = it })
+                        DraftSwitchRow(stringResource(R.string.settings_folder_hide_dock), all.hideDock.value, { all.hideDock.value = it }, info = stringResource(R.string.settings_folder_hide_dock_summary))
+                    }
+                }
+            ))
         })
         folders.forEachIndexed { i, f ->
             val items = itemsByFolder[f.id].orEmpty()

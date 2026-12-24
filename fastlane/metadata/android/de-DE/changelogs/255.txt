@@ -1,0 +1,7 @@
+• Neuer Effekt Milchglas: Hintergrund scheint verschwommen durch (ab Android 12)
+• Neue Designs Glas Hell und Glas Dunkel
+• Suchergebnisse wahlweise als Abschnitte mit Überschriften
+• Aussehen für alle wieder in den Grundeinstellungen von Links, Orten, Schnellaktionen, Ordnern und Kategorien
+• Designs bringen das Aussehen dieser Kacheln mit
+• Suchfunktion: Aufbau und Aussehen öffnet direkt die Vorschau
+• Links und Orte mit eigenem Symbol in Ordnern und im Dock

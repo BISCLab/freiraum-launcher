@@ -845,6 +845,13 @@ class SettingsRepository @Inject constructor(
 
     val searchResultsEdgeToEdge: Flow<Boolean> = dataStore.data.map { it[SEARCH_RESULTS_EDGE_TO_EDGE_KEY] ?: false }
 
+    /** Search results as sections (a heading over each, apps in a box, the rest as rows) instead of cards. */
+    val searchResultsSections: Flow<Boolean> = dataStore.data.map { it[SEARCH_RESULTS_SECTIONS_KEY] ?: false }
+
+    suspend fun setSearchResultsSections(on: Boolean) {
+        dataStore.edit { it[SEARCH_RESULTS_SECTIONS_KEY] = on }
+    }
+
     suspend fun setSearchResultsEdgeToEdge(edgeToEdge: Boolean) {
         dataStore.edit { it[SEARCH_RESULTS_EDGE_TO_EDGE_KEY] = edgeToEdge }
     }
@@ -1030,6 +1037,14 @@ class SettingsRepository @Inject constructor(
 
     /** The map search's own app; null = the default maps app. */
     val mapSearchApp: Flow<String?> = dataStore.data.map { it[MAP_SEARCH_APP_KEY] }
+
+    /** The basic settings' tile look of one kind (website, place, action, folder, category), as JSON. */
+    fun tileLook(kind: String): Flow<String?> = dataStore.data.map { it[stringPreferencesKey("tile_look_$kind")] }
+
+    suspend fun setTileLook(kind: String, json: String?) {
+        val key = stringPreferencesKey("tile_look_$kind")
+        dataStore.edit { if (json == null) it.remove(key) else it[key] = json }
+    }
 
     suspend fun setMapSearchApp(packageName: String?) {
         dataStore.edit { if (packageName == null) it.remove(MAP_SEARCH_APP_KEY) else it[MAP_SEARCH_APP_KEY] = packageName }
@@ -1382,6 +1397,7 @@ class SettingsRepository @Inject constructor(
             prefs.remove(elementGlowColorKey(prefix))
             prefs.remove(elementGlowMotionKey(prefix))
             prefs.remove(elementDepthStyleKey(prefix))
+            prefs.remove(elementFrostKey(prefix))
         }
     }
 
@@ -1453,7 +1469,8 @@ class SettingsRepository @Inject constructor(
             depth = (prefs[elementDepthKey(prefix)] ?: default.depth).coerceIn(0.1f, 1f),
             depthStyle = prefs[elementDepthStyleKey(prefix)]?.let { com.bisc.flauncher.data.model.depthStyleOf(it) } ?: default.depthStyle,
             glowColor = prefs[elementGlowColorKey(prefix)] ?: default.glowColor,
-            glowMotion = prefs[elementGlowMotionKey(prefix)]?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } } ?: default.glowMotion
+            glowMotion = prefs[elementGlowMotionKey(prefix)]?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } } ?: default.glowMotion,
+            frost = prefs[elementFrostKey(prefix)]?.coerceIn(0f, 1f) ?: default.frost
         )
 
     private fun resolveDefaultSurfaceColor(prefs: Preferences): Int {
@@ -1478,6 +1495,7 @@ class SettingsRepository @Inject constructor(
             prefs[elementDepthStyleKey(prefix)] = appearance.depthStyle.name
             appearance.glowColor?.let { prefs[elementGlowColorKey(prefix)] = it } ?: prefs.remove(elementGlowColorKey(prefix))
             appearance.glowMotion?.let { prefs[elementGlowMotionKey(prefix)] = it.name } ?: prefs.remove(elementGlowMotionKey(prefix))
+            appearance.frost?.let { prefs[elementFrostKey(prefix)] = it.coerceIn(0f, 1f) } ?: prefs.remove(elementFrostKey(prefix))
         }
     }
 
@@ -1503,6 +1521,7 @@ class SettingsRepository @Inject constructor(
     private fun elementGlowColorKey(prefix: String) = intPreferencesKey("${prefix}_glow_color")
     private fun elementGlowMotionKey(prefix: String) = stringPreferencesKey("${prefix}_glow_motion")
     private fun elementDepthStyleKey(prefix: String) = stringPreferencesKey("${prefix}_depth_style")
+    private fun elementFrostKey(prefix: String) = floatPreferencesKey("${prefix}_frost")
 
     // ---- Setters: display and search function ----
 
@@ -1883,6 +1902,7 @@ class SettingsRepository @Inject constructor(
         private const val SEARCH_RESULTS_PREFIX = "search_results"
         private val SEARCH_RESULTS_CORNER_RADIUS_KEY = intPreferencesKey("search_results_corner_radius_percent")
         private val SEARCH_RESULTS_EDGE_TO_EDGE_KEY = booleanPreferencesKey("search_results_edge_to_edge")
+        private val SEARCH_RESULTS_SECTIONS_KEY = booleanPreferencesKey("search_results_sections")
         private val SEARCH_BAR_AT_BOTTOM_KEY = booleanPreferencesKey("search_bar_at_bottom")
         private val SEARCH_BAR_SHOW_CATEGORIES_KEY = booleanPreferencesKey("search_bar_show_categories")
         private val SEARCH_KEYBOARD_CAP_ENABLED_KEY = booleanPreferencesKey("search_keyboard_cap_enabled")

@@ -41,7 +41,11 @@ data class DesignEffects(
     /** Where the relief appears; the same names as [targets]. */
     val depthTargets: Set<String> = emptySet(),
     /** How the relief looks, see [com.bisc.flauncher.data.model.DepthStyle]. */
-    val depthStyle: com.bisc.flauncher.data.model.DepthStyle = com.bisc.flauncher.data.model.DepthStyle.RELIEF
+    val depthStyle: com.bisc.flauncher.data.model.DepthStyle = com.bisc.flauncher.data.model.DepthStyle.RELIEF,
+    /** Frosted glass: the background shows blurred through surfaces, 0 (off) to 1. */
+    val frost: Float = 0f,
+    /** Where the frosted glass appears; the same names as [targets]. */
+    val frostTargets: Set<String> = emptySet()
 )
 
 /** How a design draws every app icon: its shape and the icon style, one-color icons on or off, and
@@ -78,7 +82,11 @@ data class Design(
     val panel: ElementAppearance? = null,
     /** Search bar, field, results, app list parts, … by their settings name, see [DESIGN_ELEMENTS]. */
     val elements: Map<String, ElementAppearance> = emptyMap(),
+    /** The basic tile look of links, places, quick actions, folders and categories, by kind. */
+    val tiles: Map<String, com.bisc.flauncher.data.model.TileFace> = emptyMap(),
     val keyboardCapColor: Int? = null,
+    /** Search results as sections (a heading over each kind) instead of cards. */
+    val searchSections: Boolean = false,
     /** "Everything"'s border and text color, which parts without their own follow; null = adapt. */
     val baseBorderColor: Int? = null,
     val baseContentColor: Int? = null,
@@ -145,7 +153,12 @@ object DesignJson {
             elements = json.optJSONObject("elements")?.let { obj ->
                 obj.keys().asSequence().filter { it in DESIGN_ELEMENTS }.associateWith { appearance(obj.getJSONObject(it)) }
             }.orEmpty(),
+            tiles = json.optJSONObject("tiles")?.let { obj ->
+                obj.keys().asSequence().filter { it in com.bisc.flauncher.data.model.TileLooks.byName }
+                    .mapNotNull { k -> obj.optJSONObject(k)?.let(::tile)?.let { k to it } }.toMap()
+            }.orEmpty(),
             keyboardCapColor = color(json.optString("keyboardCapColor")),
+            searchSections = json.optString("searchResults") == "SECTIONS",
             baseBorderColor = color(json.optString("baseBorderColor")),
             baseContentColor = color(json.optString("baseContentColor")),
             categoryColors = json.optJSONArray("categoryColors")?.let { array -> (0 until array.length()).mapNotNull { color(array.optString(it)) } }?.takeIf { it.isNotEmpty() },
@@ -178,7 +191,9 @@ object DesignJson {
         design.dock?.let { put("dock", appearanceJson(it)) }
         design.panel?.let { put("panel", appearanceJson(it)) }
         put("elements", JSONObject().apply { design.elements.forEach { (k, v) -> put(k, appearanceJson(v)) } })
+        if (design.tiles.isNotEmpty()) put("tiles", JSONObject().apply { design.tiles.forEach { (k, v) -> put(k, tileJson(v)) } })
         design.keyboardCapColor?.let { put("keyboardCapColor", hex(it)) }
+        if (design.searchSections) put("searchResults", "SECTIONS")
         design.baseBorderColor?.let { put("baseBorderColor", hex(it)) }
         design.baseContentColor?.let { put("baseContentColor", hex(it)) }
         design.categoryColors?.let { colors -> put("categoryColors", JSONArray().apply { colors.forEach { put(hex(it)) } }) }
@@ -208,7 +223,9 @@ object DesignJson {
         blobStrength = json.optDouble("blobStrength", 1.0).toFloat().coerceIn(0f, 1f),
         depth = json.optDouble("depth", 0.0).toFloat().coerceIn(0f, 1f),
         depthTargets = json.optJSONArray("depthTargets")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }.orEmpty(),
-        depthStyle = com.bisc.flauncher.data.model.depthStyleOf(json.optString("depthStyle"))
+        depthStyle = com.bisc.flauncher.data.model.depthStyleOf(json.optString("depthStyle")),
+        frost = json.optDouble("frost", 0.0).toFloat().coerceIn(0f, 1f),
+        frostTargets = json.optJSONArray("frostTargets")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }.orEmpty()
     )
 
     fun effectsJson(e: DesignEffects) = JSONObject().apply {
@@ -229,6 +246,10 @@ object DesignJson {
         put("depth", e.depth.toDouble())
         put("depthTargets", JSONArray(e.depthTargets.toList()))
         put("depthStyle", e.depthStyle.name)
+        if (e.frost > 0f) {
+            put("frost", e.frost.toDouble())
+            put("frostTargets", JSONArray(e.frostTargets.toList()))
+        }
     }
 
     private fun icons(json: JSONObject): DesignIcons {
@@ -285,7 +306,8 @@ object DesignJson {
         depth = json.optDouble("depth", DEFAULT_EFFECT_DEPTH.toDouble()).toFloat().coerceIn(0.1f, 1f),
         depthStyle = com.bisc.flauncher.data.model.depthStyleOf(json.optString("depthStyle")),
         glowColor = color(json.optString("glowColor")),
-        glowMotion = json.optString("glowMotion").let { v -> EffectMotion.entries.firstOrNull { it.name == v } }
+        glowMotion = json.optString("glowMotion").let { v -> EffectMotion.entries.firstOrNull { it.name == v } },
+        frost = if (json.has("frost")) json.optDouble("frost", 0.0).toFloat().coerceIn(0f, 1f) else null
     )
 
     internal fun appearanceJson(a: ElementAppearance) = JSONObject().apply {
@@ -304,6 +326,7 @@ object DesignJson {
         if (a.depthStyle != com.bisc.flauncher.data.model.DepthStyle.RELIEF) put("depthStyle", a.depthStyle.name)
         a.glowColor?.let { put("glowColor", hex(it)) }
         a.glowMotion?.let { put("glowMotion", it.name) }
+        a.frost?.let { put("frost", it.toDouble()) }
     }
 
     private fun colors(array: JSONArray?): List<Int> =
@@ -313,4 +336,20 @@ object DesignJson {
     fun color(value: String?): Int? = value?.takeIf { it.startsWith("#") }?.let { runCatching { it.toColorInt() }.getOrNull() }
 
     fun hex(color: Int): String = String.format("#%08X", color)
+
+    private val TILE_COLORS = listOf("surfaceColor", "symbolColor", "borderColor", "surfaceColor2")
+
+    /** A tile look as written in a design: its colors as #AARRGGBB, only the look, never a symbol. */
+    private fun tile(obj: JSONObject): com.bisc.flauncher.data.model.TileFace? {
+        val plain = JSONObject(obj.toString())
+        TILE_COLORS.forEach { k -> (plain.opt(k) as? String)?.let { v -> color(v)?.let { plain.put(k, it) } ?: plain.remove(k) } }
+        return com.bisc.flauncher.data.model.TileFace.fromJson(plain.toString())
+            ?.let { com.bisc.flauncher.data.model.TileFace().withLookOf(it) }
+    }
+
+    private fun tileJson(face: com.bisc.flauncher.data.model.TileFace): JSONObject =
+        JSONObject(com.bisc.flauncher.data.model.TileFace().withLookOf(face).toJson()).apply {
+            remove("kind")
+            TILE_COLORS.forEach { k -> if (has(k)) put(k, hex(getInt(k))) }
+        }
 }

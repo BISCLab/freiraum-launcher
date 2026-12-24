@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -102,6 +103,8 @@ fun SearchOverlay(
     resultsAppearance: ElementAppearance? = null,
     resultsCornerRadiusPercent: Int? = null,
     resultsEdgeToEdge: Boolean = false,
+    /** Results as sections instead of cards; null = as stored. */
+    resultsSections: Boolean? = null,
     /** Keyboard extension strip color; null = off. While shown, it is the keyboard's top edge for
      *  the results above it. */
     keyboardCapColor: Int? = null,
@@ -270,6 +273,9 @@ fun SearchOverlay(
         cards[category]?.let { index -> scope.launch { listState.scrollToItem(index) } }
     }
 
+    // With a backdrop of its own, the results frost that; without, the home page behind.
+    val ownFrost = remember { com.bisc.flauncher.ui.theme.FrostBackdrop() }
+    CompositionLocalProvider(com.bisc.flauncher.ui.theme.LocalFrostBackdrop provides if (background != null) ownFrost else com.bisc.flauncher.ui.theme.LocalFrostBackdrop.current) {
     Box(modifier = Modifier.fillMaxSize()) {
         // The screen's own backdrop (global, own image or own color), always fully opaque so the
         // home page and its dock never show through - same as the app list.
@@ -387,6 +393,7 @@ fun SearchOverlay(
                             ),
                         cardCornerRadiusPercent = resultsCornerRadiusPercent,
                         edgeToEdge = resultsEdgeToEdge,
+                        sections = resultsSections ?: androidx.hilt.navigation.compose.hiltViewModel<com.bisc.flauncher.ui.home.HomeViewModel>().searchResultsSections.collectAsState().value,
                         listState = listState,
                         favoriteApps = shownFavorites,
                         favoriteIds = favoriteIds,
@@ -479,6 +486,7 @@ fun SearchOverlay(
                 }
             }
         }
+    }
     }
 }
 

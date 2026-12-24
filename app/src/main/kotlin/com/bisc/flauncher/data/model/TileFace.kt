@@ -38,8 +38,31 @@ data class TileFace(
     val surfaceAlpha: Float? = null,
     /** With [surfaceColor], a gradient's second color and its direction; null = one color. */
     val surfaceColor2: Int? = null,
-    val gradientDirection: GradientDirection? = null
+    val gradientDirection: GradientDirection? = null,
+    /** True: its look (fill, colors, border, corners) is its own; false: the basic settings' look
+     *  of its kind ([TileLooks]); null, from before: its own once anything of the look is set. */
+    val ownLook: Boolean? = null
 ) {
+    /** Nothing of the look set: fill automatic, no own colors, border or corners. */
+    val lookIsDefault: Boolean
+        get() = surface == TileSurface.AUTO && surfaceColor == null && symbolColor == null && border != true &&
+            borderColor == null && borderWidth == null && corners == null && cornerPercent == null &&
+            surfaceAlpha == null && surfaceColor2 == null && gradientDirection == null
+
+    /** Whether it takes the look of its kind's basic settings. */
+    val followsBase: Boolean get() = ownLook == false || (ownLook == null && lookIsDefault)
+
+    /** What it shows, with the look of [base]. */
+    fun withLookOf(base: TileFace): TileFace = copy(
+        surface = base.surface, surfaceColor = base.surfaceColor, symbolColor = base.symbolColor,
+        border = base.border, borderColor = base.borderColor, borderWidth = base.borderWidth,
+        corners = base.corners, cornerPercent = base.cornerPercent, surfaceAlpha = base.surfaceAlpha,
+        surfaceColor2 = base.surfaceColor2, gradientDirection = base.gradientDirection
+    )
+
+    /** As drawn: with [base]'s look while it follows the basic settings. */
+    fun over(base: TileFace?): TileFace = if (base != null && followsBase) withLookOf(base) else this
+
     /** The own fill as a [ColorFill], [auto] when none is chosen yet. */
     fun colorFill(auto: Int): ColorFill = ColorFill(
         mode = if (surfaceColor2 != null) FillMode.GRADIENT else FillMode.SOLID,
@@ -87,6 +110,7 @@ data class TileFace(
         surfaceAlpha?.let { put("surfaceAlpha", it.toDouble()) }
         surfaceColor2?.let { put("surfaceColor2", it) }
         gradientDirection?.let { put("gradientDirection", it.name) }
+        ownLook?.let { put("ownLook", it) }
     }.toString()
 
     companion object {
@@ -110,7 +134,8 @@ data class TileFace(
                     cornerPercent = if (json.has("cornerPercent")) json.getInt("cornerPercent") else null,
                     surfaceAlpha = if (json.has("surfaceAlpha")) json.getDouble("surfaceAlpha").toFloat() else null,
                     surfaceColor2 = if (json.has("surfaceColor2")) json.getInt("surfaceColor2") else null,
-                    gradientDirection = json.optString("gradientDirection").ifBlank { null }?.let { d -> runCatching { GradientDirection.valueOf(d) }.getOrNull() }
+                    gradientDirection = json.optString("gradientDirection").ifBlank { null }?.let { d -> runCatching { GradientDirection.valueOf(d) }.getOrNull() },
+                    ownLook = if (json.has("ownLook")) json.getBoolean("ownLook") else null
                 )
             }.getOrNull()
         }

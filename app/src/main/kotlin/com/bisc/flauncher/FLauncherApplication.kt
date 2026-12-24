@@ -35,5 +35,10 @@ class FLauncherApplication : Application() {
         scope.launch { settings.searchMapsApp.collect { ExternalApps.maps = it } }
         scope.launch { settings.webSearchBrowserApp.collect { ExternalApps.webSearch = it } }
         scope.launch { settings.mapSearchApp.collect { ExternalApps.mapSearch = it } }
+        com.bisc.flauncher.data.model.TileLooks.byName.forEach { (kind, slot) ->
+            scope.launch(Dispatchers.Main) {
+                settings.tileLook(kind).collect { slot.saved = com.bisc.flauncher.data.model.TileFace.fromJson(it) }
+            }
+        }
     }
 }

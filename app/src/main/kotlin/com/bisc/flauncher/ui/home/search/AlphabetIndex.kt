@@ -107,7 +107,7 @@ fun AlphabetIndex(
                     .width(RAIL_BAR_WIDTH)
                     .fillMaxHeight()
                     .stackElement("az_index")
-                    .then(Modifier.designGlow(RoundedCornerShape(railBarCorner), "rail", ownEdge = railColors.showBorder, effect = railColors.effect, depth = railColors.depth, glowColor = railColors.glowColor, glowMotion = railColors.glowMotion, depthStyle = railColors.depthStyle))
+                    .then(Modifier.designGlow(RoundedCornerShape(railBarCorner), "rail", ownEdge = railColors.showBorder, effect = railColors.effect, depth = railColors.depth, glowColor = railColors.glowColor, glowMotion = railColors.glowMotion, depthStyle = railColors.depthStyle, frost = railColors.frost))
                     .clip(RoundedCornerShape(railBarCorner))
                     .then(Modifier.background(railColors.box, RectangleShape, railColors.boxAlpha))
                     .then(

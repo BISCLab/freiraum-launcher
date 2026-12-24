@@ -27,6 +27,7 @@ import androidx.navigation.NavController
 import com.bisc.flauncher.R
 import com.bisc.flauncher.data.model.SavedMapTarget
 import com.bisc.flauncher.data.model.face
+import com.bisc.flauncher.data.model.ownFace
 import com.bisc.flauncher.ui.home.ConfirmRemoveDialog
 import com.bisc.flauncher.ui.home.HomeViewModel
 import com.bisc.flauncher.ui.home.dock.AddMapTargetDialog
@@ -52,16 +53,26 @@ fun SettingsAddressesScreen(navController: NavController, onBack: () -> Unit, st
         return item.copy(tileFace = DraftField(stack, placeKey(t.id) + ":face", t.tileFace).value)
     }
 
+    val baseLook = rememberBaseLook("place", stack, viewModel)
     val singlePlaces = stringResource(R.string.places_single)
     val elements = buildList {
         add(StackElement(
             id = "all", number = 0,
             title = stringResource(R.string.apps_basics),
             summary = androidx.compose.ui.res.pluralStringResource(R.plurals.hub_content_count, targets.size, targets.size),
+            draftKeys = listOf(baseLookKey("place")),
             leading = { androidx.compose.material3.Icon(Icons.Filled.Tune, contentDescription = null, tint = androidx.compose.material3.MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp)) }
         ) {
-            PartIntro(stringResource(R.string.stack_places_intro))
-            DefaultAppGroup(mapsSort(), defaultMaps, stringResource(R.string.places_default_hint), "settings/system/maps", navController)
+            BasicsNote()
+            StackTabs(listOf(
+                StackTab(stringResource(R.string.stack_tab_general), TabIcons.Place) {
+                    PartIntro(stringResource(R.string.stack_places_intro))
+                    DefaultAppGroup(mapsSort(), defaultMaps, stringResource(R.string.places_default_hint), "settings/system/maps", navController)
+                },
+                StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
+                    BaseTileLookSection(baseLook, com.bisc.flauncher.ui.home.dock.UNSET_APP_SLOT_COLOR)
+                }
+            ))
         })
         sorted.forEachIndexed { i, t ->
             val s = shown(t)
@@ -140,7 +151,8 @@ private fun ColumnScope.PlaceEditor(saved: SavedMapTarget, stack: StackDraft, na
         StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
             PartIntro(stringResource(R.string.element_tile_info))
             TileFaceEditor(
-                face = target.face(),
+                face = target.ownFace(),
+                base = com.bisc.flauncher.data.model.TileLooks.place.current ?: com.bisc.flauncher.data.model.TileFace(),
                 onChange = { face.value = it.toJson() },
                 autoSurface = com.bisc.flauncher.ui.home.dock.UNSET_APP_SLOT_COLOR,
                 letter = target.label,

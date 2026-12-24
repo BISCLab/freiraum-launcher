@@ -1,0 +1,7 @@
+• New effect frosted glass: the background shows blurred through (Android 12+)
+• New designs Glass Light and Glass Dark
+• Search results can be shown as sections with headings
+• Look for all is back in the basic settings of links, places, quick actions, folders and categories
+• Designs bring the look of these tiles
+• Search function: structure and look opens the preview right away
+• Links and places show their own symbol in folders and the Dock

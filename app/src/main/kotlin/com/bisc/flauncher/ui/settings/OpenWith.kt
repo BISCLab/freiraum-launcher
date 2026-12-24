@@ -144,3 +144,7 @@ internal fun DefaultAppGroup(sort: OpenWithSort, defaultApp: String?, hint: Stri
         )
     }
 }
+
+/** On top of a kind's basic settings: they hold for all, a single one can still differ. */
+@Composable
+internal fun BasicsNote() = PartIntro(stringResource(R.string.stack_basics_hint))
