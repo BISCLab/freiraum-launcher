@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.55.2
+- Dock: no more flicker when moving between Home and the pages next to it, as long as their Docks look alike
+- A background picture that can't be read or stored now says so, instead of nothing happening
+- Frosted glass: where several backgrounds show at once (previews of neighboring pages), each shows its own picture
+
 ## 0.55.1
 - Quick actions: "Search" is a target of its own, no longer hidden under "Page"; quick actions that opened the search page show as "Search"
 - Dock: switching to a page with the same Dock no longer blinks; it stays as it is and only a different Dock or Dock kind fades in

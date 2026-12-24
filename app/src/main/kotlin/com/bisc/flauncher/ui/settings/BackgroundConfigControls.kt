@@ -145,7 +145,7 @@ fun BackgroundConfigSection(
         if (uri != null) {
             scope.launch {
                 val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, uri, imageKey) }
-                if (path != null) onConfigChange(config.withImage(path))
+                if (path != null) onConfigChange(config.withImage(path)) else imageNotSaved(context)
             }
         }
     }
@@ -154,7 +154,7 @@ fun BackgroundConfigSection(
     if (packPickerOpen) PackPicturePicker(onPick = { file ->
         scope.launch {
             val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, Uri.fromFile(file), imageKey) }
-            if (path != null) onConfigChange(config.withImage(path))
+            if (path != null) onConfigChange(config.withImage(path)) else imageNotSaved(context)
         }
     }, onDismiss = { packPickerOpen = false })
     val imagePath = config.imagePath
@@ -256,7 +256,7 @@ fun BackgroundOverrideSection(
         if (uri != null) {
             scope.launch {
                 val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, uri, imageKey) }
-                if (path != null) onCustomColor(shown.withImage(path))
+                if (path != null) onCustomColor(shown.withImage(path)) else imageNotSaved(context)
             }
         }
     }
@@ -265,7 +265,7 @@ fun BackgroundOverrideSection(
     if (packPickerOpen) PackPicturePicker(onPick = { file ->
         scope.launch {
             val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, Uri.fromFile(file), imageKey) }
-            if (path != null) onCustomColor(shown.withImage(path))
+            if (path != null) onCustomColor(shown.withImage(path)) else imageNotSaved(context)
         }
     }, onDismiss = { packPickerOpen = false })
     // An image picked before comes back; only the first time opens the system picker.
@@ -407,7 +407,7 @@ internal fun PanoramaSection(config: BackgroundConfig, onChange: (BackgroundConf
     fun take(uri: Uri) {
         scope.launch {
             val path = withContext(Dispatchers.IO) { BackgroundImageStore.save(context, uri, key, wide = true) }
-            if (path != null) onChange(config.copy(imagePath = path, source = BackgroundSource.IMAGE))
+            if (path != null) onChange(config.copy(imagePath = path, source = BackgroundSource.IMAGE)) else imageNotSaved(context)
         }
     }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? -> if (uri != null) take(uri) }
@@ -460,4 +460,9 @@ internal fun DesignPageColorNote(color: Int?, onDrop: () -> Unit) {
         )
         SettingsPreference(icon = null, title = stringResource(R.string.design_page_color_drop), summary = stringResource(R.string.design_page_color_drop_summary), onClick = onDrop)
     }
+}
+
+/** A picked picture that could not be read or stored: said, instead of nothing happening. */
+private fun imageNotSaved(context: android.content.Context) {
+    android.widget.Toast.makeText(context, context.getString(R.string.background_image_not_saved), android.widget.Toast.LENGTH_LONG).show()
 }

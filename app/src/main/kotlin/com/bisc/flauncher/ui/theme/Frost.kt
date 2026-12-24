@@ -41,6 +41,8 @@ class FrostBackdrop(
     internal val layer: GraphicsLayer?
 ) {
     internal var coordinates: LayoutCoordinates? = null
+    /** The one background that draws into [layer]: the newest; any other draws just itself. */
+    internal var owner: Any? = null
     /** The window it is drawn in; a menu or sheet in a window of its own can't show it. */
     internal var view: android.view.View? = null
     /** Counts what the background drew, so frosted surfaces draw again with it. */
@@ -75,9 +77,18 @@ val frostAvailable: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES
 fun Modifier.frostSource(backdrop: FrostBackdrop?): Modifier {
     val layer = backdrop?.layer ?: return this
     backdrop.view = androidx.compose.ui.platform.LocalView.current.rootView
+    val me = remember { Any() }
+    androidx.compose.runtime.DisposableEffect(backdrop) {
+        backdrop.owner = me
+        onDispose { if (backdrop.owner === me) backdrop.owner = null }
+    }
     return this
-        .onGloballyPositioned { backdrop.coordinates = it }
+        .onGloballyPositioned { if (backdrop.owner === me) backdrop.coordinates = it }
         .drawWithContent {
+            if (backdrop.owner !== me) {
+                drawContent()
+                return@drawWithContent
+            }
             layer.record { this@drawWithContent.drawContent() }
             drawLayer(layer)
             // Not read here: only the frosted surfaces follow it.

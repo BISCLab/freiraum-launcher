@@ -1,0 +1,3 @@
+• Dock flackert nicht mehr beim Wechsel zwischen Home und den Seiten daneben, wenn die Docks gleich aussehen
+• Ein Hintergrundbild, das sich nicht lesen oder speichern lässt, meldet das jetzt
+• Milchglas: Zeigt eine Vorschau mehrere Hintergründe, sieht jeder sein eigenes Bild

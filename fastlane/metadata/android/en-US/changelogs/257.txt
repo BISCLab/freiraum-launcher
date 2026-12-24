@@ -1,0 +1,3 @@
+• The Dock no longer flickers between Home and the pages next to it when their Docks look alike
+• A background picture that can't be read or stored now says so
+• Frosted glass: where several backgrounds show at once, each shows its own picture

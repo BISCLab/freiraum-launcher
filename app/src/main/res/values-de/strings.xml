@@ -1492,6 +1492,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="look_effect_frost_amount">Weichzeichnung</string>
     <string name="slider_light">Leicht</string>
     <string name="slider_strong">Stark</string>
+    <string name="background_image_not_saved">Das Bild ließ sich nicht speichern. Ist der Speicher voll, oder ist es ein Format, das das Gerät nicht lesen kann?</string>
     <string name="stack_basics_hint">Gilt für alle. Was du bei Einzelnen anders einstellst, hat dort Vorrang.</string>
     <string name="search_hub_look_parts">Hintergrund, Suchfeld, Feldhintergrund, Kategorienleiste, Ergebniskästen, Leistenblase</string>
 </resources>

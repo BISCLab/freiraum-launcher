@@ -24,8 +24,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Bump both for every release; F-Droid reads them from here (and expects a matching v<versionName> tag).
-        versionCode = 256
-        versionName = "0.55.1"
+        versionCode = 257
+        versionName = "0.55.2"
 
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")

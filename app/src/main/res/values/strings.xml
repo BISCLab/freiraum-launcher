@@ -1492,6 +1492,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="look_effect_frost_amount">Blur</string>
     <string name="slider_light">Light</string>
     <string name="slider_strong">Strong</string>
+    <string name="background_image_not_saved">The picture could not be stored. Is the storage full, or is it a format the phone can\'t read?</string>
     <string name="stack_basics_hint">Holds for all of them. What you set differently on a single one wins there.</string>
     <string name="search_hub_look_parts">Background, search field, field background, category rail, result cards, rail bubble</string>
 </resources>

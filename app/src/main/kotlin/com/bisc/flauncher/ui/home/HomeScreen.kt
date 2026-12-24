@@ -432,7 +432,7 @@ fun HomeScreen(
             // Only a different Dock (or kind) fades in; the same one on the next page stays put,
             // instead of being built anew and blinking while two copies fade over each other.
             DockCrossfade(currentPageId, { id ->
-                dockOf(rowsByPage, id)?.let { d -> d.id to dockKindOnPage(d, dockOnPage(d, id, withoutDockPanel.first), viewModel.pageDockStandIns.value[id]) }
+                dockOf(rowsByPage, id)?.let { d -> dockLooksKey(d, dockKindOnPage(d, dockOnPage(d, id, withoutDockPanel.first), viewModel.pageDockStandIns.value[id]), viewModel.rowEntriesByRow.value[d.id]) }
             }) { pageId ->
                 Box(Modifier.fillMaxSize()) {
                     HomeDockForPage(viewModel, pageId, dockExpanded, dockCanCollapse, { dockExpanded = false }, onOpenPageLink, onActionButtonClick, iconSizeScale, { pageContentAlpha }, openPageById, openSettingsFromGesture)
@@ -1317,6 +1317,10 @@ private fun androidx.compose.foundation.layout.BoxScope.HomeDockForPage(
         )
     }
 }
+
+/** What a Dock shows, apart from which page it belongs to: two pages' Docks that look alike match. */
+private fun dockLooksKey(dock: com.bisc.flauncher.data.model.PageRow, kind: com.bisc.flauncher.data.model.DockStandIn?, entries: List<com.bisc.flauncher.data.model.RowEntry>?): Any =
+    Triple(dock.copy(id = 0, pageId = 0, orderIndex = 0), kind, entries.orEmpty().map { it.type to it.payload })
 
 /** Fades to another page's Dock only when [key] differs; with the same key the shown one stays. */
 @OptIn(androidx.compose.animation.ExperimentalAnimationApi::class)

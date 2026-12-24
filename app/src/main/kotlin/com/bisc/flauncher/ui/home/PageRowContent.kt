@@ -836,7 +836,8 @@ fun PillRowEntries(
         verticalAlignment = Alignment.Top
     ) {
         entries.forEach { entry ->
-            key(entry.id) {
+            // By what it shows, not its id: the next page's alike Dock keeps its icons instead of loading them anew.
+            key(entry.type, entry.payload) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 // The icons' 3D drawn from the place's shape, before the clip so the shadow reaches out.
                 Box(modifier = Modifier.size(DockDimens.shownIconSize).iconTileEffect(itemShape).clip(itemShape), contentAlignment = Alignment.Center) {
