@@ -36,6 +36,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AllInclusive
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.SwapHoriz
 import com.bisc.flauncher.data.model.MapDirection
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -210,10 +212,19 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
             Column {
             // The way into editing without holding a page; what a tap does is in the tip.
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp, top = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 12.dp, end = 8.dp, top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                // Endless paging: after the last page comes the first again; the loops in the cross show it.
+                Icon(Icons.Filled.AllInclusive, contentDescription = stringResource(R.string.pages_endless), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(6.dp))
+                androidx.compose.material3.FilledTonalIconToggleButton(checked = endlessX, onCheckedChange = home::setCarouselEndless) {
+                    Icon(Icons.Filled.SwapHoriz, contentDescription = stringResource(R.string.pages_endless_horizontal))
+                }
+                androidx.compose.material3.FilledTonalIconToggleButton(checked = endlessY, onCheckedChange = home::setCarouselEndlessVertical) {
+                    Icon(Icons.Filled.SwapVert, contentDescription = stringResource(R.string.pages_endless_vertical))
+                }
+                Spacer(Modifier.weight(1f))
                 androidx.compose.material3.FilledTonalButton(onClick = { editing = !editing }) {
                     Icon(if (editing) Icons.Filled.Check else Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))

@@ -984,6 +984,14 @@ fun PillRowEntries(
 @Composable
 private fun GridLabel(text: String, color: Color = Color.White, modifier: Modifier = Modifier) {
     val rows = LocalCellsAsRows.current
+    // As a row that starts with two letters instead of the symbol: the letters before the name.
+    if (rows && LocalAppRowLook.current.lead == com.bisc.flauncher.data.model.AppRowLead.LETTERS) {
+        androidx.compose.foundation.layout.Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RowMonogram(text, MONOGRAM_WIDTH, 40.dp, color = color)
+            Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge.copy(color = color).forAppName())
+        }
+        return
+    }
     Text(
         text = text,
         maxLines = 1,
@@ -1002,8 +1010,26 @@ val LocalCellsAsRows = androidx.compose.runtime.staticCompositionLocalOf { false
 @Composable
 internal fun CellLayout(modifier: Modifier, content: @Composable () -> Unit) {
     if (LocalCellsAsRows.current) {
+        val look = LocalAppRowLook.current
+        val line = Modifier.rowLine(look.lines, androidx.compose.material3.LocalContentColor.current)
+        if (look.lead != com.bisc.flauncher.data.model.AppRowLead.ICON) {
+            // Without the symbol only the name shows (it comes last, see GridLabel); the rest stays
+            // laid out but unseen, so a long press menu still opens at the row.
+            val minHeight = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.roundToPx() }
+            androidx.compose.ui.layout.Layout(content, Modifier.fillMaxWidth().then(line).then(modifier)) { measurables, constraints ->
+                val loose = constraints.copy(minWidth = 0, minHeight = 0)
+                val placeables = measurables.map { it.measure(loose) }
+                val name = placeables.lastOrNull()
+                val height = maxOf(name?.height ?: 0, minHeight).coerceIn(constraints.minHeight, constraints.maxHeight)
+                layout(constraints.maxWidth, height) {
+                    placeables.dropLast(1).forEach { it.placeWithLayer(0, 0) { alpha = 0f } }
+                    name?.placeRelative(0, (height - name.height) / 2)
+                }
+            }
+            return
+        }
         androidx.compose.foundation.layout.Row(
-            modifier = Modifier.fillMaxWidth().then(modifier),
+            modifier = Modifier.fillMaxWidth().then(line).then(modifier),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) { content() }

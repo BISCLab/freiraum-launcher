@@ -45,6 +45,7 @@ boxes, folders, categories).
 
 ### App list, App grid and search
 - Alphabetical App list with a fast A–Z rail; App grid whose search field opens the search function
+- App rows in the App list, search and Categories page start with the icon, two letters or nothing, with dividers if you like
 - Search function across apps, favorites, folders, contacts, system and launcher settings, shortcuts,
   links, places and categories, with calculator, unit converter, web, maps and AI app commands
 - Rename apps, hide them from the list or search, or reveal them only with a search code

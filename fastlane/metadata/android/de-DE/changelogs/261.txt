@@ -1,0 +1,5 @@
+• App-Zeilen: App-Liste, App-Ergebnisse der Suche und Kategorien-Seite beginnen jede Zeile mit Symbol, Kürzel oder nichts, auf Wunsch mit Trennlinien
+• Suche: App-Ergebnisse als Kacheln oder Liste
+• Kategorien: Raster oder Liste bei jeder Leistenposition
+• Seiten & Gesten: neue Reihe „Weitere Seiten“, Endlos blättern im Kopf der Kreuz-Karte
+• Suchergebnisse als Kästen: Web, KI und Kategorien mit Überschrift

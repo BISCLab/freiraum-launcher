@@ -173,6 +173,7 @@ class DesignRepository @Inject constructor(
             font = pick(colors, now.font, next.font),
             keyboardCapColor = pick(colors, now.keyboardCapColor, next.keyboardCapColor),
             searchSections = if (shapes) next.searchSections else now.searchSections,
+            appRows = if (shapes) next.appRows else now.appRows,
             baseBorderColor = if (colors) next.baseBorderColor else now.baseBorderColor,
             baseContentColor = if (colors) next.baseContentColor else now.baseContentColor,
             categoryColors = if (colors) next.categoryColors else now.categoryColors,
@@ -270,6 +271,7 @@ class DesignRepository @Inject constructor(
         DESIGN_ELEMENTS.forEach { settingsRepository.setElementAppearanceByName(it, design.elements[it]) }
         com.bisc.flauncher.data.model.TileLooks.byName.keys.forEach { settingsRepository.setTileLook(it, design.tiles[it]?.toJson()) }
         settingsRepository.setSearchResultsSections(design.searchSections)
+        APP_ROW_PLACES.forEach { settingsRepository.setAppRowLook(it, design.appRows[it] ?: com.bisc.flauncher.data.model.AppRowLook()) }
         // The search field in each page's Dock takes the design's look again.
         pageContentRepository.allPages.first().forEach { settingsRepository.resetDockFieldLook(it.id) }
         design.keyboardCapColor?.let { settingsRepository.setSearchKeyboardCapColor(it) }
@@ -423,6 +425,7 @@ class DesignRepository @Inject constructor(
             }.toMap(),
             keyboardCapColor = settingsRepository.searchKeyboardCapColor.first(),
             searchSections = settingsRepository.searchResultsSections.first(),
+            appRows = APP_ROW_PLACES.associateWith { settingsRepository.appRowLook(it).first() },
             baseBorderColor = settingsRepository.baseBorderColor.first(),
             baseContentColor = settingsRepository.baseContentColor.first(),
             effects = settingsRepository.designEffects.first(),

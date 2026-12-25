@@ -852,6 +852,28 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[SEARCH_RESULTS_SECTIONS_KEY] = on }
     }
 
+    /** How apps look as rows at [place], see [com.bisc.flauncher.data.model.AppRowPlaces]. */
+    fun appRowLook(place: String): Flow<com.bisc.flauncher.data.model.AppRowLook> = dataStore.data.map { prefs ->
+        com.bisc.flauncher.data.model.AppRowLook(
+            lead = com.bisc.flauncher.data.model.appRowLeadOf(prefs[stringPreferencesKey("${place}_row_lead")]),
+            lines = prefs[booleanPreferencesKey("${place}_row_lines")] ?: false
+        )
+    }
+
+    suspend fun setAppRowLook(place: String, look: com.bisc.flauncher.data.model.AppRowLook) {
+        dataStore.edit {
+            it[stringPreferencesKey("${place}_row_lead")] = look.lead.name
+            it[booleanPreferencesKey("${place}_row_lines")] = look.lines
+        }
+    }
+
+    /** The search's app results as a list instead of tiles. */
+    val searchAppsAsList: Flow<Boolean> = dataStore.data.map { it[SEARCH_APPS_AS_LIST_KEY] ?: false }
+
+    suspend fun setSearchAppsAsList(on: Boolean) {
+        dataStore.edit { it[SEARCH_APPS_AS_LIST_KEY] = on }
+    }
+
     suspend fun setSearchResultsEdgeToEdge(edgeToEdge: Boolean) {
         dataStore.edit { it[SEARCH_RESULTS_EDGE_TO_EDGE_KEY] = edgeToEdge }
     }
@@ -1899,6 +1921,7 @@ class SettingsRepository @Inject constructor(
         private val SEARCH_RESULTS_CORNER_RADIUS_KEY = intPreferencesKey("search_results_corner_radius_percent")
         private val SEARCH_RESULTS_EDGE_TO_EDGE_KEY = booleanPreferencesKey("search_results_edge_to_edge")
         private val SEARCH_RESULTS_SECTIONS_KEY = booleanPreferencesKey("search_results_sections")
+        private val SEARCH_APPS_AS_LIST_KEY = booleanPreferencesKey("search_apps_list")
         private val SEARCH_BAR_AT_BOTTOM_KEY = booleanPreferencesKey("search_bar_at_bottom")
         private val SEARCH_BAR_SHOW_CATEGORIES_KEY = booleanPreferencesKey("search_bar_show_categories")
         private val SEARCH_KEYBOARD_CAP_ENABLED_KEY = booleanPreferencesKey("search_keyboard_cap_enabled")

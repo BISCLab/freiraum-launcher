@@ -957,8 +957,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_categories_bar_top_summary">The bar at the top, the card grows down from it</string>
     <string name="settings_categories_bar_left">Left</string>
     <string name="settings_categories_bar_right">Right</string>
-    <string name="settings_categories_side_layout">Side bar</string>
-    <string name="settings_categories_side_layout_info">Only when the bar stands left or right.</string>
+    <string name="settings_categories_side_layout">Arrangement</string>
+    <string name="settings_categories_side_layout_info">A grid of big icons or a list with names.</string>
     <string name="settings_categories_side_grid">Grid</string>
     <string name="settings_categories_side_list">List</string>
     <string name="categories_bar_look_intro">How the bar with the symbols looks. The shown category is marked in its color.</string>
@@ -1310,7 +1310,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="settings_search_scope_in_cap_info">When the search looks only in some kinds, the note about it sits in the strip, which gets a little taller for it. The ✕ clears the choice; the rest of the strip still folds the keyboard away.</string>
     <string name="search_scope_sample">Apps, Categories</string>
     <string name="pages_map">Page cross</string>
-    <string name="pages_map_info">From the start screen you swipe in every direction to the page lying there. Tap a page to set it up, its gestures too. With Edit you drag a page to the end of another arm, take one off with the red cross or make one the start with the house.</string>
+    <string name="pages_map_info">From the start screen you swipe in every direction to the page lying there. Tap a page to set it up, its gestures too. With Edit you drag a page to the end of another arm, take one off with the red cross or make one the start with the house. The loop symbol in the head joins the ends: after the last page comes the first again. ↔ is for the row through the start screen, ↕ for the column; up and down needs a page above or below the start screen.</string>
     <string name="pages_kind_widgets">Widget page</string>
     <string name="pages_on_map_already">Already on the map</string>
     <string name="pages_set_start">Make it the start</string>
@@ -1338,6 +1338,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="folder_layout">Layout</string>
     <string name="pages_edit_done">Done</string>
     <string name="pages_remove_from_cross">Remove</string>
+    <string name="pages_more">More pages</string>
+    <string name="pages_more_info">The pages that are not on the cross. They open with a gesture, a symbol or a link. Tap one to set it up, or the line below it to choose how it opens.</string>
     <string name="pages_add_existing">Existing page</string>
     <string name="swipe_cut_across">Split across</string>
     <string name="swipe_cut_down">Split down</string>
@@ -1351,11 +1353,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="lock_portrait_off">Rotates</string>
     <string name="search_hub_keyboard">Keyboard</string>
     <string name="search_hub_keyboard_strip_summary">Strip above the keyboard</string>
-    <string name="pages_endless_off">Off</string>
-    <string name="pages_endless_h">Sideways</string>
-    <string name="pages_endless_v">Up and down</string>
-    <string name="pages_endless_both">Every way</string>
-    <string name="pages_endless_info">After the last page comes the first again. ↔ is for the row through the start screen, ↕ for the column. In the cross a loop shows which ends are joined. Up and down needs a page above or below the start screen for that.</string>
     <string name="pages_edit">Edit</string>
     <string name="swipe_title">Swipe gestures</string>
     <string name="swipe_page_lies">„%1$s“ lies here</string>
@@ -1396,8 +1393,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="swipe_chosen_target">Chosen target</string>
     <string name="swipe_area_n">(area %1$d)</string>
     <string name="stack_gestures_section">Gestures</string>
-    <string name="pages_endless_v_waiting">Up and down, once a page lies there</string>
-    <string name="pages_endless_h_v_waiting">Sideways. Up and down once a page lies there</string>
     <string name="pages_open_with_all_pages">Goes for all pages. Single pages are set in their settings under Gestures.</string>
     <string name="backgrounds_intro">Here you give all pages a background at once. Each page can also be set on its own: tap it in the page cross under Pages &amp; gestures.</string>
     <string name="packs_group">Wallpaper packs</string>
@@ -1489,4 +1484,14 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin and Dagg
     <string name="background_image_not_saved">The picture could not be stored. Is the storage full, or is it a format the phone can\'t read?</string>
     <string name="stack_basics_hint">Holds for all of them. What you set differently on a single one wins there.</string>
     <string name="search_hub_look_parts">Background · Search field · Field background · Category rail · Result cards · Rail bubble</string>
+    <string name="app_rows_group">Rows</string>
+    <string name="app_rows_lead">Row start</string>
+    <string name="app_rows_lead_icon">Icon</string>
+    <string name="app_rows_lead_letters">Letters</string>
+    <string name="app_rows_lead_none">None</string>
+    <string name="app_rows_lead_info">What comes before the name. Letters are the first two of the name; with None only the name shows.</string>
+    <string name="app_rows_lines">Dividers</string>
+    <string name="app_rows_lines_info">A fine line under each row.</string>
+    <string name="search_apps_layout">App results</string>
+    <string name="search_apps_tiles">Tiles</string>
 </resources>

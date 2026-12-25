@@ -142,7 +142,10 @@ fun SearchResultsColumn(
     /** How far the card at a position has arrived while the search opens, 0 to 1. */
     arrival: (Int) -> Float = { 1f },
     /** Sections instead of cards: a heading over each, apps in a box, everything else as plain rows. */
-    sections: Boolean = false
+    sections: Boolean = false,
+    /** Apps as rows instead of tiles, in [appRowLook]. */
+    appsAsList: Boolean = false,
+    appRowLook: com.bisc.flauncher.data.model.AppRowLook = com.bisc.flauncher.data.model.AppRowLook()
 ) {
     val sideMargin = if (edgeToEdge) 0.dp else com.bisc.flauncher.ui.home.dock.DockDimens.horizontalMargin
     val cardShape = RoundedCornerShape(SearchDimens.cornerRadius * ((cardCornerRadiusPercent ?: 100).coerceIn(0, 100) / 100f))
@@ -207,7 +210,7 @@ fun SearchResultsColumn(
     }
     fun dimmed(category: SearchCategory) = focus != null && focus != category
 
-    CompositionLocalProvider(LocalResultCardShape provides cardShape, LocalCardArrival provides arrival, LocalResultSections provides sections) {
+    CompositionLocalProvider(LocalResultCardShape provides cardShape, LocalCardArrival provides arrival, LocalResultSections provides sections, LocalAppsAsList provides appsAsList, com.bisc.flauncher.ui.home.LocalAppRowLook provides appRowLook) {
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         // Same edge fades as the app list: cards fade out toward the keyboard while there's more to
         // scroll, and toward the input bar once scrolled away from the top.
@@ -320,7 +323,7 @@ fun SearchResultsColumn(
                     }
                     SearchCategory.LABELS -> if (shownCategoryResults.isNotEmpty()) {
                         add(category.name) {
-                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, title = stringResource(R.string.settings_pages_categories).takeIf { sections }, titleColor = categoryColor(category)) {
+                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, title = stringResource(R.string.settings_pages_categories), titleColor = categoryColor(category)) {
                                 shownCategoryResults.forEach { hit ->
                                     CategoryHitRow(hit, categoryColor(category), onClick = { onCategoryClick(hit.category) })
                                     if (hit.apps.isNotEmpty()) {
@@ -343,7 +346,7 @@ fun SearchResultsColumn(
                     }
                     SearchCategory.WEB -> if (showWeb) {
                         add(category.name) {
-                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, title = stringResource(R.string.search_filter_web).takeIf { sections }, titleColor = categoryColor(category)) {
+                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, title = stringResource(R.string.search_filter_web), titleColor = categoryColor(category)) {
                                 val withEngine = stringResource(R.string.search_command_web_with)
                                 CommandChoicesContent(webChoices, text = { withEngine.format(query, it.label) }, tint = categoryColor(category), prominent = !hasDirectResults, onRun = onWebCommand)
                             }
@@ -351,7 +354,7 @@ fun SearchResultsColumn(
                     }
                     SearchCategory.AI -> if (showAi) {
                         add(category.name) {
-                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, title = stringResource(R.string.search_filter_ai).takeIf { sections }, titleColor = categoryColor(category)) {
+                            ResultCard(cardAppearance, order = cards[category] ?: 0, dimmed = dimmed(category), onUndim = onClearFocus, title = stringResource(R.string.search_filter_ai), titleColor = categoryColor(category)) {
                                 val askApp = stringResource(R.string.search_command_ai)
                                 CommandChoicesContent(aiChoices, text = { askApp.format(it.label, query) }, tint = categoryColor(category), prominent = !hasDirectResults && !showWeb, onRun = onAiCommand)
                             }
@@ -449,6 +452,9 @@ private val LocalResultCardShape = staticCompositionLocalOf { RoundedCornerShape
 /** Set by [SearchResultsColumn]: sections instead of cards. */
 private val LocalResultSections = staticCompositionLocalOf { false }
 
+/** Set by [SearchResultsColumn]: apps as rows instead of tiles. */
+private val LocalAppsAsList = staticCompositionLocalOf { false }
+
 /** One result card. [dimmed] greys it out while another category is picked in the rail; a tap on
  *  it then only ends that, it doesn't open anything. As sections, [title] stands above the box
  *  with a line below. */
@@ -533,6 +539,21 @@ private fun AppTileGrid(
     favoriteIds: Set<String> = emptySet(),
     onToggleFavorite: (AppInfo) -> Unit = {}
 ) {
+    if (LocalAppsAsList.current) {
+        // As rows: a few, the rest behind "Show all", like the other sections.
+        val shown = if (expanded || apps.size <= SECTION_COLLAPSED_LIMIT) apps else apps.take(SECTION_COLLAPSED_LIMIT)
+        Column(Modifier.fillMaxWidth()) {
+            shown.forEachIndexed { i, app ->
+                AppBrowseRow(app, loadIcon, com.bisc.flauncher.data.settings.Handedness.RIGHT, 16.dp, 40.dp, lineBelow = i < shown.lastIndex) { onAppClick(app) }
+            }
+            if (apps.size > SECTION_COLLAPSED_LIMIT) {
+                TextButton(onClick = onToggleExpand) {
+                    Text(stringResource(if (expanded) R.string.search_show_less else R.string.search_show_all))
+                }
+            }
+        }
+        return
+    }
     // Four on a phone; a wide card (tablet) fits more side by side.
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
     val columns = (maxWidth / APP_TILE_MIN_WIDTH).toInt().coerceIn(APP_GRID_COLUMNS, APP_GRID_MAX_COLUMNS)

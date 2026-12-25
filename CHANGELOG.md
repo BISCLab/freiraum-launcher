@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.57.0
+- App rows: the App list, the search's app results and the Categories page can start each row with the app icon, its first two letters or nothing, with fine dividers if you like ("Rows" in the App list's page settings)
+- Search: app results as tiles or as a list (Search function, Results)
+- Categories page: grid or list now works wherever the bar sits, not only at the side
+- Designs can carry the app row look; Minimalism Dark and Light use letters and dividers
+- Pages & gestures: new "More pages" below the cross, one row with every page that is not on the cross (Categories, App list, App grid, Search, Widgets pages without a place); a tap sets it up, the line below chooses how it opens
+- Pages & gestures: endless paging sits in the head of the cross card, so the whole screen fits without scrolling
+- Search results as cards: Web, AI and Categories have their heading too, like every other card
+
 ## 0.56.1
 - Search results as sections: more room above the first heading and between sections
 - Page changes: no more small jolt at the very end; the swipe now runs all the way into place instead of jumping over the last bit

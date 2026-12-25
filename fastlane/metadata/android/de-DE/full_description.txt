@@ -36,6 +36,7 @@
 <p><b>App-Liste und Suche</b></p>
 <ul>
 <li>Alphabetische App-Liste mit schneller A–Z-Leiste und ein App-Raster, dessen Suchfeld die Suchfunktion öffnet</li>
+<li>App-Zeilen in App-Liste, Suche und Kategorien beginnen mit Symbol, Kürzel oder nichts, auf Wunsch mit Trennlinien</li>
 <li>Suchfunktion über Apps, Favoriten, Ordner, Kontakte, System- und Launcher-Einstellungen, Verknüpfungen, Links, Orte und Kategorien</li>
 <li>Rechner, Einheiten-Umrechner und Befehle, die eine Suche an deine Web-, Karten- oder KI-App weitergeben</li>
 <li>Apps umbenennen, in Liste oder Suche ausblenden oder nur per Suchcode zeigen</li>

@@ -88,6 +88,8 @@ fun SettingsSearchFullScreen(
     val scopeInCap = draft.field("scope_in_cap", viewModel.searchScopeInCap.collectAsState().value, viewModel::setSearchScopeInCap)
     val edgeToEdge = draft.field("edge", viewModel.searchResultsEdgeToEdge.collectAsState().value, viewModel::setSearchResultsEdgeToEdge)
     val sections = draft.field("sections", viewModel.searchResultsSections.collectAsState().value, viewModel::setSearchResultsSections)
+    val appsAsList = draft.field("apps_list", home.searchAppsAsList.collectAsState().value, home::setSearchAppsAsList)
+    val appRows = draft.field("app_rows", home.searchAppRowLook.collectAsState().value) { home.setAppRowLook(com.bisc.flauncher.data.model.AppRowPlaces.SEARCH, it) }
     val folderIcons = draft.field("folder_icons", viewModel.folderIconsInSearch.collectAsState().value) { viewModel.setFolderIconsInSearch(it) }
     // Which kinds have a symbol in the rail; the kinds themselves are set under Result types.
     val kindModes = draft.field("modes", viewModel.searchCategoryModes.collectAsState().value) { viewModel.setSearchCategoryModes(it) }
@@ -237,7 +239,7 @@ fun SettingsSearchFullScreen(
             id = "results", number = 4,
             title = stringResource(R.string.settings_search_results_label),
             summary = lookSummary(resultsLook.value),
-            draftKeys = listOf("sections", "edge", "folder_icons", "results_look", "results_corner"),
+            draftKeys = listOf("sections", "apps_list", "app_rows", "edge", "folder_icons", "results_look", "results_corner"),
             anchor = Offset(0.92f, 0f),
             ownLook = resultsLook.value != null,
             onResetLook = { resultsLook.value = null },
@@ -255,6 +257,15 @@ fun SettingsSearchFullScreen(
                     info = stringResource(R.string.search_results_style_info)
                 )
                 DraftSwitchRow(stringResource(R.string.settings_widgets_edge_to_edge_label), edgeToEdge.value, { edgeToEdge.value = it }, info = stringResource(R.string.settings_edge_to_edge_summary))
+            }
+            SettingsPreferenceGroup {
+                SettingsChoiceRow(
+                    title = stringResource(R.string.search_apps_layout),
+                    options = listOf(false to stringResource(R.string.search_apps_tiles), true to stringResource(R.string.settings_categories_side_list)),
+                    selected = appsAsList.value,
+                    onSelect = { appsAsList.value = it }
+                )
+                AppRowSubRows(appsAsList.value, appRows.value) { appRows.value = it }
             }
             ElementAppearanceSection(results, { resultsLook.value = it }, corner = resultsCorner.value, onCornerChange = { resultsCorner.value = it })
         },
@@ -343,6 +354,8 @@ fun SettingsSearchFullScreen(
                                 resultsCornerRadiusPercent = resultsCorner.value,
                                 resultsEdgeToEdge = edgeToEdge.value,
                                 resultsSections = sections.value,
+                                appsAsList = appsAsList.value,
+                                appRowLook = appRows.value,
                                 barAtBottom = atBottom.value,
                                 // Always drawn; switched off it comes out faint.
                                 showCategoryRail = true,

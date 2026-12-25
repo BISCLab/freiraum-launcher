@@ -97,7 +97,7 @@ internal fun AppListPageBody(
             .nestedScroll(pullDownToClose)
     ) {
         BackgroundFill(appOverviewBackground, Modifier.fillMaxSize())
-        CompositionLocalProvider(LocalAppIconLoader provides viewModel.iconLoader) {
+        CompositionLocalProvider(LocalAppIconLoader provides viewModel.iconLoader, LocalAppRowLook provides viewModel.appListRowLook.collectAsState().value) {
           Column(
               modifier = Modifier
                   .align(Alignment.TopCenter)

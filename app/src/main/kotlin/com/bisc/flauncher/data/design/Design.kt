@@ -83,6 +83,8 @@ data class Design(
     val keyboardCapColor: Int? = null,
     /** Search results as sections (a heading over each kind) instead of cards. */
     val searchSections: Boolean = false,
+    /** How app rows look, by place (see [com.bisc.flauncher.data.model.AppRowPlaces]); places left out show icons without lines. */
+    val appRows: Map<String, com.bisc.flauncher.data.model.AppRowLook> = emptyMap(),
     /** "Everything"'s border and text color, which parts without their own follow; null = adapt. */
     val baseBorderColor: Int? = null,
     val baseContentColor: Int? = null,
@@ -155,6 +157,12 @@ object DesignJson {
             }.orEmpty(),
             keyboardCapColor = color(json.optString("keyboardCapColor")),
             searchSections = json.optString("searchResults") == "SECTIONS",
+            appRows = json.optJSONObject("appRows")?.let { obj ->
+                fun look(o: JSONObject) = com.bisc.flauncher.data.model.AppRowLook(com.bisc.flauncher.data.model.appRowLeadOf(o.optString("lead")), o.optBoolean("lines"))
+                // "all" stands for every place without its own.
+                val all = obj.optJSONObject("all")?.let(::look)
+                APP_ROW_PLACES.mapNotNull { place -> (obj.optJSONObject(place)?.let(::look) ?: all)?.let { place to it } }.toMap()
+            }.orEmpty(),
             baseBorderColor = color(json.optString("baseBorderColor")),
             baseContentColor = color(json.optString("baseContentColor")),
             categoryColors = json.optJSONArray("categoryColors")?.let { array -> (0 until array.length()).mapNotNull { color(array.optString(it)) } }?.takeIf { it.isNotEmpty() },
@@ -190,6 +198,8 @@ object DesignJson {
         if (design.tiles.isNotEmpty()) put("tiles", JSONObject().apply { design.tiles.forEach { (k, v) -> put(k, tileJson(v)) } })
         design.keyboardCapColor?.let { put("keyboardCapColor", hex(it)) }
         if (design.searchSections) put("searchResults", "SECTIONS")
+        val rows = design.appRows.filterValues { it != com.bisc.flauncher.data.model.AppRowLook() }
+        if (rows.isNotEmpty()) put("appRows", JSONObject().apply { rows.forEach { (k, v) -> put(k, JSONObject().put("lead", v.lead.name).put("lines", v.lines)) } })
         design.baseBorderColor?.let { put("baseBorderColor", hex(it)) }
         design.baseContentColor?.let { put("baseContentColor", hex(it)) }
         design.categoryColors?.let { colors -> put("categoryColors", JSONArray().apply { colors.forEach { put(hex(it)) } }) }
@@ -341,3 +351,10 @@ object DesignJson {
             TILE_COLORS.forEach { k -> if (has(k)) put(k, hex(getInt(k))) }
         }
 }
+
+/** The places whose app rows a design can set. */
+val APP_ROW_PLACES = listOf(
+    com.bisc.flauncher.data.model.AppRowPlaces.APP_LIST,
+    com.bisc.flauncher.data.model.AppRowPlaces.SEARCH,
+    com.bisc.flauncher.data.model.AppRowPlaces.CATEGORIES
+)

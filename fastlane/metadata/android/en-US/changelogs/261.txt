@@ -1,0 +1,5 @@
+• App rows: the App list, search app results and the Categories page start each row with the icon, two letters or nothing, with dividers if you like
+• Search: app results as tiles or a list
+• Categories: grid or list wherever the bar sits
+• Pages & gestures: new "More pages" row, endless paging in the head of the cross card
+• Search cards: Web, AI and Categories have headings

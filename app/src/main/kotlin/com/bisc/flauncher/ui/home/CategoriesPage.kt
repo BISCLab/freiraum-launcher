@@ -276,8 +276,10 @@ internal fun CategoryBarSymbol(category: com.bisc.flauncher.data.model.Category,
 class CategoriesPagePreview(
     /** Where the Dock of categories sits: BOTTOM, TOP, LEFT or RIGHT. */
     val bar: String,
-    /** Beside a Dock on the side: a list instead of a grid. */
+    /** A list instead of a grid. */
     val sideList: Boolean,
+    /** How the list's rows look; null = as stored. */
+    val rowLook: com.bisc.flauncher.data.model.AppRowLook? = null,
     val showSearch: Boolean,
     val symbols: Boolean,
     /** Room for the status bar on top. */
@@ -497,6 +499,7 @@ private fun CategoryPageCard(
     symbols: Boolean,
     showSearch: Boolean,
     asList: Boolean,
+    rowLook: com.bisc.flauncher.data.model.AppRowLook,
     fillHeight: Boolean,
     iconSizeScale: Float,
     showLabels: Boolean,
@@ -546,7 +549,7 @@ private fun CategoryPageCard(
             if (resolved.members.isEmpty()) {
                 Text(stringResource(R.string.categories_nothing), modifier = Modifier.padding(12.dp), color = ink)
             } else if (asList) {
-                CompositionLocalProvider(LocalCellsAsRows provides true) {
+                CompositionLocalProvider(LocalCellsAsRows provides true, LocalAppRowLook provides rowLook) {
                     CategoryMemberGrid(resolved.members, 1, ink, iconSizeScale * 0.75f, showLabels = true, viewModel = viewModel)
                 }
             } else {
@@ -581,7 +584,9 @@ fun HomeCategoriesPage(
     val storedShowSearch by viewModel.categoriesShowSearch.collectAsState()
     val bar = preview?.bar ?: storedBar
     val side = bar == "LEFT" || bar == "RIGHT"
-    val asList = side && (preview?.sideList ?: storedSideList)
+    val asList = preview?.sideList ?: storedSideList
+    val storedRowLook by viewModel.categoriesRowLook.collectAsState()
+    val rowLook = preview?.rowLook ?: storedRowLook
     val showSearch = preview?.showSearch ?: storedShowSearch
     val symbols = preview?.symbols ?: LauncherCategories.symbolsOnPage
     val boxLook by viewModel.categoryBoxLook.collectAsState()
@@ -675,6 +680,7 @@ fun HomeCategoriesPage(
                             symbols = symbols,
                             showSearch = showSearch,
                             asList = asList,
+                            rowLook = rowLook,
                             fillHeight = side,
                             iconSizeScale = iconSizeScale,
                             showLabels = pageLook.labels,

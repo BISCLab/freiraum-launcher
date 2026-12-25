@@ -3,18 +3,18 @@ package com.bisc.flauncher.ui.settings
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -120,54 +120,47 @@ internal fun PageMark(page: LauncherPage, size: androidx.compose.ui.unit.Dp) {
     }
 }
 
-/** The line "Open with …" as a chip: a tap asks which gesture opens the page. */
+/** The pages off the cross in one row of small tiles: each with its mark, its name and how it
+ *  opens. The tile opens its settings, the line below asks which gesture opens it. */
 @Composable
-private fun OpenWithChip(ways: PageWays, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val (icon, text) = waysLine(ways)
-    val none = !ways.reachable
-    // Always as tall as two lines, so every chip in the grid is the same size.
-    val twoLines = with(androidx.compose.ui.platform.LocalDensity.current) { (MaterialTheme.typography.labelMedium.lineHeight * 2).toDp() }
-    Row(
-        modifier = modifier
-            .heightIn(min = twoLines + 16.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (none) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        val ink = if (none) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
-        Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(16.dp))
-        Text(text, style = MaterialTheme.typography.labelMedium, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-/** The function pages as tiles, two side by side, all the same size: each with its mark, its name
- *  and how it opens. The tile opens its settings, the line below asks which gesture opens it. */
-@Composable
-internal fun FunctionPagesGrid(pages: List<LauncherPage>, allPages: List<LauncherPage>, home: HomeViewModel, navController: NavController, onOpen: (LauncherPage) -> Unit) {
+internal fun OffMapPagesRow(pages: List<LauncherPage>, allPages: List<LauncherPage>, home: HomeViewModel, navController: NavController, onOpen: (LauncherPage) -> Unit) {
     var asking by remember { mutableStateOf<LauncherPage?>(null) }
-    pages.chunked(2).forEach { pair ->
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            pair.forEach { page ->
-                val ways = rememberPageWays(page, home)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        pages.forEach { page ->
+            val ways = rememberPageWays(page, home)
+            val (icon, text) = waysLine(ways)
+            val none = !ways.reachable
+            Column(Modifier.width(84.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .clickable { onOpen(page) }
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onOpen(page) }.padding(vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    PageMark(page, 40.dp)
-                    com.bisc.flauncher.ui.FitText(pageLabel(page, allPages), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier)
-                    Spacer(Modifier.weight(1f))
-                    OpenWithChip(ways, onClick = { asking = page }, modifier = Modifier.fillMaxWidth())
+                    PageMark(page, 44.dp)
+                    Spacer(Modifier.height(6.dp))
+                    Text(pageLabel(page, allPages), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                val ink = if (none) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (none) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer)
+                        .clickable { asking = page }
+                        .padding(horizontal = 6.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(12.dp))
+                    Spacer(Modifier.width(3.dp))
+                    Text(text, style = MaterialTheme.typography.labelSmall, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            if (pair.size == 1 && pages.size > 1) Spacer(Modifier.weight(1f).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainer))
         }
     }
     asking?.let { page -> OpenWithSheet(page, allPages, home, navController, onDismiss = { asking = null }) }

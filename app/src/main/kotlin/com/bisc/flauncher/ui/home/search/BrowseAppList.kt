@@ -38,6 +38,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import com.bisc.flauncher.ui.home.rowLine
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -468,8 +470,10 @@ private fun ScrubMagnifier(label: String, verticalFraction: Float, pull: Float, 
 private val MAGNIFIER_MAX_STRETCH = 120.dp
 
 @Composable
-internal fun AppBrowseRow(app: AppInfo, loadIcon: (ComponentName) -> ImageBitmap?, handedness: Handedness, edgeInset: Dp, iconSize: Dp, onClick: () -> Unit) {
-    val bitmap = rememberAppIcon(app.componentName, loadIcon)
+internal fun AppBrowseRow(app: AppInfo, loadIcon: (ComponentName) -> ImageBitmap?, handedness: Handedness, edgeInset: Dp, iconSize: Dp, lineBelow: Boolean = true, onClick: () -> Unit) {
+    val look = com.bisc.flauncher.ui.home.LocalAppRowLook.current
+    val lead = look.lead
+    val bitmap = if (lead == com.bisc.flauncher.data.model.AppRowLead.ICON) rememberAppIcon(app.componentName, loadIcon) else null
     val isLeft = handedness == Handedness.LEFT
     val menu = com.bisc.flauncher.ui.home.rememberAppMenu(app.componentName, app.label)
     // The app's own size if it has one, otherwise the size for all apps.
@@ -478,6 +482,7 @@ internal fun AppBrowseRow(app: AppInfo, loadIcon: (ComponentName) -> ImageBitmap
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .then(Modifier.rowLine(look.lines && lineBelow, LocalContentColor.current, edgeInset))
             .appClickable(onClick = onClick, onLongClick = menu?.open)
             .padding(
                 start = edgeInset,
@@ -485,13 +490,18 @@ internal fun AppBrowseRow(app: AppInfo, loadIcon: (ComponentName) -> ImageBitmap
                 top = 10.dp,
                 bottom = 10.dp
             ),
-        horizontalArrangement = Arrangement.spacedBy(16.dp, if (isLeft) Alignment.End else Alignment.Start),
+        horizontalArrangement = Arrangement.spacedBy(if (lead == com.bisc.flauncher.data.model.AppRowLead.NONE) 0.dp else 16.dp, if (isLeft) Alignment.End else Alignment.Start),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val icon = @Composable {
-            // The menu opens at the icon.
+            // The menu opens at the start of the row; without a symbol the row keeps its height.
             Box {
-                if (bitmap != null) Image(bitmap = bitmap, contentDescription = null, modifier = Modifier.size(iconSize).notificationDot(app.componentName.packageName).iconEffect(bitmap))
+                when (lead) {
+                    com.bisc.flauncher.data.model.AppRowLead.ICON ->
+                        if (bitmap != null) Image(bitmap = bitmap, contentDescription = null, modifier = Modifier.size(iconSize).notificationDot(app.componentName.packageName).iconEffect(bitmap))
+                    com.bisc.flauncher.data.model.AppRowLead.LETTERS -> com.bisc.flauncher.ui.home.RowMonogram(app.label, com.bisc.flauncher.ui.home.MONOGRAM_WIDTH, iconSize, end = isLeft)
+                    com.bisc.flauncher.data.model.AppRowLead.NONE -> Spacer(Modifier.height(iconSize))
+                }
                 menu?.Menu?.invoke()
             }
         }

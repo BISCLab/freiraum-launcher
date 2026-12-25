@@ -282,6 +282,24 @@ class HomeViewModel @Inject constructor(
 
     val searchResultsSections: StateFlow<Boolean> =
         settingsRepository.searchResultsSections.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    // ---- App rows: the App list, the search's app results, the Categories page ----
+    val appListRowLook: StateFlow<com.bisc.flauncher.data.model.AppRowLook> =
+        settingsRepository.appRowLook(com.bisc.flauncher.data.model.AppRowPlaces.APP_LIST).stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.AppRowLook())
+    val searchAppRowLook: StateFlow<com.bisc.flauncher.data.model.AppRowLook> =
+        settingsRepository.appRowLook(com.bisc.flauncher.data.model.AppRowPlaces.SEARCH).stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.AppRowLook())
+    val categoriesRowLook: StateFlow<com.bisc.flauncher.data.model.AppRowLook> =
+        settingsRepository.appRowLook(com.bisc.flauncher.data.model.AppRowPlaces.CATEGORIES).stateIn(viewModelScope, SharingStarted.Eagerly, com.bisc.flauncher.data.model.AppRowLook())
+    val searchAppsAsList: StateFlow<Boolean> =
+        settingsRepository.searchAppsAsList.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setAppRowLook(place: String, look: com.bisc.flauncher.data.model.AppRowLook) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setAppRowLook(place, look) }
+    }
+
+    fun setSearchAppsAsList(on: Boolean) {
+        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setSearchAppsAsList(on) }
+    }
     val searchResultsEdgeToEdge: StateFlow<Boolean> =
         settingsRepository.searchResultsEdgeToEdge.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 

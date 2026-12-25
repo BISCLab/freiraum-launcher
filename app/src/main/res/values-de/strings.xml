@@ -957,8 +957,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_categories_bar_top_summary">Die Leiste oben, die Karte wächst nach unten</string>
     <string name="settings_categories_bar_left">Links</string>
     <string name="settings_categories_bar_right">Rechts</string>
-    <string name="settings_categories_side_layout">Seitliche Leiste</string>
-    <string name="settings_categories_side_layout_info">Nur wenn die Leiste links oder rechts steht.</string>
+    <string name="settings_categories_side_layout">Anordnung</string>
+    <string name="settings_categories_side_layout_info">Ein Raster mit großen Symbolen oder eine Liste mit Namen.</string>
     <string name="settings_categories_side_grid">Raster</string>
     <string name="settings_categories_side_list">Liste</string>
     <string name="categories_bar_look_intro">Wie die Leiste mit den Symbolen aussieht. Die gezeigte Kategorie ist in ihrer Farbe markiert.</string>
@@ -1310,7 +1310,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_search_scope_in_cap_info">Sucht die Suche nur in manchen Arten, steht der Hinweis darauf in der Blende. Sie wird dafür etwas höher. Das ✕ hebt die Auswahl auf, der Rest der Blende klappt die Tastatur weiter ein.</string>
     <string name="search_scope_sample">Apps, Kategorien</string>
     <string name="pages_map">Seitenkreuz</string>
-    <string name="pages_map_info">Vom Startbildschirm wischst du in jede Richtung zur Seite, die dort liegt. Tippe eine Seite an, um sie einzustellen, auch ihre Gesten. Mit Bearbeiten ziehst du eine Seite an das Ende eines anderen Arms, entfernst sie mit dem roten Kreuz oder machst eine mit dem Haus zum Start.</string>
+    <string name="pages_map_info">Vom Startbildschirm wischst du in jede Richtung zur Seite, die dort liegt. Tippe eine Seite an, um sie einzustellen, auch ihre Gesten. Mit Bearbeiten ziehst du eine Seite an das Ende eines anderen Arms, entfernst sie mit dem roten Kreuz oder machst eine mit dem Haus zum Start. Mit der Schleife oben verbindest du die Enden: Nach der letzten Seite kommt wieder die erste. ↔ gilt für die Reihe durch den Startbildschirm, ↕ für die Spalte; hoch und runter braucht eine Seite über oder unter dem Startbildschirm.</string>
     <string name="pages_kind_widgets">Widget-Seite</string>
     <string name="pages_on_map_already">Schon auf der Karte</string>
     <string name="pages_set_start">Als Start</string>
@@ -1338,6 +1338,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="folder_layout">Aufbau</string>
     <string name="pages_edit_done">Fertig</string>
     <string name="pages_remove_from_cross">Entfernen</string>
+    <string name="pages_more">Weitere Seiten</string>
+    <string name="pages_more_info">Die Seiten, die nicht im Kreuz liegen. Sie öffnen sich mit einer Geste, einem Symbol oder einer Verknüpfung. Tippe auf eine, um sie einzustellen, oder auf die Zeile darunter, um zu wählen, wie sie sich öffnet.</string>
     <string name="pages_add_existing">Vorhandene Seite</string>
     <string name="swipe_cut_across">Quer teilen</string>
     <string name="swipe_cut_down">Längs teilen</string>
@@ -1351,11 +1353,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="lock_portrait_off">Dreht mit</string>
     <string name="search_hub_keyboard">Tastatur</string>
     <string name="search_hub_keyboard_strip_summary">Leiste über der Tastatur</string>
-    <string name="pages_endless_off">Aus</string>
-    <string name="pages_endless_h">Seitwärts</string>
-    <string name="pages_endless_v">Hoch und runter</string>
-    <string name="pages_endless_both">In alle Richtungen</string>
-    <string name="pages_endless_info">Nach der letzten Seite kommt wieder die erste. ↔ gilt für die Reihe durch den Startbildschirm, ↕ für die Spalte. Im Kreuz zeigt eine Schleife, welche Enden verbunden sind. Hoch und runter braucht dafür eine Seite über oder unter dem Startbildschirm.</string>
     <string name="pages_edit">Bearbeiten</string>
     <string name="swipe_title">Wischgesten</string>
     <string name="swipe_page_lies">Hier liegt „%1$s“</string>
@@ -1396,8 +1393,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="swipe_chosen_target">Gewähltes Ziel</string>
     <string name="swipe_area_n">(Bereich %1$d)</string>
     <string name="stack_gestures_section">Gesten</string>
-    <string name="pages_endless_v_waiting">Hoch und runter, sobald dort eine Seite liegt</string>
-    <string name="pages_endless_h_v_waiting">Seitwärts. Hoch und runter, sobald dort eine Seite liegt</string>
     <string name="pages_open_with_all_pages">Gilt auf allen Seiten. Einzelne Seiten stellst du in ihren Einstellungen unter Gesten ein.</string>
     <string name="backgrounds_intro">Hier gibst du allen Seiten auf einmal einen Hintergrund. Jede Seite kannst du auch einzeln einstellen: Tippe sie unter Seiten &amp; Gesten im Seitenkreuz an.</string>
     <string name="packs_group">Wallpaper-Packs</string>
@@ -1489,4 +1484,14 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="background_image_not_saved">Das Bild ließ sich nicht speichern. Ist der Speicher voll, oder ist es ein Format, das das Gerät nicht lesen kann?</string>
     <string name="stack_basics_hint">Gilt für alle. Was du bei Einzelnen anders einstellst, hat dort Vorrang.</string>
     <string name="search_hub_look_parts">Hintergrund · Suchfeld · Feldhintergrund · Kategorienleiste · Ergebniskästen · Leistenblase</string>
+    <string name="app_rows_group">Zeilen</string>
+    <string name="app_rows_lead">Zeilenanfang</string>
+    <string name="app_rows_lead_icon">Symbol</string>
+    <string name="app_rows_lead_letters">Kürzel</string>
+    <string name="app_rows_lead_none">Ohne</string>
+    <string name="app_rows_lead_info">Was vor dem Namen steht. Kürzel sind die ersten zwei Buchstaben, bei Ohne steht nur der Name da.</string>
+    <string name="app_rows_lines">Trennlinien</string>
+    <string name="app_rows_lines_info">Eine feine Linie unter jeder Zeile.</string>
+    <string name="search_apps_layout">App-Ergebnisse</string>
+    <string name="search_apps_tiles">Kacheln</string>
 </resources>

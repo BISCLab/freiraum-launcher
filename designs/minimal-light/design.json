@@ -86,6 +86,7 @@
       "borderWidth": 1.0
     }
   },
+  "appRows": { "all": { "lead": "LETTERS", "lines": true } },
   "keyboardCapColor": "#FFE5E5EA",
   "baseBorderColor": "#FF4A4A4F",
   "categoryColors": [

@@ -1,7 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
 import androidx.compose.material.icons.filled.VerticalAlignBottom
-import androidx.compose.material.icons.filled.ViewSidebar
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
@@ -49,6 +49,7 @@ fun SettingsCategoriesPageScreen(
 
     val bar = draft.field("bar", home.categoriesBar.collectAsState().value, home::setCategoriesBar)
     val sideList = draft.field("side_list", home.categoriesSideList.collectAsState().value, home::setCategoriesSideList)
+    val rowLook = draft.field("app_rows", home.categoriesRowLook.collectAsState().value) { home.setAppRowLook(com.bisc.flauncher.data.model.AppRowPlaces.CATEGORIES, it) }
     val showSearch = draft.field("search", home.categoriesShowSearch.collectAsState().value, home::setCategoriesShowSearch)
     val scope = searchScopeDraft(draft, settings, com.bisc.flauncher.data.model.SearchScopes.CATEGORIES)
     val symbols = draft.field("symbols", settings.categorySymbolsPage.collectAsState().value) { settings.setCategorySymbols("page", it) }
@@ -77,7 +78,6 @@ fun SettingsCategoriesPageScreen(
     val automatic = stringResource(R.string.looks_follows_short)
     val own = stringResource(R.string.settings_look_custom)
 
-    val side = bar.value == "LEFT" || bar.value == "RIGHT"
     val barName = stringResource(when (bar.value) {
         "TOP" -> R.string.settings_categories_bar_top
         "LEFT" -> R.string.settings_categories_bar_left
@@ -136,7 +136,7 @@ fun SettingsCategoriesPageScreen(
             id = "cards", number = 3,
             title = stringResource(R.string.stack_el_category_content),
             summary = if (cardLook.value != null || cardCorner.value != null) own else automatic,
-            draftKeys = listOf("card_look", "card_corner", "labels", "side_list"),
+            draftKeys = listOf("card_look", "card_corner", "labels", "side_list", "app_rows"),
             anchor = Offset(0.5f, 0.2f),
             ownLook = cardLook.value != null || cardCorner.value != null,
             onResetLook = { cardLook.value = null; cardCorner.value = null },
@@ -144,15 +144,14 @@ fun SettingsCategoriesPageScreen(
             SettingsPreferenceGroup {
                 DraftSwitchRow(stringResource(R.string.categories_labels), labels.value, { labels.value = it })
             }
-            StackDimmed(!side) {
-                SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_side_layout), icon = Icons.Filled.ViewSidebar, info = stringResource(R.string.settings_categories_side_layout_info)) {
-                    SettingsChoiceRow(
-                        title = stringResource(R.string.folder_layout),
-                        options = listOf(false to stringResource(R.string.settings_categories_side_grid), true to stringResource(R.string.settings_categories_side_list)),
-                        selected = sideList.value,
-                        onSelect = { sideList.value = it }
-                    )
-                }
+            SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_side_layout), icon = Icons.Filled.GridView, info = stringResource(R.string.settings_categories_side_layout_info)) {
+                SettingsChoiceRow(
+                    title = stringResource(R.string.folder_layout),
+                    options = listOf(false to stringResource(R.string.settings_categories_side_grid), true to stringResource(R.string.settings_categories_side_list)),
+                    selected = sideList.value,
+                    onSelect = { sideList.value = it }
+                )
+                AppRowSubRows(sideList.value, rowLook.value) { rowLook.value = it }
             }
             PartIntro(stringResource(R.string.categories_cards_look_intro))
             ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(cardLook.value, boxLook), { cardLook.value = it }, corner = cardCorner.value ?: boxCorner, onCornerChange = { cardCorner.value = it })
@@ -236,6 +235,7 @@ fun SettingsCategoriesPageScreen(
                         preview = CategoriesPagePreview(
                             bar = bar.value,
                             sideList = sideList.value,
+                            rowLook = rowLook.value,
                             showSearch = true,
                             symbols = symbols.value,
                             top = replicaTopInset(page.hideStatus.value),

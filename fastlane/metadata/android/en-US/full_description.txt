@@ -37,6 +37,7 @@
 <p><b>App list and search</b></p>
 <ul>
 <li>Alphabetical App list with a fast A–Z rail, and an App grid whose search field opens the search function</li>
+<li>App rows in the App list, search and Categories page start with the icon, two letters or nothing, with dividers if you like</li>
 <li>Search function across apps, favorites, folders, contacts, system and launcher settings, shortcuts, links, places and categories</li>
 <li>Calculator, unit converter, and commands that hand a search to your web, maps or AI app</li>
 <li>Rename apps, hide them from the list or search, or reveal them only with a search code</li>

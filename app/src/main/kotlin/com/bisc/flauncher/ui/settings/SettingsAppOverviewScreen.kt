@@ -1,6 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
 import androidx.compose.material.icons.filled.AlignHorizontalLeft
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Arrangement
@@ -90,6 +91,7 @@ fun SettingsAppOverviewScreen(
     val accentNow by home.appListAccentColor.collectAsState()
     val accentBubble = ElementAppearance(fill = com.bisc.flauncher.data.model.ColorFill(color = accentNow), opacity = 0.92f)
     val page = rememberPageDraft(draft, home, id)
+    val rowLook = draft.field("app_rows", home.appListRowLook.collectAsState().value) { home.setAppRowLook(com.bisc.flauncher.data.model.AppRowPlaces.APP_LIST, it) }
 
     // ---- What follows from it ----
     val pageBackground = draft.shownBackground(page.shown)
@@ -109,11 +111,15 @@ fun SettingsAppOverviewScreen(
             id = "page", number = 0,
             title = stringResource(R.string.settings_search_page_label),
             summary = stringResource(R.string.stack_page_summary),
-            draftKeys = listOf("handedness") + page.keys
+            draftKeys = listOf("handedness", "app_rows") + page.keys
         ) {
             PageStackOptions(page, LauncherPageKind.APP_LIST, navController, home) {
                 SettingsPreferenceGroup(title = stringResource(R.string.settings_app_overview_alignment_label), icon = Icons.Filled.AlignHorizontalLeft) {
                     HandednessPreviews(selected = handedness.value, onSelect = { handedness.value = it })
+                }
+                SettingsPreferenceGroup(title = stringResource(R.string.app_rows_group), icon = Icons.AutoMirrored.Filled.ViewList) {
+                    AppRowLeadRow(rowLook.value) { rowLook.value = it }
+                    AppRowLinesRow(rowLook.value) { rowLook.value = it }
                 }
             }
         },
@@ -181,7 +187,7 @@ fun SettingsAppOverviewScreen(
             elements = elements,
             startElement = startElement
         ) { _, _ ->
-            CompositionLocalProvider(LocalAppIconLoader provides home.iconLoader) {
+            CompositionLocalProvider(LocalAppIconLoader provides home.iconLoader, com.bisc.flauncher.ui.home.LocalAppRowLook provides rowLook.value) {
                 AppListReplica(
                     apps = remember(apps) { apps.take(18) },
                     background = pageBackground,

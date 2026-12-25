@@ -56,8 +56,8 @@ internal fun openPageSettings(navController: NavController, page: LauncherPage) 
 }
 
 /**
- * The cross of pages around the start screen with endless paging right under it. Each page's
- * gestures are in its own settings: a tap on it in the cross.
+ * The cross of pages around the start screen, endless paging in its head, and the pages off the
+ * cross below it. Each page's gestures are in its own settings: a tap on it.
  */
 @Composable
 fun SettingsPagesScreen(
@@ -69,42 +69,24 @@ fun SettingsPagesScreen(
     val endlessX by viewModel.carouselEndless.collectAsState()
     val endlessY by viewModel.carouselEndlessVertical.collectAsState()
     val map by viewModel.pageMap.collectAsState()
-    // Up and down joins nothing while the column holds only one page.
-    val columnJoins = map.home?.let { map.spotOf(it.id) }?.let { map.lineThrough(it, false).size >= 2 } == true
+    val allPages by viewModel.allPages.collectAsState()
 
     SettingsSubScreen(title = stringResource(R.string.settings_section_pages), navController = navController, onBack = onBack) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SettingsGroupLabel(stringResource(R.string.pages_map), info = stringResource(R.string.pages_map_info))
             PageMapEditor(viewModel, onOpenPage, endlessX, endlessY)
-            // Between the pages: what comes after the last one.
-            SettingsPreferenceGroup {
-                SettingsPreference(
-                    icon = Icons.Filled.AllInclusive,
-                    title = stringResource(R.string.pages_endless),
-                    summary = stringResource(when {
-                        endlessY && !columnJoins -> if (endlessX) R.string.pages_endless_h_v_waiting else R.string.pages_endless_v_waiting
-                        endlessX && endlessY -> R.string.pages_endless_both
-                        endlessX -> R.string.pages_endless_h
-                        endlessY -> R.string.pages_endless_v
-                        else -> R.string.pages_endless_off
-                    }),
-                    info = stringResource(R.string.pages_endless_info),
-                    onClick = null,
-                    trailing = {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            androidx.compose.material3.FilledTonalIconToggleButton(checked = endlessX, onCheckedChange = viewModel::setCarouselEndless) {
-                                Icon(Icons.Filled.SwapHoriz, contentDescription = stringResource(R.string.pages_endless_horizontal))
-                            }
-                            androidx.compose.material3.FilledTonalIconToggleButton(checked = endlessY, onCheckedChange = viewModel::setCarouselEndlessVertical) {
-                                Icon(Icons.Filled.SwapVert, contentDescription = stringResource(R.string.pages_endless_vertical))
-                            }
-                        }
-                    }
-                )
+            // Pages that are not on the cross: opened by a gesture, a symbol or a link, set up here.
+            val offMap = allPages.filter { !it.isHome && map.spotOf(it.id) == null }.sortedBy { OFF_MAP_ORDER.indexOf(it.kind) }
+            if (offMap.isNotEmpty()) {
+                SettingsGroupLabel(stringResource(R.string.pages_more), info = stringResource(R.string.pages_more_info))
+                SettingsPreferenceGroup { OffMapPagesRow(offMap, allPages, viewModel, navController, onOpenPage) }
             }
         }
     }
 }
+
+/** The order of the pages off the cross: the single pages first, then Widgets pages without a place. */
+private val OFF_MAP_ORDER = listOf(LauncherPageKind.SEARCH, LauncherPageKind.CATEGORIES, LauncherPageKind.APP_LIST, LauncherPageKind.APP_GRID, LauncherPageKind.ROWS)
 
 /** The gestures that are not swipes. */
 private val MORE_GESTURES = HomeGesture.entries.filter { it != HomeGesture.SWIPE_UP && it != HomeGesture.SWIPE_DOWN }

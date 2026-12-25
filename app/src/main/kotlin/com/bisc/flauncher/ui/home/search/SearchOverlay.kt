@@ -105,6 +105,9 @@ fun SearchOverlay(
     resultsEdgeToEdge: Boolean = false,
     /** Results as sections instead of cards; null = as stored. */
     resultsSections: Boolean? = null,
+    /** App results as rows instead of tiles, and how the rows look; null = as stored. */
+    appsAsList: Boolean? = null,
+    appRowLook: com.bisc.flauncher.data.model.AppRowLook? = null,
     /** Keyboard extension strip color; null = off. While shown, it is the keyboard's top edge for
      *  the results above it. */
     keyboardCapColor: Int? = null,
@@ -391,6 +394,8 @@ fun SearchOverlay(
                         cardCornerRadiusPercent = resultsCornerRadiusPercent,
                         edgeToEdge = resultsEdgeToEdge,
                         sections = resultsSections ?: androidx.hilt.navigation.compose.hiltViewModel<com.bisc.flauncher.ui.home.HomeViewModel>().searchResultsSections.collectAsState().value,
+                        appsAsList = appsAsList ?: androidx.hilt.navigation.compose.hiltViewModel<com.bisc.flauncher.ui.home.HomeViewModel>().searchAppsAsList.collectAsState().value,
+                        appRowLook = appRowLook ?: androidx.hilt.navigation.compose.hiltViewModel<com.bisc.flauncher.ui.home.HomeViewModel>().searchAppRowLook.collectAsState().value,
                         listState = listState,
                         favoriteApps = shownFavorites,
                         favoriteIds = favoriteIds,
