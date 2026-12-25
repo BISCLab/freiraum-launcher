@@ -166,7 +166,11 @@ class PageMapState {
 
     private fun animateTo(scope: CoroutineScope, target: Float, velocity: Float) {
         settleJob = scope.launch {
-            animate(offset, target, velocity, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow)) { value, _ -> offset = value }
+            // Down to half a pixel: the default stops a hundredth of the page short, and the jump
+            // over the rest shows as a jolt at the very end.
+            val size = if (horizontal) widthPx else heightPx
+            val threshold = if (size > 0f) 0.5f / size else 0.001f
+            animate(offset, target, velocity, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow, visibilityThreshold = threshold)) { value, _ -> offset = value }
             commit(target)
         }
     }

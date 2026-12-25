@@ -1,0 +1,2 @@
+• Page changes: no more small jolt at the very end, the page glides all the way into place
+• Search results as sections: more room above the first heading and between sections

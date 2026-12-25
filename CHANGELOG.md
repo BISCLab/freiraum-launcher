@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.56.1
+- Search results as sections: more room above the first heading and between sections
+- Page changes: no more small jolt at the very end; the swipe now runs all the way into place instead of jumping over the last bit
+
 ## 0.56.0
 - Dock: stays one and the same Dock across pages; what differs just changes, the same apps stay put. Only another Dock kind fades in
 - Frosted glass removed again, with the Glass designs; an installed Glass design goes away unless it is in use

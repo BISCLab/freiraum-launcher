@@ -78,6 +78,8 @@ private const val SECTION_COLLAPSED_LIMIT = 3
 /** Between the cards, and between the field and the first card. */
 internal val SEARCH_CARD_GAP = 10.dp
 private val CARD_GAP = SEARCH_CARD_GAP
+/** As sections, a heading needs more room above it than a card, to the field and to the box before. */
+private val SECTION_GAP = 24.dp
 
 /** Search results, one rounded card per category (Quick-Search-style), stacked with a small gap. */
 @Composable
@@ -367,9 +369,9 @@ fun SearchResultsColumn(
                     if (listState.firstVisibleItemIndex > 0) 1f else (listState.firstVisibleItemScrollOffset / topFadePx).coerceIn(0f, 1f)
                 },
             contentPadding = PaddingValues(
-                start = sideMargin, end = sideMargin, top = CARD_GAP, bottom = CARD_GAP
+                start = sideMargin, end = sideMargin, top = if (sections) SECTION_GAP else CARD_GAP, bottom = CARD_GAP
             ),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(CARD_GAP)
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(if (sections) SECTION_GAP else CARD_GAP)
         ) {
             cardList.entries.forEach { (key, content) -> item(key = key) { content() } }
         }
