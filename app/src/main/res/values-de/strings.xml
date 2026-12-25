@@ -1262,7 +1262,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_add_where_page_folder">Einer Seite oder einem Ordner</string>
     <string name="stack_add_where_page">Einer Seite</string>
     <string name="look_effect_label">Effekt</string>
-    <string name="look_effect_info">Schalte 3D, Leuchtrand, Milchglas oder mehreres ein. 3D hebt das Teil mit Schatten von der Seite ab: als Relief, weich oder eingedrückt. Der Leuchtrand leuchtet in deiner Akzentfarbe oder einer eigenen Farbe und kann sich bewegen. Milchglas zeichnet den Hintergrund hinter dem Teil weich; das sieht man, wenn die Füllung durchscheinend ist.</string>
+    <string name="look_effect_info">Schalte 3D, Leuchtrand oder beides ein. 3D hebt das Teil mit Schatten von der Seite ab: als Relief, weich oder eingedrückt. Der Leuchtrand leuchtet in deiner Akzentfarbe oder einer eigenen Farbe und kann sich bewegen.</string>
     <string name="look_effect_info_icons">3D gibt allen App-Icons Schatten: als Relief, weich oder eingedrückt. Orte, Links und Schnellaktionen neben den Apps bekommen ihn auch.</string>
     <string name="look_effect_depth_style">3D-Stil</string>
     <string name="look_effect_style_relief">Relief</string>
@@ -1486,12 +1486,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="search_results_style_cards">Kästen</string>
     <string name="search_results_style_sections">Abschnitte</string>
     <string name="search_results_style_info">Kästen: jede Art von Ergebnis in einem eigenen Kasten. Abschnitte: eine Überschrift über jeder Art, Apps in einem Kasten, alles andere als schlichte Zeilen mit feinen Linien dazwischen.</string>
-    <string name="look_effect_frost">Milchglas</string>
-    <string name="look_effect_frost_summary">Der Hintergrund scheint verschwommen durch eine durchscheinende Füllung</string>
-    <string name="look_effect_frost_old_android">Braucht Android 12 oder neuer</string>
-    <string name="look_effect_frost_amount">Weichzeichnung</string>
-    <string name="slider_light">Leicht</string>
-    <string name="slider_strong">Stark</string>
     <string name="background_image_not_saved">Das Bild ließ sich nicht speichern. Ist der Speicher voll, oder ist es ein Format, das das Gerät nicht lesen kann?</string>
     <string name="stack_basics_hint">Gilt für alle. Was du bei Einzelnen anders einstellst, hat dort Vorrang.</string>
     <string name="search_hub_look_parts">Hintergrund · Suchfeld · Feldhintergrund · Kategorienleiste · Ergebniskästen · Leistenblase</string>

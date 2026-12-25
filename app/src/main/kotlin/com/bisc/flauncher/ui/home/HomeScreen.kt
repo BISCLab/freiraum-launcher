@@ -429,10 +429,9 @@ fun HomeScreen(
 
         // The shown page's Dock, over the page, never under a page's widget; another page's fades in.
         if (!(folderOpen && folderHideDock)) {
-            // Only a different Dock (or kind) fades in; the same one on the next page stays put,
-            // instead of being built anew and blinking while two copies fade over each other.
+            // Only another Dockart fades in; a Dock on the next page is the same one, updated.
             DockCrossfade(currentPageId, { id ->
-                dockOf(rowsByPage, id)?.let { d -> dockLooksKey(d, dockKindOnPage(d, dockOnPage(d, id, withoutDockPanel.first), viewModel.pageDockStandIns.value[id]), viewModel.rowEntriesByRow.value[d.id]) }
+                dockOf(rowsByPage, id)?.let { d -> dockShownKey(d, dockKindOnPage(d, dockOnPage(d, id, withoutDockPanel.first), viewModel.pageDockStandIns.value[id])) }
             }) { pageId ->
                 Box(Modifier.fillMaxSize()) {
                     HomeDockForPage(viewModel, pageId, dockExpanded, dockCanCollapse, { dockExpanded = false }, onOpenPageLink, onActionButtonClick, iconSizeScale, { pageContentAlpha }, openPageById, openSettingsFromGesture)
@@ -1318,14 +1317,11 @@ private fun androidx.compose.foundation.layout.BoxScope.HomeDockForPage(
     }
 }
 
-/** What a Dock shows, apart from which page it belongs to: two pages' Docks that look alike match. */
-private fun dockLooksKey(dock: com.bisc.flauncher.data.model.PageRow, kind: com.bisc.flauncher.data.model.DockStandIn?, entries: List<com.bisc.flauncher.data.model.RowEntry>?): Any =
-    Triple(
-        // A page's copy of the Dock holds its widgets in a folder of its own: that only counts when it shows them.
-        dock.copy(id = 0, pageId = 0, orderIndex = 0, payload = if (kind == com.bisc.flauncher.data.model.DockStandIn.WIDGET) dock.payload else ""),
-        kind,
-        entries.orEmpty().map { Triple(it.orderIndex, it.type, it.payload) }
-    )
+/** What a page puts in the Dock's place. Two Docks stay one and the same: what differs (an app, a
+ *  color) just changes, while the same apps stay put. A fade would dim them all, and build a second
+ *  Dock in the middle of the page change. Only another Dockart, or another widget, fades in. */
+private fun dockShownKey(dock: com.bisc.flauncher.data.model.PageRow, kind: com.bisc.flauncher.data.model.DockStandIn?): Any? =
+    if (kind == com.bisc.flauncher.data.model.DockStandIn.WIDGET) kind to dock.payload else kind
 
 /** Fades to another page's Dock only when [key] differs; with the same key the shown one stays. */
 @OptIn(androidx.compose.animation.ExperimentalAnimationApi::class)

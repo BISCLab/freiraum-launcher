@@ -62,8 +62,6 @@ data class PageRow(
     val elementGlowMotion: String? = null,
     /** See [DepthStyle]; null = relief. */
     val elementDepthStyle: String? = null,
-    /** Frosted glass: how strongly the background behind it is blurred; null = as the design says, 0 = off. */
-    val elementFrost: Float? = null,
     // Single-line/pill layout, opt-in on any row (not just the dock's own SEARCH_BAR row) - entries
     // laid out in one non-wrapping line instead of ElementBoxGrid's usual column-wrapped grid, as wide
     // as the row (edgeToEdge decides the side margin) and capped to pillMaxEntries.
@@ -139,8 +137,7 @@ fun PageRow.appearance(): ElementAppearance = ElementAppearance(
     depth = elementDepth,
     depthStyle = depthStyleOf(elementDepthStyle),
     glowColor = elementGlowColor,
-    glowMotion = elementGlowMotion?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } },
-    frost = elementFrost
+    glowMotion = elementGlowMotion?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } }
 )
 
 /** Writes an [ElementAppearance] back into the flattened style columns. */
@@ -159,6 +156,5 @@ fun PageRow.withAppearance(appearance: ElementAppearance): PageRow = copy(
     elementDepth = appearance.depth,
     elementDepthStyle = appearance.depthStyle.takeIf { it != DepthStyle.RELIEF }?.name,
     elementGlowColor = appearance.glowColor,
-    elementGlowMotion = appearance.glowMotion?.name,
-    elementFrost = appearance.frost
+    elementGlowMotion = appearance.glowMotion?.name
 )

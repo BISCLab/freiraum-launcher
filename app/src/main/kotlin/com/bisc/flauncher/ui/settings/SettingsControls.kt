@@ -493,7 +493,7 @@ fun BorderSection(
 @Composable
 fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementAppearance) -> Unit, forIcons: Boolean = false) {
     val design = com.bisc.flauncher.ui.theme.LocalDesignEffects.current?.takeIf { !forIcons }
-    val designHasEffects = design != null && (design.depth > 0f || design.glowBorder || design.frost > 0f)
+    val designHasEffects = design != null && (design.depth > 0f || design.glowBorder)
     val shown = if (!designHasEffects && appearance.effect == ElementEffect.DESIGN) ElementEffect.NONE else appearance.effect
     val likeDesign = shown == ElementEffect.DESIGN
     val depthOn = shown == ElementEffect.DEPTH || shown == ElementEffect.BOTH
@@ -508,8 +508,7 @@ fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementApp
         if (designHasEffects) DraftSwitchRow(
             stringResource(R.string.look_effect_design),
             likeDesign,
-            // Frosted glass goes with it: the design's, or off.
-            { onAppearanceChange(appearance.copy(effect = if (it) ElementEffect.DESIGN else ElementEffect.NONE, frost = if (it) null else 0f)) },
+            { onAppearanceChange(appearance.copy(effect = if (it) ElementEffect.DESIGN else ElementEffect.NONE)) },
             summary = stringResource(R.string.look_effect_design_summary)
         )
         if (!likeDesign) {
@@ -559,31 +558,8 @@ fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementApp
                     below = true
                 )
             } }
-            if (!forIcons) {
-                val frost = appearance.frost ?: 0f
-                DraftSwitchRow(
-                    stringResource(R.string.look_effect_frost),
-                    frost > 0f,
-                    { onAppearanceChange(appearance.copy(frost = if (it) com.bisc.flauncher.data.model.DEFAULT_FROST else 0f)) },
-                    summary = stringResource(if (com.bisc.flauncher.ui.theme.frostAvailable) R.string.look_effect_frost_summary else R.string.look_effect_frost_old_android)
-                )
-                SubRows(frost > 0f) { item(20.dp) { FrostSlider(frost, { onAppearanceChange(appearance.copy(frost = it)) }) } }
-            }
         }
     }
-}
-
-/** How strongly frosted glass blurs the background behind. */
-@Composable
-fun FrostSlider(frost: Float, onSettled: (Float) -> Unit) {
-    ValueSlider(
-        title = stringResource(R.string.look_effect_frost_amount),
-        value = frost * 100f,
-        onSettled = { onSettled((it / 100f).coerceIn(0.1f, 1f)) },
-        valueRange = 10f..100f,
-        startLabel = stringResource(R.string.slider_light),
-        endLabel = stringResource(R.string.slider_strong)
-    )
 }
 
 /** How deep the 3D relief is. */

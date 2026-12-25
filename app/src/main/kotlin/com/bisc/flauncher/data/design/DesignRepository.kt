@@ -66,6 +66,9 @@ class DesignRepository @Inject constructor(
         }
         // A design that once had to be downloaded now comes with the app: the old copy goes.
         root.listFiles().orEmpty().filter { it.isDirectory && bundled.any { b -> b.id == it.name } }.forEach { it.deleteRecursively() }
+        // The glass designs are gone with frosted glass; kept only while one of them is in use.
+        val active = settingsRepository.activeDesignId.first()
+        root.listFiles().orEmpty().filter { it.isDirectory && it.name in RETIRED && it.name != active }.forEach { it.deleteRecursively() }
         val installed = root.listFiles().orEmpty()
             .filter { it.isDirectory && it.name != MINE }
             .mapNotNull { dir -> runCatching { load(dir) }.getOrNull() }
@@ -155,8 +158,7 @@ class DesignRepository @Inject constructor(
             return base.copy(
                 effect = from?.effect ?: com.bisc.flauncher.data.model.ElementEffect.DESIGN,
                 depth = from?.depth ?: com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH,
-                depthStyle = from?.depthStyle ?: com.bisc.flauncher.data.model.DepthStyle.RELIEF,
-                frost = from?.frost
+                depthStyle = from?.depthStyle ?: com.bisc.flauncher.data.model.DepthStyle.RELIEF
             )
         }
         fun <T> pick(on: Boolean, a: T?, b: T?): T? = if (on) b ?: a else a
@@ -452,5 +454,6 @@ class DesignRepository @Inject constructor(
         private const val MAX_ENTRIES = 64
         private const val MAX_TOTAL_BYTES = 60L * 1024 * 1024
         private const val BUNDLED_DIR = "designs"
+        private val RETIRED = setOf("glass-dark", "glass-light")
     }
 }

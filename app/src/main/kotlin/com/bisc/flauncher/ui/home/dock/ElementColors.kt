@@ -31,9 +31,7 @@ data class ElementColors(
     val depth: Float = com.bisc.flauncher.data.model.DEFAULT_EFFECT_DEPTH,
     val depthStyle: com.bisc.flauncher.data.model.DepthStyle = com.bisc.flauncher.data.model.DepthStyle.RELIEF,
     val glowColor: Int? = null,
-    val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null,
-    /** Frosted glass strength; null = as the design says, 0 = off. */
-    val frost: Float? = null
+    val glowMotion: com.bisc.flauncher.data.design.EffectMotion? = null
 )
 
 /** How bright the part's fill is. */
@@ -107,8 +105,7 @@ fun resolveElementColors(appearance: ElementAppearance, surfaceDark: Boolean): E
         depth = look.depth,
         depthStyle = look.depthStyle,
         glowColor = look.glowColor,
-        glowMotion = look.glowMotion,
-        frost = if (a11y) 0f else look.frost
+        glowMotion = look.glowMotion
     )
 }
 

@@ -428,8 +428,7 @@ fun SettingsCardStackScreen(
                     zoomable = zoomable,
                     touchable = replicaTouchable,
                     backdrops = backdrops,
-                    // The replica's background, frosted by its parts as on the phone.
-                    replica = { com.bisc.flauncher.ui.theme.FrostArea { androidx.compose.runtime.CompositionLocalProvider(LocalStackSelected provides selected.id) { replica(stateId, markers) } } }
+                    replica = { androidx.compose.runtime.CompositionLocalProvider(LocalStackSelected provides selected.id) { replica(stateId, markers) } }
                 )
             }
             // A part the replica itself asks for: chosen as if tapped in the list.

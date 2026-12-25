@@ -1,8 +1,5 @@
 package com.bisc.flauncher.ui.home.dock
 
-import com.bisc.flauncher.ui.theme.LocalFrostBackdrop
-import com.bisc.flauncher.ui.theme.frostSource
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -28,9 +25,7 @@ import kotlinx.coroutines.withContext
  *  overlay on top (negative [BackgroundConfig.shade] darkens, positive lightens). */
 @Composable
 fun BackgroundFill(config: BackgroundConfig, modifier: Modifier = Modifier) {
-    // What lies on it can show it blurred (frosted glass); the layers inside are part of it.
-    Box(modifier = modifier.then(Modifier.frostSource(LocalFrostBackdrop.current))) {
-      CompositionLocalProvider(LocalFrostBackdrop provides null) {
+    Box(modifier = modifier) {
         when (config.source) {
             BackgroundSource.COLOR -> {
                 Box(Modifier.matchParentSize().background(config.fill.asBrush()))
@@ -59,7 +54,6 @@ fun BackgroundFill(config: BackgroundConfig, modifier: Modifier = Modifier) {
             Box(Modifier.matchParentSize().background(Color.White.copy(alpha = shade)))
         }
         com.bisc.flauncher.ui.theme.DesignBackgroundEffects(Modifier.matchParentSize())
-      }
     }
 }
 
@@ -109,11 +103,9 @@ fun BackgroundCrossfade(lower: BackgroundConfig, upper: BackgroundConfig?, fract
     } else if (sameImage && !lower.isPanorama && !upper.isPanorama) {
         BackgroundFill(lower.copy(shade = lower.shade + (upper.shade - lower.shade) * fraction), modifier)
     } else {
-        Box(modifier = modifier.then(Modifier.frostSource(LocalFrostBackdrop.current))) {
-            CompositionLocalProvider(LocalFrostBackdrop provides null) {
-                BackgroundFill(lower, Modifier.matchParentSize())
-                BackgroundFill(upper, Modifier.matchParentSize().graphicsLayer { alpha = fraction })
-            }
+        Box(modifier = modifier) {
+            BackgroundFill(lower, Modifier.matchParentSize())
+            BackgroundFill(upper, Modifier.matchParentSize().graphicsLayer { alpha = fraction })
         }
     }
 }

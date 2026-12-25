@@ -1397,7 +1397,6 @@ class SettingsRepository @Inject constructor(
             prefs.remove(elementGlowColorKey(prefix))
             prefs.remove(elementGlowMotionKey(prefix))
             prefs.remove(elementDepthStyleKey(prefix))
-            prefs.remove(elementFrostKey(prefix))
         }
     }
 
@@ -1469,8 +1468,7 @@ class SettingsRepository @Inject constructor(
             depth = (prefs[elementDepthKey(prefix)] ?: default.depth).coerceIn(0.1f, 1f),
             depthStyle = prefs[elementDepthStyleKey(prefix)]?.let { com.bisc.flauncher.data.model.depthStyleOf(it) } ?: default.depthStyle,
             glowColor = prefs[elementGlowColorKey(prefix)] ?: default.glowColor,
-            glowMotion = prefs[elementGlowMotionKey(prefix)]?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } } ?: default.glowMotion,
-            frost = prefs[elementFrostKey(prefix)]?.coerceIn(0f, 1f) ?: default.frost
+            glowMotion = prefs[elementGlowMotionKey(prefix)]?.let { v -> com.bisc.flauncher.data.design.EffectMotion.entries.firstOrNull { it.name == v } } ?: default.glowMotion
         )
 
     private fun resolveDefaultSurfaceColor(prefs: Preferences): Int {
@@ -1495,7 +1493,6 @@ class SettingsRepository @Inject constructor(
             prefs[elementDepthStyleKey(prefix)] = appearance.depthStyle.name
             appearance.glowColor?.let { prefs[elementGlowColorKey(prefix)] = it } ?: prefs.remove(elementGlowColorKey(prefix))
             appearance.glowMotion?.let { prefs[elementGlowMotionKey(prefix)] = it.name } ?: prefs.remove(elementGlowMotionKey(prefix))
-            appearance.frost?.let { prefs[elementFrostKey(prefix)] = it.coerceIn(0f, 1f) } ?: prefs.remove(elementFrostKey(prefix))
         }
     }
 
@@ -1521,7 +1518,6 @@ class SettingsRepository @Inject constructor(
     private fun elementGlowColorKey(prefix: String) = intPreferencesKey("${prefix}_glow_color")
     private fun elementGlowMotionKey(prefix: String) = stringPreferencesKey("${prefix}_glow_motion")
     private fun elementDepthStyleKey(prefix: String) = stringPreferencesKey("${prefix}_depth_style")
-    private fun elementFrostKey(prefix: String) = floatPreferencesKey("${prefix}_frost")
 
     // ---- Setters: display and search function ----
 

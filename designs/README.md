@@ -21,8 +21,6 @@ design to download from the [designs and wallpapers page](https://bisclab.github
 | [3D Dark](3d-dark/design.json) | The same relief in dark gray |
 | [Neumorphism Light](neumorph-light/design.json) | Soft UI: everything in the page color, raised by soft shadows, search fields pressed in, round one-color icons |
 | [Neumorphism Dark](neumorph-dark/design.json) | The same soft shapes in dark gray |
-| [Glass Light](glass-light/design.json) | Frosted glass: milky surfaces that blur the background behind them, a bright fine edge, dark text. The search in sections |
-| [Glass Dark](glass-dark/design.json) | Dark frosted glass over the blurred background, a fine light edge and white text. The search in sections |
 
 A design is a starting point. Every part can then pick its own effect (None, 3D, Glowing border
 or both) and its 3D style (Relief, Soft or Pressed) in its look settings.
@@ -61,7 +59,7 @@ live in `app/src/main/assets/designs/` as plain `<id>.json`.
 | `icons` | Look of the app icons, see below |
 | `effects` | See below |
 
-A look (`box`, `dock`, … ) is `{"style": "COLOR" or "NONE", "fill": "#…", "fill2": "#…", "fillMode": "SOLID" or "GRADIENT", "opacity": 0–1, "border": true/false, "borderColor": "#…", "borderWidth": 0.5–6, "contentColor": "#…", "effect": "DESIGN", "NONE", "DEPTH", "GLOW" or "BOTH", "depth": 0.1–1, "depthStyle": "RELIEF", "SOFT" or "PRESSED", "glowColor": "#…", "glowMotion": "STILL", "ONCE" or "SLOW", "frost": 0–1}`. Without `effect`, the part does what `effects` below gives its kind.
+A look (`box`, `dock`, … ) is `{"style": "COLOR" or "NONE", "fill": "#…", "fill2": "#…", "fillMode": "SOLID" or "GRADIENT", "opacity": 0–1, "border": true/false, "borderColor": "#…", "borderWidth": 0.5–6, "contentColor": "#…", "effect": "DESIGN", "NONE", "DEPTH", "GLOW" or "BOTH", "depth": 0.1–1, "depthStyle": "RELIEF", "SOFT" or "PRESSED", "glowColor": "#…", "glowMotion": "STILL", "ONCE" or "SLOW"}`. Without `effect`, the part does what `effects` below gives its kind.
 
 `effects`:
 
@@ -75,7 +73,6 @@ A look (`box`, `dock`, … ) is `{"style": "COLOR" or "NONE", "fill": "#…", "f
 | `targets` | Where it glows: `dock`, `panel`, `search`, `folders`, `cards`, `widgets` (also element boxes), `buttons` (also category chips), `rail`, `menus` |
 | `depth`, `depthTargets` | 3D, 0–1, and where: the same names as `targets` |
 | `depthStyle` | `RELIEF` (shadow below, lit edge on top), `SOFT` (a dark and a light shadow, for surfaces in the page color) or `PRESSED` (pressed into the page) |
-| `frost`, `frostTargets` | Frosted glass, 0–1: the background shows blurred through surfaces with a see-through fill (Android 12 and newer), and where: the same names as `targets` |
 | `grid`, `gridColor`, `gridSpacing` | Fine grid over the backgrounds |
 | `blobs`, `blobColors`, `blobStrength` | Soft colored light spots over the backgrounds |
 

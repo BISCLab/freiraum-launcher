@@ -96,8 +96,8 @@ internal fun AppListPageBody(
             .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {}
             .nestedScroll(pullDownToClose)
     ) {
-        CompositionLocalProvider(LocalAppIconLoader provides viewModel.iconLoader, com.bisc.flauncher.ui.theme.LocalFrostBackdrop provides com.bisc.flauncher.ui.theme.rememberFrostBackdrop()) {
-          BackgroundFill(appOverviewBackground, Modifier.fillMaxSize())
+        BackgroundFill(appOverviewBackground, Modifier.fillMaxSize())
+        CompositionLocalProvider(LocalAppIconLoader provides viewModel.iconLoader) {
           Column(
               modifier = Modifier
                   .align(Alignment.TopCenter)
@@ -171,8 +171,8 @@ internal fun AppGridPageBody(
             .fillMaxSize()
             .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) {}
     ) {
-        CompositionLocalProvider(LocalAppIconLoader provides viewModel.iconLoader, com.bisc.flauncher.ui.theme.LocalFrostBackdrop provides com.bisc.flauncher.ui.theme.rememberFrostBackdrop()) {
-            BackgroundFill(appGridBackground, Modifier.fillMaxSize())
+        BackgroundFill(appGridBackground, Modifier.fillMaxSize())
+        CompositionLocalProvider(LocalAppIconLoader provides viewModel.iconLoader) {
             HomeAppGrid(
                 viewModel = viewModel,
                 gridApps = gridApps,

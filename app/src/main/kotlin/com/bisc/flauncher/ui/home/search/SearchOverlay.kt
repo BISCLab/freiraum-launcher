@@ -273,9 +273,6 @@ fun SearchOverlay(
         cards[category]?.let { index -> scope.launch { listState.scrollToItem(index) } }
     }
 
-    // With a backdrop of its own, the results frost that; without, the home page behind.
-    val ownFrost = com.bisc.flauncher.ui.theme.rememberFrostBackdrop()
-    CompositionLocalProvider(com.bisc.flauncher.ui.theme.LocalFrostBackdrop provides if (background != null) ownFrost else com.bisc.flauncher.ui.theme.LocalFrostBackdrop.current) {
     Box(modifier = Modifier.fillMaxSize()) {
         // The screen's own backdrop (global, own image or own color), always fully opaque so the
         // home page and its dock never show through - same as the app list.
@@ -486,7 +483,6 @@ fun SearchOverlay(
                 }
             }
         }
-    }
     }
 }
 

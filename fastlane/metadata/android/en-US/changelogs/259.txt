@@ -1,0 +1,2 @@
+• The Dock stays the same across pages: the same apps stay put, only what differs changes. Only another Dock kind fades in
+• Frosted glass removed again, with the Glass designs; an installed Glass design goes away unless it is in use

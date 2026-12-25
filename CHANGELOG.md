@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.56.0
+- Dock: stays one and the same Dock across pages; what differs just changes, the same apps stay put. Only another Dock kind fades in
+- Frosted glass removed again, with the Glass designs; an installed Glass design goes away unless it is in use
+
 ## 0.55.3
 - Dock: the next page's Dock no longer flickers when it was copied from Home's (a copy kept a widget folder of its own, which counted as a different Dock)
 - Settings: guide lines no longer look patchy where their pieces met

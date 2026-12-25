@@ -25,13 +25,14 @@ import com.bisc.flauncher.data.model.SavedMapTarget
         PinnedContact::class, ActionButton::class,
         com.bisc.flauncher.data.model.Category::class, com.bisc.flauncher.data.model.CategoryMember::class
     ],
-    version = 79,
+    version = 80,
     exportSchema = true,
     autoMigrations = [
         androidx.room.AutoMigration(from = 75, to = 76, spec = DropPartPictures::class),
         androidx.room.AutoMigration(from = 76, to = 77),
         androidx.room.AutoMigration(from = 77, to = 78),
-        androidx.room.AutoMigration(from = 78, to = 79)
+        androidx.room.AutoMigration(from = 78, to = 79),
+        androidx.room.AutoMigration(from = 79, to = 80, spec = DropFrost::class)
     ]
 )
 @TypeConverters(Converters::class)
@@ -65,3 +66,11 @@ abstract class FLauncherDatabase : RoomDatabase() {
     androidx.room.DeleteColumn(tableName = "folder_items", columnName = "elementImageShade")
 )
 class DropPartPictures : androidx.room.migration.AutoMigrationSpec
+
+/** Frosted glass is gone again. */
+@androidx.room.DeleteColumn.Entries(
+    androidx.room.DeleteColumn(tableName = "page_rows", columnName = "elementFrost"),
+    androidx.room.DeleteColumn(tableName = "folders", columnName = "elementFrost"),
+    androidx.room.DeleteColumn(tableName = "folder_items", columnName = "elementFrost")
+)
+class DropFrost : androidx.room.migration.AutoMigrationSpec

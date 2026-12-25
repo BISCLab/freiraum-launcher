@@ -769,9 +769,7 @@ internal fun CategoriesPageBody(
             .fillMaxSize()
             .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) {}
     ) {
-        com.bisc.flauncher.ui.theme.FrostArea {
-            com.bisc.flauncher.ui.home.dock.BackgroundFill(background, Modifier.fillMaxSize())
-            HomeCategoriesPage(viewModel, hideStatusBar, surfaceDark, iconSizeScale, onNavigate)
-        }
+        com.bisc.flauncher.ui.home.dock.BackgroundFill(background, Modifier.fillMaxSize())
+        HomeCategoriesPage(viewModel, hideStatusBar, surfaceDark, iconSizeScale, onNavigate)
     }
 }

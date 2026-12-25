@@ -1,0 +1,2 @@
+• Dock bleibt beim Seitenwechsel dasselbe: gleiche Apps bleiben stehen, nur was sich unterscheidet, wechselt. Überblendet wird nur bei einer anderen Dockart
+• Milchglas ist wieder entfernt, zusammen mit den Glas-Designs; ein installiertes Glas-Design verschwindet, wenn es nicht aktiv ist

@@ -41,11 +41,7 @@ data class DesignEffects(
     /** Where the relief appears; the same names as [targets]. */
     val depthTargets: Set<String> = emptySet(),
     /** How the relief looks, see [com.bisc.flauncher.data.model.DepthStyle]. */
-    val depthStyle: com.bisc.flauncher.data.model.DepthStyle = com.bisc.flauncher.data.model.DepthStyle.RELIEF,
-    /** Frosted glass: the background shows blurred through surfaces, 0 (off) to 1. */
-    val frost: Float = 0f,
-    /** Where the frosted glass appears; the same names as [targets]. */
-    val frostTargets: Set<String> = emptySet()
+    val depthStyle: com.bisc.flauncher.data.model.DepthStyle = com.bisc.flauncher.data.model.DepthStyle.RELIEF
 )
 
 /** How a design draws every app icon: its shape and the icon style, one-color icons on or off, and
@@ -223,9 +219,7 @@ object DesignJson {
         blobStrength = json.optDouble("blobStrength", 1.0).toFloat().coerceIn(0f, 1f),
         depth = json.optDouble("depth", 0.0).toFloat().coerceIn(0f, 1f),
         depthTargets = json.optJSONArray("depthTargets")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }.orEmpty(),
-        depthStyle = com.bisc.flauncher.data.model.depthStyleOf(json.optString("depthStyle")),
-        frost = json.optDouble("frost", 0.0).toFloat().coerceIn(0f, 1f),
-        frostTargets = json.optJSONArray("frostTargets")?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }.orEmpty()
+        depthStyle = com.bisc.flauncher.data.model.depthStyleOf(json.optString("depthStyle"))
     )
 
     fun effectsJson(e: DesignEffects) = JSONObject().apply {
@@ -246,10 +240,6 @@ object DesignJson {
         put("depth", e.depth.toDouble())
         put("depthTargets", JSONArray(e.depthTargets.toList()))
         put("depthStyle", e.depthStyle.name)
-        if (e.frost > 0f) {
-            put("frost", e.frost.toDouble())
-            put("frostTargets", JSONArray(e.frostTargets.toList()))
-        }
     }
 
     private fun icons(json: JSONObject): DesignIcons {
@@ -306,8 +296,7 @@ object DesignJson {
         depth = json.optDouble("depth", DEFAULT_EFFECT_DEPTH.toDouble()).toFloat().coerceIn(0.1f, 1f),
         depthStyle = com.bisc.flauncher.data.model.depthStyleOf(json.optString("depthStyle")),
         glowColor = color(json.optString("glowColor")),
-        glowMotion = json.optString("glowMotion").let { v -> EffectMotion.entries.firstOrNull { it.name == v } },
-        frost = if (json.has("frost")) json.optDouble("frost", 0.0).toFloat().coerceIn(0f, 1f) else null
+        glowMotion = json.optString("glowMotion").let { v -> EffectMotion.entries.firstOrNull { it.name == v } }
     )
 
     internal fun appearanceJson(a: ElementAppearance) = JSONObject().apply {
@@ -326,7 +315,6 @@ object DesignJson {
         if (a.depthStyle != com.bisc.flauncher.data.model.DepthStyle.RELIEF) put("depthStyle", a.depthStyle.name)
         a.glowColor?.let { put("glowColor", hex(it)) }
         a.glowMotion?.let { put("glowMotion", it.name) }
-        a.frost?.let { put("frost", it.toDouble()) }
     }
 
     private fun colors(array: JSONArray?): List<Int> =
