@@ -585,7 +585,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_motion_settings_slide">Einstellungsseiten gleiten</string>
     <string name="settings_motion_ripples">Wellen bei Tippen und Gesten</string>
     <string name="designs_title">Designs</string>
-    <string name="designs_intro">Ein Design ändert, wie alles aussieht: Farben, Rahmen, Ecken und Effekte. Es ersetzt das Aussehen aller Teile, auch der einzeln gestalteten. Mit „Zurück zu deinem Aussehen“ holst du alles wieder. Deine Seiten, Apps, Ordner, Notizen und Hintergründe bleiben. Danach kann jedes Teil noch seinen eigenen Effekt wählen.</string>
+    <string name="designs_intro">Ein Design ändert, wie alles aussieht: Farben, Rahmen, Ecken und Effekte. Es ersetzt das Aussehen aller Teile, auch der einzeln gestalteten. Bringt es eine Seitenfarbe mit, gilt sie für alle Seiten ohne eigenen Hintergrund. Danach kannst du jedes Teil weiter selbst ändern, „Zurücksetzen“ bringt den Wert des Designs zurück. Mit „Zurück zu deinem Aussehen“ holst du alles wieder. Deine Seiten, Apps, Ordner und Notizen bleiben.</string>
     <string name="designs_find">Designs finden</string>
     <string name="designs_add">Aus Datei hinzufügen</string>
     <string name="designs_add_summary">Eins, das du geladen oder geschickt bekommen hast</string>
@@ -601,10 +601,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="designs_import_done">%1$s hinzugefügt</string>
     <string name="designs_import_failed">Das ist kein gültiges Freiraum-Design</string>
     <string name="designs_apply">Anwenden</string>
-    <string name="design_page_color_title">Seitenfarbe vom Design</string>
-    <string name="design_page_color_summary">Das Design gibt allen Seiten diese Farbe. Dein eigener Hintergrund bleibt gespeichert.</string>
-    <string name="design_page_color_drop">Eigene Hintergründe zeigen</string>
-    <string name="design_page_color_drop_summary">Das Design bleibt, die Seiten zeigen wieder ihren Hintergrund</string>
     <string name="design_take_title">Übernehmen</string>
     <string name="design_take_colors">Farben</string>
     <string name="design_take_colors_summary">Farbmodus, Akzent, Schrift, Seitenfarbe, Füllungen, Rahmen, Text und Icon-Farben</string>
@@ -720,7 +716,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_reset_auto_short">Automatisch</string>
     <string name="settings_reset_global_short">Global</string>
     <string name="settings_look_custom">Eigenes Aussehen</string>
-    <string name="settings_look_reset">Designvorgabe</string>
+    <string name="settings_look_reset">Zurücksetzen</string>
     <string name="settings_search_bubble_label">Leistenblase</string>
     <string name="settings_search_web_intro_web">Tippst du auf die Web-Karte, öffnet sich die erste Suchmaschine. Die anderen stehen direkt darunter zur Auswahl. Mit einem Icon-Pack kannst du auf ein Icon tippen und ein anderes wählen.</string>
     <string name="settings_search_web_intro_ai">Tippst du auf die KI-Karte, geht deine Frage an die erste App. Die anderen stehen direkt darunter zur Auswahl. Mit einem Icon-Pack kannst du auf ein Icon tippen und ein anderes wählen.</string>
@@ -1055,8 +1051,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_state_normal">Start</string>
     <string name="stack_state_searching">Suche</string>
     <string name="stack_summary_off">Aus</string>
-    <string name="stack_page_summary">Ausrichtung, Hintergrund, Statusleiste, Name</string>
-    <string name="stack_page_summary_plain">Hintergrund, Statusleiste, Name</string>
+    <string name="stack_page_summary">Name, Hintergrund, Ausrichtung, Zeilen, Gesten</string>
+    <string name="stack_page_summary_plain">Name, Hintergrund, Statusleiste, Gesten</string>
     <string name="replica_zoom">%1$d-fach vergrößert</string>
     <string name="row_tab_form">Aufbau</string>
     <string name="icons_tab_look">Aussehen</string>
@@ -1092,7 +1088,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="pages_start_badge">Start</string>
     <string name="pages_gestures_in_use">%1$d von %2$d belegt</string>
     <string name="pages_open_with">Öffnen mit</string>
-    <string name="pages_open_with_change">Tippen zum Ändern</string>
     <string name="pages_open_with_title">Womit öffnest du %1$s?</string>
     <string name="pages_open_with_all_gestures">Alle Gesten einstellen</string>
     <string name="pages_open_with_replace">Diese Geste öffnet gerade: %1$s. Soll sie stattdessen %2$s öffnen?</string>
@@ -1125,11 +1120,11 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_new_rule">Mit Regel</string>
     <string name="stack_new_rule_summary">Füllt sich von selbst, z. B. neue Apps</string>
     <string name="stack_categories_drag_info">Halte den Griff und zieh, um die Reihenfolge zu ändern.</string>
-    <string name="stack_page_summary_home">Hintergrund, Statusleiste, Zeilen, Name</string>
+    <string name="stack_page_summary_home">Name, Hintergrund, Statusleiste</string>
     <string name="stack_state_panel">Panel</string>
     <string name="stack_summary_only_panel">Nur bei offenem Panel</string>
     <string name="stack_row_position_value">%1$d von %2$d</string>
-    <string name="stack_page_summary_search">Bild oder Farbe, Textfarbe, Statusleiste, Öffnen mit, Name</string>
+    <string name="stack_page_summary_search">Name, Hintergrund, Textfarbe, Statusleiste, Gesten</string>
     <string name="stack_bubble_off">Die Blase gehört zur Kategorienleiste. Schalte die Leiste unter 3 ein, dann erscheint auch die Blase.</string>
     <string name="stack_bubble_note">Die Blase erscheint, wenn du mit dem Finger über die Kategorienleiste fährst.</string>
     <string name="stack_summary_only_keyboard">Nur mit offener Tastatur</string>
@@ -1175,7 +1170,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_background_color">Farbe</string>
     <string name="settings_background_from_gallery">Aus deiner Galerie</string>
     <string name="settings_background_from_gallery_summary">Ein eigenes Foto oder Bild vom Handy</string>
-    <string name="color_back_to_all">Designvorgabe</string>
+    <string name="color_back_to_all">Zurücksetzen</string>
     <string name="anim_section_open">Beim Öffnen</string>
     <string name="anim_section_swipe">Beim Wischen</string>
     <string name="anim_section_feedback">Rückmeldung</string>
@@ -1200,8 +1195,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="theme_group_info">Launcherinhalte sind Dock, Panel, Widgets, Ordner, Suche und Menüs. Sie bekommen helle oder dunkle Farben, dein Hintergrund bleibt. Einstellungen sind nur diese Seiten hier und die Einführung.</string>
     <string name="theme_home">Launcherinhalte</string>
     <string name="theme_settings">Einstellungen</string>
-    <string name="looks_follows_short">Designvorgabe</string>
-    <string name="folder_like_all">Designvorgabe</string>
+    <string name="folder_like_all">Zurücksetzen</string>
     <string name="standard_ai_title">KI-App</string>
     <string name="standard_ai_none">Keine</string>
     <string name="look_fill_color">Flächenfarbe</string>
@@ -1269,8 +1263,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="look_effect_style_soft">Weich</string>
     <string name="look_effect_style_pressed">Eingedrückt</string>
     <string name="look_effect_depth_style_info">Relief: Schatten unten, helle Kante oben. Weich: ein dunkler und ein heller Schatten, das Teil wächst aus der Seite. Eingedrückt: die Schatten liegen innen, das Teil sitzt in der Seite. Weich und Eingedrückt wirken am schönsten, wenn das Teil die Farbe der Seite hat.</string>
-    <string name="look_effect_design">Designvorgabe</string>
-    <string name="look_effect_design_summary">Was das angewendete Design für dieses Teil vorsieht</string>
     <string name="look_effect_none">Keiner</string>
     <string name="look_effect_depth">3D</string>
     <string name="look_effect_depth_summary">Schatten heben das Teil von der Seite ab</string>
@@ -1279,7 +1271,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="look_effect_both">3D und Leuchtrand</string>
     <string name="look_effect_depth_amount">Tiefe</string>
     <string name="look_effect_glow_color">Farbe des Leuchtens</string>
-    <string name="look_effect_glow_color_design">Designvorgabe</string>
     <string name="look_effect_glow_color_accent">Akzentfarbe</string>
     <string name="look_effect_motion_once">Einmal</string>
     <string name="look_effect_motion_slow">Umlaufend</string>
@@ -1316,8 +1307,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="pages_set_start">Als Start</string>
     <string name="pages_endless_horizontal">Endlos seitwärts</string>
     <string name="pages_endless_vertical">Endlos hoch und runter</string>
-    <string name="page_edge_immediate">Direkter Seitenwechsel</string>
-    <string name="page_edge_immediate_info">Sonst brauchst du am Ende ein neues Wischen, um zur Seite daneben zu kommen. So rutschst du nicht aus Versehen weiter.</string>
+    <string name="page_edge_immediate">Am Ende weiterwischen</string>
     <string name="zones_swipe_left">Nach links wischen</string>
     <string name="zones_swipe_right">Nach rechts wischen</string>
     <string name="zones_kind_auto">Standard</string>
@@ -1424,7 +1414,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
         <item quantity="one">%1$d Symbol</item>
         <item quantity="other">%1$d Symbole</item>
     </plurals>
-    <string name="search_scope_info_gestures">Gesten und Links zur Suchfunktion öffnen sie. Hier legst du fest, wonach sie dann sucht.</string>
+    <string name="search_scope_info_gestures">Öffnest du die Suchfunktion mit einer Geste oder einem Link, sucht sie nur in dem, was du hier wählst.</string>
     <string name="search_scope_info_widget">Ein Tipp ins Suchfeld im Dock öffnet die Suchfunktion. Was du hier festlegst, gilt nur für diese Seite.</string>
     <string name="search_widget_nowhere">Auf keiner Seite</string>
     <plurals name="search_widget_pages">
@@ -1494,4 +1484,12 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="app_rows_lines_info">Eine feine Linie unter jeder Zeile.</string>
     <string name="search_apps_layout">App-Ergebnisse</string>
     <string name="search_apps_tiles">Kacheln</string>
+    <string name="reset">Zurücksetzen</string>
+    <string name="background_reset_summary">Die Seite zeigt wieder den Hintergrund für alle.</string>
+    <string name="page_display_group">Anzeige</string>
+    <string name="page_gestures_group">Gesten</string>
+    <string name="page_status_hide_info">An: Uhrzeit, Akku und Symbole oben sind auf dieser Seite weg. Aus: Die Statusleiste bleibt zu sehen.</string>
+    <string name="page_edge_immediate_on">Am Ende der Liste geht es mit demselben Wischen gleich zur Seite daneben.</string>
+    <string name="page_edge_immediate_off">Am Ende der Liste hält die Seite an. Für die Seite daneben wischst du noch einmal.</string>
+    <string name="search_scope_gestures_title">Suchen per Geste</string>
 </resources>

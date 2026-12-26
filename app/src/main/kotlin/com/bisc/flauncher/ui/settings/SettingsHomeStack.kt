@@ -204,7 +204,7 @@ fun SettingsHomeStackScreen(
                 StackTab(stringResource(R.string.section_content), TabIcons.Content) { ElementBoxContent(row, navController, home) { field.value = it } },
                 StackTab(stringResource(R.string.row_tab_form), TabIcons.Form) { ElementBoxForm(row) { field.value = it } },
                 StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) {
-                    ElementAppearanceSection(row.appearance(), { field.value = row.withAppearance(it) }, corner = row.cornerRadiusPercent, onCornerChange = { field.value = row.copy(cornerRadiusPercent = it) })
+                    ElementAppearanceSection(row.appearance(), { field.value = row.withAppearance(it) }, corner = row.cornerRadiusPercent, onCornerChange = { field.value = row.copy(cornerRadiusPercent = it) }, effectTarget = "widgets")
                     if (!row.pillMode) CaptionsSection(row.showLabels, { field.value = row.copy(showLabels = it) }, row.appearance(), { field.value = row.withAppearance(it) })
                 },
                 StackTab(stringResource(R.string.row_tab_row), TabIcons.Row, place)
@@ -228,7 +228,7 @@ fun SettingsHomeStackScreen(
 
     @Composable
     fun RowLook(row: PageRow, onChange: (PageRow) -> Unit) {
-        ElementAppearanceSection(row.appearance(), { onChange(row.withAppearance(it)) }, corner = row.cornerRadiusPercent, onCornerChange = { onChange(row.copy(cornerRadiusPercent = it)) })
+        ElementAppearanceSection(row.appearance(), { onChange(row.withAppearance(it)) }, corner = row.cornerRadiusPercent, onCornerChange = { onChange(row.copy(cornerRadiusPercent = it)) }, effectTarget = when (row.type) { PageRowType.SEARCH_BAR -> "dock"; PageRowType.PANEL -> "panel"; else -> "widgets" })
     }
 
     /** The look of a part that holds elements, with the names under them. */
@@ -245,18 +245,7 @@ fun SettingsHomeStackScreen(
             summary = stringResource(R.string.stack_page_summary_home),
             draftKeys = page.keys
         ) {
-            PageStackOptions(page, null, navController, home)
-            SettingsGroupLabel(stringResource(R.string.stack_name_label))
-            pages.find { it.id == pageId }?.let { p ->
-                SettingsPreferenceGroup {
-                    PageIdentityRows(
-                        page = p,
-                        pages = pages,
-                        onOpenIcon = { navController.navigate("settings/pages/$pageId/icon") },
-                        onRename = { name -> home.renamePage(pageId, name) }
-                    )
-                }
-            }
+            PageStackOptions(page, null, navController, home, pageId = pageId)
             if (!isHome && thisPage != null) {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 DangerZone { home.removePage(context, thisPage); onBack() }

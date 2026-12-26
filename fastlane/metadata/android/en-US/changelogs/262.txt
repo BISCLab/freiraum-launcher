@@ -1,0 +1,6 @@
+• Pages: same order everywhere (name and symbol, background, display, gestures), clearer texts
+• A page's own background can be reset
+• Designs only set starting values: no more design default notes, Reset everywhere
+• Effects show straight away what is on
+• A page's own background wins over a design's page color
+• More pages on their own card, gestures as symbols

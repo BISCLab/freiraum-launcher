@@ -50,10 +50,10 @@ fun SettingsPartPageScreen(
     ) {
         PartIntro(stringResource(part.where()))
         if (part == ShapePart.WIDGET_ARROWS) StackTabs(listOf(
-            StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) { ElementAppearanceSection(look.value, { look.value = it }, corner = corner.value, onCornerChange = { corner.value = it }) },
+            StackTab(stringResource(R.string.icons_tab_look), TabIcons.Look) { ElementAppearanceSection(look.value, { look.value = it }, corner = corner.value, onCornerChange = { corner.value = it }, effectTarget = part.effectTarget()) },
             StackTab(stringResource(R.string.looks_tab_symbol), TabIcons.Symbol) { ArrowsTab(arrowStyle, arrowAlpha, look.value, corner.value) }
         ))
-        else ElementAppearanceSection(look.value, { look.value = it }, corner = corner.value, onCornerChange = { corner.value = it })
+        else ElementAppearanceSection(look.value, { look.value = it }, corner = corner.value, onCornerChange = { corner.value = it }, effectTarget = part.effectTarget())
     }
 
     val pages by home.pages.collectAsState()

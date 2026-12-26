@@ -10,20 +10,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.bisc.flauncher.R
+import com.bisc.flauncher.data.model.underDesign
 
 /** One background for every screen at once: saving gives it to every page and the search function and
  *  replaces what they had of their own. A draft until Save. */
 @Composable
 fun SettingsGlobalBackgroundScreen(navController: NavController, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val saved by viewModel.globalBackground.collectAsState()
-    var draft by rememberDraft(saved)
+    // While a design gives the pages its color, that color is what the pages show and the start here.
+    val designColor = com.bisc.flauncher.ui.theme.LocalDesignPageColor.current
+    val start = saved.underDesign(designColor)
+    var draft by rememberDraft(start)
 
     SettingsSubScreen(
         title = stringResource(R.string.appearance_quick_background),
         navController = navController,
         onBack = onBack,
-        onSave = { viewModel.setBackgroundForAll(draft) },
-        dirty = draft != saved
+        onSave = { viewModel.setBackgroundForAll(draft); if (designColor != null) viewModel.dropDesignPageColor() },
+        dirty = draft != start
     ) {
         androidx.compose.material3.Text(
             stringResource(R.string.background_for_all_note),
@@ -37,14 +41,10 @@ fun SettingsGlobalBackgroundScreen(navController: NavController, onBack: () -> U
             color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = androidx.compose.ui.Modifier.padding(horizontal = 4.dp)
         )
-        val designColor = com.bisc.flauncher.ui.theme.LocalDesignPageColor.current
-        DesignPageColorNote(designColor, viewModel::dropDesignPageColor)
-        StackDimmed(designColor != null) {
-            BackgroundConfigSection(
-                imageKey = "global",
-                config = draft,
-                onConfigChange = { draft = it }
-            )
-        }
+        BackgroundConfigSection(
+            imageKey = "global",
+            config = draft,
+            onConfigChange = { draft = it }
+        )
     }
 }

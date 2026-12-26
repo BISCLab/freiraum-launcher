@@ -79,7 +79,7 @@ fun SettingsPagesScreen(
             val offMap = allPages.filter { !it.isHome && map.spotOf(it.id) == null }.sortedBy { OFF_MAP_ORDER.indexOf(it.kind) }
             if (offMap.isNotEmpty()) {
                 SettingsGroupLabel(stringResource(R.string.pages_more), info = stringResource(R.string.pages_more_info))
-                SettingsPreferenceGroup { OffMapPagesRow(offMap, allPages, viewModel, navController, onOpenPage) }
+                OffMapPagesRow(offMap, allPages, viewModel, navController, onOpenPage)
             }
         }
     }
@@ -183,22 +183,3 @@ internal fun PageIdentityRows(page: LauncherPage, pages: List<LauncherPage>, onO
     }
 }
 
-/** Icon and name of a utility page (App list, search function), as its own card at the top of its
- *  Appearance → Page screen - the same rows a carousel page has in its Appearance screen. */
-@Composable
-internal fun UtilityPageIdentityGroup(kind: LauncherPageKind, navController: NavController, viewModel: HomeViewModel = hiltViewModel()) {
-    val allPages by viewModel.allPages.collectAsState()
-    val page = allPages.find { it.kind == kind } ?: return
-    SettingsPreferenceGroup {
-        PageIdentityRows(
-            page = page,
-            pages = allPages,
-            onOpenIcon = { navController.navigate("settings/pages/${page.id}/icon") },
-            onRename = { name -> viewModel.renamePage(page.id, name) }
-        )
-        // Pages that scroll in themselves: at the end, on at once or only with a fresh swipe.
-        if (kind == LauncherPageKind.APP_LIST || kind == LauncherPageKind.APP_GRID || kind == LauncherPageKind.CATEGORIES) {
-            DraftSwitchRow(stringResource(R.string.page_edge_immediate), page.edgeImmediate, { viewModel.setPageEdgeImmediate(page.id, it) }, info = stringResource(R.string.page_edge_immediate_info))
-        }
-    }
-}

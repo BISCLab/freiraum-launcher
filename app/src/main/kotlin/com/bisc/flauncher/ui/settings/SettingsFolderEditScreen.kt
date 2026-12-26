@@ -211,7 +211,7 @@ internal fun ColumnScope.FolderEditor(
                     trailing = { AutoResetChip(onClick = { window.value = win.copy(own = false, look = all.look.value, corner = null) }, label = stringResource(R.string.folder_like_all)) }
                 )
             }
-            ElementAppearanceSection(appearance = look, onAppearanceChange = { window.value = win.copy(own = true, look = it) }, corner = shownCorner, onCornerChange = { window.value = win.copy(own = true, corner = it) })
+            ElementAppearanceSection(appearance = look, onAppearanceChange = { window.value = win.copy(own = true, look = it) }, corner = shownCorner, onCornerChange = { window.value = win.copy(own = true, corner = it) }, effectTarget = "folders")
             // Names under the apps.
             CaptionsSection(showLabels, { window.value = win.copy(labels = it) }, look, { window.value = win.copy(own = true, look = it) })
         }

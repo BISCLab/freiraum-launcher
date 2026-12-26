@@ -27,7 +27,8 @@ internal fun SearchFieldLookOptions(look: SearchBarLook, onChange: (SearchBarLoo
         shown(look).field,
         { onChange(look.copy(field = it)) },
         corner = look.fieldCorner ?: 100,
-        onCornerChange = { onChange(look.copy(fieldCorner = it)) }
+        onCornerChange = { onChange(look.copy(fieldCorner = it)) },
+        effectTarget = "search"
     )
 }
 
@@ -43,7 +44,8 @@ internal fun SearchPanelOptions(look: SearchBarLook, onChange: (SearchBarLook) -
             { onChange(look.copy(panel = it)) },
             corner = look.panelCorner ?: 100,
             onCornerChange = { onChange(look.copy(panelCorner = it)) },
-            cornerInfo = stringResource(R.string.search_panel_corner_info)
+            cornerInfo = stringResource(R.string.search_panel_corner_info),
+            effectTarget = "panel"
         )
     }
 }
@@ -53,8 +55,9 @@ private fun shownSearchBarPanel(look: SearchBarLook) = shown(look.copy(panelShow
 
 /** "Own" for a part with a look of its own, else that it follows the base look. */
 @Composable
-internal fun rememberLookSummary(): (com.bisc.flauncher.data.model.ElementAppearance?) -> String {
-    val automatic = stringResource(R.string.looks_follows_short)
+internal fun rememberLookSummary(): (com.bisc.flauncher.data.model.ElementAppearance?) -> String? {
+    // A part on its default shows no note of where its look comes from.
+    val automatic: String? = null
     val own = stringResource(R.string.settings_look_custom)
     return { look -> if (look != null) own else automatic }
 }

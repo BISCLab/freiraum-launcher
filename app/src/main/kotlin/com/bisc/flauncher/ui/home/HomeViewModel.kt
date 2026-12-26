@@ -1253,15 +1253,16 @@ class HomeViewModel @Inject constructor(
     fun pageBackgroundConfig(pageId: Long): Flow<BackgroundConfig> =
         combine(
             settingsRepository.pageBackgroundOverride(pageId),
-            settingsRepository.globalBackground,
+            settingsRepository.globalBackground.combine(settingsRepository.designPageColor) { global, design -> global.underDesign(design) },
             settingsRepository.pageGlobalShade(pageId),
             pageMap,
             settingsRepository.panoramaBackground
         ) { override, global, shade, map, panorama ->
+            // The design's page color stands in for the background for all; a page's own wins.
             val slot = panoramaSlotOf(pageId, map)
             if (slot != null && panorama.isPanorama) panorama.copy(panoramaSlot = slot)
             else override ?: global.copy(shade = shade ?: global.shade, panorama = false)
-        }.combine(settingsRepository.designPageColor) { config, design -> config.underDesign(design) }.distinctUntilChanged()
+        }.distinctUntilChanged()
 
     val panoramaBackground: StateFlow<BackgroundConfig> =
         settingsRepository.panoramaBackground.stateIn(viewModelScope, SharingStarted.Eagerly, BackgroundConfig(source = com.bisc.flauncher.data.model.BackgroundSource.IMAGE))
@@ -1297,13 +1298,8 @@ class HomeViewModel @Inject constructor(
             settingsRepository.searchGlobalShade,
             settingsRepository.designPageColor
         ) { override, global, shade, design ->
-            (override ?: global.copy(shade = shade ?: global.shade, panorama = false)).underDesign(design)
+            override ?: global.underDesign(design).let { it.copy(shade = shade ?: it.shade, panorama = false) }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, BackgroundConfig())
-
-    /** Back to each page's own background while the design stays. */
-    fun dropDesignPageColor() {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setDesignPageColor(null) }
-    }
 
     fun setPageBackgroundConfig(pageId: Long, config: BackgroundConfig) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { settingsRepository.setPageBackgroundConfig(pageId, config) }

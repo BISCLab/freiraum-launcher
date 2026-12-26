@@ -381,7 +381,9 @@ fun ElementAppearanceSection(
     showBorder: Boolean = true,
     corner: Int? = null,
     onCornerChange: (Int) -> Unit = {},
-    cornerInfo: String? = null
+    cornerInfo: String? = null,
+    /** Which kind of part it is for the design's effects: dock, panel, search, widgets, folders, cards, buttons, rail, menus. */
+    effectTarget: String? = null
 ) {
     val resetLabel = stringResource(R.string.color_back_to_all)
     var colorEditorOpen by remember { mutableStateOf(false) }
@@ -445,7 +447,7 @@ fun ElementAppearanceSection(
     }
 
     // Effekt: only where the part has an edge to stand out with.
-    if (showBorder) EffectSection(appearance, onAppearanceChange)
+    if (showBorder) EffectSection(appearance, onAppearanceChange, target = effectTarget)
 
     // Ecken.
     if (corner != null) CornersSection(corner, onCornerChange, cornerInfo)
@@ -485,79 +487,80 @@ fun BorderSection(
 }
 
 /**
- * What a part shows over its fill, as a small table: 3D and the glowing border, each switched on its
- * own (both on = both), each with its settings right below it - how deep the 3D is, the glow's color
- * (own or accent) and how it moves. "Like the design" is offered only while a design with effects
- * is applied. App icons use it too, without the glowing border and the design's choice ([forIcons]).
+ * The part's effect: 3D and a glowing edge, each with its own settings. The switches show what applies
+ * to the part, the design's choice for its kind ([target]) until it has its own; "Reset" brings the
+ * design's back. App icons use it too, without the glowing edge ([forIcons]).
  */
 @Composable
-fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementAppearance) -> Unit, forIcons: Boolean = false) {
+fun EffectSection(appearance: ElementAppearance, onAppearanceChange: (ElementAppearance) -> Unit, forIcons: Boolean = false, target: String? = null) {
     val design = com.bisc.flauncher.ui.theme.LocalDesignEffects.current?.takeIf { !forIcons }
-    val designHasEffects = design != null && (design.depth > 0f || design.glowBorder)
-    val shown = if (!designHasEffects && appearance.effect == ElementEffect.DESIGN) ElementEffect.NONE else appearance.effect
-    val likeDesign = shown == ElementEffect.DESIGN
-    val depthOn = shown == ElementEffect.DEPTH || shown == ElementEffect.BOTH
-    val glowOn = shown == ElementEffect.GLOW || shown == ElementEffect.BOTH
-    fun set(depth: Boolean, glow: Boolean) = onAppearanceChange(appearance.copy(effect = when {
-        depth && glow -> ElementEffect.BOTH
-        depth -> ElementEffect.DEPTH
-        glow -> ElementEffect.GLOW
-        else -> ElementEffect.NONE
-    }))
+    val followsDesign = appearance.effect == ElementEffect.DESIGN
+    // What the design gives this kind of part, as the switches show it while the part follows it.
+    val designDepth = design != null && design.depth > 0f && (target == null || target in design.depthTargets)
+    val designGlow = design != null && design.glowBorder && (target == null || target in design.targets)
+    val depthShown = if (followsDesign) designDepth else appearance.effect == ElementEffect.DEPTH || appearance.effect == ElementEffect.BOTH
+    val glowShown = if (followsDesign) designGlow else appearance.effect == ElementEffect.GLOW || appearance.effect == ElementEffect.BOTH
+    val depth = if (followsDesign && designDepth) design!!.depth else appearance.depth
+    val depthStyle = if (followsDesign && designDepth) design!!.depthStyle else appearance.depthStyle
+    // Any change makes the effect the part's own, starting from what it showed.
+    fun change(depthOn: Boolean = depthShown, glowOn: Boolean = glowShown, block: ElementAppearance.() -> ElementAppearance = { this }) = onAppearanceChange(
+        appearance.copy(
+            effect = when {
+                depthOn && glowOn -> ElementEffect.BOTH
+                depthOn -> ElementEffect.DEPTH
+                glowOn -> ElementEffect.GLOW
+                else -> ElementEffect.NONE
+            },
+            depth = depth, depthStyle = depthStyle
+        ).block()
+    )
     SettingsPreferenceGroup(title = stringResource(R.string.look_effect_label), icon = Icons.Filled.AutoAwesome, info = stringResource(if (forIcons) R.string.look_effect_info_icons else R.string.look_effect_info)) {
-        if (designHasEffects) DraftSwitchRow(
-            stringResource(R.string.look_effect_design),
-            likeDesign,
-            { onAppearanceChange(appearance.copy(effect = if (it) ElementEffect.DESIGN else ElementEffect.NONE)) },
-            summary = stringResource(R.string.look_effect_design_summary)
-        )
-        if (!likeDesign) {
-            DraftSwitchRow(stringResource(R.string.look_effect_depth), depthOn, { set(it, glowOn) }, summary = stringResource(R.string.look_effect_depth_summary))
-            SubRows(depthOn) {
-                item(20.dp) { SettingsChoiceRow(
-                    title = stringResource(R.string.look_effect_depth_style),
-                    options = listOf(
-                        com.bisc.flauncher.data.model.DepthStyle.RELIEF to stringResource(R.string.look_effect_style_relief),
-                        com.bisc.flauncher.data.model.DepthStyle.SOFT to stringResource(R.string.look_effect_style_soft),
-                        com.bisc.flauncher.data.model.DepthStyle.PRESSED to stringResource(R.string.look_effect_style_pressed)
-                    ),
-                    selected = appearance.depthStyle,
-                    onSelect = { onAppearanceChange(appearance.copy(depthStyle = it)) },
-                    info = stringResource(R.string.look_effect_depth_style_info),
-                    below = true
-                ) }
-                item(20.dp) { DepthSlider(appearance.depth, { onAppearanceChange(appearance.copy(depth = it)) }) }
-            }
-            if (!forIcons) DraftSwitchRow(stringResource(R.string.look_effect_glow), glowOn, { set(depthOn, it) }, summary = stringResource(R.string.look_effect_glow_summary))
-            SubRows(glowOn) { item(28.dp) {
-                val accent = MaterialTheme.colorScheme.primary.toArgb()
-                ColorPickerRow(
-                    withAlpha = true,
-                    title = stringResource(R.string.look_effect_glow_color),
-                    summary = if (appearance.glowColor == null) stringResource(
-                        if (design?.glowBorder == true) R.string.look_effect_glow_color_design else R.string.look_effect_glow_color_accent
-                    ) else null,
-                    color = appearance.glowColor ?: design?.glowColors?.firstOrNull()?.takeIf { design.glowBorder } ?: accent,
-                    onColorChange = { onAppearanceChange(appearance.copy(glowColor = it)) },
-                    onReset = if (appearance.glowColor != null) ({ onAppearanceChange(appearance.copy(glowColor = null)) }) else null,
-                    resetLabel = stringResource(if (design?.glowBorder == true) R.string.look_effect_glow_color_design else R.string.look_effect_glow_color_accent)
-                )
-            }
-            item(20.dp) {
-                val motion = appearance.glowMotion ?: design?.motion ?: com.bisc.flauncher.data.design.EffectMotion.ONCE
-                SettingsChoiceRow(
-                    title = stringResource(R.string.designs_effect_motion),
-                    options = listOf(
-                        com.bisc.flauncher.data.design.EffectMotion.STILL to stringResource(R.string.designs_effect_still),
-                        com.bisc.flauncher.data.design.EffectMotion.ONCE to stringResource(R.string.look_effect_motion_once),
-                        com.bisc.flauncher.data.design.EffectMotion.SLOW to stringResource(R.string.look_effect_motion_slow)
-                    ),
-                    selected = motion,
-                    onSelect = { onAppearanceChange(appearance.copy(glowMotion = it)) },
-                    info = stringResource(R.string.designs_effect_slow_summary),
-                    below = true
-                )
-            } }
+        DraftSwitchRow(stringResource(R.string.look_effect_depth), depthShown, { change(depthOn = it) }, summary = stringResource(R.string.look_effect_depth_summary))
+        SubRows(depthShown) {
+            item(20.dp) { SettingsChoiceRow(
+                title = stringResource(R.string.look_effect_depth_style),
+                options = listOf(
+                    com.bisc.flauncher.data.model.DepthStyle.RELIEF to stringResource(R.string.look_effect_style_relief),
+                    com.bisc.flauncher.data.model.DepthStyle.SOFT to stringResource(R.string.look_effect_style_soft),
+                    com.bisc.flauncher.data.model.DepthStyle.PRESSED to stringResource(R.string.look_effect_style_pressed)
+                ),
+                selected = depthStyle,
+                onSelect = { change { copy(depthStyle = it) } },
+                info = stringResource(R.string.look_effect_depth_style_info),
+                below = true
+            ) }
+            item(20.dp) { DepthSlider(depth, { change { copy(depth = it) } }) }
+        }
+        if (!forIcons) DraftSwitchRow(stringResource(R.string.look_effect_glow), glowShown, { change(glowOn = it) }, summary = stringResource(R.string.look_effect_glow_summary))
+        SubRows(glowShown) { item(28.dp) {
+            val accent = MaterialTheme.colorScheme.primary.toArgb()
+            ColorPickerRow(
+                withAlpha = true,
+                title = stringResource(R.string.look_effect_glow_color),
+                color = appearance.glowColor ?: design?.glowColors?.firstOrNull()?.takeIf { design.glowBorder } ?: accent,
+                onColorChange = { change { copy(glowColor = it) } },
+                onReset = if (appearance.glowColor != null) ({ onAppearanceChange(appearance.copy(glowColor = null)) }) else null,
+                resetLabel = stringResource(R.string.color_back_to_all)
+            )
+        }
+        item(20.dp) {
+            val motion = appearance.glowMotion ?: design?.motion ?: com.bisc.flauncher.data.design.EffectMotion.ONCE
+            SettingsChoiceRow(
+                title = stringResource(R.string.designs_effect_motion),
+                options = listOf(
+                    com.bisc.flauncher.data.design.EffectMotion.STILL to stringResource(R.string.designs_effect_still),
+                    com.bisc.flauncher.data.design.EffectMotion.ONCE to stringResource(R.string.look_effect_motion_once),
+                    com.bisc.flauncher.data.design.EffectMotion.SLOW to stringResource(R.string.look_effect_motion_slow)
+                ),
+                selected = motion,
+                onSelect = { change { copy(glowMotion = it) } },
+                info = stringResource(R.string.designs_effect_slow_summary),
+                below = true
+            )
+        } }
+        // Back to what the design gives this kind of part.
+        if (!followsDesign && !forIcons) {
+            SettingsPreference(icon = null, title = stringResource(R.string.color_back_to_all), onClick = { onAppearanceChange(appearance.copy(effect = ElementEffect.DESIGN)) })
         }
     }
 }

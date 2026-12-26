@@ -75,7 +75,8 @@ fun SettingsCategoriesPageScreen(
     val dark = rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), draft.shownBackground(page.shown))
     val off = stringResource(R.string.stack_summary_off)
     // A part without a look of its own follows the base look.
-    val automatic = stringResource(R.string.looks_follows_short)
+    // A part on its default shows no note of where its look comes from.
+    val automatic: String? = null
     val own = stringResource(R.string.settings_look_custom)
 
     val barName = stringResource(when (bar.value) {
@@ -154,7 +155,7 @@ fun SettingsCategoriesPageScreen(
                 AppRowSubRows(sideList.value, rowLook.value) { rowLook.value = it }
             }
             PartIntro(stringResource(R.string.categories_cards_look_intro))
-            ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(cardLook.value, boxLook), { cardLook.value = it }, corner = cardCorner.value ?: boxCorner, onCornerChange = { cardCorner.value = it })
+            ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(cardLook.value, boxLook), { cardLook.value = it }, corner = cardCorner.value ?: boxCorner, onCornerChange = { cardCorner.value = it }, effectTarget = "widgets")
         },
         StackElement(
             id = "chips", number = 4,
@@ -181,7 +182,8 @@ fun SettingsCategoriesPageScreen(
                 com.bisc.flauncher.ui.home.dock.followBase(fieldLook.value, com.bisc.flauncher.ui.home.search.automaticFieldInBar(under)),
                 { fieldLook.value = it },
                 corner = fieldCorner.value ?: 100,
-                onCornerChange = { fieldCorner.value = it }
+                onCornerChange = { fieldCorner.value = it },
+                effectTarget = "search"
             )
             SettingsPreferenceGroup {
                 SettingsPreference(
@@ -205,7 +207,7 @@ fun SettingsCategoriesPageScreen(
         ) {
             StackShowSwitch(stringResource(R.string.stack_el_category_bar_back), barBack.value, { barBack.value = it }, info = stringResource(R.string.categories_bar_back_info))
             StackShown(barBack.value) {
-                ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(chipLook.value, boxLook), { chipLook.value = it }, corner = chipCorner.value ?: boxCorner, onCornerChange = { chipCorner.value = it })
+                ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(chipLook.value, boxLook), { chipLook.value = it }, corner = chipCorner.value ?: boxCorner, onCornerChange = { chipCorner.value = it }, effectTarget = "rail")
             }
         }
     )

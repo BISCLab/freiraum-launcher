@@ -225,7 +225,8 @@ internal fun FolderBoxEditor(
                     appearance = look,
                     onAppearanceChange = { draft = draft.withBoxLook(it) },
                     corner = draft.cornerPercent ?: com.bisc.flauncher.ui.theme.DEFAULT_CORNER_RADIUS_PERCENT,
-                    onCornerChange = { draft = draft.copy(cornerPercent = it) }
+                    onCornerChange = { draft = draft.copy(cornerPercent = it) },
+                    effectTarget = "widgets"
                 )
                 CaptionsSection(draft.showLabels, { draft = draft.copy(showLabelsOverrideEnabled = true, showLabels = it) }, look, { draft = draft.withBoxLook(it) })
             }

@@ -47,7 +47,7 @@ live in `app/src/main/assets/designs/` as plain `<id>.json`.
 | `theme` | `LIGHT` or `DARK` |
 | `accent` | Accent color, `#AARRGGBB` |
 | `font` | `SYSTEM`, `SERIF`, `MONOSPACE` or `ROUNDED` |
-| `pageColor` | One color for every page and the search, shown in place of the own backgrounds (they are kept and come back with one tap) |
+| `pageColor` | One color in place of the background for all; pages with a background of their own keep it |
 | `cornerRadiusPercent` | Roundness of everything except widgets, 0 (square) to 100 (fully round) |
 | `widgetCornerRadiusPercent` | Roundness of widgets (Freiraum's default is 10) |
 | `box`, `widget`, `dock`, `panel` | Look of element boxes, widgets, the Dock, the Panel |

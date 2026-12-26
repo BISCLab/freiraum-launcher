@@ -51,11 +51,11 @@ fun searchScopeSummary(scope: Set<SearchCategory>?): String {
 
 /** "Searches in: Everything / A selection" with a tick per kind the search function has switched on. */
 @Composable
-fun SearchScopeSection(entry: String, scope: Set<SearchCategory>?, onChange: (Set<SearchCategory>?) -> Unit, viewModel: SettingsViewModel) {
+fun SearchScopeSection(entry: String, scope: Set<SearchCategory>?, onChange: (Set<SearchCategory>?) -> Unit, viewModel: SettingsViewModel, title: String? = null) {
     val order by viewModel.searchCategoryOrder.collectAsState()
     val modes by viewModel.searchCategoryModes.collectAsState()
     val kinds = order.filter { modes[it]?.off != true }
-    SettingsPreferenceGroup(title = stringResource(R.string.search_scope_label), icon = Icons.Filled.Search, info = stringResource(
+    SettingsPreferenceGroup(title = title ?: stringResource(R.string.search_scope_label), icon = Icons.Filled.Search, info = stringResource(
         when (entry) {
             SearchScopes.GESTURES -> R.string.search_scope_info_gestures
             SearchScopes.HOME -> R.string.search_scope_info_widget

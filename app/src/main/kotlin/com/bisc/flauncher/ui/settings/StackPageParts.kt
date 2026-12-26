@@ -1,6 +1,7 @@
 package com.bisc.flauncher.ui.settings
 
 import androidx.compose.material.icons.filled.SignalCellularAlt
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -80,8 +81,9 @@ fun rememberPageDraft(draft: StackDraft, home: HomeViewModel, id: Long): PageDra
 }
 
 /**
- * The options of ⓪ on every page, in the same order: what the page does ([before]), its background,
- * the status bar, then name and symbol. [kind] is null for pages whose name is set elsewhere.
+ * The options of ⓪ on every page, in the same order: name and symbol, background ([afterBackground]
+ * adds to it), display ([display] adds to it), gestures ([gestures] adds to it). [kind] names a
+ * page of its own kind (App list, search, ...); otherwise [pageId] says which page it is.
  */
 @Composable
 internal fun ColumnScope.PageStackOptions(
@@ -89,13 +91,28 @@ internal fun ColumnScope.PageStackOptions(
     kind: LauncherPageKind?,
     navController: NavController,
     home: HomeViewModel,
-    before: @Composable ColumnScope.() -> Unit = {}
+    pageId: Long? = null,
+    afterBackground: @Composable ColumnScope.() -> Unit = {},
+    display: @Composable ColumnScope.() -> Unit = {},
+    gestures: @Composable ColumnScope.() -> Unit = {}
 ) {
-    before()
-    // While the design gives every page its color, the page's own background waits underneath.
-    val designColor = com.bisc.flauncher.ui.theme.LocalDesignPageColor.current
-    DesignPageColorNote(designColor, home::dropDesignPageColor)
-    StackDimmed(designColor != null) {
+    val allPages by home.allPages.collectAsState()
+    val thisPage = if (kind != null) allPages.find { it.kind == kind } else allPages.find { it.id == pageId }
+
+    // ---- Name und Symbol ----
+    if (thisPage != null) {
+        SettingsGroupLabel(stringResource(R.string.stack_name_label))
+        SettingsPreferenceGroup {
+            PageIdentityRows(
+                page = thisPage,
+                pages = allPages,
+                onOpenIcon = { navController.navigate("settings/pages/${thisPage.id}/icon") },
+                onRename = { name -> home.renamePage(thisPage.id, name) }
+            )
+        }
+    }
+
+    // ---- Hintergrund ----
     val slot = page.slot
     val panoramaField = page.panorama
     // Start pages: one picture across all of them, or each its own.
@@ -117,17 +134,31 @@ internal fun ColumnScope.PageStackOptions(
         imageKey = page.imageKey,
         globalShade = page.shade.value,
         onGlobalShadeChange = { page.shade.value = it },
-        groupTitle = stringResource(R.string.settings_section_global_background)
+        groupTitle = stringResource(R.string.settings_section_global_background),
+        onReset = { page.background.value = null }
     )
+    afterBackground()
+
+    // ---- Anzeige ----
+    SettingsPreferenceGroup(title = stringResource(R.string.page_display_group), icon = Icons.Filled.SignalCellularAlt) {
+        DraftSwitchRow(stringResource(R.string.settings_statusbar_hide_page), page.hideStatus.value, { page.hideStatus.value = it }, info = stringResource(R.string.page_status_hide_info))
     }
-    SettingsPreferenceGroup(title = stringResource(R.string.settings_statusbar_label), icon = Icons.Filled.SignalCellularAlt) {
-        DraftSwitchRow(stringResource(R.string.settings_statusbar_hide_page), page.hideStatus.value, { page.hideStatus.value = it })
+    display()
+
+    // ---- Gesten ----
+    if (kind != null && thisPage != null) {
+        SettingsPreferenceGroup(title = stringResource(R.string.page_gestures_group), icon = Icons.Filled.TouchApp) {
+            OpenWithRow(thisPage, allPages, home, navController)
+            // Pages that scroll in themselves: at the end, on at once or only with a fresh swipe.
+            if (kind == LauncherPageKind.APP_LIST || kind == LauncherPageKind.APP_GRID || kind == LauncherPageKind.CATEGORIES) {
+                DraftSwitchRow(
+                    stringResource(R.string.page_edge_immediate), thisPage.edgeImmediate, { home.setPageEdgeImmediate(thisPage.id, it) },
+                    summary = stringResource(if (thisPage.edgeImmediate) R.string.page_edge_immediate_on else R.string.page_edge_immediate_off)
+                )
+            }
+        }
     }
-    if (kind != null) {
-        OpenWithGroup(kind, home, navController)
-        SettingsGroupLabel(stringResource(R.string.stack_name_label))
-        UtilityPageIdentityGroup(kind = kind, navController = navController, viewModel = home)
-    }
+    gestures()
 }
 
 /** A switch row bound to a draft value. */

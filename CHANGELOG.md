@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.58.0
+- Page settings: the "Page" part has the same order on every page: name and symbol, background, display, gestures; "Open with" and "Keep swiping at the end" sit under Gestures
+- Page settings: clearer texts that say what on and off do; "Direct page change" is now "Keep swiping at the end"
+- A page with its own background has a Reset to show the background for all again
+- Designs only set the starting values: no more "Design default" notes, every reset just says Reset and brings back the design's value
+- Effects: 3D and the glowing border show straight away what is on for the part, with the design's settings; the extra "like the design" switch is gone
+- Design page color: a page's own background wins over it; no more note and greyed-out settings, and saving a background for all replaces it
+- Pages & gestures: "More pages" sits on its own card like the cross, the pages spread over the whole width, and each shows only the symbol of its gesture (a tap shows which one and lets you change it)
+
 ## 0.57.0
 - App rows: the App list, the search's app results and the Categories page can start each row with the app icon, its first two letters or nothing, with fine dividers if you like ("Rows" in the App list's page settings)
 - Search: app results as tiles or as a list (Search function, Results)

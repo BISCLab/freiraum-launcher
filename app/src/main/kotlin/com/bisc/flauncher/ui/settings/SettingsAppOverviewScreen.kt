@@ -102,7 +102,8 @@ fun SettingsAppOverviewScreen(
 
     val off = stringResource(R.string.stack_summary_off)
     // A part without a look of its own follows the base look.
-    val automatic = stringResource(R.string.looks_follows_short)
+    // A part on its default shows no note of where its look comes from.
+    val automatic: String? = null
     val own = stringResource(R.string.settings_look_custom)
     fun lookSummary(shown: Boolean, look: ElementAppearance?) = if (!shown) off else if (look != null) own else automatic
 
@@ -113,7 +114,7 @@ fun SettingsAppOverviewScreen(
             summary = stringResource(R.string.stack_page_summary),
             draftKeys = listOf("handedness", "app_rows") + page.keys
         ) {
-            PageStackOptions(page, LauncherPageKind.APP_LIST, navController, home) {
+            PageStackOptions(page, LauncherPageKind.APP_LIST, navController, home, display = {
                 SettingsPreferenceGroup(title = stringResource(R.string.settings_app_overview_alignment_label), icon = Icons.Filled.AlignHorizontalLeft) {
                     HandednessPreviews(selected = handedness.value, onSelect = { handedness.value = it })
                 }
@@ -121,7 +122,7 @@ fun SettingsAppOverviewScreen(
                     AppRowLeadRow(rowLook.value) { rowLook.value = it }
                     AppRowLinesRow(rowLook.value) { rowLook.value = it }
                 }
-            }
+            })
         },
         StackElement(
             id = "letters", number = 1,
@@ -129,7 +130,7 @@ fun SettingsAppOverviewScreen(
             draftKeys = listOf("letter_look"),
             anchor = if (left) Offset(-0.7f, 0.5f) else Offset(1.7f, 0.5f),
         ) {
-            ElementAppearanceSection(letterLook.value, { letterLook.value = it })
+            ElementAppearanceSection(letterLook.value, { letterLook.value = it }, effectTarget = "buttons")
         },
         StackElement(
             id = "az_index", number = 2,
@@ -143,7 +144,7 @@ fun SettingsAppOverviewScreen(
         ) {
             StackShowSwitch(stringResource(R.string.settings_app_overview_az_index_label), showAz.value, { showAz.value = it })
             StackShown(showAz.value) {
-                ElementAppearanceSection(rail, { railLook.value = it }, corner = railCorner.value, onCornerChange = { railCorner.value = it })
+                ElementAppearanceSection(rail, { railLook.value = it }, corner = railCorner.value, onCornerChange = { railCorner.value = it }, effectTarget = "rail")
             }
         },
         StackElement(
@@ -159,7 +160,7 @@ fun SettingsAppOverviewScreen(
             StackShowSwitch(stringResource(R.string.settings_app_list_search_button), showButton.value, { showButton.value = it }, info = stringResource(R.string.settings_app_list_search_button_summary))
             StackShown(showButton.value) {
                 SearchScopeSection(com.bisc.flauncher.data.model.SearchScopes.APP_LIST, scope.value, { scope.value = it }, viewModel)
-                ElementAppearanceSection(button, { buttonLook.value = it }, corner = buttonCorner.value, onCornerChange = { buttonCorner.value = it })
+                ElementAppearanceSection(button, { buttonLook.value = it }, corner = buttonCorner.value, onCornerChange = { buttonCorner.value = it }, effectTarget = "buttons")
             }
         },
         StackElement(
@@ -172,7 +173,7 @@ fun SettingsAppOverviewScreen(
             onResetLook = { bubbleLook.value = null },
         ) {
             PartIntro(stringResource(R.string.app_list_scroll_bubble_intro))
-            ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(bubbleLook.value, accentBubble), { bubbleLook.value = it })
+            ElementAppearanceSection(com.bisc.flauncher.ui.home.dock.followBase(bubbleLook.value, accentBubble), { bubbleLook.value = it }, effectTarget = "buttons")
         }
     )
 

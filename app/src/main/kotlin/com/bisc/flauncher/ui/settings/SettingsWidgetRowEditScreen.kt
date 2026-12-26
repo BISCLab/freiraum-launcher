@@ -198,6 +198,7 @@ internal fun ColumnScope.WidgetParts(
                 } else null,
                 corner = row.cornerRadiusPercent,
                 onCornerChange = { onRow(row.copy(cornerRadiusPercent = it)) },
+                effectTarget = "widgets",
                 cornerInfo = stringResource(R.string.settings_widgets_corner_hint)
             )
             if (showEdgeToEdge) SettingsPreferenceGroup(title = stringResource(R.string.settings_widgets_edge_label), icon = Icons.Filled.Fullscreen) {

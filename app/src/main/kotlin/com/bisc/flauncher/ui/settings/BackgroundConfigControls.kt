@@ -235,7 +235,9 @@ fun BackgroundOverrideSection(
     /** This surface's own shade over the global background while it has none of its own. */
     globalShade: Float?,
     onGlobalShadeChange: (Float) -> Unit,
-    groupTitle: String? = surfaceLabel(R.string.settings_layer_surface_screen)
+    groupTitle: String? = surfaceLabel(R.string.settings_layer_surface_screen),
+    /** Back to the background for all; offered while the screen has one of its own. */
+    onReset: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -305,6 +307,9 @@ fun BackgroundOverrideSection(
         ShadeSlider((shown.shade * 100).roundToInt(), { value ->
             if (override != null) onCustomColor(override.copy(shade = value / 100f)) else onGlobalShadeChange(value / 100f)
         })
+        if (override != null && onReset != null) {
+            SettingsPreference(icon = null, title = stringResource(R.string.reset), summary = stringResource(R.string.background_reset_summary), onClick = onReset)
+        }
     }
 
     if (colorEditorOpen) {
@@ -436,29 +441,6 @@ internal fun PanoramaSection(config: BackgroundConfig, onChange: (BackgroundConf
         SettingsPreferenceGroup {
             ShadeSlider((config.shade * 100).roundToInt(), { onChange(config.copy(shade = it / 100f)) })
         }
-    }
-}
-
-/** Shown above a page's background while the applied design gives every page its color: which
- *  color, and the way back to each page's own background (the design stays). Nothing otherwise. */
-@Composable
-internal fun DesignPageColorNote(color: Int?, onDrop: () -> Unit) {
-    if (color == null) return
-    SettingsPreferenceGroup(title = stringResource(R.string.design_page_color_title), icon = androidx.compose.material.icons.Icons.Filled.FormatPaint) {
-        SettingsPreference(
-            icon = null,
-            title = stringResource(R.string.design_page_color_summary),
-            onClick = null,
-            trailing = {
-                androidx.compose.foundation.layout.Box(
-                    androidx.compose.ui.Modifier.size(28.dp)
-                        .clip(androidx.compose.foundation.shape.CircleShape)
-                        .background(androidx.compose.ui.graphics.Color(color))
-                        .border(1.dp, androidx.compose.material3.MaterialTheme.colorScheme.outline, androidx.compose.foundation.shape.CircleShape)
-                )
-            }
-        )
-        SettingsPreference(icon = null, title = stringResource(R.string.design_page_color_drop), summary = stringResource(R.string.design_page_color_drop_summary), onClick = onDrop)
     }
 }
 

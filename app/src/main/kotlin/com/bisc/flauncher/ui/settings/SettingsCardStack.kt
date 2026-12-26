@@ -248,7 +248,7 @@ fun <T> StackDraft.field(key: String, saved: T, save: (T) -> Unit): DraftField<T
 @Composable
 fun StackDraft.shownBackground(real: com.bisc.flauncher.data.model.BackgroundConfig): com.bisc.flauncher.data.model.BackgroundConfig {
     val dark = when (backdrop) {
-        ReplicaBackdrop.PAGE -> return real.underDesign(com.bisc.flauncher.ui.theme.LocalDesignPageColor.current)
+        ReplicaBackdrop.PAGE -> return real
         ReplicaBackdrop.LIGHT -> false
         ReplicaBackdrop.DARK -> true
     }

@@ -136,7 +136,7 @@ fun SettingsFolderScreen(
                     BaseTileLookSection(baseLook, com.bisc.flauncher.ui.home.folderAutoSurface())
                 },
                 StackTab(stringResource(R.string.stack_tab_window), TabIcons.Window) {
-                    ElementAppearanceSection(appearance = all.look.value, onAppearanceChange = { all.look.value = it }, corner = all.corner.value, onCornerChange = { all.corner.value = it })
+                    ElementAppearanceSection(appearance = all.look.value, onAppearanceChange = { all.look.value = it }, corner = all.corner.value, onCornerChange = { all.corner.value = it }, effectTarget = "folders")
                     // All of these are about the open folder: one group.
                     SettingsPreferenceGroup(title = stringResource(R.string.settings_folder_while_open), icon = androidx.compose.material.icons.Icons.Filled.FolderOpen) {
                         CaptionsRows(all.labels.value, { all.labels.value = it }, all.look.value, { all.look.value = it })

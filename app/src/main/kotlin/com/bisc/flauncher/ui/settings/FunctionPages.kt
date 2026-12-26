@@ -125,40 +125,45 @@ internal fun PageMark(page: LauncherPage, size: androidx.compose.ui.unit.Dp) {
 @Composable
 internal fun OffMapPagesRow(pages: List<LauncherPage>, allPages: List<LauncherPage>, home: HomeViewModel, navController: NavController, onOpen: (LauncherPage) -> Unit) {
     var asking by remember { mutableStateOf<LauncherPage?>(null) }
-    Row(
+    // On a card like the cross; spread over the width while they fit, otherwise side by side to scroll.
+    androidx.compose.foundation.layout.BoxWithConstraints(
         Modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 8.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(horizontal = 8.dp, vertical = 12.dp)
     ) {
-        pages.forEach { page ->
-            val ways = rememberPageWays(page, home)
-            val (icon, text) = waysLine(ways)
-            val none = !ways.reachable
-            Column(Modifier.width(84.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onOpen(page) }.padding(vertical = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    PageMark(page, 44.dp)
-                    Spacer(Modifier.height(6.dp))
-                    Text(pageLabel(page, allPages), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                val ink = if (none) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (none) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer)
-                        .clickable { asking = page }
-                        .padding(horizontal = 6.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(12.dp))
-                    Spacer(Modifier.width(3.dp))
-                    Text(text, style = MaterialTheme.typography.labelSmall, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val fits = maxWidth >= OFF_MAP_TILE_MIN * pages.size
+        Row(
+            if (fits) Modifier.fillMaxWidth() else Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = if (fits) Arrangement.SpaceEvenly else Arrangement.spacedBy(4.dp)
+        ) {
+            pages.forEach { page ->
+                val ways = rememberPageWays(page, home)
+                val (icon, text) = waysLine(ways)
+                val none = !ways.reachable
+                Column(if (fits) Modifier.weight(1f) else Modifier.width(OFF_MAP_TILE_MIN), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onOpen(page) }.padding(vertical = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        PageMark(page, 44.dp)
+                        Spacer(Modifier.height(6.dp))
+                        Text(pageLabel(page, allPages), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    // Only the gesture's symbol; a tap shows which one and lets you change it.
+                    val ink = if (none) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer
+                    Box(
+                        Modifier
+                            .padding(top = 2.dp)
+                            .size(44.dp, 30.dp)
+                            .clip(RoundedCornerShape(15.dp))
+                            .background(if (none) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer)
+                            .clickable { asking = page },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(icon, contentDescription = text, tint = ink, modifier = Modifier.size(18.dp))
+                    }
                 }
             }
         }
@@ -166,23 +171,19 @@ internal fun OffMapPagesRow(pages: List<LauncherPage>, allPages: List<LauncherPa
     asking?.let { page -> OpenWithSheet(page, allPages, home, navController, onDismiss = { asking = null }) }
 }
 
-/** The block "Open with" on a function page's own settings: how it opens, and the way to change it. */
+/** "Open with" in a function page's own settings: how it opens now; a tap changes it. */
 @Composable
-internal fun OpenWithGroup(kind: LauncherPageKind, home: HomeViewModel, navController: NavController) {
-    val allPages by home.allPages.collectAsState()
-    val page = allPages.find { it.kind == kind } ?: return
+internal fun OpenWithRow(page: LauncherPage, allPages: List<LauncherPage>, home: HomeViewModel, navController: NavController) {
     val ways = rememberPageWays(page, home)
     var asking by remember { mutableStateOf(false) }
     val (icon, text) = waysLine(ways)
-    SettingsPreferenceGroup(title = stringResource(R.string.pages_open_with), icon = Icons.Filled.TouchApp) {
-        SettingsPreference(
-            icon = icon,
-            title = text,
-            summary = stringResource(R.string.pages_open_with_change),
-            onClick = { asking = true },
-            trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
-        )
-    }
+    SettingsPreference(
+        icon = icon,
+        title = stringResource(R.string.pages_open_with),
+        summary = text,
+        onClick = { asking = true },
+        trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+    )
     if (asking) OpenWithSheet(page, allPages, home, navController, onDismiss = { asking = false })
 }
 
@@ -257,3 +258,6 @@ internal fun rememberGesturesInUse(home: HomeViewModel): Int {
     val taken = rememberTakenGestures(home)
     return HomeGesture.entries.count { it in taken || (actions[it]?.type ?: GestureActionType.NONE) != GestureActionType.NONE }
 }
+
+/** The narrowest a page in "More pages" gets before the row scrolls. */
+private val OFF_MAP_TILE_MIN = 76.dp

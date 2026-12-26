@@ -1,0 +1,6 @@
+• Seiten: gleicher Aufbau überall (Name und Symbol, Hintergrund, Anzeige, Gesten), klarere Texte
+• Eigener Seiten-Hintergrund lässt sich zurücksetzen
+• Designs geben nur Grundwerte vor: keine Designvorgabe-Hinweise mehr, überall „Zurücksetzen“
+• Effekte zeigen direkt, was an ist
+• Eigene Seiten-Hintergründe gelten vor der Seitenfarbe eines Designs
+• Weitere Seiten auf eigener Karte, Gesten als Symbol

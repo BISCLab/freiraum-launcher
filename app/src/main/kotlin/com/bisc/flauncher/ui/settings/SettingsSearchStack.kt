@@ -120,7 +120,8 @@ fun SettingsSearchFullScreen(
 
     val off = stringResource(R.string.stack_summary_off)
     // A part without a look of its own follows the base look.
-    val automatic = stringResource(R.string.looks_follows_short)
+    // A part on its default shows no note of where its look comes from.
+    val automatic: String? = null
     val own = stringResource(R.string.settings_look_custom)
     fun lookSummary(look: ElementAppearance?) = if (look != null) own else automatic
 
@@ -142,21 +143,20 @@ fun SettingsSearchFullScreen(
             summary = stringResource(R.string.stack_page_summary_search),
             draftKeys = page.keys + "text_color" + "search_scope"
         ) {
-            PageStackOptions(page, null, navController, home)
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_element_text_color_label), icon = Icons.Filled.FormatColorText) {
-                ColorPickerRow(
-                    withAlpha = true,
-                    title = stringResource(R.string.settings_element_text_color_label),
-                    summary = if (textColor.value == null) automatic else null,
-                    color = textColor.value ?: MaterialTheme.colorScheme.onSurface.toArgb(),
-                    onColorChange = { textColor.value = it },
-                    onReset = if (textColor.value != null) ({ textColor.value = null }) else null
-                )
-            }
-            OpenWithGroup(LauncherPageKind.SEARCH, home, navController)
-            SearchScopeSection(com.bisc.flauncher.data.model.SearchScopes.GESTURES, gestureScope.value, { gestureScope.value = it }, viewModel)
-            SettingsGroupLabel(stringResource(R.string.stack_name_label))
-            UtilityPageIdentityGroup(kind = LauncherPageKind.SEARCH, navController = navController, viewModel = home)
+            PageStackOptions(page, LauncherPageKind.SEARCH, navController, home, afterBackground = {
+                SettingsPreferenceGroup(title = stringResource(R.string.settings_element_text_color_label), icon = Icons.Filled.FormatColorText) {
+                    ColorPickerRow(
+                        withAlpha = true,
+                        title = stringResource(R.string.settings_element_text_color_label),
+                        summary = if (textColor.value == null) automatic else null,
+                        color = textColor.value ?: MaterialTheme.colorScheme.onSurface.toArgb(),
+                        onColorChange = { textColor.value = it },
+                        onReset = if (textColor.value != null) ({ textColor.value = null }) else null
+                    )
+                }
+            }, gestures = {
+                SearchScopeSection(com.bisc.flauncher.data.model.SearchScopes.GESTURES, gestureScope.value, { gestureScope.value = it }, viewModel, title = stringResource(R.string.search_scope_gestures_title))
+            })
         },
         StackElement(
             id = "search_field", number = 1,
@@ -232,7 +232,7 @@ fun SettingsSearchFullScreen(
                         onSelect = { railLeft.value = it }
                     )
                 }
-                ElementAppearanceSection(rail, { railLook.value = it }, corner = railCorner.value, onCornerChange = { railCorner.value = it })
+                ElementAppearanceSection(rail, { railLook.value = it }, corner = railCorner.value, effectTarget = "rail", onCornerChange = { railCorner.value = it })
             }
         },
         StackElement(
@@ -267,7 +267,7 @@ fun SettingsSearchFullScreen(
                 )
                 AppRowSubRows(appsAsList.value, appRows.value) { appRows.value = it }
             }
-            ElementAppearanceSection(results, { resultsLook.value = it }, corner = resultsCorner.value, onCornerChange = { resultsCorner.value = it })
+            ElementAppearanceSection(results, { resultsLook.value = it }, corner = resultsCorner.value, effectTarget = "cards", onCornerChange = { resultsCorner.value = it })
         },
         StackElement(
             id = "bubble", number = 5,
@@ -284,7 +284,7 @@ fun SettingsSearchFullScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             StackDimmed(!railShown.value) {
-                ElementAppearanceSection(bubble, { bubbleLook.value = it })
+                ElementAppearanceSection(bubble, { bubbleLook.value = it }, effectTarget = "buttons")
             }
         },
         StackElement(
