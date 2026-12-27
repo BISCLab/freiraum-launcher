@@ -545,12 +545,3 @@ private fun TreeTip(info: String?, open: Boolean) {
         )
     }
 }
-
-/** A short plain line inside a branch, for a state that needs no control. */
-@Composable
-fun TreeNote(text: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Spacer(Modifier.width(4.dp))
-        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}

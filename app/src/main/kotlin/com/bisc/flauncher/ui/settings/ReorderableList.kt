@@ -24,6 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
@@ -71,6 +76,13 @@ fun <T> ReorderableList(
             .background(MaterialTheme.colorScheme.surfaceContainer)
     ) {
         val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        val upLabel = androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.settings_move_up)
+        val downLabel = androidx.compose.ui.res.stringResource(com.bisc.flauncher.R.string.settings_move_down)
+        // The way without dragging: TalkBack actions always, arrow buttons in the accessibility mode.
+        fun move(from: Int, to: Int) {
+            if (to !in shown.indices) return
+            onReorder(shown.toMutableList().apply { add(to, removeAt(from)) })
+        }
         shown.forEachIndexed { index, item ->
             val itemKey = key(item)
             androidx.compose.runtime.key(itemKey) {
@@ -91,11 +103,24 @@ fun <T> ReorderableList(
                             drawLine(dividerColor, androidx.compose.ui.geometry.Offset(inset, 0f), androidx.compose.ui.geometry.Offset(size.width - inset, 0f), 1.dp.toPx())
                         } else Modifier
                     )
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 16.dp)
+                    .semantics {
+                        customActions = listOfNotNull(
+                            if (index > 0) CustomAccessibilityAction(upLabel) { move(index, index - 1); true } else null,
+                            if (index < shown.lastIndex) CustomAccessibilityAction(downLabel) { move(index, index + 1); true } else null
+                        )
+                    },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(modifier = Modifier.weight(1f)) { itemContent(item) }
-                Icon(
+                if (com.bisc.flauncher.ui.AccessibilityMode.on) {
+                    androidx.compose.material3.IconButton(onClick = { move(index, index - 1) }, enabled = index > 0) {
+                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = upLabel)
+                    }
+                    androidx.compose.material3.IconButton(onClick = { move(index, index + 1) }, enabled = index < shown.lastIndex) {
+                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = downLabel)
+                    }
+                } else Icon(
                     imageVector = Icons.Filled.DragHandle,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,

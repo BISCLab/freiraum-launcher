@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bisc.flauncher.data.model.AppRowLook
 import com.bisc.flauncher.ui.forAppName
+import com.bisc.flauncher.ui.softened
+import androidx.compose.ui.semantics.clearAndSetSemantics
 
 /** How app rows look where they are drawn: the App list, the search's app results, the Categories page. */
 val LocalAppRowLook = staticCompositionLocalOf { AppRowLook() }
@@ -28,8 +30,9 @@ fun monogram(label: String): String =
 /** The two letters in place of the symbol, in a box as wide as [width] so the names line up. */
 @Composable
 fun RowMonogram(label: String, width: Dp, height: Dp, end: Boolean = false, color: Color = LocalContentColor.current) {
-    Box(Modifier.size(width, height), contentAlignment = if (end) Alignment.CenterEnd else Alignment.CenterStart) {
-        Text(monogram(label), style = LocalTextStyle.current.forAppName(), color = color.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Clip)
+    // The name follows right after; a screen reader reads only that.
+    Box(Modifier.size(width, height).clearAndSetSemantics {}, contentAlignment = if (end) Alignment.CenterEnd else Alignment.CenterStart) {
+        Text(monogram(label), style = LocalTextStyle.current.forAppName(), color = color.softened(0.6f), maxLines = 1, overflow = TextOverflow.Clip)
     }
 }
 
@@ -37,7 +40,12 @@ fun RowMonogram(label: String, width: Dp, height: Dp, end: Boolean = false, colo
 val MONOGRAM_WIDTH = 40.dp
 
 /** The fine line under a row, [inset] from both sides. */
-fun Modifier.rowLine(on: Boolean, color: Color, inset: Dp = 0.dp): Modifier = if (!on) this else drawBehind {
-    val y = size.height - 0.5.dp.toPx()
-    drawLine(color.copy(alpha = 0.18f), Offset(inset.toPx(), y), Offset(size.width - inset.toPx(), y), 1.dp.toPx())
+fun Modifier.rowLine(on: Boolean, color: Color, inset: Dp = 0.dp): Modifier = if (!on) this else {
+    // Clearly visible in the accessibility mode.
+    val strong = com.bisc.flauncher.ui.AccessibilityMode.on
+    drawBehind {
+        val width = (if (strong) 1.5.dp else 1.dp).toPx()
+        val y = size.height - width / 2
+        drawLine(color.copy(alpha = if (strong) 0.6f else 0.18f), Offset(inset.toPx(), y), Offset(size.width - inset.toPx(), y), width)
+    }
 }

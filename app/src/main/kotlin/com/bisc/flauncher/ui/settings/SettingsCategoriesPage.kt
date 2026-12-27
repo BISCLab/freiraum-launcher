@@ -70,7 +70,6 @@ fun SettingsCategoriesPageScreen(
     )
     draft.saveTogether("page_look") { home.setCategoriesPageLook(pageLook) }
     val (boxLook, boxCorner) = home.categoryBoxLook.collectAsState().value
-    val textFieldCorner by home.searchFieldCornerRadiusPercent.collectAsState()
 
     val dark = rememberSurfaceIsDark(ElementAppearance(fillMode = ElementFillMode.NONE), draft.shownBackground(page.shown))
     val off = stringResource(R.string.stack_summary_off)

@@ -5,6 +5,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -127,9 +130,6 @@ private fun SwipeZones.with(ref: ZoneRef, action: ZoneAction): SwipeZones = copy
 private fun widgetPagesOf(pages: List<LauncherPage>) = pages.filter { it.kind == LauncherPageKind.ROWS && !it.isHome }
 
 private val SINGLE_PAGES = listOf(LauncherPageKind.APP_LIST, LauncherPageKind.APP_GRID, LauncherPageKind.CATEGORIES, LauncherPageKind.SEARCH)
-
-/** The action types that need something picked: an app, a shortcut, a page or a category. */
-internal val PICKED_TYPES = listOf(GestureActionType.APP, GestureActionType.SHORTCUT, GestureActionType.PAGE, GestureActionType.CATEGORY)
 
 /**
  * The swipes of one Widgets page. A picture of the page with a button on the side each swipe's
@@ -431,7 +431,11 @@ private fun ZoneReplica(
                     val next = (working.bands[i].split ?: 0.5f) + dx / wPx
                     working = working.copy(bands = working.bands.toMutableList().also { it[i] = it[i].copy(split = next.coerceIn(MIN_ZONE, 1f - MIN_ZONE)) })
                 },
-                onEnd = { working = working.copy(bands = working.bands.map { b -> b.copy(split = b.split?.let(::snap)) }); onChange(working) }
+                onEnd = { working = working.copy(bands = working.bands.map { b -> b.copy(split = b.split?.let(::snap)) }); onChange(working) },
+                onStep = { d ->
+                    val next = snap((working.bands[i].split ?: 0.5f) + d * ZONE_STEP).coerceIn(MIN_ZONE, 1f - MIN_ZONE)
+                    onChange(working.copy(bands = working.bands.toMutableList().also { it[i] = it[i].copy(split = next) }))
+                }
             )
             top = band.bottom
         }
@@ -449,6 +453,12 @@ private fun ZoneReplica(
                 onEnd = {
                     working = working.copy(bands = working.bands.mapIndexed { j, b -> if (j == working.bands.lastIndex) b else b.copy(bottom = snap(b.bottom)) })
                     onChange(working)
+                },
+                onStep = { d ->
+                    val above = working.bands.getOrNull(i - 1)?.bottom ?: 0f
+                    val below = working.bands[i + 1].bottom
+                    val next = snap(working.bands[i].bottom + d * ZONE_STEP).coerceIn(above + MIN_ZONE, below - MIN_ZONE)
+                    onChange(working.copy(bands = working.bands.toMutableList().also { it[i] = it[i].copy(bottom = next) }))
                 }
             )
         }
@@ -489,9 +499,19 @@ private fun LayoutButton(icon: ImageVector, label: String, enabled: Boolean, mod
 }
 
 @Composable
-private fun DragHandle(vertical: Boolean, modifier: Modifier, onDrag: (Float) -> Unit, onEnd: () -> Unit) {
+private fun DragHandle(vertical: Boolean, modifier: Modifier, onDrag: (Float) -> Unit, onEnd: () -> Unit, onStep: (Int) -> Unit) {
+    // Without dragging: TalkBack moves the border a step at a time.
+    val back = stringResource(if (vertical) R.string.swipe_border_left else R.string.swipe_border_up)
+    val forth = stringResource(if (vertical) R.string.swipe_border_right else R.string.swipe_border_down)
+    val name = stringResource(R.string.swipe_border)
     Box(
-        modifier.pointerInput(vertical) {
+        modifier.semantics {
+            contentDescription = name
+            customActions = listOf(
+                androidx.compose.ui.semantics.CustomAccessibilityAction(back) { onStep(-1); true },
+                androidx.compose.ui.semantics.CustomAccessibilityAction(forth) { onStep(1); true }
+            )
+        }.pointerInput(vertical) {
             detectDragGestures(onDragEnd = onEnd, onDragCancel = onEnd) { change, amount ->
                 change.consume()
                 onDrag(if (vertical) amount.x else amount.y)

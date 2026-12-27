@@ -63,6 +63,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -117,6 +122,9 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
     var gridCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var addingAt by remember { mutableStateOf<MapSpot?>(null) }
     var removing by remember { mutableStateOf<LauncherPage?>(null) }
+    // The way without dragging (and for TalkBack): tap a page while editing, then a marked free place.
+    var picked by remember { mutableStateOf<LauncherPage?>(null) }
+    if (!editing && picked != null) picked = null
 
     val (min, max) = map.bounds()
     // One free ring around the pages, for the "+" places.
@@ -231,6 +239,12 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
                     Text(stringResource(if (editing) R.string.pages_edit_done else R.string.pages_edit))
                 }
             }
+            if (editing) Text(
+                picked?.let { stringResource(R.string.pages_move_pick_hint, pageLabel(it, allPages)) } ?: stringResource(R.string.pages_move_tap_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp).semantics { liveRegion = LiveRegionMode.Polite }
+            )
             Box(
                 Modifier
                     .heightIn(max = 460.dp)
@@ -260,19 +274,32 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
                             page != null -> {
                                 var tileCoords by remember(page.id) { mutableStateOf<LayoutCoordinates?>(null) }
                                 Box(cellOffset.onGloballyPositioned { tileCoords = it }) {
+                                    val isPicked = picked?.id == page.id
+                                    val pickedState = stringResource(R.string.pages_move_picked)
                                     MapTile(
                                         page, pageLabel(page, allPages),
+                                        picked = isPicked,
                                         modifier = Modifier
+                                            .semantics { if (isPicked) stateDescription = pickedState }
                                             .alpha(if (drag?.page?.id == page.id) 0.3f else 1f)
                                             .graphicsLayer { rotationZ = if (wiggle != null && !page.isHome && drag?.page?.id != page.id) wiggle.value * (if ((c + r) % 2 == 0) 1f else -1f) else 0f }
                                             .then(if (page.isHome) Modifier else Modifier.liftable(page) { tileCoords })
-                                            .clickable { if (editing) editing = false else onOpenPage(page) },
+                                            .clickable {
+                                                when {
+                                                    !editing -> onOpenPage(page)
+                                                    page.isHome -> editing = false
+                                                    else -> picked = if (isPicked) null else page
+                                                }
+                                            },
                                         onRemove = if (editing && !page.isHome) ({ remove(page) }) else null,
                                         onMakeStart = if (editing && !page.isHome && page.kind == LauncherPageKind.ROWS) ({ home.setHomePage(page.id) }) else null
                                     )
                                 }
                             }
                             spot == target -> DropCell(cellOffset)
+                            picked != null && drag == null -> picked?.takeIf { map.canPlace(spot, it.id) }?.let { moving ->
+                                DropCell(cellOffset, label = stringResource(R.string.pages_move_here)) { home.placePage(moving.id, spot); picked = null }
+                            }
                             spot in open && drag == null -> AddCell(cellOffset) { editing = false; addingAt = spot }
                         }
                     }
@@ -338,14 +365,20 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
 /** A page as a small screen: its symbol on its color, Home with a house, its name below. While
  *  editing, a red cross to take it off and an open house to make it the start. */
 @Composable
-private fun MapTile(page: LauncherPage, label: String, modifier: Modifier = Modifier, onRemove: (() -> Unit)? = null, onMakeStart: (() -> Unit)? = null) {
+private fun MapTile(page: LauncherPage, label: String, modifier: Modifier = Modifier, picked: Boolean = false, onRemove: (() -> Unit)? = null, onMakeStart: (() -> Unit)? = null) {
     val glyph = page.iconGlyph?.let { runCatching { PageIconGlyph.valueOf(it) }.getOrNull() } ?: PageIconGlyph.forPageKind(page.kind)
     val bg = page.iconBackgroundColor?.let { Color(it) } ?: com.bisc.flauncher.ui.home.dock.pageDefaultColor(page, glyph)
     val tint = page.iconColor?.let { Color(it) } ?: Color.White
     Column(modifier.width(CELL_W), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier.size(CELL_W, SCREEN_H).clip(RoundedCornerShape(14.dp)).background(bg)
-                .then(if (page.isHome) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp)) else Modifier),
+                .then(
+                    when {
+                        picked -> Modifier.border(3.dp, MaterialTheme.colorScheme.tertiary, RoundedCornerShape(14.dp))
+                        page.isHome -> Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp))
+                        else -> Modifier
+                    }
+                ),
             contentAlignment = Alignment.Center
         ) {
             PageIconGlyphImage(glyph = glyph, tint = tint, modifier = Modifier.size(26.dp))
@@ -400,12 +433,16 @@ private fun AddCell(modifier: Modifier, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DropCell(modifier: Modifier) {
+private fun DropCell(modifier: Modifier, label: String? = null, onClick: (() -> Unit)? = null) {
     Box(
         modifier.size(CELL_W, SCREEN_H).clip(RoundedCornerShape(14.dp))
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
             .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp))
-    )
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = label, onClick = onClick).semantics { contentDescription = label ?: "" } else Modifier),
+        contentAlignment = Alignment.Center
+    ) {
+        if (onClick != null) Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+    }
 }
 
 /** What goes on a free place: a new Widgets page, a Widgets page that has no place, or one of the

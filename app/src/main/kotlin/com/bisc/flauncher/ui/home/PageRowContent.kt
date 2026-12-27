@@ -138,6 +138,9 @@ fun PageRowContent(
                     WidgetKind.NOTES -> NotesWidget(appearance = row.appearance(), cornerRadiusPercent = row.cornerRadiusPercent, horizontalMargin = horizontalMargin, spanY = row.spanY, pagingButtons = row.pagingButtons, pagingLook = row.extras.arrows)
                     WidgetKind.CATEGORIES -> com.bisc.flauncher.ui.home.widgets.CategoryWidget(row = row, horizontalMargin = horizontalMargin)
                     WidgetKind.SPACER -> Unit
+                    else -> if (com.bisc.flauncher.data.widgets.SourceWidgets.isSource(row.payload)) {
+                        com.bisc.flauncher.ui.home.widgets.SourceWidget(row.payload, row.appearance(), row.cornerRadiusPercent, horizontalMargin)
+                    }
                 }
             }
         }

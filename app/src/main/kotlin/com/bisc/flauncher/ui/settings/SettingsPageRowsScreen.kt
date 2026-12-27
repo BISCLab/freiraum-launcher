@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Add
@@ -182,6 +183,10 @@ internal fun AddRowSheet(
             listOf(WidgetKind.CLOCK, WidgetKind.MUSIC, WidgetKind.WEATHER, WidgetKind.NOTES, WidgetKind.CATEGORIES, WidgetKind.SPACER).forEach { kind ->
                 SettingsPreference(icon = widgetKindIcon(kind), title = widgetKindLabel(kind), onClick = { onWidgetKindSelected(kind) }, trailing = null)
             }
+            // Widgets other apps fill, drawn in Freiraum's look.
+            rememberSourceWidgets().forEach { source ->
+                SettingsPreference(icon = Icons.Filled.Extension, title = source.name, summary = source.appLabel, onClick = { onWidgetKindSelected(source.payload) }, trailing = null)
+            }
             SettingsPreference(icon = Icons.Filled.Widgets, title = stringResource(R.string.picker_widget_more), onClick = onMoreWidgetsSelected, trailing = null)
             SettingsPreference(icon = ELEMENT_BOX_ICON, title = stringResource(R.string.settings_rows_add_element_box), onClick = onElementBoxSelected, trailing = null)
         }
@@ -257,7 +262,7 @@ internal fun widgetKindIcon(kind: String): ImageVector = when (kind) {
     WidgetKind.NOTES -> Icons.Filled.EditNote
     WidgetKind.CATEGORIES -> Icons.AutoMirrored.Filled.Label
     WidgetKind.SPACER -> Icons.Filled.HorizontalRule
-    else -> Icons.Filled.Schedule
+    else -> if (com.bisc.flauncher.data.widgets.SourceWidgets.isSource(kind)) Icons.Filled.Extension else Icons.Filled.Schedule
 }
 
 @Composable
@@ -294,6 +299,6 @@ internal fun widgetKindLabel(kind: String): String = when (kind) {
     WidgetKind.NOTES -> stringResource(R.string.picker_widget_notes)
     WidgetKind.CATEGORIES -> stringResource(R.string.settings_pages_categories)
     WidgetKind.SPACER -> stringResource(R.string.picker_widget_spacer)
-    else -> kind
+    else -> com.bisc.flauncher.data.widgets.SourceWidgets.nameOf(kind) ?: if (com.bisc.flauncher.data.widgets.SourceWidgets.isSource(kind)) stringResource(R.string.source_widget_label) else kind
 }
 

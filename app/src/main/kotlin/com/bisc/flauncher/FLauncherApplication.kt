@@ -24,6 +24,7 @@ class FLauncherApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.bisc.flauncher.util.CrashLog.install(this)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         scope.launch { settings.pinColorModes() }
         scope.launch { settings.migratePanorama() }

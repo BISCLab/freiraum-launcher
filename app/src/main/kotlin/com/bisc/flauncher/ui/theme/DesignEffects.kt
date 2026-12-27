@@ -76,7 +76,8 @@ private fun sweepColors(effects: DesignEffects): Pair<IntArray, FloatArray> {
 /** The border's turning angle: still, one turn when it appears, or slowly round for good. */
 @Composable
 private fun rememberGlowAngle(effects: DesignEffects): State<Float> {
-    val motion = if (LocalMotion.current == MotionLevel.OFF) EffectMotion.STILL else effects.motion
+    // Still while animations are off, and in the accessibility mode, which leaves out decorative motion.
+    val motion = if (LocalMotion.current == MotionLevel.OFF || com.bisc.flauncher.ui.AccessibilityMode.on) EffectMotion.STILL else effects.motion
     return when (motion) {
         EffectMotion.SLOW -> rememberInfiniteTransition(label = "glow").animateFloat(
             initialValue = 0f,
@@ -279,6 +280,8 @@ private fun Modifier.designRelief(shape: Shape, depth: Float, edge: Boolean = tr
 @Composable
 fun DesignBackgroundEffects(modifier: Modifier = Modifier) {
     val effects = LocalDesignEffects.current ?: return
+    // A calm, plain page in the accessibility mode.
+    if (com.bisc.flauncher.ui.AccessibilityMode.on) return
     if (!effects.grid && !effects.blobs) return
     Canvas(modifier = modifier.fillMaxSize()) {
         if (effects.blobs) drawBlobs(effects)

@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Clear
@@ -253,7 +254,7 @@ internal fun folderWidgetKindIcon(kind: String) = when (kind) {
     com.bisc.flauncher.data.model.WidgetKind.WEATHER -> Icons.Filled.Cloud
     com.bisc.flauncher.data.model.WidgetKind.NOTES -> Icons.Filled.EditNote
     com.bisc.flauncher.data.model.WidgetKind.CATEGORIES -> Icons.AutoMirrored.Filled.Label
-    else -> Icons.Filled.MusicNote
+    else -> if (com.bisc.flauncher.data.widgets.SourceWidgets.isSource(kind)) Icons.Filled.Extension else Icons.Filled.MusicNote
 }
 
 @Composable
@@ -263,7 +264,7 @@ internal fun folderWidgetKindLabel(kind: String): String = when (kind) {
     com.bisc.flauncher.data.model.WidgetKind.WEATHER -> stringResource(R.string.picker_widget_weather)
     com.bisc.flauncher.data.model.WidgetKind.NOTES -> stringResource(R.string.picker_widget_notes)
     com.bisc.flauncher.data.model.WidgetKind.CATEGORIES -> stringResource(R.string.settings_pages_categories)
-    else -> ""
+    else -> com.bisc.flauncher.data.widgets.SourceWidgets.nameOf(kind) ?: if (com.bisc.flauncher.data.widgets.SourceWidgets.isSource(kind)) stringResource(R.string.source_widget_label) else ""
 }
 
 /** Icon-pack picker with search, used for single apps and search engines. */

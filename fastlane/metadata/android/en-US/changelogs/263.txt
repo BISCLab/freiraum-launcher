@@ -1,0 +1,6 @@
+• New welcome tour with accessibility mode and language on the first page
+• Report a bug under Info: device info to copy, local crash log
+• Widgets from other apps in Freiraum's own look (Folium: Continue reading, Favorites)
+• Pages cross and sorted lists work without dragging, also with TalkBack
+• Looks of links, places, folders and more: values shown, Reset
+• Accessibility mode fixes

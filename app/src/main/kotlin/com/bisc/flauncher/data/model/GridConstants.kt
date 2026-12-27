@@ -24,8 +24,11 @@ object WidgetKind {
         NOTES -> 2
         CATEGORIES -> 2
         SPACER -> 1
-        else -> 1
+        else -> if (kind.startsWith(SOURCE_PREFIX)) 2 else 1
     }
+
+    /** Widgets from other apps, see [com.bisc.flauncher.data.widgets.SourceWidgets]. */
+    private const val SOURCE_PREFIX = "source:"
 
     fun minSpan(kind: String): Int = when (kind) {
         CLOCK -> 1

@@ -1,0 +1,6 @@
+• Neue Einstiegstour mit Barrierefreiheit und Sprache gleich am Anfang
+• Problem melden unter Info: Geräte-Infos kopieren, Absturzprotokoll
+• Widgets aus anderen Apps im Freiraum-Aussehen (Folium: Weiterlesen, Favoriten)
+• Seitenkreuz und Listen gehen ohne Ziehen, auch mit TalkBack
+• Aussehen von Links, Orten, Ordnern u. a.: Werte sichtbar, Zurücksetzen
+• Barrierefreiheit verbessert

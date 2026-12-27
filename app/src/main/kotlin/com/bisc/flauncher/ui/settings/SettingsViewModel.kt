@@ -133,16 +133,6 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { repository.setPageHideStatusBar(pageId, hide) }
     }
 
-    // Includes every page (not just the filtered `pages` above, which excludes the app overview
-    // page), so "everywhere" actually means everywhere, including app overview's own flag. Text
-    // search is the exception: it uses its own searchHideStatusBar, not its page's flag.
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    val statusBarHiddenEverywhere: StateFlow<Boolean> = pageContentRepository.allPages.flatMapLatest { allPages ->
-        val perPageFlows = allPages.filter { it.kind != LauncherPageKind.SEARCH }.map { repository.pageHideStatusBar(it.id) }
-        val sharedFlows = listOf(repository.searchHideStatusBar, repository.folderHideStatusBar)
-        combine(perPageFlows + sharedFlows) { values -> values.all { it } }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
     fun setStatusBarHiddenEverywhere(hidden: Boolean) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val pageIds = pageContentRepository.allPages.first().map { it.id }
@@ -233,10 +223,6 @@ class SettingsViewModel @Inject constructor(
 
     fun addExistingFolderToFolder(folderId: Long, childFolderId: Long) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addItemToFolder(folderId, com.bisc.flauncher.data.model.GridItemType.FOLDER, childFolderId.toString()) }
-    }
-
-    fun createFolderInFolder(folderId: Long, name: String) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.addNestedFolder(folderId, name) }
     }
 
     private val _folderShortcutPickerFolderId = MutableStateFlow<Long?>(null)
@@ -391,10 +377,6 @@ class SettingsViewModel @Inject constructor(
 
     fun setFolderBorderAppearance(folderId: Long, appearance: ElementAppearance) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.setFolderBorderAppearanceById(folderId, appearance) }
-    }
-
-    fun setFolderRowColumns(folderId: Long, rows: List<Int>) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.setFolderRowColumnsById(folderId, rows) }
     }
 
     fun setFolderItemsShowLabels(folderId: Long, show: Boolean) {
@@ -785,16 +767,6 @@ class SettingsViewModel @Inject constructor(
 
     fun addCategory(name: String, rule: com.bisc.flauncher.data.model.CategoryRule? = null, iconKey: String? = null, ruleParam: String? = null, onCreated: (Long) -> Unit = {}) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { onCreated(categoryRepository.add(name, iconKey = iconKey, rule = rule, ruleParam = ruleParam)) }
-    }
-
-    fun reorderCategoryMembers(ordered: List<com.bisc.flauncher.data.model.CategoryMember>) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { categoryRepository.reorderMembers(ordered) }
-    }
-
-    /** One smart category per Android kind on the phone, for a start without categories. */
-    fun setUpCategoriesAutomatically() {
-        val suggestions = androidCategorySuggestions.value
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { suggestions.forEach { categoryRepository.addSmartFromSuggestion(it) } }
     }
 
     fun addCategoryFromSuggestion(suggestion: com.bisc.flauncher.data.repository.AndroidSuggestion) {

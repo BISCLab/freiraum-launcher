@@ -155,18 +155,29 @@ internal fun TileFaceEditor(
 
     // 3. How it looks, in the same words, order and controls as every other element.
     val fromPack = face.kind == TileKind.SYMBOL && face.packIcon != null
+    // The values that apply are always shown; a change gives this one its own look, Reset brings back the basic settings'.
     if (base != null) {
         SettingsPreferenceGroup(title = stringResource(R.string.tile_look_title), icon = Icons.Filled.Palette) {
-            DraftSwitchRow(
-                stringResource(R.string.tile_look_like_basics),
-                following,
-                { on -> onChange(if (on) face.withLookOf(TileFace()).copy(ownLook = false) else face.withLookOf(base).copy(ownLook = true)) },
-                summary = stringResource(if (following) R.string.tile_look_like_basics_on else R.string.tile_look_like_basics_off)
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    stringResource(if (following) R.string.tile_look_like_basics_on else R.string.tile_look_like_basics_off),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                if (!following) AutoResetChip(
+                    onClick = { onChange(face.withLookOf(TileFace()).copy(ownLook = false)) },
+                    label = stringResource(R.string.reset)
+                )
+            }
         }
     }
-    if (!following) SurfaceLookSection(
-        face = face,
+    SurfaceLookSection(
+        face = face.over(base),
         onChange = { onChange(if (base != null) it.copy(ownLook = true) else it) },
         autoSurface = autoSurface,
         inkLabel = when {

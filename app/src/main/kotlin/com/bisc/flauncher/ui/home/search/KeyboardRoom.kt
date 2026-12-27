@@ -27,8 +27,6 @@ data class KeyboardRoom(
     val bottomPx: Float = if (keyboardMode) restPx - overlapPx else restPx,
     val following: Boolean = false
 ) {
-    /** The top of the keyboard (with its strip) once it is up, from the top of the area. */
-    val keyboardTopPx: Float get() = restPx - overlapPx
 }
 
 @OptIn(ExperimentalLayoutApi::class)

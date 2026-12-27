@@ -611,8 +611,6 @@ class SettingsRepository @Inject constructor(
      *  Everything); null = they adapt to the background, light on dark and dark on light. */
     val baseLook: Flow<ElementAppearance?> = customElementAppearanceFor(BASE_LOOK, ElementAppearance())
 
-    suspend fun setBaseLook(look: ElementAppearance?) = setElementAppearanceByName(BASE_LOOK, look)
-
     val baseBorderColor: Flow<Int?> = dataStore.data.map { it[BASE_BORDER_COLOR_KEY] }
     val baseContentColor: Flow<Int?> = dataStore.data.map { it[BASE_CONTENT_COLOR_KEY] }
 
@@ -656,9 +654,6 @@ class SettingsRepository @Inject constructor(
     suspend fun setAppListSearchButtonCornerPercent(percent: Int) {
         dataStore.edit { it[APP_LIST_SEARCH_BUTTON_CORNER_KEY] = percent.coerceIn(0, 100) }
     }
-
-    /** Corners of the App list's own search field; null = like the search function field. */
-    val appListFieldCornerPercent: Flow<Int?> = dataStore.data.map { it[APP_LIST_FIELD_CORNER_KEY] }
 
     suspend fun setAppListFieldCornerPercent(percent: Int) {
         dataStore.edit { it[APP_LIST_FIELD_CORNER_KEY] = percent.coerceIn(0, 100) }
@@ -795,8 +790,6 @@ class SettingsRepository @Inject constructor(
         customElementAppearanceFor("app_list_search_field", ElementAppearance(borderEnabled = true))
 
     suspend fun setAppListSearchFieldAppearance(appearance: ElementAppearance) = setElementAppearanceFor("app_list_search_field", appearance)
-
-    suspend fun resetAppListSearchFieldAppearance() = resetElementAppearanceFor("app_list_search_field")
 
     /** The search result cards' own look: null until customized. */
     val searchResultsAppearance: Flow<ElementAppearance?> = customElementAppearanceFor(SEARCH_RESULTS_PREFIX, ElementAppearance())
@@ -1320,8 +1313,6 @@ class SettingsRepository @Inject constructor(
 
     /** The folder that holds the Panel's widgets (built like a folder's), null until the first one. */
     val panelWidgetFolderId: Flow<Long?> = dataStore.data.map { it[PANEL_WIDGET_FOLDER_KEY] }
-
-    suspend fun setPanelWidgetFolderId(id: Long) = dataStore.edit { it[PANEL_WIDGET_FOLDER_KEY] = id }
 
     /** Pages whose own Dock is off, and pages whose own Panel is off. */
     val pagesWithoutDock: Flow<Set<Long>> = dataStore.data.map { p -> p[PAGES_WITHOUT_DOCK_KEY].orEmpty().mapNotNull { it.toLongOrNull() }.toSet() }
@@ -1912,7 +1903,6 @@ class SettingsRepository @Inject constructor(
         private val PAGE_GESTURES_KEY = stringPreferencesKey("page_gestures")
         private val MUSIC_SOURCES_KEY = stringSetPreferencesKey("music_sources")
         private val MUSIC_COVER_ROUNDED_KEY = booleanPreferencesKey("music_cover_rounded")
-        private const val SEARCH_BAR_PREFIX = "search_bar"
         private val SEARCH_BAR_CORNER_RADIUS_KEY = intPreferencesKey("search_bar_corner_radius_percent")
         private val SEARCH_FIELD_CORNER_RADIUS_KEY = intPreferencesKey("search_field_corner_radius_percent")
         private val SEARCH_RAIL_CORNER_RADIUS_KEY = intPreferencesKey("search_category_rail_corner_radius_percent")

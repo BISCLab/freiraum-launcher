@@ -4,6 +4,13 @@
 
     <!-- Package visibility (Android 11+): launchable apps, the weather app, icon packs (Nova and ADW actions), browsers and maps apps for the search. -->
     <queries>
+        <!-- Apps that offer widgets for Freiraum, and the screens their widgets open. -->
+        <intent>
+            <action android:name="com.bisc.freiraum.WIDGET_SOURCE" />
+        </intent>
+        <intent>
+            <action android:name="com.bisc.freiraum.OPEN_ITEM" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.APP_WEATHER" />

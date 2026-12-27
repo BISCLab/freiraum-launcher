@@ -268,48 +268,6 @@ internal fun ColumnScope.AllAppsOptions(all: AllAppsDraft, viewModel: SettingsVi
     ))
 }
 
-/** Real apps as they look on the home screen right now: shape, size and pack. */
-@Composable
-private fun IconsPreview(samples: List<AppInfo>, sizePercent: Int, shape: IconShape, pack: String?, viewModel: SettingsViewModel, style: com.bisc.flauncher.data.settings.IconStyle) {
-    // Instantly what is known (this choice rendered before, or the icon as it is now), then the
-    // exact rendering, all icons at once.
-    val icons by produceState(
-        samples.map { viewModel.iconLoader.peekRender(it.componentName, shape, pack, style) ?: viewModel.iconLoader.peek(it.componentName) },
-        samples, shape, pack, style, viewModel.iconLoader.revision
-    ) {
-        value = withContext(Dispatchers.Default) {
-            samples.map { app -> async { runCatching { viewModel.iconLoader.render(app.componentName, shape, pack, style) }.getOrNull() } }.awaitAll()
-        }
-    }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.surfaceContainerHighest)))
-            .padding(vertical = 22.dp, horizontal = 8.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
-            samples.forEachIndexed { i, app ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                    val size = 48.dp * (sizePercent / 100f)
-                    Box(Modifier.size(size)) {
-                        icons.getOrNull(i)?.let { Image(it, contentDescription = null, modifier = Modifier.size(size)) }
-                    }
-                    com.bisc.flauncher.ui.FitText(
-                        app.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Clip,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
 @Composable
 private fun rememberSystemIcon(component: ComponentName?): ImageBitmap? {
     val context = LocalContext.current

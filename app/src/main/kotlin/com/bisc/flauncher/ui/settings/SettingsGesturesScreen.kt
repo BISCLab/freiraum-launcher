@@ -271,19 +271,6 @@ internal fun gestureActionSummary(action: GestureAction, pages: List<LauncherPag
     else -> gestureActionTypeLabel(action.type)
 }
 
-/** What holds a gesture so it cannot be set here. */
-private enum class TakenBy {
-    MAP, DOCK, PANEL;
-
-    companion object {
-        fun of(owner: com.bisc.flauncher.ui.home.GestureOwner) = when (owner) {
-            com.bisc.flauncher.ui.home.GestureOwner.MAP -> MAP
-            com.bisc.flauncher.ui.home.GestureOwner.DOCK -> DOCK
-            com.bisc.flauncher.ui.home.GestureOwner.PANEL -> PANEL
-        }
-    }
-}
-
 internal fun zoneIcon(gesture: HomeGesture) = when (gesture) {
     HomeGesture.LONG_PRESS -> Icons.Filled.Timer
     HomeGesture.DOUBLE_TAP -> Icons.Filled.TouchApp

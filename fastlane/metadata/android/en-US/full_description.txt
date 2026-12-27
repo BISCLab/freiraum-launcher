@@ -32,6 +32,7 @@
 <li>Clock, notes, music, weather, categories and empty space, plus regular Android widgets</li>
 <li>Music widget limited to the players you choose</li>
 <li>Weather comes from a weather app that provides it (Breezy Weather via Gadgetbridge); Freiraum itself never goes online</li>
+<li>Widgets from other apps, drawn in Freiraum's look, for example Continue reading and Favorites from Folium</li>
 </ul>
 
 <p><b>App list and search</b></p>
@@ -61,6 +62,7 @@
 <p><b>Accessibility and privacy</b></p>
 <ul>
 <li>Accessibility mode: solid elements with strong borders, larger icons and text, no motion effects</li>
+<li>Pages and lists can be arranged without dragging, also with TalkBack</li>
 <li>Settings lock with your screen lock (fingerprint, face, PIN, pattern or password)</li>
 <li>Asks the keyboard not to remember what you type into searches</li>
 <li>Export and import everything as one backup file</li>

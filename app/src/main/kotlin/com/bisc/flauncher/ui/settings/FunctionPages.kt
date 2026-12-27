@@ -251,13 +251,5 @@ internal fun OpenWithSheet(page: LauncherPage, allPages: List<LauncherPage>, hom
     }
 }
 
-/** How many gestures do something. */
-@Composable
-internal fun rememberGesturesInUse(home: HomeViewModel): Int {
-    val actions by home.gestureActions.collectAsState()
-    val taken = rememberTakenGestures(home)
-    return HomeGesture.entries.count { it in taken || (actions[it]?.type ?: GestureActionType.NONE) != GestureActionType.NONE }
-}
-
 /** The narrowest a page in "More pages" gets before the row scrolls. */
 private val OFF_MAP_TILE_MIN = 76.dp

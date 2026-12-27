@@ -53,10 +53,6 @@ class PartLookStore @Inject constructor(
     )
     private val searchFields = listOf("search_field", "app_list_search_field", "app_grid_search_bar", "dock_search_field")
     private val searchPanels = com.bisc.flauncher.data.model.SearchBars.PLACES.map { settings.searchPanelName(it) }
-    /** Every part kept under a name: the same list designs carry, without the search page itself
-     *  (a whole screen, not a part) and the base look (written on its own). */
-    private val ALL_NAMED = com.bisc.flauncher.data.design.DESIGN_ELEMENTS - setOf("search_appearance", "base_look")
-    private val ROW_PARTS = setOf(ShapePart.DOCK, ShapePart.PANEL, ShapePart.WIDGETS, ShapePart.ELEMENT_BOXES)
     private val CATEGORY_PARTS = setOf(ShapePart.CATEGORY_FIELD, ShapePart.CATEGORY_CHIPS, ShapePart.CATEGORY_CARDS)
 
     private fun PageRow.part(): ShapePart = when (type) {
@@ -102,9 +98,6 @@ class PartLookStore @Inject constructor(
                 ?: if (part == ShapePart.WIDGETS || part == ShapePart.ELEMENT_BOXES) settings.newPartLook(part == ShapePart.WIDGETS, dark) else box
         }
     }
-
-    /** The border and text color of "Everything"; null = adapt to the background. */
-    suspend fun readBase(): Pair<Int?, Int?> = settings.baseBorderColor.first() to settings.baseContentColor.first()
 
     suspend fun readArrows(): Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int> =
         settings.widgetPaging.first().let { it.arrowStyle to it.alphaPercent }

@@ -114,12 +114,3 @@ internal fun installedAppLabel(pkg: String?): String? {
         pkg?.let { runCatching { context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(it, 0)).toString() }.getOrNull() }
     }
 }
-
-/** A heading with a line under it, over a list where ⓪ has nothing to set. */
-@Composable
-internal fun CollectionHeading(title: String, text: String) {
-    Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}

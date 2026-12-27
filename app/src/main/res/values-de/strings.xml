@@ -134,7 +134,6 @@
 
     <string name="settings_color_eyedropper">Aus Widget übernehmen</string>
     <string name="settings_color_eyedropper_hint">Tippe auf eine Stelle im Widget, um genau diese Farbe zu übernehmen.</string>
-    <string name="settings_color_reset_default">Auf Standard zurücksetzen</string>
     <string name="settings_sidebar_color_hex_label">Hex-Code</string>
     <string name="color_tab_own">Eigene</string>
     <string name="color_tab_presets">Vorlagen</string>
@@ -220,7 +219,6 @@
     <string name="settings_manage_apps_hidden_from_search_summary">In Suche ausgeblendet</string>
     <string name="settings_manage_apps_renamed_summary">Umbenannt in „%1$s“</string>
     <string name="settings_manage_apps_customized_label">Angepasst</string>
-    <string name="settings_manage_apps_edit_title">App bearbeiten</string>
     <string name="settings_manage_apps_name_label">Anzeigename</string>
     <string name="settings_manage_apps_visibility_app_list_label">App-Liste</string>
     <string name="settings_manage_apps_visibility_app_list_description">Die App fehlt dann auch, wenn du Apps auswählst. Wo sie schon liegt, auf Seiten, im Dock oder in Ordnern, bleibt sie.</string>
@@ -233,7 +231,6 @@
     <string name="settings_folder_title">Ordner</string>
     <string name="settings_folder_global_label">Ordner-Verhalten</string>
     <string name="settings_folder_create">Ordner erstellen</string>
-    <string name="settings_folder_edit_title">Ordner bearbeiten</string>
     <string name="settings_folder_name_label">Name</string>
     <string name="settings_folder_delete_confirm_message">Der Ordner und alles darin werden für immer gelöscht.</string>
     <string name="settings_folder_widget_app_widget">App-Widget</string>
@@ -269,7 +266,6 @@
     <string name="settings_home_layout_title">Aufbau</string>
     <string name="settings_home_panel_label">Panel</string>
     <string name="settings_home_dock_label">Dock</string>
-    <string name="settings_dock_elements_title">Elemente</string>
     <string name="settings_pages_app_overview">App-Liste</string>
     <string name="settings_pages_search">Suchfunktion</string>
     <string name="settings_pages_page">Seite %1$d</string>
@@ -285,11 +281,7 @@
         <item quantity="one">%1$d App</item>
         <item quantity="other">%1$d Apps</item>
     </plurals>
-    <string name="settings_pages_carousel_endless">Endlos-Karussell</string>
-    <string name="settings_pages_carousel_endless_info">Nach der letzten Seite kommt wieder die erste, wie im Kreis.</string>
     <string name="settings_pages_other_label">Funktionsseiten</string>
-    <string name="settings_pages_add_template_label">Ausgangspunkt</string>
-    <string name="settings_pages_add_template_blank">Leere Seite</string>
     <string name="settings_pages_rename">Seite umbenennen</string>
     <string name="settings_pages_rename_hint">Seitenname</string>
     <string name="settings_page_icon_title">Symbol</string>
@@ -301,7 +293,6 @@
     <string name="settings_page_icon_glyph_app_list">App-Liste</string>
     <string name="settings_page_icon_glyph_widget_page">Widget-Seite</string>
 
-    <string name="settings_rows_title">Zeilen</string>
     <plurals name="settings_widget_size_rows">
         <item quantity="one">%1$d Zeile</item>
         <item quantity="other">%1$d Zeilen</item>
@@ -314,7 +305,6 @@
     <string name="settings_rows_add_search_bar">Dock</string>
     <string name="settings_rows_size_title">Widget-Höhe</string>
     <string name="settings_rows_save">Speichern</string>
-    <string name="settings_widgets_edit_title">Widget bearbeiten</string>
     <string name="settings_page_full_title">Diese Seite ist voll</string>
     <string name="settings_page_full_message">Das passt hier nicht mehr mit drauf. Soll eine neue Seite dafür her?</string>
     <string name="settings_page_full_confirm">Seite hinzufügen</string>
@@ -347,7 +337,6 @@
     <string name="settings_clock_show_next_alarm">Nächsten Alarm zeigen</string>
     <string name="settings_clock_show_next_alarm_summary">Dein nächster Wecker steht unter dem Datum.</string>
 
-    <string name="settings_element_box_edit_title">Element-Box bearbeiten</string>
     <string name="settings_element_box_columns_label">Spalten</string>
     <string name="settings_panel_row_number">Zeile %1$d</string>
     <string name="settings_row_entry_add_folder">Ordner hinzufügen</string>
@@ -545,13 +534,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_app_grid_folders_alphabetical">Zwischen den Apps (A–Z)</string>
     <string name="settings_app_grid_hide_folder_apps">Apps aus Ordnern ausblenden</string>
     <string name="settings_search_bar_position_label">Position</string>
-    <string name="settings_pages_carousel_endless_summary">Das Wischen kann dadurch etwas ruckeln</string>
     <string name="settings_lock_portrait">Auf Hochformat sperren</string>
     <string name="settings_lock_portrait_summary">Der Launcher dreht sich nicht mit, wenn du dein Handy drehst</string>
     <string name="widget_page_next">Weiter</string>
     <string name="widget_page_previous">Zurück</string>
-    <string name="settings_widget_paging_title">Pfeiltasten in Widgets</string>
-    <string name="settings_widget_paging_summary">Symbol, Deckkraft, Fläche, Rahmen und Ecken</string>
     <string name="settings_widget_paging_mode">Seitenwechsel</string>
     <string name="settings_widget_paging_gesture">Wischen</string>
     <string name="settings_widget_paging_buttons">Pfeiltasten</string>
@@ -565,16 +551,11 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="welcome_done">Los geht\'s</string>
     <string name="welcome_hello_title">Willkommen bei Freiraum</string>
     <string name="welcome_hello_text">Ein ruhiger, aufgeräumter Startbildschirm. Seiten, Widgets, Suche und Aussehen richten sich nach dir, und nichts verlässt dein Handy.</string>
-    <string name="welcome_gestures_title">Gesten</string>
-    <string name="welcome_gestures_text">So kommst du überall hin. Tipp auf eine Geste und wähl aus, was sie öffnet. Ändern kannst du das jederzeit unter Einstellungen → Seiten → Gesten.</string>
-    <string name="welcome_settings_title">Einstellungen</string>
-    <string name="welcome_settings_text">Der Button mit den Reglern im Dock öffnet die Einstellungen. Nimmst du ihn weg, findest du sie über die Suchfunktion oder in der App-Info von Freiraum. Dort zeigen dir kleine Tipps, was geht. Die kannst du unter System ausschalten. Bei Apps, Ordnern, Kategorien, Links und Orten steht oben „Grundeinstellungen“: Das gilt für alle. Darunter kannst du Einzelne anders einstellen.</string>
-    <string name="welcome_looks_text">Fertige Designs und Wallpaper gibt es auf unserer Seite zum Laden. Das spart dir viele Schritte. Hinzufügen kannst du sie unter Stil.</string>
+    <string name="welcome_looks_text">Fertige Designs bringen Farben, Rahmen und Effekte mit. Sie geben nur Grundwerte vor, danach kannst du alles selbst ändern. Designs und Wallpaper gibt es auf unserer Seite. Hinzufügen kannst du sie unter Stil.</string>
     <string name="welcome_looks_open">Designs und Wallpaper ansehen</string>
     <string name="welcome_permissions_title">Berechtigungen</string>
     <string name="welcome_permissions_text">Alles hier ist freiwillig. Freiraum geht nie ins Internet. Tipp auf eine Zeile, um es gleich zu erlauben, oder mach es später in den Einstellungen.</string>
     <string name="settings_motion_label">Animationen</string>
-    <string name="settings_motion_info">Apps, Ordner und Seiten wachsen aus dem heraus, was du antippst. Beim Wischen treten Seiten ein wenig zurück. Und mit der Zurück-Geste schrumpft der Bildschirm unter deinem Finger. Hast du in Android „Animationen entfernen“ an, gibt es nichts davon.</string>
     <string name="settings_motion_system_off">Animationen in Android aus</string>
     <string name="settings_motion_system_off_summary">Darum gibt es hier keine Animationen. Tipp hier, um das in Android zu ändern (Farbe und Bewegung).</string>
     <string name="settings_motion_app_zoom">Apps öffnen aus ihrem Icon</string>
@@ -636,10 +617,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="packs_remove_text">Das Wallpaper-Pack wird aus Freiraum gelöscht. Die Bilder bleiben auf deinen Seiten, bis du andere wählst.</string>
     <string name="designs_bundled">Mitgeliefert</string>
     <string name="welcome_quick_setup">Schnelleinrichtung</string>
-    <string name="welcome_quick_setup_summary">Übernimmt alles Empfohlene. Du kannst später alles in den Einstellungen ändern.</string>
+    <string name="welcome_quick_setup_summary">Übernimmt alles Empfohlene und fragt nur noch, ob Freiraum dein Startbildschirm sein soll.</string>
     <string name="welcome_own_setup">Selbst einrichten</string>
-    <string name="welcome_shape_title">Form wählen</string>
-    <string name="welcome_shape_text">Wie rund die Ecken sind. Ab Werk ist alles rund. Jedes Teil kannst du später einzeln ändern, direkt dort, wo du es einstellst.</string>
     <string name="welcome_shape_round">Rund</string>
     <string name="welcome_shape_soft">Weich</string>
     <string name="welcome_shape_square">Eckig</string>
@@ -689,7 +668,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_search_field_position_info">Oben, oder direkt über der Tastatur, wo dein Daumen gut hinkommt.</string>
     <string name="settings_folder_widget_height">Höhe</string>
     <string name="settings_folder_position">Position</string>
-    <string name="settings_folder_rows_label">Zeilen</string>
     <string name="settings_folder_creator_empty">Wähl unten Apps aus. Widgets und mehr kannst du gleich danach dazutun.</string>
     <string name="settings_category_symbol">Symbol</string>
     <string name="settings_category_color">Kategoriefarbe</string>
@@ -722,7 +700,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_search_web_intro_ai">Tippst du auf die KI-Karte, geht deine Frage an die erste App. Die anderen stehen direkt darunter zur Auswahl. Mit einem Icon-Pack kannst du auf ein Icon tippen und ein anderes wählen.</string>
     <string name="link_open_failed">Dieser Link ließ sich nicht öffnen</string>
     <string name="link_address_invalid">Keine Adresse, die ein Link öffnen kann</string>
-    <string name="settings_manage_apps_reveal_code_note">Groß oder klein ist egal. Ohne Code findest du die App weiter über ihren Namen.</string>
     <string name="app_menu_edit">Anpassen</string>
     <string name="app_menu_info">App-Info</string>
     <string name="app_menu_uninstall">Deinstallieren</string>
@@ -764,20 +741,19 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="about_made_by">Entwickelt von</string>
     <string name="about_releases">Neuigkeiten</string>
     <string name="welcome_widgets_title">Widgets</string>
-    <string name="welcome_widgets_text">Widgets liegen als Zeile auf einer Seite, im Panel oder in einem Ordner. Hinzufügen kannst du sie später unter Einstellungen → Seiten. Was jedes braucht, steht unter Apps &amp; Elemente → Widgets.</string>
+    <string name="welcome_widgets_text">Widgets legst du auf eine Seite, ins Panel oder in einen Ordner. Das geht in den Einstellungen der Seite mit dem Plus. Was jedes braucht, steht unter Apps &amp; Elemente → Widgets.</string>
     <string name="welcome_widgets_clock">Zeit, Datum, nächster Wecker</string>
     <string name="welcome_widgets_notes">Notizen und Listen direkt auf der Seite</string>
     <string name="welcome_widgets_music">Steuert, was gerade läuft. Braucht den Zugriff auf Benachrichtigungen</string>
     <string name="welcome_widgets_weather">Braucht eine Wetter-App, die das Wetter liefert. Freiraum selbst geht nicht ins Internet</string>
     <string name="settings_menus_title">Menüs</string>
-    <string name="welcome_widgets_weather_note">Das Wetter-Widget ist schon dabei. Das Wetter kommt gerade von Breezy Weather über Gadgetbridge. Weitere Wetter-Apps folgen.</string>
+    <string name="welcome_widgets_weather_note">Das Wetter liefert eine Wetter-App wie Breezy Weather. Schalte dort das Senden an Gadgetbridge ein und wähl Freiraum aus. Die App Gadgetbridge selbst brauchst du nicht.</string>
     <string name="welcome_shape_part_category_rail">Kategorienleiste (Suchfunktion)</string>
     <string name="welcome_shape_part_widget_arrows">Pfeiltasten in Widgets</string>
     <string name="welcome_shape_part_keyboard_strip">Tastaturleiste</string>
     <string name="settings_icon_size_dock_note">Im Dock kann ein Icon kleiner werden, aber nicht größer als sein Platz.</string>
     <string name="settings_manage_apps_visibility_app_grid_label">App-Raster</string>
     <string name="settings_panel_widgets_label">Widgets</string>
-    <string name="settings_panel_content_title">Inhalt</string>
     <string name="welcome_elements_title">Elemente</string>
     <string name="welcome_elements_text">Alles, was du antippen kannst, ist ein Element. Du richtest es einmal ein und legst es dann überall hin.</string>
     <string name="welcome_element_apps">Apps</string>
@@ -824,9 +800,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_dots_grant">Zugriff erlauben</string>
     <string name="settings_background_own_color">Eigene Farbe</string>
     <string name="settings_background_change_color">Hintergrundfarbe</string>
-    <string name="settings_entry_settings">Einstellungen</string>
     <string name="settings_quick_info">Hier stehen die Seiten, die du wahrscheinlich als Nächstes brauchst. Erst was zur aktuellen Seite passt, dann was weit weg liegt, dann was du oft öffnest. Alles bleibt auf deinem Handy.</string>
-    <string name="settings_find_crumb">Suche</string>
     <string name="settings_add_kind_app">App</string>
     <string name="settings_add_kind_folder">Ordner</string>
     <string name="settings_add_kind_shortcut">Verknüpfung</string>
@@ -1049,7 +1023,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_open_card">%1$s öffnen</string>
     <string name="stack_elements_intro">Tipp auf etwas, um es anzupassen.</string>
     <string name="stack_state_normal">Start</string>
-    <string name="stack_state_searching">Suche</string>
     <string name="stack_summary_off">Aus</string>
     <string name="stack_page_summary">Name, Hintergrund, Ausrichtung, Zeilen, Gesten</string>
     <string name="stack_page_summary_plain">Name, Hintergrund, Statusleiste, Gesten</string>
@@ -1095,9 +1068,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_gesture_locked_by_map">Führt zur Seite auf der Karte</string>
     <string name="pages_way_symbol">Über ein Symbol</string>
     <string name="pages_way_none">Noch kein Weg</string>
-    <string name="pages_swipe_info">Seitlich wischen, die Startseite in der Mitte.</string>
-    <string name="pages_open_info">Öffnen sich über allem, mit einer Geste.</string>
-    <string name="stack_el_action_button">Schnellaktion</string>
     <string name="stack_el_symbol">Symbol</string>
     <string name="stack_tab_general">Allgemein</string>
     <string name="stack_tab_window">Fenster</string>
@@ -1133,7 +1103,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="stack_chips_look_link">Zu den Kategorien</string>
     <string name="stack_name_label">Name und Symbol</string>
     <string name="stack_page_full">Diese Seite ist voll</string>
-    <string name="looks_cloud_hint">Tippe auf ein Teil, um es zu ändern</string>
     <string name="looks_tab_corners">Ecken</string>
     <string name="looks_part_header_letters">Buchstaben-Überschriften</string>
     <string name="looks_part_rail_bubbles">Kategorie-Blasen</string>
@@ -1201,8 +1170,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="look_fill_color">Flächenfarbe</string>
     <string name="look_border_show">Rahmen zeigen</string>
     <string name="look_text_label">Schrift</string>
-    <string name="looks_where_text_search">Suchfunktion</string>
-    <string name="looks_where_app_grid">App-Raster</string>
     <string name="appearance_quick_background">Einheitlicher Hintergrund</string>
     <string name="background_for_all_note">Speichern gibt allen Seiten und der Suchfunktion diesen Hintergrund. Eigene Bilder und Farben dort werden ersetzt, ein Panorama wird ausgeschaltet.</string>
     <string name="slider_shade_summary">Macht das Bild dunkler oder heller, damit Schrift gut lesbar bleibt.</string>
@@ -1232,9 +1199,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="open_with_intro_maps">Die Standard-Karten-App öffnet alles aus Freiraum: die Kartensuche und jeden Ort. Soll etwas davon eine andere nehmen, stell das unter Verwendung oder dort einzeln ein.</string>
     <string name="open_with_used_for">Verwendung</string>
     <string name="open_with_web_search">Websuche</string>
-    <string name="open_with_web_search_summary">Suchmaschinen in der Suchfunktion</string>
     <string name="open_with_map_search">Kartensuche</string>
-    <string name="open_with_map_search_summary">Orte suchen in der Suchfunktion</string>
     <string name="open_with_links_all">Alle nehmen den Standardbrowser</string>
     <string name="open_with_places_all">Alle nehmen die Standard-Karten-App</string>
     <plurals name="open_with_links_own">
@@ -1263,12 +1228,10 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="look_effect_style_soft">Weich</string>
     <string name="look_effect_style_pressed">Eingedrückt</string>
     <string name="look_effect_depth_style_info">Relief: Schatten unten, helle Kante oben. Weich: ein dunkler und ein heller Schatten, das Teil wächst aus der Seite. Eingedrückt: die Schatten liegen innen, das Teil sitzt in der Seite. Weich und Eingedrückt wirken am schönsten, wenn das Teil die Farbe der Seite hat.</string>
-    <string name="look_effect_none">Keiner</string>
     <string name="look_effect_depth">3D</string>
     <string name="look_effect_depth_summary">Schatten heben das Teil von der Seite ab</string>
     <string name="look_effect_glow">Leuchtrand</string>
     <string name="look_effect_glow_summary">Ein Rahmen, der leuchtet</string>
-    <string name="look_effect_both">3D und Leuchtrand</string>
     <string name="look_effect_depth_amount">Tiefe</string>
     <string name="look_effect_glow_color">Farbe des Leuchtens</string>
     <string name="look_effect_glow_color_accent">Akzentfarbe</string>
@@ -1289,9 +1252,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="search_kind_from_some">von %1$d der %2$d Startpunkte</string>
     <string name="search_kind_design">Symbol und Farbe</string>
     <string name="search_kind_settings">Weitere Einstellungen</string>
-    <string name="settings_pages_collection_label">App-Sammlung</string>
-    <string name="settings_pages_collection_info">Dieselben Apps in zwei Ansichten: als Liste oder als Raster. Darunter, wie du sie öffnest.</string>
-    <string name="settings_pages_categories_info">Deine Apps nach Themen sortiert. Die Kategorien legst du einmal an.</string>
     <string name="search_panel_title">Feldhintergrund</string>
     <string name="search_panel_info">Der Kasten hinter dem Suchfeld, von Rand zu Rand. Oben reicht er bis unter die Statusleiste, unten bis zum Bildschirmrand.</string>
     <string name="search_panel_corner_info">Nur die zwei Ecken zur Seite hin werden rund.</string>
@@ -1301,7 +1261,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_search_scope_in_cap_info">Sucht die Suche nur in manchen Arten, steht der Hinweis darauf in der Blende. Sie wird dafür etwas höher. Das ✕ hebt die Auswahl auf, der Rest der Blende klappt die Tastatur weiter ein.</string>
     <string name="search_scope_sample">Apps, Kategorien</string>
     <string name="pages_map">Seitenkreuz</string>
-    <string name="pages_map_info">Vom Startbildschirm wischst du in jede Richtung zur Seite, die dort liegt. Tippe eine Seite an, um sie einzustellen, auch ihre Gesten. Mit Bearbeiten ziehst du eine Seite an das Ende eines anderen Arms, entfernst sie mit dem roten Kreuz oder machst eine mit dem Haus zum Start. Mit der Schleife oben verbindest du die Enden: Nach der letzten Seite kommt wieder die erste. ↔ gilt für die Reihe durch den Startbildschirm, ↕ für die Spalte; hoch und runter braucht eine Seite über oder unter dem Startbildschirm.</string>
+    <string name="pages_map_info">Vom Startbildschirm wischst du in jede Richtung zur Seite, die dort liegt. Tippe eine Seite an, um sie einzustellen, auch ihre Gesten. Mit Bearbeiten ziehst du eine Seite an das Ende eines anderen Arms (oder tippst sie an und dann auf ein freies Feld), entfernst sie mit dem roten Kreuz oder machst eine mit dem Haus zum Start. Mit der Schleife oben verbindest du die Enden: Nach der letzten Seite kommt wieder die erste. ↔ gilt für die Reihe durch den Startbildschirm, ↕ für die Spalte; hoch und runter braucht eine Seite über oder unter dem Startbildschirm.</string>
     <string name="pages_kind_widgets">Widget-Seite</string>
     <string name="pages_on_map_already">Schon auf der Karte</string>
     <string name="pages_set_start">Als Start</string>
@@ -1326,11 +1286,20 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="widgets_what_dock">Deine wichtigsten Elemente am unteren Rand. Jede Seite hat ihr eigenes Dock und schaltet es selbst an oder aus. Statt der Elemente kann es ein Suchfeld, ein Widget oder Leerraum zeigen.</string>
     <string name="widgets_what_panel">Ziehst du von oben herunter. Es liegt über der Seite und nimmt ihr keinen Platz weg. Jede Seite hat ihr eigenes Panel.</string>
     <string name="folder_layout">Aufbau</string>
+    <string name="pages_move_tap_hint">Ziehe eine Seite an eine andere Stelle. Oder tippe sie an und dann auf ein freies Feld.</string>
+    <string name="pages_move_pick_hint">Tippe auf ein markiertes Feld, um „%1$s“ dorthin zu legen. Noch mal auf die Seite tippen bricht ab.</string>
+    <string name="pages_move_picked">Ausgewählt</string>
+    <string name="pages_move_here">Hierhin legen</string>
     <string name="pages_edit_done">Fertig</string>
     <string name="pages_remove_from_cross">Entfernen</string>
     <string name="pages_more">Weitere Seiten</string>
     <string name="pages_more_info">Die Seiten, die nicht im Kreuz liegen. Sie öffnen sich mit einer Geste, einem Symbol oder einer Verknüpfung. Tippe auf eine, um sie einzustellen, oder auf die Zeile darunter, um zu wählen, wie sie sich öffnet.</string>
     <string name="pages_add_existing">Vorhandene Seite</string>
+    <string name="swipe_border">Grenze zwischen den Bereichen</string>
+    <string name="swipe_border_left">Grenze nach links</string>
+    <string name="swipe_border_right">Grenze nach rechts</string>
+    <string name="swipe_border_up">Grenze nach oben</string>
+    <string name="swipe_border_down">Grenze nach unten</string>
     <string name="swipe_cut_across">Quer teilen</string>
     <string name="swipe_cut_down">Längs teilen</string>
     <string name="swipe_merge">Zusammenlegen</string>
@@ -1410,10 +1379,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="search_rail_symbol_demand">Auf Abruf, nur über die Leiste erreichbar</string>
     <string name="search_favorites_intro">Favoriten sind die Apps, die gleich da sind, wenn du die Suchfunktion öffnest. Halt eine App in den Ergebnissen gedrückt, um sie hinzuzufügen oder zu entfernen.</string>
     <string name="search_favorites_mode">Auswahl</string>
-    <plurals name="search_rail_symbols_count">
-        <item quantity="one">%1$d Symbol</item>
-        <item quantity="other">%1$d Symbole</item>
-    </plurals>
     <string name="search_scope_info_gestures">Öffnest du die Suchfunktion mit einer Geste oder einem Link, sucht sie nur in dem, was du hier wählst.</string>
     <string name="search_scope_info_widget">Ein Tipp ins Suchfeld im Dock öffnet die Suchfunktion. Was du hier festlegst, gilt nur für diese Seite.</string>
     <string name="search_widget_nowhere">Auf keiner Seite</string>
@@ -1453,17 +1418,14 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="open_with_android_default">Standard in Android</string>
     <string name="links_default_hint">Gilt für jeden Link ohne eigenen Browser</string>
     <string name="places_default_hint">Gilt für jeden Ort ohne eigene Karten-App</string>
-    <string name="welcome_browser_title">Standardbrowser</string>
-    <string name="welcome_browser_text">Mit welchem Browser soll Freiraum Links und die Websuche öffnen? Ändern kannst du das jederzeit unter System → Browser.</string>
     <string name="settings_folder_creator_create_empty">Ohne Apps erstellen</string>
     <string name="folders_single">Einzelne Ordner</string>
     <string name="categories_single">Einzelne Kategorien</string>
     <string name="links_single">Einzelne Links</string>
     <string name="places_single">Einzelne Orte</string>
     <string name="tile_look_title">Aussehen</string>
-    <string name="tile_look_like_basics">Wie in den Grundeinstellungen</string>
-    <string name="tile_look_like_basics_on">Füllung, Rand und Ecken kommen aus den Grundeinstellungen.</string>
-    <string name="tile_look_like_basics_off">Eigene Füllung, eigener Rand und eigene Ecken.</string>
+    <string name="tile_look_like_basics_on">Wie in den Grundeinstellungen. Eine Änderung hier gilt nur für dieses Element.</string>
+    <string name="tile_look_like_basics_off">Eigenes Aussehen, nur für dieses Element.</string>
     <string name="tile_base_look_info">So sehen alle aus, die kein eigenes Aussehen haben.</string>
     <string name="tile_base_ink">Symbol- und Textfarbe</string>
     <string name="buttons_single">Einzelne Schnellaktionen</string>
@@ -1492,4 +1454,29 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="page_edge_immediate_on">Am Ende der Liste geht es mit demselben Wischen gleich zur Seite daneben.</string>
     <string name="page_edge_immediate_off">Am Ende der Liste hält die Seite an. Für die Seite daneben wischst du noch einmal.</string>
     <string name="search_scope_gestures_title">Suchen per Geste</string>
+    <string name="welcome_launcher_title">Startbildschirm</string>
+    <string name="welcome_launcher_text">Damit Freiraum kommt, wenn du die Home-Taste drückst oder nach oben wischst, machst du es zu deinem Startbildschirm. Das geht hier mit einem Tipp oder später in den Einstellungen.</string>
+    <string name="welcome_launcher_button">Als Startbildschirm festlegen</string>
+    <string name="welcome_launcher_done">Freiraum ist dein Startbildschirm</string>
+    <string name="welcome_pages_title">Seiten und Gesten</string>
+    <string name="welcome_pages_text">Der Startbildschirm liegt in der Mitte. Wisch nach links, rechts, oben oder unten zu den Seiten daneben. Darunter wählst du, was deine Gesten öffnen. Alles änderst du später unter Einstellungen → Seiten &amp; Gesten.</string>
+    <string name="welcome_look_title">Aussehen</string>
+    <string name="welcome_look_text">Wie rund die Ecken sind. Jedes Teil kannst du später einzeln ändern, direkt dort, wo du es einstellst.</string>
+    <string name="welcome_search_title">Suche</string>
+    <string name="welcome_search_text">Die Suchfunktion findet Apps, Kontakte, Orte, Einstellungen und mehr, alles auf deinem Handy. Für die Websuche öffnet sie deinen Browser. Welcher soll es sein? Ändern kannst du das unter System → Browser.</string>
+    <string name="welcome_help_title">Hilfe</string>
+    <string name="welcome_help_text">Die Einstellungen öffnest du mit dem Knopf mit den Reglern im Dock. Ist er weg, findest du sie über die Suchfunktion oder in der App-Info von Freiraum. Kleine Tipps zeigen dir dort, was geht. Mit einer Sicherung unter System nimmst du alles auf ein neues Handy mit.</string>
+    <string name="welcome_bug_title">Fehler gefunden?</string>
+    <string name="welcome_bug_text">Schreib uns auf GitHub, was passiert ist. Kopier vorher die Geräte-Infos und füg sie in die Meldung ein, das hilft sehr. Das alles findest du später auch unter Einstellungen → Info.</string>
+    <string name="about_bug_group">Fehler melden</string>
+    <string name="about_issues_summary">Auf GitHub, dafür brauchst du ein Konto</string>
+    <string name="about_copy_device">Geräte-Infos kopieren</string>
+    <string name="about_copy_device_summary">Version, Android und Gerät, zum Einfügen in die Meldung</string>
+    <string name="about_copied">Kopiert</string>
+    <string name="about_crash_log">Absturzprotokoll kopieren</string>
+    <string name="about_crash_log_summary">Freiraum ist abgestürzt. Füg das Protokoll in deine Meldung ein.</string>
+    <string name="about_crash_log_clear">Absturzprotokoll löschen</string>
+    <string name="source_widget_gone">Die App für dieses Widget ist nicht mehr da</string>
+    <string name="source_widget_no_data">Noch keine Daten</string>
+    <string name="source_widget_label">Widget aus einer App</string>
 </resources>

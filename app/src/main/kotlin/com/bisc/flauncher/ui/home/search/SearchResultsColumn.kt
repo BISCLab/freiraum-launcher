@@ -516,7 +516,7 @@ private fun SectionHeading(text: String) {
 @Composable
 private fun RowDivider() {
     val ink = androidx.compose.material3.LocalContentColor.current
-    Box(Modifier.fillMaxWidth().padding(start = 60.dp).height(1.dp).background(ink.copy(alpha = 0.15f)))
+    Box(Modifier.fillMaxWidth().padding(start = 60.dp).height(if (com.bisc.flauncher.ui.AccessibilityMode.on) 1.5.dp else 1.dp).background(ink.copy(alpha = if (com.bisc.flauncher.ui.AccessibilityMode.on) 0.6f else 0.15f)))
 }
 
 @Composable

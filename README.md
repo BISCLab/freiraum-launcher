@@ -40,6 +40,7 @@ boxes, folders, categories).
 ### Widgets
 - Clock, notes, music, weather, categories and empty space, plus regular Android widgets
 - Widgets with several pages switch by swiping or with paging buttons
+- Widgets from other apps, drawn in Freiraum's look: apps send plain text, see [WIDGETS.md](WIDGETS.md)
 - Weather comes from a weather app that provides it (Breezy Weather via Gadgetbridge); Freiraum
   itself never goes online
 
@@ -74,6 +75,8 @@ boxes, folders, categories).
 
 ### Accessibility and privacy
 - Accessibility mode: solid elements with strong borders, larger icons and text, no motion effects
+- Pages and lists can be arranged without dragging, also with TalkBack
+- Found a bug? Info > Report a bug opens the issues and copies your device info; after a crash, a crash log stays on the phone to copy
 - Settings lock: the settings open only after your screen lock (fingerprint, face, PIN, pattern or
   password)
 - Keyboard does not learn: asks the keyboard not to remember what you type into searches

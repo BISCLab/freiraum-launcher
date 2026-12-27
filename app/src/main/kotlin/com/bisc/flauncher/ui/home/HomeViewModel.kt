@@ -1498,20 +1498,6 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.addFolderEntry(pageRowId, folderId, orderIndex = takeRowSlot(pageRowId)) }
     }
 
-    fun createFolderInRow(pageRowId: Long, name: String) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
-            val folderId = folderRepository.createFolder(name)
-            pageContentRepository.addFolderEntry(pageRowId, folderId, orderIndex = takeRowSlot(pageRowId))
-        }
-    }
-
-    fun createStandaloneFolder(name: String, apps: List<AppInfo>) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
-            val folderId = folderRepository.createFolder(name)
-            apps.forEach { folderRepository.addItemToFolder(folderId, GridItemType.APP, it.componentName.flattenToString()) }
-        }
-    }
-
     fun addShortcutEntryToRow(pageRowId: Long, info: ShortcutInfo) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
             val label = (info.shortLabel ?: info.longLabel ?: info.id).toString()
@@ -1622,24 +1608,6 @@ class HomeViewModel @Inject constructor(
      *  everything in it, and can be put somewhere else again. */
     fun removeRowEntry(entry: RowEntry) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { pageContentRepository.removeEntry(entry) }
-    }
-
-    /** Moves [entry] one step by [delta]: in a row with fixed slots (Dock, Panel) to the next slot,
-     *  swapping with what is there; otherwise one place along the order. */
-    fun moveRowEntry(entry: RowEntry, delta: Int, rowEntries: List<RowEntry>, fixedSlots: Boolean, slotCount: Int) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
-            if (fixedSlots) {
-                val to = (entry.orderIndex + delta).coerceIn(0, (slotCount - 1).coerceAtLeast(0))
-                pageContentRepository.moveEntryToSlot(entry, to, rowEntries)
-            } else {
-                val ordered = rowEntries.sortedBy { it.orderIndex }.toMutableList()
-                val from = ordered.indexOfFirst { it.id == entry.id }
-                val to = (from + delta).coerceIn(0, ordered.lastIndex)
-                if (from < 0 || from == to) return@launch
-                ordered.add(to, ordered.removeAt(from))
-                pageContentRepository.reorderEntries(ordered)
-            }
-        }
     }
 
     fun reorderRowEntries(orderedEntries: List<RowEntry>) {
@@ -1795,21 +1763,9 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.saveItems(items) }
     }
 
-    fun createFolderInRowAndOpen(pageRowId: Long, name: String, onCreated: (Long) -> Unit) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) {
-            val folderId = folderRepository.createFolder(name)
-            pageContentRepository.addFolderEntry(pageRowId, folderId, orderIndex = takeRowSlot(pageRowId))
-            onCreated(folderId)
-        }
-    }
-
     /** A widget of the Panel removed from its content editor. */
     fun removePanelWidget(item: FolderItem) {
         viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.removeFolderItem(item) }
-    }
-
-    fun reorderFolderItems(orderedItems: List<FolderItem>) {
-        viewModelScope.launch(kotlinx.coroutines.NonCancellable) { folderRepository.reorderItems(orderedItems) }
     }
 
     fun removeFromFolder(item: FolderItem) {

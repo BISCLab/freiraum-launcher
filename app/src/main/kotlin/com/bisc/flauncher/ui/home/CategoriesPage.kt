@@ -99,34 +99,6 @@ private val CATEGORY_CELL_MIN_WIDTH = 78.dp
 /** How many members fit side by side in [width]. */
 internal fun categoryColumns(width: Dp): Int = (width / CATEGORY_CELL_MIN_WIDTH).toInt().coerceIn(3, 8)
 
-/** The members of the given categories together, each element once. */
-internal fun unionMembers(categories: List<ResolvedCategory>): List<CategoryMember> {
-    val seen = HashSet<Pair<GridItemType, String>>()
-    return categories.flatMap { it.members }.filter { seen.add(it.type to it.payload) }
-}
-
-/** The name of a member as shown, for searching. */
-@Composable
-internal fun rememberMemberLabeler(viewModel: HomeViewModel): (CategoryMember) -> String {
-    val websites by viewModel.pinnedWebsites.collectAsState()
-    val places by viewModel.savedMapTargets.collectAsState()
-    val contacts by viewModel.pinnedContacts.collectAsState()
-    val buttons by viewModel.actionButtons.collectAsState()
-    return remember(websites, places, contacts, buttons) {
-        { member ->
-            when (member.type) {
-                GridItemType.APP -> android.content.ComponentName.unflattenFromString(member.payload)?.let(viewModel::resolveLabel).orEmpty()
-                GridItemType.WEBSITE -> websites.find { it.id == member.payload.toLongOrNull() }?.label.orEmpty()
-                GridItemType.MAP_TARGET -> places.find { it.id == member.payload.toLongOrNull() }?.label.orEmpty()
-                GridItemType.CONTACT -> contacts.find { it.contactId == member.payload.toLongOrNull() }?.displayName.orEmpty()
-                GridItemType.ACTION_BUTTON -> buttons.find { it.id == member.payload.toLongOrNull() }?.label.orEmpty()
-                GridItemType.SHORTCUT -> member.payload.split("|").getOrNull(2).orEmpty()
-                else -> ""
-            }
-        }
-    }
-}
-
 /** Members as cells, the same cells the element boxes use, [columns] side by side. */
 @Composable
 internal fun CategoryMemberGrid(

@@ -438,6 +438,9 @@ internal fun FolderWidgetRow(
                 WidgetKind.WEATHER -> WeatherWidget(appearance = item.appearance(), cornerRadiusPercent = item.cornerRadiusPercent, pagingButtons = item.pagingButtons, pagingLook = item.extras.arrows)
                 WidgetKind.NOTES -> NotesWidget(appearance = item.appearance(), cornerRadiusPercent = item.cornerRadiusPercent, spanY = item.spanY, pagingButtons = item.pagingButtons, pagingLook = item.extras.arrows)
                 WidgetKind.CATEGORIES -> com.bisc.flauncher.ui.home.widgets.CategoryWidget(row = item.asWidgetRow())
+                else -> if (com.bisc.flauncher.data.widgets.SourceWidgets.isSource(item.payload)) {
+                    com.bisc.flauncher.ui.home.widgets.SourceWidget(item.payload, item.appearance(), item.cornerRadiusPercent)
+                }
             }
             GridItemType.SYSTEM_WIDGET -> item.payload.toIntOrNull()?.let { appWidgetId ->
                 SystemWidgetView(

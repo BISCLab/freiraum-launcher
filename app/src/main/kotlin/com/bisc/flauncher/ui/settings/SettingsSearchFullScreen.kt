@@ -342,37 +342,6 @@ private fun CategoryDesigner(category: SearchCategory, color: Color, iconKey: St
 
 internal data class PickableApp(val packageName: String, val label: String)
 
-@Composable
-internal fun AppPickerDialog(
-    title: String,
-    clearLabel: String,
-    apps: List<PickableApp>,
-    selectedPackage: String?,
-    onPick: (String) -> Unit,
-    onClear: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    ChoicePanel(
-        title = title,
-        options = apps.map { app ->
-            ChoiceOption(
-                label = app.label,
-                selected = app.packageName == selectedPackage,
-                onClick = { onPick(app.packageName) },
-                leading = {
-                    val icon = androidx.compose.runtime.remember(app.packageName) {
-                        runCatching { context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96).asImageBitmap() }.getOrNull()
-                    }
-                    if (icon != null) androidx.compose.foundation.Image(icon, contentDescription = null, modifier = Modifier.size(32.dp))
-                }
-            )
-        },
-        onDismiss = onDismiss,
-        footer = if (selectedPackage != null) ({ ChoicePanelAction(clearLabel, onClear) }) else null
-    )
-}
-
 /** Apps that handle [uri] as a view intent, sorted by name. */
 internal fun appsHandling(context: android.content.Context, uri: String, browsable: Boolean): List<PickableApp> {
     val pm = context.packageManager

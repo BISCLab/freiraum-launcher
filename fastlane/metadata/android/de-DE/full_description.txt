@@ -31,6 +31,7 @@
 <ul>
 <li>Uhr, Notizen, Musik, Wetter, Kategorien und Leerraum, dazu normale Android-Widgets</li>
 <li>Das Wetter kommt von einer Wetter-App, die es liefert (Breezy Weather über Gadgetbridge); Freiraum selbst geht nie ins Internet</li>
+<li>Widgets aus anderen Apps im Aussehen von Freiraum, zum Beispiel Weiterlesen und Favoriten aus Folium</li>
 </ul>
 
 <p><b>App-Liste und Suche</b></p>
@@ -60,6 +61,7 @@
 <p><b>Barrierefreiheit und Privatsphäre</b></p>
 <ul>
 <li>Barrierefreiheitsmodus: feste Elemente mit starkem Rand, größere Icons und Schrift, keine Bewegungseffekte</li>
+<li>Seiten und Listen lassen sich ohne Ziehen ordnen, auch mit TalkBack</li>
 <li>Einstellungssperre mit deiner Displaysperre (Fingerabdruck, Gesicht, PIN, Muster oder Passwort)</li>
 <li>Die Tastatur soll sich Suchen nicht merken</li>
 <li>Alles als eine Sicherungsdatei exportieren und importieren</li>

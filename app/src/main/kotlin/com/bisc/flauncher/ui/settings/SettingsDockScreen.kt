@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.Shortcut
 import androidx.compose.material.icons.filled.Add
@@ -205,9 +206,11 @@ internal fun widgetChoiceTiles(
         com.bisc.flauncher.data.model.WidgetKind.NOTES,
         com.bisc.flauncher.data.model.WidgetKind.CATEGORIES
     ).filter { kind -> rows == null || rows in com.bisc.flauncher.data.model.WidgetKind.minSpan(kind)..com.bisc.flauncher.data.model.WidgetKind.maxSpan(kind) }
+    val sources = rememberSourceWidgets()
     return listOfNotNull(
         SettingsTile(ELEMENT_BOX_ICON, stringResource(R.string.settings_rows_add_element_box), onClick = onElementBox)
     ) + kinds.map { kind -> SettingsTile(folderWidgetKindIcon(kind), folderWidgetKindLabel(kind), onClick = { onKind(kind) }) } +
+        sources.map { source -> SettingsTile(Icons.Filled.Extension, source.name, onClick = { onKind(source.payload) }) } +
         listOfNotNull(
             if (rows == null || rows <= appWidgetMaxRows) SettingsTile(Icons.Filled.Widgets, stringResource(R.string.canvas_app_widget), onClick = onAppWidget) else null
         )

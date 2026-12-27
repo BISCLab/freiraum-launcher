@@ -63,21 +63,15 @@ class PartLooksViewModel @Inject constructor(private val store: PartLookStore) :
     private val _arrows = MutableStateFlow<Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>?>(null)
     /** The widget arrows' symbol and opacity. */
     val arrows: StateFlow<Pair<com.bisc.flauncher.data.model.WidgetArrowStyle, Int>?> = _arrows.asStateFlow()
-    private val _allParts = MutableStateFlow<ElementAppearance?>(null)
-    /** What "All parts" shows: the base look with its border and text color. */
-    val allParts: StateFlow<ElementAppearance?> = _allParts.asStateFlow()
 
     init { reload() }
 
     /** Reads everything again, e.g. after a part was changed on its own page. */
     fun reload() {
         viewModelScope.launch {
-            val looks = store.readLooks()
-            _looks.value = looks
+            _looks.value = store.readLooks()
             _corners.value = store.readCorners()
             _arrows.value = store.readArrows()
-            val (border, content) = store.readBase()
-            _allParts.value = (store.readBaseLook() ?: looks.getValue(ShapePart.DOCK)).copy(borderColor = border, contentColor = content)
         }
     }
 

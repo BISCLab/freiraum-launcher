@@ -33,6 +33,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
@@ -61,7 +62,6 @@ import com.bisc.flauncher.R
 private object AboutInfo {
     const val DEVELOPER = "BISC Lab"
     const val SOURCE_URL = "https://github.com/BISCLab/freiraum-launcher"
-    const val ISSUES_URL = "https://github.com/BISCLab/freiraum-launcher/issues"
     const val RELEASES_URL = "https://github.com/BISCLab/freiraum-launcher/releases"
     const val LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 }
@@ -223,7 +223,7 @@ private class MorphShape(private val from: FloatArray, private val to: FloatArra
     }
 }
 
-private fun openUrl(context: Context, url: String) {
+internal fun openUrl(context: Context, url: String) {
     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
@@ -304,10 +304,12 @@ fun SettingsAboutScreen(navController: NavController, onBack: () -> Unit) {
             columns = 3,
             tiles = listOfNotNull(
                 if (AboutInfo.SOURCE_URL.isNotBlank()) SettingsTile(Icons.Filled.Code, stringResource(R.string.about_source)) { openUrl(context, AboutInfo.SOURCE_URL) } else null,
-                SettingsTile(Icons.Filled.NewReleases, stringResource(R.string.about_releases)) { openUrl(context, AboutInfo.RELEASES_URL) },
-                if (AboutInfo.ISSUES_URL.isNotBlank()) SettingsTile(Icons.Filled.BugReport, stringResource(R.string.about_issues)) { openUrl(context, AboutInfo.ISSUES_URL) } else null
+                SettingsTile(Icons.Filled.NewReleases, stringResource(R.string.about_releases)) { openUrl(context, AboutInfo.RELEASES_URL) }
             )
         )
+
+        // A bug report: where to write it, and what to paste into it.
+        ReportBugGroup()
 
         SettingsTileGrid(
             title = stringResource(R.string.about_legal_label),
@@ -359,3 +361,36 @@ fun SettingsAboutScreen(navController: NavController, onBack: () -> Unit) {
     }
 }
 
+/** "Report a problem": the issue page, the phone's facts to paste, and the crash log while there is one. */
+@Composable
+internal fun ReportBugGroup(design: String? = null, title: Boolean = true) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var crashes by remember { mutableStateOf(com.bisc.flauncher.util.CrashLog.read(context)) }
+    SettingsPreferenceGroup(title = if (title) stringResource(R.string.about_bug_group) else null, icon = Icons.Filled.BugReport) {
+        SettingsPreference(
+            icon = Icons.Filled.BugReport,
+            title = stringResource(R.string.about_issues),
+            summary = stringResource(R.string.about_issues_summary),
+            onClick = { openUrl(context, com.bisc.flauncher.util.BugReport.ISSUES_URL) }
+        )
+        SettingsPreference(
+            icon = Icons.Filled.ContentCopy,
+            title = stringResource(R.string.about_copy_device),
+            summary = stringResource(R.string.about_copy_device_summary),
+            onClick = { com.bisc.flauncher.util.BugReport.copy(context, com.bisc.flauncher.util.BugReport.deviceInfo(context, design), R.string.about_copied) }
+        )
+        crashes?.let { log ->
+            SettingsPreference(
+                icon = Icons.Filled.Description,
+                title = stringResource(R.string.about_crash_log),
+                summary = stringResource(R.string.about_crash_log_summary),
+                onClick = { com.bisc.flauncher.util.BugReport.copy(context, log, R.string.about_copied) }
+            )
+            SettingsPreference(
+                icon = null,
+                title = stringResource(R.string.about_crash_log_clear),
+                onClick = { com.bisc.flauncher.util.CrashLog.clear(context); crashes = null }
+            )
+        }
+    }
+}

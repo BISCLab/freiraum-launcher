@@ -127,9 +127,3 @@ fun ChoiceList(options: List<ChoiceOption>, modifier: Modifier = Modifier) {
                 }
             }
 }
-
-/** A plain action under the choices, e.g. going back to the default. */
-@Composable
-fun ChoicePanelAction(label: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick) { Text(label) }
-}

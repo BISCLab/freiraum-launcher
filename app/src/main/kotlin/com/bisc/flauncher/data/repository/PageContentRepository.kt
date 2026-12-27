@@ -642,11 +642,6 @@ class PageContentRepository @Inject constructor(
         rebalancePageOverflow(pageId)
     }
 
-    /** Re-fits every page, after something that changes how much room they all have. */
-    suspend fun rebalanceAllPages() {
-        pageDao.getAllOnce().filter { it.kind == LauncherPageKind.ROWS }.forEach { rebalancePageOverflow(it.id) }
-    }
-
     suspend fun setRowSpanY(row: PageRow, spanY: Int) {
         rowDao.update(row.copy(spanY = spanY))
         rebalancePageOverflow(row.pageId)
@@ -846,13 +841,6 @@ class PageContentRepository @Inject constructor(
 
     suspend fun removeEntry(entry: RowEntry) {
         entryDao.delete(entry)
-    }
-
-    /** Puts [entry] into [slot] of a row with fixed slots; whatever sat there takes its old place. */
-    suspend fun moveEntryToSlot(entry: RowEntry, slot: Int, rowEntries: List<RowEntry>) {
-        if (slot == entry.orderIndex) return
-        rowEntries.firstOrNull { it.id != entry.id && it.orderIndex == slot }?.let { entryDao.update(it.copy(orderIndex = entry.orderIndex)) }
-        entryDao.update(entry.copy(orderIndex = slot))
     }
 
     suspend fun reorderEntries(orderedEntries: List<RowEntry>) {
