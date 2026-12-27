@@ -1,0 +1,4 @@
+• Einstiegstour neu: ruhige erste Seite, ein Thema pro Schritt, Überblick über alle Seitenarten, echtes Seitenkreuz, Wege durch die Einstellungen als nummerierte Kästchen
+• Hilfe-Schritt erklärt die Tipps und schaltet sie ein
+• Tipp-Glühbirnen überall gelb
+• Widgets anderer Apps unter einem Eintrag „Andere Apps“

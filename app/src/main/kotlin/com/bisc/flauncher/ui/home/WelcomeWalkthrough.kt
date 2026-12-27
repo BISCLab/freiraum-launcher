@@ -6,7 +6,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.shadow
@@ -17,23 +16,19 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import com.bisc.flauncher.data.wallpaper.WallpaperPackRepository
 import com.bisc.flauncher.ui.settings.ChoiceDialog
 import com.bisc.flauncher.ui.settings.DesignsViewModel
 import com.bisc.flauncher.ui.settings.PartCornersViewModel
@@ -44,7 +39,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -64,6 +58,23 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Swipe
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.ViewCarousel
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Accessibility
@@ -88,7 +99,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -100,11 +110,11 @@ import com.bisc.flauncher.ui.settings.PermissionGroups
 import com.bisc.flauncher.ui.settings.SettingsViewModel
 import kotlinx.coroutines.launch
 
-private enum class WelcomeStep { HELLO, LAUNCHER, PAGES, LOOK, ELEMENTS, SEARCH, PERMISSIONS, HELP }
+private enum class WelcomeStep { HELLO, LAUNCHER, SCREENS, PAGES, GESTURES, LOOK, DESIGNS, ELEMENTS, WIDGETS, SEARCH, PERMISSIONS, HELP, BUGS }
 
 /** The first-start tour: welcome with light or dark, the accessibility mode, the language and a quick
- *  setup; then the default launcher, the pages and gestures, the look, elements and widgets, search
- *  and browser, the permissions, and help with the way to report a bug. Freiraum's own look (Modern)
+ *  setup; then one topic a step: the default launcher, the kinds of pages, the page cross, gestures,
+ *  shape, designs, elements, widgets, search and browser, permissions, help and tips, reporting a bug. Freiraum's own look (Modern)
  *  is set in the tour's mode. Skippable at any point; shown once. */
 @Composable
 fun WelcomeWalkthrough(
@@ -112,7 +122,8 @@ fun WelcomeWalkthrough(
     settingsViewModel: SettingsViewModel = hiltViewModel(),
     onboarding: OnboardingViewModel = hiltViewModel(),
     designsViewModel: DesignsViewModel = hiltViewModel(),
-    cornersViewModel: PartCornersViewModel = hiltViewModel()
+    cornersViewModel: PartCornersViewModel = hiltViewModel(),
+    homeViewModel: HomeViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     val steps = WelcomeStep.entries
@@ -144,21 +155,11 @@ fun WelcomeWalkthrough(
             Column(modifier = Modifier.widthIn(max = MaxContentWidth).fillMaxSize()) {
                 val step = steps.getOrElse(pagerState.currentPage) { steps.last() }
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(52.dp).padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (step == WelcomeStep.HELLO) {
-                        // White on the hero's blue.
-                        MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = Color.White, onSurface = Color.White)) {
-                        TextButton(onClick = { onboarding.setTourDark(!dark) }) {
-                            Icon(if (dark) Icons.Filled.LightMode else Icons.Filled.DarkMode, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(if (dark) R.string.settings_theme_light else R.string.settings_theme_dark))
-                        }
-                        Spacer(Modifier.weight(1f))
-                        LanguageButton()
-                        }
-                    } else {
+                    // The welcome has its mode and language next to the logo instead.
+                    if (step != WelcomeStep.HELLO) {
                         Spacer(Modifier.weight(1f))
                         TextButton(onClick = onDone) { Text(stringResource(R.string.welcome_skip)) }
                     }
@@ -169,64 +170,99 @@ fun WelcomeWalkthrough(
                             onQuick = { onboarding.quickSetup(dark) { if (com.bisc.flauncher.util.DefaultLauncherUtil.isDefaultLauncher(context)) onDone() else askLauncher.launch(launcherRequest(context)) } },
                             onOwn = { scope.launch { pagerState.animateScrollToPage(1) } },
                             accessible = accessible,
-                            onAccessible = settingsViewModel::setAccessibilityMode
+                            onAccessible = settingsViewModel::setAccessibilityMode,
+                            dark = dark,
+                            onDark = { onboarding.setTourDark(!dark) }
                         )
-                        WelcomeStep.LAUNCHER -> WelcomePage(R.string.welcome_launcher_title, R.string.welcome_launcher_text, illustrationWeight = 0f) {
+                        WelcomeStep.LAUNCHER -> WelcomePage(Icons.Filled.Home, R.string.welcome_launcher_title, R.string.welcome_launcher_text) {
                             LauncherChoice()
                         }
-                        WelcomeStep.PAGES -> WelcomePage(R.string.welcome_pages_title, R.string.welcome_pages_text, illustrationWeight = 0f) {
-                            MiniCross()
-                            Spacer(Modifier.height(8.dp))
-                            com.bisc.flauncher.ui.settings.EditableGestureList(settingsViewModel)
+                        WelcomeStep.SCREENS -> WelcomePage(Icons.Filled.ViewCarousel, R.string.welcome_screens_title, R.string.welcome_screens_text) {
+                            ScreensOverview()
+                        }
+                        WelcomeStep.PAGES -> WelcomePage(Icons.Filled.GridView, R.string.welcome_pages_title, R.string.welcome_pages_text) {
+                            val endlessX by homeViewModel.carouselEndless.collectAsState()
+                            val endlessY by homeViewModel.carouselEndlessVertical.collectAsState()
+                            // The real cross: + adds a page, Edit moves or removes one. A tap on a page stays here.
+                            com.bisc.flauncher.ui.settings.PageMapEditor(homeViewModel, onOpenPage = {}, endlessX = endlessX, endlessY = endlessY)
+                        }
+                        WelcomeStep.GESTURES -> WelcomePage(Icons.Filled.Swipe, R.string.welcome_gestures_title, R.string.welcome_gestures_text) {
+                            com.bisc.flauncher.ui.settings.EditableGestureList(settingsViewModel, previewCaption = stringResource(R.string.gesture_preview_caption))
                         }
                         WelcomeStep.LOOK -> LookPage(R.string.welcome_look_title, R.string.welcome_look_text, phone) {
                             ShapeChoice(cornersViewModel)
-                            Text(
-                                stringResource(R.string.welcome_looks_text),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(top = 8.dp, start = 8.dp, end = 8.dp)
+                        }
+                        WelcomeStep.DESIGNS -> WelcomePage(Icons.Filled.Palette, R.string.welcome_designs_title, R.string.welcome_designs_text) {
+                            Roadmap(
+                                Icons.Filled.Public to R.string.welcome_road_website,
+                                Icons.Filled.Download to R.string.welcome_road_download,
+                                Icons.Filled.Palette to R.string.welcome_road_style
                             )
-                            OutlinedButton(onClick = { com.bisc.flauncher.ui.settings.openExtensionsPage(context) }) {
+                            Spacer(Modifier.height(8.dp))
+                            Button(onClick = { com.bisc.flauncher.ui.settings.openExtensionsPage(context) }) {
                                 Text(stringResource(R.string.welcome_looks_open))
                             }
                         }
-                        WelcomeStep.ELEMENTS -> WelcomePage(R.string.welcome_elements_title, R.string.welcome_elements_text, illustrationWeight = 0f) {
+                        WelcomeStep.ELEMENTS -> WelcomePage(Icons.Filled.Apps, R.string.welcome_elements_title, R.string.welcome_elements_text) {
                             ElementsOverview()
-                            Spacer(Modifier.height(12.dp))
-                            Text(stringResource(R.string.welcome_widgets_title), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                            Text(
-                                stringResource(R.string.welcome_widgets_text),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center
+                            RoadmapTitle(R.string.welcome_road_where_set)
+                            Roadmap(
+                                Icons.Filled.Settings to R.string.welcome_road_settings,
+                                Icons.Filled.Apps to R.string.welcome_road_apps_elements
                             )
-                            WidgetsOverview()
                         }
-                        WelcomeStep.SEARCH -> WelcomePage(R.string.welcome_search_title, R.string.welcome_search_text, illustrationWeight = 0f) {
+                        WelcomeStep.WIDGETS -> WelcomePage(Icons.Filled.Widgets, R.string.welcome_widgets_title, R.string.welcome_widgets_text) {
+                            InfoCard(Icons.Filled.Apps, stringResource(R.string.welcome_widgets_are_elements))
+                            WidgetsOverview()
+                            RoadmapTitle(R.string.welcome_road_how_add)
+                            Roadmap(
+                                Icons.Filled.GridView to R.string.welcome_road_pages,
+                                Icons.Filled.TouchApp to R.string.welcome_road_tap_page,
+                                Icons.Filled.Add to R.string.welcome_road_plus
+                            )
+                        }
+                        WelcomeStep.SEARCH -> WelcomePage(Icons.Filled.Search, R.string.welcome_search_title, R.string.welcome_search_text) {
                             val chosen by settingsViewModel.searchBrowserApp.collectAsState()
+                            RoadmapTitle(R.string.welcome_search_browser)
                             com.bisc.flauncher.ui.settings.ChoiceList(
                                 com.bisc.flauncher.ui.settings.openWithOptions(com.bisc.flauncher.ui.settings.browserSort(), chosen, isDefault = true, defaultApp = null) { settingsViewModel.setSearchBrowserApp(it) },
-                                Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                                Modifier.fillMaxWidth()
+                            )
+                            RoadmapTitle(R.string.welcome_road_later)
+                            Roadmap(
+                                Icons.Filled.Settings to R.string.welcome_road_settings,
+                                Icons.Filled.Tune to R.string.welcome_road_system,
+                                Icons.Filled.Public to R.string.welcome_road_browser
                             )
                         }
-                        WelcomeStep.PERMISSIONS -> WelcomePage(R.string.welcome_permissions_title, R.string.welcome_permissions_text, illustrationWeight = 0f) {
-                            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        WelcomeStep.PERMISSIONS -> WelcomePage(Icons.Filled.Shield, R.string.welcome_permissions_title, R.string.welcome_permissions_text) {
+                            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                 PermissionGroups(viewModel = settingsViewModel, purposeVisible = true)
                             }
                         }
-                        WelcomeStep.HELP -> WelcomePage(R.string.welcome_help_title, R.string.welcome_help_text, illustrationWeight = 0f) {
-                            Text(stringResource(R.string.welcome_bug_title), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                            Text(
-                                stringResource(R.string.welcome_bug_text),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center
-                            )
-                            Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-                                com.bisc.flauncher.ui.settings.ReportBugGroup(design = activeDesignId, title = false)
+                        WelcomeStep.HELP -> WelcomePage(Icons.Filled.Lightbulb, R.string.welcome_help_title, R.string.welcome_help_text) {
+                            val tips by settingsViewModel.showSettingsTips.collectAsState()
+                            Row(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                com.bisc.flauncher.ui.settings.TipBulb(open = tips, size = 30.dp)
+                                Text(stringResource(R.string.welcome_tips_text), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                             }
+                            com.bisc.flauncher.ui.settings.SettingsPreferenceGroup {
+                                com.bisc.flauncher.ui.settings.DraftSwitchRow(stringResource(R.string.settings_tips_show), tips, settingsViewModel::setShowSettingsTips)
+                            }
+                            InfoCard(Icons.Filled.Tune, stringResource(R.string.welcome_settings_open))
+                            InfoCard(Icons.Filled.Restore, stringResource(R.string.welcome_backup_text))
+                        }
+                        WelcomeStep.BUGS -> WelcomePage(Icons.Filled.BugReport, R.string.welcome_bug_title, R.string.welcome_bug_text) {
+                            com.bisc.flauncher.ui.settings.ReportBugGroup(design = activeDesignId, title = false)
+                            RoadmapTitle(R.string.welcome_road_later)
+                            Roadmap(
+                                Icons.Filled.Settings to R.string.welcome_road_settings,
+                                Icons.Filled.Info to R.string.welcome_road_info
+                            )
                         }
                     }
                 }
@@ -257,65 +293,43 @@ fun WelcomeWalkthrough(
     }
 }
 
-/** Logo, greeting, and the two ways in: everything recommended at once, or step by step. */
+/** Mode and language, logo, greeting, the two ways in, and the accessibility mode at the bottom. All still. */
 @Composable
-private fun HelloPage(onQuick: () -> Unit, onOwn: () -> Unit, accessible: Boolean, onAccessible: (Boolean) -> Unit) {
-    // No show while animations are off or the accessibility mode is on: everything is simply there.
-    val still = com.bisc.flauncher.ui.LocalMotion.current == com.bisc.flauncher.ui.MotionLevel.OFF || accessible
-    val appear = remember { androidx.compose.animation.core.Animatable(if (still) 1f else 0f) }
-    val burst = remember { androidx.compose.animation.core.Animatable(if (still) 1f else 0f) }
-    LaunchedEffect(Unit) {
-        launch { burst.animateTo(1f, androidx.compose.animation.core.tween(1500, easing = androidx.compose.animation.core.LinearEasing)) }
-        appear.animateTo(1f, androidx.compose.animation.core.tween(1100, delayMillis = 150, easing = com.bisc.flauncher.ui.EmphasizedEasing))
-    }
-    fun Modifier.rise(delay: Float) = graphicsLayer {
-        val p = ((appear.value - delay) / (1f - delay)).coerceIn(0f, 1f)
-        alpha = p
-        translationY = (1f - p) * 40.dp.toPx()
-    }
+private fun HelloPage(onQuick: () -> Unit, onOwn: () -> Unit, accessible: Boolean, onAccessible: (Boolean) -> Unit, dark: Boolean, onDark: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(Modifier.size(230.dp), contentAlignment = Alignment.Center) {
-        if (!still) IntroBurst(burst.value, Modifier.fillMaxSize())
-        Box(
-            modifier = Modifier
-                .graphicsLayer {
-                    // Springs in with a little overshoot and a turn into place.
-                    val p = appear.value
-                    val s = 0.3f + 0.7f * overshoot(p)
-                    scaleX = s; scaleY = s; alpha = (p * 2.5f).coerceAtMost(1f)
-                    rotationZ = (1f - p) * -25f
+        // White on the hero's blue.
+        MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = Color.White, onSurface = Color.White)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onDark) {
+                    Icon(if (dark) Icons.Filled.LightMode else Icons.Filled.DarkMode, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(if (dark) R.string.settings_theme_light else R.string.settings_theme_dark))
                 }
-                .size(132.dp)
-                .clip(RoundedCornerShape(38.dp))
-                .background(Color.White.copy(alpha = 0.16f))
-                .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(38.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.fillMaxSize())
+                Spacer(Modifier.weight(1f))
+                LanguageButton()
+            }
         }
-        }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(16.dp))
+        Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(160.dp))
         Text(
             stringResource(R.string.welcome_hello_title),
             style = MaterialTheme.typography.headlineLarge,
             color = Color.White,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.rise(0.15f)
+            textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(12.dp))
         Text(
             stringResource(R.string.welcome_hello_text),
             style = MaterialTheme.typography.bodyLarge,
             color = Color.White.copy(alpha = 0.88f),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.rise(0.25f)
+            textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(22.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.rise(0.35f)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 Icons.Filled.WifiOff to R.string.about_promise_offline,
                 Icons.Filled.VisibilityOff to R.string.about_promise_tracking,
@@ -331,64 +345,39 @@ private fun HelloPage(onQuick: () -> Unit, onOwn: () -> Unit, accessible: Boolea
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
-        AccessibleSwitch(accessible, onAccessible, Modifier.rise(0.4f))
-        Spacer(Modifier.height(28.dp))
-        Column(modifier = Modifier.rise(0.45f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Button(
-                onClick = onQuick,
-                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF0758F5)),
-                modifier = Modifier.fillMaxWidth().height(58.dp)
-            ) {
-                Text(stringResource(R.string.welcome_quick_setup), style = MaterialTheme.typography.titleMedium)
-            }
-            Text(
-                stringResource(R.string.welcome_quick_setup_summary),
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.8f),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 8.dp, bottom = 18.dp)
-            )
-            OutlinedButton(
-                onClick = onOwn,
-                border = androidx.compose.foundation.BorderStroke(1.5.dp, Color.White.copy(alpha = 0.8f)),
-                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                modifier = Modifier.fillMaxWidth().height(54.dp)
-            ) {
-                Text(stringResource(R.string.welcome_own_setup), style = MaterialTheme.typography.titleSmall)
-            }
+        Spacer(Modifier.height(48.dp))
+        Button(
+            onClick = onQuick,
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF0758F5)),
+            modifier = Modifier.fillMaxWidth().height(58.dp)
+        ) {
+            Text(stringResource(R.string.welcome_quick_setup), style = MaterialTheme.typography.titleMedium)
         }
+        Text(
+            stringResource(R.string.welcome_quick_setup_summary),
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.White.copy(alpha = 0.8f),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp, bottom = 18.dp)
+        )
+        OutlinedButton(
+            onClick = onOwn,
+            border = androidx.compose.foundation.BorderStroke(1.5.dp, Color.White.copy(alpha = 0.8f)),
+            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+            modifier = Modifier.fillMaxWidth().height(54.dp)
+        ) {
+            Text(stringResource(R.string.welcome_own_setup), style = MaterialTheme.typography.titleSmall)
+        }
+        Spacer(Modifier.height(40.dp))
+        AccessibleSwitch(accessible, onAccessible, Modifier)
     }
 }
 
-/** The launcher's blue, deepening towards the bottom, with soft light drifting slowly over it. */
+/** The launcher's blue, deepening towards the bottom. */
 @Composable
 private fun HeroBackground(modifier: Modifier) {
-    val drift = androidx.compose.animation.core.rememberInfiniteTransition(label = "hero")
-    val t by drift.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween(14000, easing = androidx.compose.animation.core.LinearEasing),
-            androidx.compose.animation.core.RepeatMode.Reverse
-        ),
-        label = "drift"
-    )
     androidx.compose.foundation.Canvas(modifier) {
         drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF1A6BFF), Color(0xFF0758F5), Color(0xFF0236A8))))
-        listOf(
-            Triple(Offset(0.15f + 0.25f * t, 0.12f), 0.75f, Color(0xFF7FB2FF)),
-            Triple(Offset(0.95f - 0.2f * t, 0.45f + 0.1f * t), 0.65f, Color(0xFF9B7BFF)),
-            Triple(Offset(0.35f + 0.15f * t, 1.0f - 0.08f * t), 0.9f, Color(0xFF00C2E0))
-        ).forEach { (spot, reach, color) ->
-            val center = Offset(size.width * spot.x, size.height * spot.y)
-            val radius = size.width * reach
-            drawCircle(
-                androidx.compose.ui.graphics.Brush.radialGradient(0f to color.copy(alpha = 0.35f), 1f to Color.Transparent, center = center, radius = radius),
-                radius = radius,
-                center = center
-            )
-        }
     }
 }
 
@@ -398,10 +387,10 @@ private fun LookPage(titleRes: Int, textRes: Int, phone: @Composable () -> Unit,
     val scroll = rememberScrollState()
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(modifier = Modifier.weight(0.9f).fillMaxWidth().padding(top = 4.dp, bottom = 12.dp), contentAlignment = Alignment.Center) { phone() }
-        Text(stringResource(titleRes), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(stringResource(titleRes), style = MaterialTheme.typography.headlineMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, textAlign = TextAlign.Center)
         Text(
             stringResource(textRes),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 6.dp, bottom = 12.dp)
@@ -518,11 +507,11 @@ private fun ShapeChoice(viewModel: PartCornersViewModel) {
 }
 
 
-/** The widgets there are: those that come along, and Weather with the way to an app that brings its data. */
+/** The widgets that come along, and the weather with the way to an app that brings its data. */
 @Composable
 private fun WidgetsOverview() {
     val context = LocalContext.current
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         com.bisc.flauncher.ui.settings.SettingsPreferenceGroup {
             listOf(
                 Triple(Icons.Filled.Schedule, R.string.picker_widget_clock, R.string.welcome_widgets_clock),
@@ -534,13 +523,7 @@ private fun WidgetsOverview() {
                 com.bisc.flauncher.ui.settings.SettingsPreference(icon = icon, title = stringResource(title), summary = stringResource(summary), onClick = null, trailing = null)
             }
         }
-        Text(
-            stringResource(R.string.welcome_widgets_weather_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
-        )
+        InfoCard(Icons.Filled.Cloud, stringResource(R.string.welcome_widgets_weather_note))
         TextButton(
             onClick = { com.bisc.flauncher.ui.settings.openExtensionsPage(context, "#widgets") },
             modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -581,8 +564,8 @@ private fun ElementsOverview() {
                 }
         }
         Text(
-            stringResource(R.string.welcome_elements_where) + "\n\n" + stringResource(R.string.welcome_elements_categories),
-            style = MaterialTheme.typography.bodySmall,
+            stringResource(R.string.welcome_elements_where),
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
@@ -590,45 +573,108 @@ private fun ElementsOverview() {
     }
 }
 
-/** One step: the picture on top, a title and a short text below it. */
+/** One step: a round badge with its symbol, a title, one or two short sentences, and what to do. */
 @Composable
 private fun WelcomePage(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     titleRes: Int,
     textRes: Int,
-    illustrationWeight: Float = 1f,
-    /** Below the text, e.g. a button. */
-    extra: @Composable () -> Unit = {},
-    illustration: @Composable () -> Unit
+    content: @Composable () -> Unit
 ) {
     val scroll = rememberScrollState()
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = Modifier
+            .fillMaxSize()
+            .fadeScrollEdges(scroll)
+            .verticalScroll(scroll)
+            .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        if (illustrationWeight > 0f) {
-            Box(modifier = Modifier.weight(illustrationWeight).fillMaxWidth(), contentAlignment = Alignment.Center) { illustration() }
-        }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(if (illustrationWeight > 0f) Modifier else Modifier.weight(1f).fadeScrollEdges(scroll).verticalScroll(scroll))
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(stringResource(titleRes), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-            Text(
-                stringResource(textRes),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
+        StepBadge(icon)
+        Text(
+            stringResource(titleRes),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            stringResource(textRes),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 8.dp)
+        )
+        Spacer(Modifier.height(8.dp))
+        content()
+    }
+}
+
+/** The step's symbol in a circle of the accent, with a soft ring of light around it. */
+@Composable
+private fun StepBadge(icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    val accent = MaterialTheme.colorScheme.primary
+    val deep = MaterialTheme.colorScheme.tertiary
+    Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().clip(CircleShape).background(accent.copy(alpha = 0.10f)))
+        Box(Modifier.size(84.dp).clip(CircleShape).background(accent.copy(alpha = 0.14f)))
+        Box(
+            Modifier.size(64.dp).shadow(10.dp, CircleShape).clip(CircleShape)
+                .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(accent, androidx.compose.ui.graphics.lerp(accent, deep, 0.55f)))),
+            contentAlignment = Alignment.Center
+        ) { Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp)) }
+    }
+}
+
+/** A small heading over a way through the settings or a choice. */
+@Composable
+private fun RoadmapTitle(textRes: Int) {
+    Text(
+        stringResource(textRes),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, start = 4.dp)
+    )
+}
+
+/** A way in numbered boxes with arrows between them: 1 → 2 → 3. */
+@Composable
+private fun Roadmap(vararg steps: Pair<androidx.compose.ui.graphics.vector.ImageVector, Int>) {
+    Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+        steps.forEachIndexed { i, (icon, label) ->
+            if (i > 0) Icon(
+                Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 2.dp).size(16.dp)
             )
-            extra()
-            if (illustrationWeight == 0f) {
-                Spacer(Modifier.height(8.dp))
-                illustration()
+            Column(
+                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .padding(horizontal = 4.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(Modifier.size(22.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
+                    Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimary)
+                }
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                Text(stringResource(label), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2)
             }
         }
+    }
+}
+
+/** A short note on a tinted card. */
+@Composable
+private fun InfoCard(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
     }
 }
 
@@ -653,64 +699,6 @@ private fun Modifier.fadeScrollEdges(scroll: androidx.compose.foundation.ScrollS
             blendMode = androidx.compose.ui.graphics.BlendMode.DstIn
         )
     }
-
-/** An ease that runs a little past the end and settles back, for things that spring into place. */
-private fun overshoot(p: Float): Float {
-    val c = 1.9f
-    val t = p - 1f
-    return 1f + (c + 1f) * t * t * t + c * t * t
-}
-
-/** The welcome's opening: small tiles burst out of the logo, spin outwards, and a ring of light
- *  spreads and fades. [p] runs from 0 to 1 once; afterwards the tiles drift gently. */
-@Composable
-private fun IntroBurst(p: Float, modifier: Modifier) {
-    val drift by androidx.compose.animation.core.rememberInfiniteTransition(label = "tiles").animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(6000, easing = androidx.compose.animation.core.LinearEasing), androidx.compose.animation.core.RepeatMode.Reverse),
-        label = "drift"
-    )
-    val tiles = remember {
-        val random = java.util.Random(7)
-        val colors = listOf(Color.White, Color(0xFF7FB2FF), Color(0xFF00C2E0), Color(0xFFB9A3FF), Color(0xFFFFD36E))
-        List(18) { i ->
-            floatArrayOf(
-                i * 20f + random.nextFloat() * 14f,          // angle
-                0.55f + random.nextFloat() * 0.45f,          // reach
-                7f + random.nextFloat() * 9f,                // size in dp
-                if (random.nextBoolean()) 1f else -1f,       // turn
-                random.nextFloat() * 0.25f                   // start delay
-            ) to colors[i % colors.size]
-        }
-    }
-    androidx.compose.foundation.Canvas(modifier) {
-        val center = Offset(size.width / 2f, size.height / 2f)
-        val maxR = size.minDimension / 2f
-        // The ring of light.
-        if (p < 0.7f) {
-            val q = p / 0.7f
-            drawCircle(Color.White.copy(alpha = 0.55f * (1f - q)), radius = maxR * (0.3f + 0.75f * q), center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = (6f * (1f - q) + 1f) * density))
-        }
-        tiles.forEach { (t, color) ->
-            val local = ((p - t[4]) / (1f - t[4])).coerceIn(0f, 1f)
-            if (local <= 0f) return@forEach
-            val out = overshoot(local)
-            val angle = Math.toRadians((t[0] + 30f * local * t[3] + 8f * drift * t[3]).toDouble())
-            val r = maxR * t[1] * out * (0.96f + 0.04f * drift)
-            val pos = Offset(center.x + (kotlin.math.cos(angle) * r).toFloat(), center.y + (kotlin.math.sin(angle) * r).toFloat())
-            val side = t[2] * density
-            val alpha = if (local < 0.2f) local / 0.2f else 1f - 0.45f * ((local - 0.2f) / 0.8f)
-            rotate(degrees = 220f * local * t[3] + 20f * drift, pivot = pos) {
-                drawRoundRect(
-                    color.copy(alpha = alpha * 0.85f),
-                    topLeft = Offset(pos.x - side / 2, pos.y - side / 2),
-                    size = androidx.compose.ui.geometry.Size(side, side),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(side * 0.32f)
-                )
-            }
-        }
-    }
-}
 
 /** The accessibility mode right on the welcome: on at once, so the rest of the tour reads well too. */
 @Composable
@@ -769,38 +757,79 @@ private fun LauncherChoice() {
     }
 }
 
-/** The pages as they lie now: Home in the middle, the pages beside, above and below it. */
+/** Every kind of page with a small sketch of it, its name and what it is for. */
 @Composable
-private fun MiniCross(home: HomeViewModel = hiltViewModel()) {
-    val map by home.pageMap.collectAsState()
-    val pages by home.allPages.collectAsState()
-    val spots = listOf(
-        com.bisc.flauncher.data.model.MapSpot(0, -1),
-        com.bisc.flauncher.data.model.MapSpot(-1, 0), com.bisc.flauncher.data.model.MapSpot.HOME, com.bisc.flauncher.data.model.MapSpot(1, 0),
-        com.bisc.flauncher.data.model.MapSpot(0, 1)
+private fun ScreensOverview() {
+    val kinds = listOf(
+        Triple(ScreenSketchKind.HOME, R.string.settings_pages_home, R.string.welcome_kind_home),
+        Triple(ScreenSketchKind.WIDGETS, R.string.pages_kind_widgets, R.string.welcome_kind_widgets),
+        Triple(ScreenSketchKind.APP_LIST, R.string.settings_pages_app_overview, R.string.welcome_kind_app_list),
+        Triple(ScreenSketchKind.APP_GRID, R.string.settings_pages_app_grid, R.string.welcome_kind_app_grid),
+        Triple(ScreenSketchKind.CATEGORIES, R.string.settings_pages_categories, R.string.welcome_kind_categories),
+        Triple(ScreenSketchKind.SEARCH, R.string.settings_pages_search, R.string.welcome_kind_search)
     )
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf(listOf(spots[0]), listOf(spots[1], spots[2], spots[3]), listOf(spots[4])).forEach { line ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                line.forEach { spot ->
-                    val page = map.pageAt(spot)
-                    Column(
-                        Modifier.width(78.dp).clip(RoundedCornerShape(16.dp))
-                            .background(if (spot == com.bisc.flauncher.data.model.MapSpot.HOME) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .padding(vertical = 10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        if (page != null) {
-                            com.bisc.flauncher.ui.settings.PageMark(page, 34.dp)
-                            Spacer(Modifier.height(4.dp))
-                            Text(com.bisc.flauncher.ui.pageLabel(page, pages), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        } else {
-                            Box(Modifier.size(34.dp))
-                            Spacer(Modifier.height(4.dp))
-                            Text("–", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        kinds.forEach { (kind, name, text) ->
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                ScreenSketch(kind)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(name), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+            }
+        }
+    }
+}
+
+private enum class ScreenSketchKind { HOME, WIDGETS, APP_LIST, APP_GRID, CATEGORIES, SEARCH }
+
+/** A phone in small with the rough shape of a page kind on it. */
+@Composable
+private fun ScreenSketch(kind: ScreenSketchKind) {
+    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f)
+    val accent = MaterialTheme.colorScheme.primary
+    val frame = MaterialTheme.colorScheme.outline
+    androidx.compose.foundation.Canvas(Modifier.size(54.dp, 96.dp)) {
+        val u = size.width / 54f
+        fun box(x: Float, y: Float, w: Float, h: Float, color: Color = ink, r: Float = 3f) = drawRoundRect(
+            color, topLeft = Offset(x * u, y * u), size = androidx.compose.ui.geometry.Size(w * u, h * u),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(r * u)
+        )
+        fun dot(x: Float, y: Float, d: Float = 7f, color: Color = ink) = drawCircle(color, radius = d / 2 * u, center = Offset(x * u, y * u))
+        drawRoundRect(frame, size = size, cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f * u), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5f * u))
+        when (kind) {
+            ScreenSketchKind.HOME -> {
+                box(18f, 4f, 18f, 3f, ink, 1.5f)                 // the Panel's handle
+                box(7f, 14f, 22f, 6f, accent, 2f)                // clock
+                box(7f, 26f, 40f, 22f)                           // widget
+                for (i in 0..3) dot(12f + i * 10f, 58f)
+                box(5f, 80f, 44f, 11f, ink, 5f)                  // Dock
+            }
+            ScreenSketchKind.WIDGETS -> {
+                box(7f, 10f, 40f, 24f, accent.copy(alpha = 0.5f))
+                box(7f, 40f, 19f, 19f); box(28f, 40f, 19f, 19f)
+                for (i in 0..3) dot(12f + i * 10f, 70f)
+            }
+            ScreenSketchKind.APP_LIST -> {
+                for (i in 0..6) { dot(11f, 12f + i * 11f, 6f); box(17f, 10f + i * 11f, 24f, 4f, ink, 2f) }
+                for (i in 0..8) box(47f, 10f + i * 8.5f, 3f, 3f, accent, 1.5f)
+            }
+            ScreenSketchKind.APP_GRID -> {
+                box(7f, 8f, 40f, 8f, ink, 4f)
+                for (r in 0..4) for (c in 0..3) dot(12f + c * 10f, 26f + r * 13f, 7f, if (r == 0 && c == 0) accent else ink)
+            }
+            ScreenSketchKind.CATEGORIES -> {
+                box(7f, 8f, 40f, 30f, accent.copy(alpha = 0.5f), 4f)
+                for (i in 0..2) for (c in 0..3) dot(12f + c * 10f, 46f + i * 11f, 6f)
+                for (i in 0..3) box(7f + i * 11f, 82f, 8f, 6f, if (i == 0) accent else ink, 3f)
+            }
+            ScreenSketchKind.SEARCH -> {
+                box(7f, 8f, 40f, 9f, accent, 4.5f)
+                for (i in 0..4) { box(7f, 24f + i * 12f, 40f, 8f, ink, 3f) }
             }
         }
     }

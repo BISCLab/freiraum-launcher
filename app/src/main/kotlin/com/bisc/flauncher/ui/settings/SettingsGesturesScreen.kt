@@ -67,7 +67,12 @@ import com.bisc.flauncher.ui.home.dock.ShortcutSourceAppSheet
 /** The gestures phone with every marker tappable, and the pickers that set what a gesture does.
  *  Shared by the gestures settings and the welcome tour. */
 @Composable
-internal fun EditableGestureList(viewModel: SettingsViewModel, home: com.bisc.flauncher.ui.home.HomeViewModel = hiltViewModel()) {
+internal fun EditableGestureList(
+    viewModel: SettingsViewModel,
+    home: com.bisc.flauncher.ui.home.HomeViewModel = hiltViewModel(),
+    /** A name over the moving hand, so it reads as a picture and not as a place to swipe. */
+    previewCaption: String? = null
+) {
     val gestureActions by viewModel.gestureActions.collectAsState()
     // Unfiltered - a gesture already bound to an app keeps showing its.
     val labeledApps by viewModel.labeledApps.collectAsState()
@@ -102,6 +107,12 @@ internal fun EditableGestureList(viewModel: SettingsViewModel, home: com.bisc.fl
     var shown by remember { mutableStateOf(HomeGesture.SWIPE_UP) }
     val ink = MaterialTheme.colorScheme.onSurface
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (previewCaption != null) Text(
+            previewCaption,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 8.dp)
+        )
         Box(
             modifier = Modifier
                 .fillMaxWidth()

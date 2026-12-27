@@ -388,14 +388,33 @@ val LocalShowSettingsTips = compositionLocalOf { false }
 @Composable
 fun TipButton(open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, iconSize: androidx.compose.ui.unit.Dp = 20.dp) {
     IconButton(onClick = onToggle, modifier = modifier) {
-        Icon(
-            if (open) Icons.Filled.Lightbulb else Icons.Outlined.Lightbulb,
-            contentDescription = stringResource(R.string.settings_info_button),
-            tint = if (open) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(iconSize)
-        )
+        TipBulb(open, iconSize, contentDescription = stringResource(R.string.settings_info_button))
     }
 }
+
+/** The tip bulb: always filled yellow, with a soft glow behind it while its tip is open. In the
+ *  accessibility mode plain, outlined while closed and in the accent while open. */
+@Composable
+fun TipBulb(open: Boolean, size: androidx.compose.ui.unit.Dp = 20.dp, contentDescription: String? = null) {
+    if (com.bisc.flauncher.ui.AccessibilityMode.on) {
+        Icon(
+            if (open) Icons.Filled.Lightbulb else Icons.Outlined.Lightbulb,
+            contentDescription = contentDescription,
+            tint = if (open) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(size)
+        )
+        return
+    }
+    androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+        if (open) androidx.compose.foundation.layout.Box(
+            Modifier.size(size * 1.6f).clip(androidx.compose.foundation.shape.CircleShape).background(TIP_YELLOW.copy(alpha = 0.22f))
+        )
+        Icon(Icons.Filled.Lightbulb, contentDescription = contentDescription, tint = TIP_YELLOW, modifier = Modifier.size(size))
+    }
+}
+
+/** The yellow of every tip bulb. */
+val TIP_YELLOW = androidx.compose.ui.graphics.Color(0xFFFFC107)
 
 /** The small secondary-colored label [SettingsPreferenceGroup] renders above its own card, with an
  *  optional expandable [info] text next to it (hidden while tips are off, see [LocalShowSettingsTips]). */

@@ -120,7 +120,7 @@ internal fun OpenWithRow(sort: OpenWithSort, own: String?, isDefault: Boolean, d
 }
 
 @Composable
-private fun AppIcon(pkg: String, size: Dp) {
+internal fun AppIcon(pkg: String, size: Dp) {
     val context = LocalContext.current
     val icon = remember(pkg) { runCatching { context.packageManager.getApplicationIcon(pkg).toBitmap(96, 96).asImageBitmap() }.getOrNull() }
     if (icon != null) Image(icon, contentDescription = null, modifier = Modifier.size(size))

@@ -1,0 +1,4 @@
+• Welcome tour redone: calm first page, one topic per step, an overview of all kinds of pages, the real page cross, ways through the settings as numbered boxes
+• Help step explains the tips and turns them on
+• Tip bulbs are yellow everywhere
+• Widgets of other apps under one "Other apps" entry

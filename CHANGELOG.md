@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.60.0
+- Welcome: more steps with less on each: page cross, gestures, shape, designs, elements and widgets now have a step of their own, each with a round symbol on top and short texts; ways through the settings show as numbered boxes with arrows; help explains the tips and can turn them on, and reporting a bug has its own step
+- Tip bulbs are always filled yellow, with a soft glow while the tip is open (plain in the accessibility mode)
+- Welcome: a new step shows every kind of page with a small sketch and what it is for; the page cross step now has the real cross, so pages can be added, moved and removed right there; gestures have their own heading, and the moving hand is labeled as a preview; Skip and the steps sit a bit lower
+- Welcome: the first page is calm and still, without the opening animation and the moving color spots; light/dark and language sit above the logo, the logo stands right on the blue, more room above the quick setup, and the accessibility mode at the bottom
+- Widgets of other apps sit together under one "Other apps" entry in the widget list, sorted by app; the entry only shows when such an app is installed
+
 ## 0.59.0
 - Pages cross without dragging: while editing, tap a page and then a marked free spot to move it there; TalkBack reads which page is selected
 - Lists you sort by dragging have "Move up" and "Move down" for TalkBack, and arrow buttons in the accessibility mode; the borders of swipe areas move step by step with TalkBack

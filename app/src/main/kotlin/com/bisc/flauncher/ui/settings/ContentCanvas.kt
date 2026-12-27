@@ -160,13 +160,7 @@ internal fun ContentCanvas(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // The tip first, then the grid mode: both above what they are about.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { tipOpen = !tipOpen }) {
-                Icon(
-                    if (tipOpen) Icons.Filled.Lightbulb else Icons.Outlined.Lightbulb,
-                    contentDescription = stringResource(R.string.settings_info_button),
-                    tint = if (tipOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            TipButton(open = tipOpen, onToggle = { tipOpen = !tipOpen }, iconSize = 24.dp)
             Spacer(Modifier.weight(1f))
             if (canEdit) {
                 val editColors = if (editing) androidx.compose.material3.ButtonDefaults.buttonColors()
