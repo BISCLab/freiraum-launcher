@@ -141,17 +141,26 @@ fun SettingsCategoriesPageScreen(
             ownLook = cardLook.value != null || cardCorner.value != null,
             onResetLook = { cardLook.value = null; cardCorner.value = null },
         ) {
-            SettingsPreferenceGroup {
+            // A list has the names in its rows anyway.
+            if (!com.bisc.freiraum.data.model.categoriesAsList(bar.value, sideList.value)) SettingsPreferenceGroup {
                 DraftSwitchRow(stringResource(R.string.categories_labels), labels.value, { labels.value = it })
             }
+            val toPart = LocalStackChoose.current
             SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_side_layout), icon = Icons.Filled.GridView, info = stringResource(R.string.settings_categories_side_layout_info)) {
-                SettingsChoiceRow(
+                // The list goes with a bar at the side only; otherwise the way to the bar's place.
+                if (!com.bisc.freiraum.data.model.categoriesBarAtSide(bar.value)) SettingsPreference(
+                    icon = null,
+                    title = stringResource(R.string.settings_categories_side_grid),
+                    summary = stringResource(R.string.settings_categories_list_needs_side),
+                    onClick = { toPart("chips") },
+                    trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+                ) else SettingsChoiceRow(
                     title = stringResource(R.string.folder_layout),
                     options = listOf(false to stringResource(R.string.settings_categories_side_grid), true to stringResource(R.string.settings_categories_side_list)),
                     selected = sideList.value,
                     onSelect = { sideList.value = it }
                 )
-                AppRowSubRows(sideList.value, rowLook.value) { rowLook.value = it }
+                AppRowSubRows(com.bisc.freiraum.data.model.categoriesAsList(bar.value, sideList.value), rowLook.value) { rowLook.value = it }
             }
             PartIntro(stringResource(R.string.categories_cards_look_intro))
             ElementAppearanceSection(com.bisc.freiraum.ui.home.dock.followBase(cardLook.value, boxLook), { cardLook.value = it }, corner = cardCorner.value ?: boxCorner, onCornerChange = { cardCorner.value = it }, effectTarget = "widgets")

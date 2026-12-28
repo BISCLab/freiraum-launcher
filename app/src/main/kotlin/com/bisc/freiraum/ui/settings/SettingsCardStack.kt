@@ -450,7 +450,10 @@ fun SettingsCardStackScreen(
             val list = @Composable { ElementsCard(parts, selected, draft, listHeader, listAdd, markers.listFocus, { markers.listFocus = null }, onChoose = choose, headerAfter = listHeaderAfter, openSections = openSections.takeIf { foldSections }) }
             val ownList = @Composable { ElementsCard(ownCards, selected, draft, null, null, null, {}, onChoose = choose, intro = false) }
             val adjust = @Composable {
-                androidx.compose.runtime.CompositionLocalProvider(LocalStackSubPageHost provides host) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    LocalStackSubPageHost provides host,
+                    LocalStackChoose provides { id -> elements.find { it.id == id }?.let(choose) }
+                ) {
                     AdjustCard(selected, changed = draft.changed(selected.draftKeys), host = host, showTitle = false)
                 }
             }
@@ -1172,6 +1175,9 @@ class StackListAdd(val label: String, val after: String? = null, val blockedBy: 
 
 /** The part shown in the replica right now, for replicas that draw only the chosen one. */
 val LocalStackSelected = staticCompositionLocalOf { "" }
+
+/** Goes to another part of the stack by its id, from inside a part's options. */
+val LocalStackChoose = staticCompositionLocalOf<(String) -> Unit> { {} }
 
 /** One section of a part's options: its name, its symbol on the button, what it holds. */
 class StackTab(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector?, val content: @Composable ColumnScope.() -> Unit)

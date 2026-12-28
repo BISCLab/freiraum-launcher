@@ -1,0 +1,6 @@
+• Categories page: apps no longer lie on top of each other
+• The list goes with the category bar at a side; the cards then slide up and down
+• App connections under Permissions, with one switch per app
+• Adding a widget: split into Built in and External
+• Endless paging behind the infinity symbol, its color shows what is on
+• The switch for tips is under Accessibility

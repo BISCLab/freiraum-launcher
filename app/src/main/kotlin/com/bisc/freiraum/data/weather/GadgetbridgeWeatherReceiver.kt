@@ -24,7 +24,10 @@ class GadgetbridgeWeatherReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_GENERIC_WEATHER) return
         // Switched off in the system while not allowed; this holds should it be on anyway.
-        if (!com.bisc.freiraum.data.widgets.AppConnections.current(context).weatherAllowed) return
+        val connections = com.bisc.freiraum.data.widgets.AppConnections.current(context)
+        if (!connections.weatherAllowed) return
+        // Android names the sender only from 14 on, and only if the sender agrees; a named one must be allowed itself.
+        if (android.os.Build.VERSION.SDK_INT >= 34) sentFromPackage?.let { if (!connections.appAllowed(it)) return }
         val json = extractWeatherJson(intent) ?: return
 
         val pendingResult = goAsync()

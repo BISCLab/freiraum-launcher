@@ -107,7 +107,7 @@ fun SourceWidget(
                 Icon(Icons.Filled.Extension, contentDescription = null, tint = faint)
                 val why = when {
                     pkg == null -> R.string.source_widget_gone
-                    !connections.widgetAppAllowed(pkg) -> R.string.source_widget_connection_off
+                    !connections.appAllowed(pkg) -> R.string.source_widget_connection_off
                     else -> R.string.source_widget_no_data
                 }
                 Text(stringResource(why), color = faint, modifier = Modifier.padding(start = 8.dp))

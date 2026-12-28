@@ -40,6 +40,7 @@ import com.bisc.freiraum.util.DefaultLauncherUtil
 fun SettingsPermissionsScreen(navController: NavController, onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     SettingsSubScreen(title = stringResource(R.string.settings_section_permissions), navController = navController, onBack = onBack) {
         PermissionGroups(viewModel = viewModel)
+        AppConnectionsGroup()
     }
 }
 

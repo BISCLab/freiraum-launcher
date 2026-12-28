@@ -198,7 +198,7 @@
     <string name="settings_section_default_launcher">Standard-Launcher</string>
     <string name="settings_charging_animation">Ladeanimation</string>
     <string name="settings_charging_animation_summary">Beim Laden steigen Blasen über den Startbildschirm.</string>
-    <string name="settings_section_permissions">Berechtigungen &amp; System</string>
+    <string name="settings_section_permissions">Berechtigungen</string>
     <string name="settings_permissions_launcher_group">Launcher</string>
     <string name="settings_permissions_access_group">Zugriff</string>
     <string name="settings_permissions_granted">Erteilt</string>
@@ -233,7 +233,7 @@
     <string name="settings_folder_create">Ordner erstellen</string>
     <string name="settings_folder_name_label">Name</string>
     <string name="settings_folder_delete_confirm_message">Der Ordner und alles darin werden für immer gelöscht.</string>
-    <string name="settings_folder_widget_app_widget">App-Widget</string>
+    <string name="settings_folder_widget_app_widget">Android-Widget</string>
     <string name="settings_folder_icon_pack_choose_icon">Symbol auswählen</string>
     <string name="settings_folder_icon_pack_none_installed">Keine Icon-Packs installiert</string>
     <string name="settings_folder_icon_pack_loading">Lädt…</string>
@@ -350,7 +350,6 @@
     <string name="settings_map_city_hint">Ort / Stadt</string>
     <string name="settings_map_country_hint">Land</string>
     <string name="settings_statusbar_label">Statusleiste</string>
-    <string name="settings_tips_label">Tipps</string>
     <string name="settings_tips_show">Tipps zeigen</string>
     <string name="settings_save">Speichern</string>
     <string name="settings_all_saved">Alles gespeichert</string>
@@ -438,7 +437,6 @@
     <string name="picker_widget_weather">Wetter</string>
     <string name="picker_widget_notes">Notizen</string>
     <string name="picker_widget_spacer">Leerraum</string>
-    <string name="picker_widget_more">Weitere Widgets</string>
 
     <string name="system_widget_picker_empty">Keine Widgets von anderen Apps gefunden</string>
 
@@ -451,7 +449,7 @@
     <string name="widget_music_pause">Pause</string>
     <string name="widget_music_next">Nächster Titel</string>
 
-    <string name="widget_weather_no_data">Noch kein Wetter da. Das Wetter kommt von Breezy Weather oder Gadgetbridge. Erlaube es unter System, App-Verbindungen.</string>
+    <string name="widget_weather_no_data">Noch kein Wetter da. Das Wetter kommt zum Beispiel von Breezy Weather. Erlaube die App unter System, Berechtigungen, App-Verbindungen.</string>
     <string name="widget_weather_temp">%1$d°</string>
     <string name="widget_weather_minmax">%1$d° / %2$d°</string>
     <string name="widget_weather_updated">Aktualisiert %1$s</string>
@@ -699,7 +697,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_search_rail_side">Seite der Leiste</string>
     <string name="incoming_unknown">Das ist weder ein Freiraum-Design noch ein Freiraum-Wallpaper</string>
     <string name="extensions_widgets_title">Widgets</string>
-    <string name="extensions_weather_info">So geht es mit Breezy Weather: App installieren, einen Ort einrichten, dort die Weitergabe für Gadgetbridge einschalten und Freiraum wählen. Dann unter System, App-Verbindungen das Wetter erlauben.</string>
+    <string name="extensions_weather_info">So geht es mit Breezy Weather: App installieren, einen Ort einrichten, dort die Weitergabe für Gadgetbridge einschalten und Freiraum wählen. Dann unter System, Berechtigungen, App-Verbindungen Breezy Weather erlauben.</string>
     <string name="extensions_weather_no_source">Noch keine Daten empfangen</string>
     <string name="extensions_weather_receiving">Empfängt Daten, zuletzt %1$s</string>
     <string name="extensions_weather_find">Wetterquellen ansehen</string>
@@ -709,9 +707,9 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
         <item quantity="other">%1$d vorhanden</item>
     </plurals>
     <string name="extensions_from_outside_note">Das kam von außen als Datei und ist schon hinzugefügt. Nutz es nur, wenn du der Quelle vertraust. Du kannst es jederzeit wieder löschen.</string>
-    <string name="widgets_android">Widgets anderer Apps</string>
+    <string name="widgets_android">Android-Widgets</string>
     <string name="widgets_what_box">Zeigt deine Elemente nebeneinander, in Reihen. Wie ein kleiner offener Ordner.</string>
-    <string name="widgets_what_android">Widgets, die deine anderen Apps mitbringen.</string>
+    <string name="widgets_what_android">Die üblichen Widgets deiner Apps, in deren eigenem Aussehen.</string>
     <string name="widgets_nowhere">Noch nirgends</string>
     <string name="widgets_nowhere_hint">Leg es mit dem + einer Seite, eines Ordners oder des Panels hin.</string>
     <string name="widgets_nowhere_page_hint">Schalt es mit dem + einer Seite ein.</string>
@@ -905,8 +903,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="categories_bar_labels">Namen unter den Symbolen</string>
     <string name="categories_bar_back_info">Die Fläche unter der Leiste, wie ein Dock. Ohne sie schwebt die Leiste frei über der Seite.</string>
     <string name="settings_categories_bar_place">Platz</string>
-    <string name="settings_categories_bar_info">Tippe auf ein Symbol oder wische über die Leiste. Die Karten gleiten mit. Die Karte kannst du auch zur Seite wischen. Halte den Namen in der Karte gedrückt für mehr.</string>
-    <string name="settings_categories_bar_side_summary">Die Leiste steht an der Seite, die Apps daneben</string>
+    <string name="settings_categories_bar_info">Tippe auf ein Symbol oder wische über die Leiste. Die Karten gleiten mit. Du kannst auch die Karten selbst wischen: zur Seite, wenn die Leiste unten oder oben liegt, und hoch oder runter, wenn sie links oder rechts steht. Halte den Namen in der Karte gedrückt für mehr.</string>
+    <string name="settings_categories_bar_side_summary">Die Leiste an der Seite, die Apps daneben als Raster oder Liste</string>
     <string name="settings_categories_bar_bottom">Unten</string>
     <string name="settings_categories_bar_bottom_summary">Die Leiste unten, die Karte wächst nach oben</string>
     <string name="settings_categories_bar_top">Oben</string>
@@ -914,7 +912,8 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_categories_bar_left">Links</string>
     <string name="settings_categories_bar_right">Rechts</string>
     <string name="settings_categories_side_layout">Anordnung</string>
-    <string name="settings_categories_side_layout_info">Ein Raster mit großen Symbolen oder eine Liste mit Namen.</string>
+    <string name="settings_categories_side_layout_info">Ein Raster mit großen Symbolen oder eine Liste mit Namen. Die Liste gibt es nur, wenn die Kategorieleiste links oder rechts steht.</string>
+    <string name="settings_categories_list_needs_side">Eine Liste gibt es, wenn die Kategorieleiste links oder rechts steht. Hier kannst du sie verschieben.</string>
     <string name="settings_categories_side_grid">Raster</string>
     <string name="settings_categories_side_list">Liste</string>
     <string name="categories_bar_look_intro">Wie die Leiste mit den Symbolen aussieht. Die gezeigte Kategorie ist in ihrer Farbe markiert.</string>
@@ -1245,7 +1244,7 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="settings_search_scope_in_cap_info">Sucht die Suche nur in manchen Arten, steht der Hinweis darauf in der Blende. Sie wird dafür etwas höher. Das ✕ hebt die Auswahl auf, der Rest der Blende klappt die Tastatur weiter ein.</string>
     <string name="search_scope_sample">Apps, Kategorien</string>
     <string name="pages_map">Seitenkreuz</string>
-    <string name="pages_map_info">Vom Startbildschirm wischst du in jede Richtung zur Seite, die dort liegt. Tippe eine Seite an, um sie einzustellen, auch ihre Gesten. Mit Bearbeiten ziehst du eine Seite an das Ende eines anderen Arms (oder tippst sie an und dann auf ein freies Feld), entfernst sie mit dem roten Kreuz oder machst eine mit dem Haus zum Start. Mit der Schleife oben verbindest du die Enden: Nach der letzten Seite kommt wieder die erste. ↔ gilt für die Reihe durch den Startbildschirm, ↕ für die Spalte; hoch und runter braucht eine Seite über oder unter dem Startbildschirm.</string>
+    <string name="pages_map_info">Vom Startbildschirm wischst du in jede Richtung zur Seite, die dort liegt. Tippe eine Seite an, um sie einzustellen, auch ihre Gesten. Mit Bearbeiten ziehst du eine Seite an das Ende eines anderen Arms (oder tippst sie an und dann auf ein freies Feld), entfernst sie mit dem roten Kreuz oder machst eine mit dem Haus zum Start. Mit der liegenden Acht oben links blätterst du endlos: Nach der letzten Seite kommt wieder die erste. Tippe sie an und wähle die Richtung. Gelb heißt eine Richtung, Grün beide. ↔ gilt für die Reihe durch den Startbildschirm, ↕ für die Spalte; hoch und runter braucht eine Seite über oder unter dem Startbildschirm.</string>
     <string name="pages_kind_widgets">Widget-Seite</string>
     <string name="pages_on_map_already">Schon auf der Karte</string>
     <string name="pages_set_start">Als Start</string>
@@ -1312,7 +1311,6 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="target_quick_settings">Schnelleinstellungen</string>
     <string name="target_settings">Einstellungen</string>
     <string name="canvas_add_title">Hinzufügen</string>
-    <string name="canvas_app_widget">Andere Apps</string>
     <string name="canvas_rows_blocked">Nur leere Zeilen ohne Widget dazwischen</string>
     <string name="canvas_rows_too_tall">Höchstens %1$d Zeilen</string>
     <string name="canvas_row_not_empty">Nur leere Zeilen werden zum Widget</string>
@@ -1451,7 +1449,12 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="source_widget_gone">Die App für dieses Widget ist nicht mehr da</string>
     <string name="source_widget_no_data">Noch keine Daten</string>
     <string name="source_widgets_entry">Andere Apps</string>
-    <string name="source_widgets_title">Widgets anderer Apps</string>
+    <string name="widgets_section_builtin">Eingebaut</string>
+    <string name="widgets_section_external">Extern</string>
+    <string name="source_widgets_summary">Von Apps extra für Freiraum gemacht, im Freiraum-Aussehen: %1$s</string>
+    <string name="pages_endless_off">Aus</string>
+    <string name="pages_endless_both">Endlos in beide Richtungen</string>
+    <string name="source_widgets_title">Widgets für Freiraum</string>
     <string name="source_widget_label">Widget aus einer App</string>
     <string name="dock_bar">Dockleiste</string>
     <string name="dock_bar_tab">Leiste</string>
@@ -1468,13 +1471,15 @@ AndroidX, Jetpack Compose, Material Components, Room, DataStore, Kotlin und Dagg
     <string name="source_widget_choose_summary">Auswahl: %1$s</string>
     <string name="source_widget_choices_none">Hier gibt es noch nichts zum Auswählen.</string>
     <string name="connections_title">App-Verbindungen</string>
-    <string name="connections_info">Andere Apps können Freiraum Wetter schicken oder Widgets liefern. Das geht nur, wenn du es hier erlaubst. Freiraum gibt dabei nichts von dir weiter.</string>
+    <string name="connections_info">Andere Apps können Freiraum Wetter schicken oder Widgets liefern. Das geht nur, wenn du es hier erlaubst. Freiraum gibt dabei nichts von dir weiter. Android verrät nicht immer, von welcher App das Wetter kommt. Ist eine Wetter-App erlaubt, könnte deshalb auch eine andere Wetter schicken.</string>
     <string name="connections_switch">Verbindungen erlauben</string>
-    <string name="connections_switch_summary">Aus: Keine andere App erreicht Freiraum.</string>
-    <string name="connections_weather">Wetter von anderen Apps</string>
-    <string name="connections_weather_summary">Zum Beispiel von Breezy Weather</string>
-    <string name="connections_widgets_summary">Liefert Widgets</string>
-    <string name="source_widget_connection_off">Die Verbindung zu dieser App ist aus. Du kannst sie unter System erlauben.</string>
+    <string name="connections_switch_off">Aus: Keine andere App erreicht Freiraum.</string>
+    <string name="connections_switch_on">An: Du wählst, welche Apps Freiraum erreichen.</string>
+    <string name="connections_switch_none">An: Gerade ist keine passende App installiert.</string>
+    <string name="connections_does_both">Schickt Wetter und liefert Widgets</string>
+    <string name="connections_does_weather">Schickt Wetter</string>
+    <string name="connections_does_widgets">Liefert Widgets</string>
+    <string name="source_widget_connection_off">Die Verbindung zu dieser App ist aus. Du kannst sie unter System, Berechtigungen erlauben.</string>
     <!-- Welcome tour -->
     <string name="tour_hello_text">Dein Startbildschirm. Ruhig, offline und ganz nach deinem Geschmack.</string>
     <string name="tour_start">Tour starten</string>

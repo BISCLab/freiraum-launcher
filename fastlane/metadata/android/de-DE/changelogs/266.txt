@@ -1,0 +1,6 @@
+• Kategorien-Seite: Apps liegen nicht mehr übereinander
+• Die Liste gibt es mit der Kategorieleiste an der Seite; die Karten gleiten dann hoch und runter
+• App-Verbindungen unter Berechtigungen, mit einem Schalter pro App
+• Widget hinzufügen: aufgeteilt in Eingebaut und Extern
+• Endlos blättern hinter der liegenden Acht, ihre Farbe zeigt, was an ist
+• Der Schalter für Tipps liegt unter Bedienungshilfen

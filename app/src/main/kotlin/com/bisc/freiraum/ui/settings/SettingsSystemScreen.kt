@@ -2,9 +2,7 @@ package com.bisc.freiraum.ui.settings
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Accessibility
-import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Visibility
@@ -107,6 +105,12 @@ fun SettingsSystemScreen(
         // Changes how everything looks, so it stands near the top where it is found.
         SettingsPreferenceGroup(title = stringResource(R.string.settings_accessibility_label), icon = Icons.Filled.Accessibility) {
             DraftSwitchRow(stringResource(R.string.settings_accessibility_mode), accessibilityMode, viewModel::setAccessibilityMode, summary = stringResource(R.string.settings_accessibility_mode_summary))
+            // Turns every tip bulb across the settings on or off (see LocalShowSettingsTips).
+            DraftSwitchRow(
+                stringResource(R.string.settings_tips_show), showSettingsTips, viewModel::setShowSettingsTips,
+                summary = stringResource(R.string.tour_tips_summary),
+                leading = { TipBulb(open = false, size = 24.dp) }
+            )
         }
         SettingsPreferenceGroup(title = stringResource(R.string.settings_lock_label), icon = Icons.Filled.Lock) {
             val secure = SettingsLock.deviceSecure(context)
@@ -122,7 +126,6 @@ fun SettingsSystemScreen(
                 summary = stringResource(if (secure) R.string.settings_lock_summary else R.string.settings_lock_needs_screen_lock)
             )
         }
-        AppConnectionsGroup()
         SettingsTileGrid(
             title = stringResource(R.string.settings_standard_apps_label),
             info = stringResource(R.string.settings_search_open_with_info),
@@ -137,10 +140,6 @@ fun SettingsSystemScreen(
                     badge = aiApps.firstOrNull()?.let { appLabel(it) } ?: stringResource(R.string.standard_ai_none)) { navController.navigate("settings/search/ai") }
             )
         )
-        // Turns every tip bulb across the settings on or off (see LocalShowSettingsTips).
-        SettingsPreferenceGroup(title = stringResource(R.string.settings_tips_label), icon = Icons.Filled.Lightbulb) {
-            DraftSwitchRow(stringResource(R.string.settings_tips_show), showSettingsTips, viewModel::setShowSettingsTips)
-        }
         SettingsTileGrid(
             title = stringResource(R.string.settings_backup_label),
             info = stringResource(R.string.settings_backup_info),
@@ -288,45 +287,4 @@ internal fun <T> ChoiceDialog(
         },
         onDismiss = onDismiss
     )
-}
-
-/** Which other apps may reach Freiraum: one switch for all, then weather and each app with widgets.
- *  Changes apply at once. */
-@Composable
-private fun AppConnectionsGroup() {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val state by com.bisc.freiraum.data.widgets.AppConnections.state(context).collectAsState()
-    val apps = remember { com.bisc.freiraum.data.widgets.AppConnections.widgetApps(context) }
-    val pm = context.packageManager
-    SettingsPreferenceGroup(
-        title = stringResource(R.string.connections_title),
-        icon = Icons.Filled.Hub,
-        info = stringResource(R.string.connections_info)
-    ) {
-        DraftSwitchRow(
-            stringResource(R.string.connections_switch), state.on,
-            { com.bisc.freiraum.data.widgets.AppConnections.setOn(context, it) },
-            summary = stringResource(R.string.connections_switch_summary)
-        )
-        SubRows(state.on) {
-            item {
-                DraftSwitchRow(
-                    stringResource(R.string.connections_weather), state.weather,
-                    { com.bisc.freiraum.data.widgets.AppConnections.setWeather(context, it) },
-                    summary = stringResource(R.string.connections_weather_summary)
-                )
-            }
-            apps.forEach { pkg ->
-                item {
-                    val label = remember(pkg) { runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg) }
-                    DraftSwitchRow(
-                        label, pkg in state.widgetApps,
-                        { com.bisc.freiraum.data.widgets.AppConnections.setWidgetApp(context, pkg, it) },
-                        summary = stringResource(R.string.connections_widgets_summary),
-                        leading = { AppIcon(pkg, 24.dp) }
-                    )
-                }
-            }
-        }
-    }
 }

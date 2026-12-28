@@ -706,21 +706,12 @@ private fun ColumnScope.DockWidgetChoice(row: PageRow, home: HomeViewModel, navC
     val tiles = widgetChoiceTiles(
         rows = 1,
         onKind = { kind -> home.addRowWidget(row.id, kind, 1) },
-        onElementBox = {},
+        onElementBox = null,
         onAppWidget = { folderId?.let { home.openSystemWidgetPickerForFolder(it) } }
-    ).drop(1)
+    )
     val currentTitle = current?.let { folderWidgetLabel(it, home) }
-    SettingsPreferenceGroup(title = stringResource(R.string.dock_kind_widget), info = stringResource(R.string.dock_widget_info), icon = Icons.Filled.Widgets, fold = false) {
-        tiles.forEach { tile ->
-            SettingsPreference(
-                icon = null,
-                leading = { AreaSymbol(tile.icon, tile.area, 36.dp) },
-                title = tile.title,
-                onClick = tile.onClick,
-                trailing = if (tile.title == currentTitle) ({ Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }) else null
-            )
-        }
-    }
+    SettingsGroupLabel(stringResource(R.string.dock_kind_widget), info = stringResource(R.string.dock_widget_info))
+    WidgetChoiceSections(tiles, currentTitle)
     if (current != null && folderId != null) {
         SettingsPreferenceGroup {
             SettingsPreference(

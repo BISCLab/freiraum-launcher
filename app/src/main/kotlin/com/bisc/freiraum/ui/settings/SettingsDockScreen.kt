@@ -17,6 +17,8 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.automirrored.filled.Label
@@ -144,11 +146,7 @@ internal fun AddElementChooserSheet(
                         }
                         Text(widgetsOnlyTitle ?: widgetsWord, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 4.dp))
                     }
-                    SettingsPreferenceGroup {
-                        widgetTiles.forEach { tile ->
-                            SettingsPreference(icon = null, leading = { AreaSymbol(tile.icon, tile.area, 36.dp) }, title = tile.title, onClick = tile.onClick)
-                        }
-                    }
+                    WidgetChoiceSections(widgetTiles)
                 } else {
                     Text(
                         stringResource(R.string.canvas_add_title),
@@ -195,7 +193,8 @@ private fun AddTileGrid(tiles: List<SettingsTile>) {
 internal fun widgetChoiceTiles(
     rows: Int?,
     onKind: (String) -> Unit,
-    onElementBox: () -> Unit,
+    /** Null = no Element-Box here. */
+    onElementBox: (() -> Unit)?,
     onAppWidget: () -> Unit,
     appWidgetMaxRows: Int = 6
 ): List<SettingsTile> {
@@ -206,19 +205,46 @@ internal fun widgetChoiceTiles(
         com.bisc.freiraum.data.model.WidgetKind.NOTES,
         com.bisc.freiraum.data.model.WidgetKind.CATEGORIES
     ).filter { kind -> rows == null || rows in com.bisc.freiraum.data.model.WidgetKind.minSpan(kind)..com.bisc.freiraum.data.model.WidgetKind.maxSpan(kind) }
-    // Widgets of other apps: one tile, only when such an app is installed.
+    // Widgets apps make for Freiraum: one tile, only when such an app is allowed.
     val sources = rememberSourceWidgets()
     var choosingSource by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     if (choosingSource) SourceWidgetsSheet(sources, onPick = { choosingSource = false; onKind(it) }, onDismiss = { choosingSource = false })
-    return listOfNotNull(
-        SettingsTile(ELEMENT_BOX_ICON, stringResource(R.string.settings_rows_add_element_box), onClick = onElementBox)
-    ) + kinds.map { kind -> SettingsTile(folderWidgetKindIcon(kind), folderWidgetKindLabel(kind), onClick = { onKind(kind) }) } +
-        listOfNotNull(if (sources.isNotEmpty()) SettingsTile(Icons.Filled.Extension, stringResource(R.string.source_widgets_entry), onClick = { choosingSource = true }) else null) +
-        listOfNotNull(
-            if (rows == null || rows <= appWidgetMaxRows) SettingsTile(Icons.Filled.Widgets, stringResource(R.string.canvas_app_widget), onClick = onAppWidget) else null
-        )
+    return kinds.map { kind -> SettingsTile(folderWidgetKindIcon(kind), folderWidgetKindLabel(kind), onClick = { onKind(kind) }) } + listOfNotNull(
+        onElementBox?.let { SettingsTile(ELEMENT_BOX_ICON, stringResource(R.string.settings_rows_add_element_box), onClick = it) },
+        if (rows == null || rows <= appWidgetMaxRows) SettingsTile(
+            Icons.Filled.Widgets, stringResource(R.string.widgets_android), stringResource(R.string.widgets_what_android), external = true, onClick = onAppWidget
+        ) else null,
+        if (sources.isNotEmpty()) SettingsTile(
+            Icons.Filled.Extension, stringResource(R.string.source_widgets_title),
+            stringResource(R.string.source_widgets_summary, sourceAppsSummary(sources)), external = true, onClick = { choosingSource = true }
+        ) else null
+    )
 }
 
+/** [tiles] of [widgetChoiceTiles] as rows under "Built in" and "External"; a tick at [currentTitle]. */
+@Composable
+internal fun WidgetChoiceSections(tiles: List<SettingsTile>, currentTitle: String? = null) {
+    listOf(false to R.string.widgets_section_builtin, true to R.string.widgets_section_external).forEach { (external, heading) ->
+        val part = tiles.filter { it.external == external }
+        if (part.isNotEmpty()) SettingsPreferenceGroup(title = stringResource(heading), fold = false) {
+            part.forEach { tile ->
+                SettingsPreference(
+                    icon = null,
+                    leading = { AreaSymbol(tile.icon, tile.area, 36.dp) },
+                    title = tile.title,
+                    summary = tile.summary,
+                    onClick = tile.onClick,
+                    trailing = when {
+                        tile.title == currentTitle -> ({ Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary) })
+                        external -> ({ Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) })
+                        else -> null
+                    }
+                )
+            }
+        }
+        if (!external && part.isNotEmpty()) Spacer(Modifier.height(16.dp))
+    }
+}
 
 /** Where an element placed in a row is set up, or null for kinds with nothing of their own to set. */
 internal fun entrySettingsRoute(entry: com.bisc.freiraum.data.model.RowEntry): String? = when (entry.type) {

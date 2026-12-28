@@ -174,29 +174,39 @@ internal fun AddRowSheet(
 ) {
     ModalBottomSheet(sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = onDismiss) {
         Column(
-            // As tall as its eight choices, so they all show at once; it scrolls only where the screen is too small.
+            // As tall as its choices, so they all show at once; it scrolls only where the screen is too small.
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            SettingsGroupLabel(stringResource(R.string.widgets_section_builtin))
             // The start screen's Dock and Panel, where this page has them off.
             if (onDock != null) SettingsPreference(icon = Icons.Filled.ViewDay, title = stringResource(R.string.settings_home_dock_label), summary = stringResource(R.string.add_row_show_here), onClick = onDock, trailing = null)
             if (onPanel != null) SettingsPreference(icon = Icons.Filled.Dashboard, title = stringResource(R.string.settings_home_panel_label), summary = stringResource(R.string.add_row_show_here), onClick = onPanel, trailing = null)
             listOf(WidgetKind.CLOCK, WidgetKind.MUSIC, WidgetKind.WEATHER, WidgetKind.NOTES, WidgetKind.CATEGORIES, WidgetKind.SPACER).forEach { kind ->
                 SettingsPreference(icon = widgetKindIcon(kind), title = widgetKindLabel(kind), onClick = { onWidgetKindSelected(kind) }, trailing = null)
             }
-            // Widgets other apps fill, drawn in Freiraum's look: one line, only when such an app is installed.
+            SettingsPreference(icon = ELEMENT_BOX_ICON, title = stringResource(R.string.settings_rows_add_element_box), onClick = onElementBoxSelected, trailing = null)
+
+            androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 12.dp))
+            SettingsGroupLabel(stringResource(R.string.widgets_section_external))
+            SettingsPreference(
+                icon = Icons.Filled.Widgets,
+                title = stringResource(R.string.widgets_android),
+                summary = stringResource(R.string.widgets_what_android),
+                onClick = onMoreWidgetsSelected,
+                trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+            )
+            // Widgets other apps fill, drawn in Freiraum's look: one line, only when such an app is allowed.
             val sources = rememberSourceWidgets()
             var choosingSource by remember { mutableStateOf(false) }
             if (sources.isNotEmpty()) SettingsPreference(
                 icon = Icons.Filled.Extension,
-                title = stringResource(R.string.source_widgets_entry),
-                summary = sourceAppsSummary(sources),
+                title = stringResource(R.string.source_widgets_title),
+                summary = stringResource(R.string.source_widgets_summary, sourceAppsSummary(sources)),
                 onClick = { choosingSource = true },
                 trailing = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
             )
             if (choosingSource) SourceWidgetsSheet(sources, onPick = { choosingSource = false; onWidgetKindSelected(it) }, onDismiss = { choosingSource = false })
-            SettingsPreference(icon = Icons.Filled.Widgets, title = stringResource(R.string.picker_widget_more), onClick = onMoreWidgetsSelected, trailing = null)
-            SettingsPreference(icon = ELEMENT_BOX_ICON, title = stringResource(R.string.settings_rows_add_element_box), onClick = onElementBoxSelected, trailing = null)
         }
     }
 }
@@ -257,7 +267,7 @@ internal fun WidgetSizeSheet(
 @Composable
 internal fun rowLabel(row: PageRow): String = when (row.type) {
     PageRowType.WIDGET -> widgetKindLabel(row.payload)
-    PageRowType.SYSTEM_WIDGET -> stringResource(R.string.picker_widget_more)
+    PageRowType.SYSTEM_WIDGET -> stringResource(R.string.settings_folder_widget_app_widget)
     PageRowType.ELEMENT_BOX -> stringResource(R.string.settings_rows_add_element_box)
     PageRowType.SEARCH_BAR -> stringResource(R.string.settings_rows_add_search_bar)
     PageRowType.PANEL -> stringResource(R.string.settings_home_panel_label)

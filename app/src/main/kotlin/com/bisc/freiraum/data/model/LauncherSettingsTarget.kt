@@ -116,6 +116,8 @@ object LauncherSettingsTargets {
             listOf("sicherung", "backup", "exportieren", "importieren", "export", "import")),
         LauncherSettingsTarget(R.string.settings_section_permissions, "settings/permissions",
             listOf("berechtigungen", "kontakte", "benachrichtigungszugriff", "permissions", "contacts", "notification access")),
+        LauncherSettingsTarget(R.string.connections_title, "settings/permissions",
+            listOf("verbindungen", "verbundene apps", "wetter", "breezy weather", "connections", "connected apps", "weather")),
         LauncherSettingsTarget(R.string.about_title, "settings/about",
             listOf("info", "über", "version", "lizenz", "quellcode", "about", "license", "source code"))
     )

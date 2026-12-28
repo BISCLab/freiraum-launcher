@@ -91,7 +91,7 @@ object SourceWidgets {
         val providers = runCatching { pm.queryIntentContentProviders(Intent(ACTION_SOURCE), 0) }.getOrDefault(emptyList())
         val allowed = AppConnections.current(context)
         // Apps whose connection is off are not asked at all.
-        return providers.mapNotNull { it.providerInfo }.filter { allowed.widgetAppAllowed(it.packageName) }.flatMap { info ->
+        return providers.mapNotNull { it.providerInfo }.filter { allowed.appAllowed(it.packageName) }.flatMap { info ->
             val authority = info.authority?.split(';')?.firstOrNull() ?: return@flatMap emptyList()
             val appLabel = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(info.packageName, 0)).toString() }.getOrDefault(info.packageName)
             val json = call(context, authority, METHOD_LIST, null) ?: return@flatMap emptyList()
@@ -110,7 +110,7 @@ object SourceWidgets {
         runCatching { context.packageManager.resolveContentProvider(authority, 0)?.packageName }.getOrNull()
 
     fun load(context: Context, target: SourceWidgetTarget): SourceWidgetData? =
-        if (packageOf(context, target.authority)?.let { AppConnections.current(context).widgetAppAllowed(it) } != true) null
+        if (packageOf(context, target.authority)?.let { AppConnections.current(context).appAllowed(it) } != true) null
         else call(context, target.authority, METHOD_GET, target.id, target.choice?.let { android.os.Bundle().apply { putString(EXTRA_CHOICE, it) } })
             ?.let { runCatching { parse(JSONObject(it)) }.getOrNull() }
 

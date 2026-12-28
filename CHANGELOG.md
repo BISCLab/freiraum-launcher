@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.61.1
+- App connections moved to System > Permissions (before: Permissions & system), with one switch per installed app: Breezy Weather, QuickWeather and every app with widgets, instead of one switch for weather from any app. The main switch now says what on and off mean
+- Tips: the switch sits under System > Accessibility, with the yellow bulb
+- Pages & gestures: endless paging sits behind the infinity symbol; a tap shows the two directions. Its circle is empty when off, yellow for one direction and green for both
+- Adding a widget: the list is split into Built in and External; External has Android widgets (the usual ones of your apps) and Widgets for Freiraum (made by apps for Freiraum, in its look). The same in folders, the Panel and the Dock
+- Categories page: apps no longer lie on top of each other when a category has more than one row, in the list and in the grid
+- Categories page: the list goes with the category bar on the left or right; with the bar at the bottom or top the page always shows the grid. With the bar at a side the cards now slide up and down, like the bar. A swipe that scrolls the apps stops at their end, the next one goes on to the next category
+- Categories page: in the list all symbols are the same size, so the names line up
+
 ## 0.61.0
 - Welcome tour redone as a short introduction: the first page shows only the logo and Start the tour; then color mode, language, accessibility mode and tips; then home screen, browser and maps app (Skip from here on); then one idea per page: pages, page kinds, gestures, elements, widgets, look and search, each fitting on one screen with a quiet symbol tile. Content starts higher on phones, and the language dialog is readable in light mode
 - Inside, the app now goes only by Freiraum: code, database and settings file are renamed; data moves over by itself on the first start, and old backups still import. After this update, pick Freiraum as the default launcher again, and allow notification access again for the music widget

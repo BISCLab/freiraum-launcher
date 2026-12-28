@@ -49,7 +49,7 @@ internal fun rememberWidgetHits(viewModel: HomeViewModel, query: String, active:
     val withoutDockPanel by viewModel.pagesWithoutDockPanel.collectAsState()
     val word = stringResource(R.string.search_filter_widgets)
     val boxWord = stringResource(R.string.settings_rows_add_element_box)
-    val otherWord = stringResource(R.string.widgets_android)
+    val otherWord = stringResource(R.string.settings_folder_widget_app_widget)
     val inFolder = stringResource(R.string.stack_usage_in_folder)
     val panelWord = stringResource(R.string.settings_home_panel_label)
     val dockWord = stringResource(R.string.settings_home_dock_label)

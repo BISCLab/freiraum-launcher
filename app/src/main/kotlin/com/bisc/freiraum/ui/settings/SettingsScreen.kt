@@ -416,6 +416,9 @@ fun TipBulb(open: Boolean, size: androidx.compose.ui.unit.Dp = 20.dp, contentDes
 /** The yellow of every tip bulb. */
 val TIP_YELLOW = androidx.compose.ui.graphics.Color(0xFFFFC107)
 
+/** The green for "all is well" and "fully on". */
+internal val STATE_GREEN = androidx.compose.ui.graphics.Color(0xFF66BB6A)
+
 /** The small secondary-colored label [SettingsPreferenceGroup] renders above its own card, with an
  *  optional expandable [info] text next to it (hidden while tips are off, see [LocalShowSettingsTips]). */
 @Composable
@@ -655,7 +658,7 @@ fun SettingsSubScreen(
  *  an orange "Save" (and a × that throws the changes away) once something changed. */
 @Composable
 internal fun SavePill(dirty: Boolean, onSave: () -> Unit, onDiscard: (() -> Unit)?) {
-    val green = Color(0xFF66BB6A)
+    val green = STATE_GREEN
     val orange = Color(0xFFFFA726)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 8.dp)) {
         androidx.compose.animation.AnimatedContent(targetState = dirty, label = "save") { open ->

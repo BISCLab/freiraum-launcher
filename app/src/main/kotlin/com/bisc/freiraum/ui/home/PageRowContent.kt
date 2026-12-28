@@ -498,7 +498,8 @@ internal fun AppIconCell(
     val bitmap = rememberAppIcon(componentName, loadIcon)
     val label = componentName?.let(resolveLabel).orEmpty()
     // This app's own icon-size override if it has one, otherwise the flat scale passed in.
-    val effectiveIconSizeScale = LocalIconSizeResolver.current?.invoke(payload) ?: iconSizeScale
+    // Not in a list, where all symbols are the same size so the names line up.
+    val effectiveIconSizeScale = LocalIconSizeResolver.current?.takeIf { !LocalCellsAsRows.current }?.invoke(payload) ?: iconSizeScale
     // Not while it is being edited in the settings (the tap means something else there).
     val menu = rememberAppMenu(componentName.takeIf { onClickOverride == null }, label)
 

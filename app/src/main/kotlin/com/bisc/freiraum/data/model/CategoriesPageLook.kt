@@ -1,5 +1,12 @@
 package com.bisc.freiraum.data.model
 
+/** Whether the Categories page's bar stands at a side: then the page is moved through up and down. */
+fun categoriesBarAtSide(bar: String): Boolean = bar == "LEFT" || bar == "RIGHT"
+
+/** Whether the cards show a list: only beside a bar at the side. With the bar at the bottom or the
+ *  top it is always the grid; the choice is kept for when the bar goes back to a side. */
+fun categoriesAsList(bar: String, list: Boolean): Boolean = list && categoriesBarAtSide(bar)
+
 /** How the Categories page's own parts look. Null = automatic: the element boxes' look, and the
  *  corners they had before these settings existed. */
 data class CategoriesPageLook(

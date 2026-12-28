@@ -224,14 +224,7 @@ internal fun PageMapEditor(home: HomeViewModel, onOpenPage: (LauncherPage) -> Un
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Endless paging: after the last page comes the first again; the loops in the cross show it.
-                Icon(Icons.Filled.AllInclusive, contentDescription = stringResource(R.string.pages_endless), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(6.dp))
-                androidx.compose.material3.FilledTonalIconToggleButton(checked = endlessX, onCheckedChange = home::setCarouselEndless) {
-                    Icon(Icons.Filled.SwapHoriz, contentDescription = stringResource(R.string.pages_endless_horizontal))
-                }
-                androidx.compose.material3.FilledTonalIconToggleButton(checked = endlessY, onCheckedChange = home::setCarouselEndlessVertical) {
-                    Icon(Icons.Filled.SwapVert, contentDescription = stringResource(R.string.pages_endless_vertical))
-                }
+                EndlessControl(endlessX, endlessY, home::setCarouselEndless, home::setCarouselEndlessVertical)
                 Spacer(Modifier.weight(1f))
                 androidx.compose.material3.FilledTonalButton(onClick = { editing = !editing }) {
                     Icon(if (editing) Icons.Filled.Check else Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -412,6 +405,50 @@ private fun wiggleAngle(): androidx.compose.runtime.State<Float> =
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(130), androidx.compose.animation.core.RepeatMode.Reverse),
         label = "wiggleAngle"
     )
+
+/** The loop symbol that opens the two directions of endless paging. Its circle says what is on:
+ *  none without, yellow for one direction, green for both. */
+@Composable
+private fun EndlessControl(endlessX: Boolean, endlessY: Boolean, onX: (Boolean) -> Unit, onY: (Boolean) -> Unit) {
+    var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val count = (if (endlessX) 1 else 0) + (if (endlessY) 1 else 0)
+    val circle = when (count) { 0 -> Color.Transparent; 1 -> TIP_YELLOW; else -> STATE_GREEN }
+    val state = stringResource(
+        when {
+            count == 2 -> R.string.pages_endless_both
+            endlessX -> R.string.pages_endless_horizontal
+            endlessY -> R.string.pages_endless_vertical
+            else -> R.string.pages_endless_off
+        }
+    )
+    androidx.compose.material3.IconButton(
+        onClick = { open = !open },
+        modifier = Modifier.semantics { stateDescription = state }
+    ) {
+        Box(Modifier.size(36.dp).clip(CircleShape).background(circle), contentAlignment = Alignment.Center) {
+            Icon(
+                Icons.Filled.AllInclusive,
+                contentDescription = stringResource(R.string.pages_endless),
+                tint = if (count == 0) MaterialTheme.colorScheme.onSurfaceVariant else Color.Black,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = open,
+        enter = androidx.compose.animation.expandHorizontally() + androidx.compose.animation.fadeIn(),
+        exit = androidx.compose.animation.shrinkHorizontally() + androidx.compose.animation.fadeOut()
+    ) {
+        Row {
+            androidx.compose.material3.FilledIconToggleButton(checked = endlessX, onCheckedChange = onX) {
+                Icon(Icons.Filled.SwapHoriz, contentDescription = stringResource(R.string.pages_endless_horizontal), modifier = Modifier.size(20.dp))
+            }
+            androidx.compose.material3.FilledIconToggleButton(checked = endlessY, onCheckedChange = onY) {
+                Icon(Icons.Filled.SwapVert, contentDescription = stringResource(R.string.pages_endless_vertical), modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
 
 /** Endless paging joins the ends here. */
 @Composable

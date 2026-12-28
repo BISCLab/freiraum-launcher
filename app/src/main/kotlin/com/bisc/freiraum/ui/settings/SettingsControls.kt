@@ -846,6 +846,8 @@ class SettingsTile(
     val badge: String? = null,
     /** The area the tile leads to, for its color; null = the area of the page it is on. */
     val area: com.bisc.freiraum.ui.theme.SettingsArea? = null,
+    /** A widget that comes from another app, listed under a heading of its own. */
+    val external: Boolean = false,
     val onClick: () -> Unit
 )
 
