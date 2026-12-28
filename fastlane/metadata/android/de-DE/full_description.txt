@@ -2,78 +2,60 @@
 
 <p><b>Seiten</b></p>
 <ul>
-<li>Eine Startseite und beliebig viele weitere Seiten als Kreuz rundherum (links, rechts, oben und unten), jede mit eigenem Hintergrund, auf Wunsch endlos in beide Richtungen</li>
-<li>Gesten pro Seite: eine Vorschau zeigt, wohin jedes Wischen führt; den Bildschirm für jede Wischrichtung in Bereiche teilen, jeder mit eigener Aufgabe</li>
-<li>Seiten bestehen aus Zeilen: Element-Boxen und Widgets in einem sauberen Zeilenraster</li>
-<li>Panorama: ein breites Bild über alle Startseiten, das beim Wischen mitläuft</li>
-<li>Jede Seite hat ihr eigenes Dock unten und ihr eigenes herunterziehbares Panel oben; das Dock zeigt Elemente, ein Suchfeld, ein Widget oder Leerraum</li>
-<li>Suchfunktion von jeder Seite aus, jeder Startpunkt kann nur bestimmte Arten suchen; App-Liste und App-Raster als eine App-Sammlung; eine Kategorieseite, die sich selbst einrichten kann</li>
+<li>Eine Startseite und beliebig viele weitere Seiten als Kreuz rundherum, jede mit eigenem Hintergrund, auf Wunsch endlos</li>
+<li>Gesten pro Seite, mit Vorschau, wohin jedes Wischen führt</li>
+<li>Element-Boxen und Widgets in einem sauberen Zeilenraster</li>
+<li>Panorama: ein breites Bild über alle Startseiten</li>
+<li>Jede Seite hat ihr eigenes Dock unten und ein herunterziehbares Panel oben</li>
 </ul>
 
-<p><b>Elemente</b></p>
+<p><b>Elemente und Kategorien</b></p>
 <ul>
-<li>Alles, was du antippen kannst, ist ein Element: Apps, Ordner, Orte, Links, Kontakte, Verknüpfungen, Schnellaktionen und Kategorien. Einmal einrichten, dann überall ablegen</li>
-<li>„Hinzufügen zu …“ legt ein Element auf eine Seite, in einen Ordner oder in eine Kategorie</li>
-<li>Ein Standardbrowser und eine Standard-Karten-App für alle Links, Orte und die Web- und Kartensuche; die Suchen und jeder Link und Ort können trotzdem ihre eigene haben</li>
-<li>„Zum Startbildschirm hinzufügen“ aus anderen Apps, zum Beispiel eine Webseite aus dem Browser</li>
-</ul>
-
-<p><b>Kategorien</b></p>
-<ul>
-<li>Apps und andere Elemente sortieren; eine App kann in mehreren sein</li>
-<li>Fertig von Android, je nachdem, was eine App über sich sagt: Spiele, Musik, Fotos und mehr</li>
-<li>Kluge Kategorien, die sich selbst füllen: neu installiert, lange nicht benutzt, oft benutzt, ohne Kategorie, oder deine eigene Regel</li>
-<li>Eine eigene Seite, eine Kategorie nach der anderen mit einer schwebenden Leiste aus Symbolen zum Durchwischen, Treffer in der Suchfunktion und ein Widget mit Chips zum Wechseln</li>
-<li>Ordner können einer Kategorie folgen und füllen sich selbst</li>
+<li>Apps, Ordner, Orte, Links, Kontakte, Verknüpfungen, Schnellaktionen und Kategorien: einmal einrichten, dann überall ablegen</li>
+<li>Kategorien fertig von Android (Spiele, Musik, Fotos und mehr) oder kluge, die sich selbst füllen: neu installiert, oft oder lange nicht benutzt, oder deine eigene Regel</li>
+<li>Kategorien als eigene Seite, in der Suche, als Widget oder als Ordner, der sich selbst füllt</li>
 </ul>
 
 <p><b>Widgets</b></p>
 <ul>
 <li>Uhr, Notizen, Musik, Wetter, Kategorien und Leerraum, dazu normale Android-Widgets</li>
-<li>Das Wetter kommt von einer Wetter-App, die es liefert (Breezy Weather über Gadgetbridge); Freiraum selbst geht nie ins Internet</li>
-<li>Widgets aus anderen Apps im Aussehen von Freiraum, zum Beispiel Weiterlesen, Favoriten oder ein Ordner aus Blattgold</li>
+<li>Das Wetter kommt von einer Wetter-App, die es liefert (Breezy Weather über Gadgetbridge)</li>
+<li>Widgets aus anderen Apps im Aussehen von Freiraum, zum Beispiel Weiterlesen, Favoriten oder Alle Projekte aus HTML Organizer</li>
 </ul>
 
 <p><b>App-Liste und Suche</b></p>
 <ul>
-<li>Alphabetische App-Liste mit schneller A–Z-Leiste und ein App-Raster, dessen Suchfeld die Suchfunktion öffnet</li>
-<li>App-Zeilen in App-Liste, Suche und Kategorien beginnen mit Symbol, Kürzel oder nichts, auf Wunsch mit Trennlinien</li>
-<li>Suchfunktion über Apps, Favoriten, Ordner, Kontakte, System- und Launcher-Einstellungen, Verknüpfungen, Links, Orte und Kategorien</li>
-<li>Rechner, Einheiten-Umrechner und Befehle, die eine Suche an deine Web-, Karten- oder KI-App weitergeben</li>
-<li>Apps umbenennen, in Liste oder Suche ausblenden oder nur per Suchcode zeigen</li>
-<li>Apps aus Arbeitsprofil und privatem Bereich in einem eigenen Abschnitt</li>
+<li>Alphabetische App-Liste mit schneller A–Z-Leiste und ein App-Raster</li>
+<li>Suche über Apps, Ordner, Kontakte, Einstellungen, Verknüpfungen, Links, Orte und Kategorien</li>
+<li>Rechner, Einheiten-Umrechner und Befehle für deine Web-, Karten- oder KI-App</li>
+<li>Apps umbenennen, ausblenden oder nur per Suchcode zeigen</li>
+<li>Arbeitsprofil und privater Bereich in einem eigenen Abschnitt</li>
 </ul>
 
 <p><b>Aussehen</b></p>
 <ul>
 <li>Hell- und Dunkelmodus, Akzentfarbe, Eckenform und Icon-Packs</li>
-<li>App-Icons: Form, Rahmen, 3D und einfarbige Icons (Android 13+) in Systemfarben oder eigenen; Benachrichtigungspunkte mit Anzahl und eigener Farbe</li>
-<li>Füllung (Farbe oder Verlauf), Rahmen, Textfarbe, Ecken und Effekt für jedes Teil, mit Live-Vorschau</li>
-<li>Alle Suchfelder gleich groß und an derselben Stelle, in einer abschaltbaren Suchleiste von Rand zu Rand</li>
-<li>Effekte pro Teil: 3D und Leuchtrand, einzeln oder zusammen, mit oder ohne Design; 3D als Relief, weich (Soft UI) oder eingedrückt</li>
-<li>Modern hell und dunkel in der App, weitere Designs wie Minimalismus, Neon, 3D und Neumorphismus zum Laden; ein Design kann eine Seitenfarbe und das Aussehen der Icons mitbringen; beim Anwenden wählst du, was du übernimmst: Farben, Formen, Effekte</li>
-<li>Wallpaper zum Laden, mit Bildern für jede Seite und den Sperrbildschirm</li>
-<li>Tastaturleiste über der Tastatur und eine Ladeanimation</li>
-<li>Sieben Gesten: nach oben und unten wischen, Doppeltippen, langes Drücken, zwei Finger nach oben und unten, Zusammenziehen</li>
-<li>Tablets: im Querformat zeigen Seiten ihre Zeilen in zwei Spalten</li>
+<li>App-Icons mit Form, Rahmen, 3D oder einfarbig (Android 13+), dazu Benachrichtigungspunkte</li>
+<li>Farbe, Verlauf, Rahmen, Ecken und Effekte für jedes Teil, mit Live-Vorschau</li>
+<li>Weitere Designs und Wallpaper zum Laden</li>
+<li>Tablets: im Querformat zwei Spalten</li>
 </ul>
 
 <p><b>Barrierefreiheit und Privatsphäre</b></p>
 <ul>
-<li>Barrierefreiheitsmodus: feste Elemente mit starkem Rand, größere Icons und Schrift, keine Bewegungseffekte</li>
-<li>Seiten und Listen lassen sich ohne Ziehen ordnen, auch mit TalkBack</li>
-<li>Einstellungssperre mit deiner Displaysperre (Fingerabdruck, Gesicht, PIN, Muster oder Passwort)</li>
-<li>Die Tastatur soll sich Suchen nicht merken</li>
+<li>Barrierefreiheitsmodus: starke Ränder, größere Icons und Schrift, keine Bewegungseffekte</li>
+<li>Seiten und Listen ohne Ziehen ordnen, auch mit TalkBack</li>
+<li>Einstellungssperre mit deiner Displaysperre</li>
 <li>Alles als eine Sicherungsdatei exportieren und importieren</li>
 </ul>
 
 <p><b>Berechtigungen</b></p>
 <ul>
 <li>Kontakte (optional): um Kontakte zu finden und abzulegen</li>
-<li>Benachrichtigungszugriff (optional): für das Musik-Widget und Benachrichtigungspunkte; gelesen wird nur, welche Apps Benachrichtigungen haben und wie viele, nie deren Inhalt</li>
+<li>Benachrichtigungszugriff (optional): für Musik-Widget und Benachrichtigungspunkte; gelesen wird nur, welche Apps Benachrichtigungen haben und wie viele, nie deren Inhalt</li>
 <li>Statusleiste ausklappen: für Gesten, die Benachrichtigungen oder Schnelleinstellungen öffnen</li>
 <li>Hintergrund festlegen: für das Bild auf dem Sperrbildschirm, nur wenn du es möchtest</li>
 <li>Deinstallation anfragen: Apps aus ihrem Menü deinstallieren; Android fragt vorher</li>
 <li>Versteckte Profile: für den privaten Bereich (Android 15+)</li>
-<li>Biometrie: um die Einstellungen mit Fingerabdruck oder Gesicht zu entsperren</li>
+<li>Biometrie: um die Einstellungen zu entsperren</li>
 </ul>

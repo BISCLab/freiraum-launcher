@@ -2,69 +2,50 @@
 
 <p><b>Pages</b></p>
 <ul>
-<li>A home page plus as many pages as you like as a cross around it (left, right, above and below), each with its own background, optionally endless in both directions</li>
-<li>Gestures per page: a preview shows where each swipe leads; split the screen into areas for each swipe direction, each with its own job</li>
-<li>Pages are built from rows: element boxes and widgets on a tidy row grid</li>
-<li>Panorama: one wide picture across all start pages that moves along while you swipe</li>
-<li>Every page has its own Dock at the bottom and its own pull-down Panel at the top; the Dock shows elements, a search field, a widget or empty room</li>
-<li>Search function reachable from every page, each starting point can look only for some kinds; App list and App grid as one app collection; a Categories page that can set itself up</li>
+<li>A home page plus as many pages as you like as a cross around it, each with its own background, optionally endless</li>
+<li>Gestures per page, with a preview of where each swipe leads</li>
+<li>Element boxes and widgets on a tidy row grid</li>
+<li>Panorama: one wide picture across all start pages</li>
+<li>Every page has its own Dock at the bottom and a pull-down Panel at the top</li>
 </ul>
 
-<p><b>Elements</b></p>
+<p><b>Elements and categories</b></p>
 <ul>
-<li>Everything you can tap is an element: apps, folders, places, links, contacts, shortcuts, quick actions and categories. Set it up once, then place it in the Dock, the Panel, element boxes, folders or categories</li>
-<li>"Add to …" puts an element on a page, into a folder or into a category</li>
-<li>A default browser and maps app for all links, places and the web and map search; the searches and each link or place can still have their own</li>
-<li>"Add to home screen" from other apps, for example a website from the browser</li>
-</ul>
-
-<p><b>Categories</b></p>
-<ul>
-<li>Sort apps and other elements; one app can be in several</li>
-<li>Ready-made from what Android knows about an app: games, music, photos and more</li>
-<li>Smart categories that fill themselves: newly installed, not used in a while, used often, without category, or your own rule</li>
-<li>Their own page, one category at a time with a floating bar of symbols to slide along, results in the search function, and a widget with chips to switch</li>
-<li>Folders can follow a category and fill themselves</li>
+<li>Apps, folders, places, links, contacts, shortcuts, quick actions and categories: set them up once, then place them anywhere</li>
+<li>Categories ready-made from Android (games, music, photos and more), or smart ones that fill themselves: newly installed, used often or not in a while, or your own rule</li>
+<li>Categories as a page of their own, in the search, as a widget or as a folder that fills itself</li>
 </ul>
 
 <p><b>Widgets</b></p>
 <ul>
 <li>Clock, notes, music, weather, categories and empty space, plus regular Android widgets</li>
-<li>Music widget limited to the players you choose</li>
-<li>Weather comes from a weather app that provides it (Breezy Weather via Gadgetbridge); Freiraum itself never goes online</li>
-<li>Widgets from other apps, drawn in Freiraum's look, for example Continue reading, Favorites or a folder from Blattgold</li>
+<li>Weather comes from a weather app that provides it (Breezy Weather via Gadgetbridge)</li>
+<li>Widgets from other apps, drawn in Freiraum's look, for example Continue, Favorites or All projects from HTML Organizer</li>
 </ul>
 
 <p><b>App list and search</b></p>
 <ul>
-<li>Alphabetical App list with a fast A–Z rail, and an App grid whose search field opens the search function</li>
-<li>App rows in the App list, search and Categories page start with the icon, two letters or nothing, with dividers if you like</li>
-<li>Search function across apps, favorites, folders, contacts, system and launcher settings, shortcuts, links, places and categories</li>
-<li>Calculator, unit converter, and commands that hand a search to your web, maps or AI app</li>
-<li>Rename apps, hide them from the list or search, or reveal them only with a search code</li>
-<li>Work profile and private space apps in their own section</li>
+<li>Alphabetical App list with a fast A–Z rail, and an App grid</li>
+<li>Search across apps, folders, contacts, settings, shortcuts, links, places and categories</li>
+<li>Calculator, unit converter, and commands for your web, maps or AI app</li>
+<li>Rename apps, hide them, or reveal them only with a search code</li>
+<li>Work profile and private space in their own section</li>
 </ul>
 
 <p><b>Look and feel</b></p>
 <ul>
 <li>Light and dark mode, accent color, corner shapes and icon packs</li>
-<li>App icons: shape, border, 3D and one-color icons (Android 13+) in the system's colors or your own; notification dots with the number and a color of their own</li>
-<li>Fill (color or gradient), border, text color, corners and effect for every part, with live previews</li>
-<li>Every search field the same size and in the same spot, in a search bar from edge to edge that can be switched off</li>
-<li>Effects per part: 3D and a glowing border, alone or together, with or without a design; 3D as relief, soft (soft UI) or pressed in</li>
-<li>Modern light and dark in the app, more designs like Minimalism, Neon, 3D and Neumorphism to download; a design can bring a page color and the look of the icons; when applying, you choose what to take over: colors, shapes, effects</li>
-<li>Wallpapers to download, with pictures for every page and the lock screen</li>
-<li>Keyboard strip over the keyboard and a charging animation</li>
-<li>Seven gestures: swipe up and down, double tap, long press, two fingers up and down, pinch</li>
-<li>Tablets: held sideways, pages show their rows in two columns</li>
+<li>App icons with shape, border, 3D or one color (Android 13+), plus notification dots</li>
+<li>Color, gradient, border, corners and effects for every part, with live previews</li>
+<li>More designs and wallpapers to download</li>
+<li>Tablets: two columns when held sideways</li>
 </ul>
 
 <p><b>Accessibility and privacy</b></p>
 <ul>
-<li>Accessibility mode: solid elements with strong borders, larger icons and text, no motion effects</li>
-<li>Pages and lists can be arranged without dragging, also with TalkBack</li>
-<li>Settings lock with your screen lock (fingerprint, face, PIN, pattern or password)</li>
-<li>Asks the keyboard not to remember what you type into searches</li>
+<li>Accessibility mode: strong borders, larger icons and text, no motion effects</li>
+<li>Arrange pages and lists without dragging, also with TalkBack</li>
+<li>Settings lock with your screen lock</li>
 <li>Export and import everything as one backup file</li>
 </ul>
 
@@ -73,8 +54,8 @@
 <li>Contacts (optional): to find and place contacts</li>
 <li>Notification access (optional): for the music widget and notification dots; only which apps have notifications and how many is seen, never their content</li>
 <li>Expand status bar: for gestures that open the notifications or quick settings</li>
-<li>Set wallpaper: to put a wallpaper's picture on the lock screen, only when you ask for it</li>
+<li>Set wallpaper: to put a picture on the lock screen, only when you ask for it</li>
 <li>Request delete packages: to uninstall an app from its menu; Android asks you to confirm</li>
 <li>Access hidden profiles: to show the apps of your private space (Android 15+)</li>
-<li>Use biometric: to unlock the settings with your fingerprint or face</li>
+<li>Use biometric: to unlock the settings</li>
 </ul>

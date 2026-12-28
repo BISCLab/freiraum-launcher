@@ -48,7 +48,7 @@ internal fun rememberSourceWidgets(): List<SourceWidgetInfo> {
     return found
 }
 
-/** The apps behind [sources], for the one line that leads to them: "Blattgold, …". */
+/** The apps behind [sources], for the one line that leads to them: "HTML Organizer, …". */
 internal fun sourceAppsSummary(sources: List<SourceWidgetInfo>): String =
     sources.map { it.appLabel }.distinct().joinToString(", ")
 

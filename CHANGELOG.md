@@ -31,7 +31,7 @@
 - Pages cross without dragging: while editing, tap a page and then a marked free spot to move it there; TalkBack reads which page is selected
 - Lists you sort by dragging have "Move up" and "Move down" for TalkBack, and arrow buttons in the accessibility mode; the borders of swipe areas move step by step with TalkBack
 - Look of links, places, quick actions, folders and categories: the values that apply are always shown; changing one gives this element its own look, and Reset brings back the basic settings (no more "Like the basic settings" switch)
-- Widgets from other apps: apps can now hand Freiraum the content of a widget, and Freiraum draws it in its own look; Folium shows "Continue reading" and "Favorites". They appear in the widget list of pages, folders and the Panel; how it works for app makers is in WIDGETS.md
+- Widgets from other apps: apps can now hand Freiraum the content of a widget, and Freiraum draws it in its own look; HTML Organizer shows "Continue reading" and "Favorites". They appear in the widget list of pages, folders and the Panel; how it works for app makers is in WIDGETS.md
 - Welcome tour rebuilt: a lively opening, the accessibility mode right on the first page next to light/dark and language, then home screen, pages and gestures, look, elements and widgets, search and browser, permissions, and help with how to report a bug
 - Welcome: the quick setup also asks to make Freiraum the home screen; texts point to today's menus, and the weather note says that Breezy Weather sends straight to Freiraum (no Gadgetbridge app needed)
 - Info: new "Report a bug" group with the GitHub link, "Copy device info" to paste into a report, and a crash log that Freiraum keeps on the phone after a crash (copy or delete it there)

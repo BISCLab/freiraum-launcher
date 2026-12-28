@@ -2,6 +2,6 @@
 • Dock: its own bar around the icons, background can be turned off
 • Pick the search symbol, also from an icon pack
 • App grid: search as a floating button
-• Widgets of other apps: a pick when placed, e.g. a Blattgold folder
+• Widgets of other apps: a pick when placed, e.g. a folder from HTML Organizer
 • App connections under System: other apps only where you allow it
 • Renamed inside to Freiraum: pick Freiraum as launcher again and re-allow notification access
