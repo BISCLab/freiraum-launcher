@@ -5,9 +5,9 @@
     <issue id="AppBundleLocaleChanges" severity="ignore" />
     <!-- Icon packs are other apps; their pictures can only be found by name. -->
     <issue id="DiscouragedApi" severity="ignore">
-        <ignore path="src/main/kotlin/com/bisc/flauncher/util/AppIconLoader.kt" />
-        <ignore path="src/main/kotlin/com/bisc/flauncher/util/IconPackAppFilterParser.kt" />
-        <ignore path="src/main/kotlin/com/bisc/flauncher/util/IconPackDrawableXmlParser.kt" />
-        <ignore path="src/main/kotlin/com/bisc/flauncher/data/repository/PageContentRepository.kt" />
+        <ignore path="src/main/kotlin/com/bisc/freiraum/util/AppIconLoader.kt" />
+        <ignore path="src/main/kotlin/com/bisc/freiraum/util/IconPackAppFilterParser.kt" />
+        <ignore path="src/main/kotlin/com/bisc/freiraum/util/IconPackDrawableXmlParser.kt" />
+        <ignore path="src/main/kotlin/com/bisc/freiraum/data/repository/PageContentRepository.kt" />
     </issue>
 </lint>

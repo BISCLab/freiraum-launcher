@@ -1,0 +1,7 @@
+• Einführungstour neu: kurz, ruhig, keine Seite zum Scrollen
+• Dock: eigene Leiste um die Icons, Hintergrund abschaltbar
+• Suchsymbol frei wählbar, auch aus einem Symbolpaket
+• App-Raster: Suche als schwebender Knopf
+• Widgets anderer Apps: Auswahl beim Platzieren, z. B. ein Ordner aus Blattgold
+• App-Verbindungen unter System: andere Apps nur, wo du es erlaubst
+• Intern umbenannt in Freiraum: danach Freiraum wieder als Launcher wählen und Benachrichtigungszugriff neu erlauben

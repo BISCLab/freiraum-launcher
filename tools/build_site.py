@@ -297,7 +297,7 @@ def build(out):
             shutil.copyfile(folder / name, target / name)
         packs.append(pack_card(p, len(data)))
 
-    shutil.copyfile(REPO / "visuals/logo_flauncher.svg", out / "logo.svg")
+    shutil.copyfile(REPO / "visuals/logo_freiraum.svg", out / "logo.svg")
     shutil.copyfile(REPO / "app/src/main/res/font/comfortaa.ttf", out / "comfortaa.ttf")
 
     def widget(name, what, tag, needs=False):

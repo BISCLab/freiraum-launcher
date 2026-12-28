@@ -31,7 +31,7 @@
 <ul>
 <li>Uhr, Notizen, Musik, Wetter, Kategorien und Leerraum, dazu normale Android-Widgets</li>
 <li>Das Wetter kommt von einer Wetter-App, die es liefert (Breezy Weather über Gadgetbridge); Freiraum selbst geht nie ins Internet</li>
-<li>Widgets aus anderen Apps im Aussehen von Freiraum, zum Beispiel Weiterlesen und Favoriten aus Folium</li>
+<li>Widgets aus anderen Apps im Aussehen von Freiraum, zum Beispiel Weiterlesen, Favoriten oder ein Ordner aus Blattgold</li>
 </ul>
 
 <p><b>App-Liste und Suche</b></p>

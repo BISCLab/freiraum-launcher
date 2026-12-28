@@ -1,0 +1,736 @@
+package com.bisc.freiraum
+
+import androidx.compose.foundation.layout.padding
+import kotlinx.coroutines.flow.first
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.bisc.freiraum.ui.home.HomeScreen
+import com.bisc.freiraum.ui.settings.SettingsAppearanceScreen
+import com.bisc.freiraum.ui.settings.SettingsAppsScreen
+import com.bisc.freiraum.ui.settings.SettingsPermissionsScreen
+import com.bisc.freiraum.ui.settings.SettingsFolderEditScreen
+import com.bisc.freiraum.ui.settings.SettingsFolderScreen
+import com.bisc.freiraum.ui.settings.SettingsListScreen
+import com.bisc.freiraum.ui.settings.SettingsPageIconScreen
+import com.bisc.freiraum.ui.settings.SettingsPagesScreen
+import com.bisc.freiraum.ui.settings.SettingsSearchFullScreen
+import com.bisc.freiraum.ui.settings.SettingsViewModel
+import com.bisc.freiraum.ui.settings.SettingsWidgetRowEditScreen
+import com.bisc.freiraum.ui.theme.FreiraumTheme
+import com.bisc.freiraum.ui.theme.ThemePreference
+import com.bisc.freiraum.util.SystemWidgetHostManager
+import dagger.hilt.android.AndroidEntryPoint
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+    @Inject lateinit var widgetHostManager: SystemWidgetHostManager
+
+    @Inject lateinit var appIconLoader: com.bisc.freiraum.util.AppIconLoader
+    @Inject lateinit var notificationDots: com.bisc.freiraum.data.repository.NotificationDotsRepository
+
+
+    @Inject lateinit var settingsRepository: com.bisc.freiraum.data.settings.SettingsRepository
+    @Inject lateinit var appOverrideRepository: com.bisc.freiraum.data.repository.AppOverrideRepository
+
+    private var homeButtonPressCount by mutableIntStateOf(0)
+
+    // Incremented when the system requests the settings screen (app info, launcher shortcut).
+    private var openSettingsRequest by mutableIntStateOf(0)
+
+    // A design or wallpaper pack opened with the launcher (a file, or a link from the extensions page).
+    private var incomingIntent: Intent? = null
+    private var incomingRequest by mutableIntStateOf(0)
+
+    private fun handleIncomingIntent(intent: Intent?) {
+        if (com.bisc.freiraum.util.IncomingExtension.isCandidate(intent)) {
+            incomingIntent = intent
+            incomingRequest++
+        }
+    }
+
+    private fun handleSettingsIntent(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_APPLICATION_PREFERENCES) openSettingsRequest++
+    }
+
+    // Applies the in-app language choice on Android 12 and older.
+    // Remembers where each touch starts, so apps and overlays can zoom out of that spot.
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            com.bisc.freiraum.ui.TouchOrigin.x = ev.rawX
+            com.bisc.freiraum.ui.TouchOrigin.y = ev.rawY
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.bisc.freiraum.util.AppLanguage.wrap(newBase))
+    }
+
+    override fun onStart() {
+        super.onStart()
+        widgetHostManager.startListening()
+        com.bisc.freiraum.ui.settings.SettingsLock.onStart()
+    }
+
+    override fun onStop() {
+        widgetHostManager.stopListening()
+        com.bisc.freiraum.ui.settings.SettingsLock.onStop()
+        super.onStop()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) homeButtonPressCount++
+        handleSettingsIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        // Before anything is drawn: tiles that show at once (Dock, Panel) load their pictures right away.
+        com.bisc.freiraum.ui.home.TileIcons.loadAppIcon = appIconLoader::load
+        com.bisc.freiraum.ui.home.TileIcons.loadPackIcon = appIconLoader::loadPackIcon
+        // Every start is noted once, here, for as long as the launcher runs.
+        val launchScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+        com.bisc.freiraum.util.AppLaunches.onLaunch = { component ->
+            launchScope.launch {
+                val id = component.flattenToString()
+                val override = appOverrideRepository.overrides.first().find { it.componentName == id }
+                val hiddenFromSearch = override != null && (override.hiddenFromSearch || override.revealMode == com.bisc.freiraum.data.model.RevealMode.SEARCH_CODE)
+                settingsRepository.recordAppLaunch(id, count = !hiddenFromSearch)
+            }
+        }
+        handleSettingsIntent(intent)
+        // Not again when the activity is only rebuilt with the same intent.
+        if (savedInstanceState == null) handleIncomingIntent(intent)
+        setContent {
+            val settingsVm: SettingsViewModel = hiltViewModel()
+            val theme by settingsVm.theme.collectAsState()
+            val font by settingsVm.fontPreference.collectAsState()
+            val globalIconSizePercent by settingsVm.iconSizePercent.collectAsState()
+            val globalIconShape by settingsVm.iconShape.collectAsState()
+            val appOverridesForIconSize by settingsVm.appOverrides.collectAsState()
+            val showSettingsTips by settingsVm.showSettingsTips.collectAsState()
+            val accessibilityMode by settingsVm.accessibilityMode.collectAsState()
+            androidx.compose.runtime.SideEffect { com.bisc.freiraum.ui.AccessibilityMode.on = accessibilityMode }
+            val searchSymbol by settingsVm.searchSymbol.collectAsState()
+            androidx.compose.runtime.SideEffect { com.bisc.freiraum.ui.home.search.SearchSymbol.key = searchSymbol }
+            val settingsLocked by settingsVm.settingsLocked.collectAsState()
+            androidx.compose.runtime.SideEffect { com.bisc.freiraum.ui.settings.SettingsLock.enabled = settingsLocked }
+            val keyboardNoLearning by settingsVm.searchKeyboardNoLearning.collectAsState()
+            androidx.compose.runtime.SideEffect { com.bisc.freiraum.ui.home.search.KeyboardPrivacy.noLearning = keyboardNoLearning }
+            val resolvedCategories by settingsVm.resolvedCategories.collectAsState()
+            val categoryPalette by settingsVm.categoryPalette.collectAsState()
+            val symbolsPage by settingsVm.categorySymbolsPage.collectAsState()
+            androidx.compose.runtime.SideEffect {
+                com.bisc.freiraum.ui.home.LauncherCategories.resolved = resolvedCategories
+                com.bisc.freiraum.ui.home.LauncherCategories.palette = categoryPalette
+                com.bisc.freiraum.ui.home.LauncherCategories.symbolsOnPage = symbolsPage
+            }
+            val dotsOn by settingsVm.showNotificationDots.collectAsState()
+            val dotCounts by notificationDots.counts.collectAsState()
+            val dotLook by settingsVm.notificationDotLook.collectAsState()
+            val designPageColor by settingsVm.designPageColor.collectAsState()
+            val lockPortrait by settingsVm.lockPortrait.collectAsState()
+            val settingsThemeMode by settingsVm.settingsThemeMode.collectAsState()
+            val categoryIcons by settingsVm.categoryIcons.collectAsState()
+            val menuAppearance by settingsVm.menuAppearance.collectAsState()
+            val baseBorder by settingsVm.baseBorderColor.collectAsState()
+            val baseContent by settingsVm.baseContentColor.collectAsState()
+            val baseLook by settingsVm.baseLook.collectAsState()
+            androidx.compose.runtime.SideEffect {
+                com.bisc.freiraum.ui.home.dock.BaseColors.look = baseLook
+                com.bisc.freiraum.ui.home.dock.BaseColors.border = baseBorder
+                com.bisc.freiraum.ui.home.dock.BaseColors.content = baseContent
+            }
+            val menuCorner by settingsVm.menuCornerPercent.collectAsState()
+            val chosenMotion by settingsVm.motionLevel.collectAsState()
+            val savedMotionPrefs by settingsVm.motionPrefs.collectAsState()
+            // The accessibility mode leaves out the purely decorative motion; the saved choices stay as they are.
+            val motionPrefs = if (accessibilityMode) savedMotionPrefs.copy(pageDepth = false, gestureRipples = false, logoShape = false) else savedMotionPrefs
+            val designEffects by settingsVm.designEffects.collectAsState()
+            // Android's "Remove animations" wins over the launcher's own choice; re-read on every return.
+            var systemAnimationsOff by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(com.bisc.freiraum.ui.systemAnimationsOff(this)) }
+            androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+                systemAnimationsOff = com.bisc.freiraum.ui.systemAnimationsOff(this@MainActivity)
+                onPauseOrDispose { }
+            }
+            val motion = if (systemAnimationsOff) com.bisc.freiraum.ui.MotionLevel.OFF else chosenMotion
+            com.bisc.freiraum.ui.TouchOrigin.launchZoom = motion != com.bisc.freiraum.ui.MotionLevel.OFF && motionPrefs.appZoom
+            androidx.compose.runtime.LaunchedEffect(lockPortrait) {
+                requestedOrientation = if (lockPortrait) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                    else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
+            val accentColor by settingsVm.accentColor.collectAsState()
+            // New lambda identity whenever either input changes, so LocalIconSizeResolver consumers
+            // (AppIconCell) recompose - a StateFlow's plain .value read wouldn't do that on its own.
+            val iconSizeResolver = androidx.compose.runtime.remember(globalIconSizePercent, appOverridesForIconSize, accessibilityMode) {
+                val boost = if (accessibilityMode) com.bisc.freiraum.ui.AccessibilityMode.ICON_SCALE else 1f
+                { componentName: String ->
+                    val percent = appOverridesForIconSize[componentName]?.iconSizePercent ?: globalIconSizePercent
+                    percent / 100f * boost
+                }
+            }
+            val navController = rememberNavController()
+            // Counts visits of the settings' overview pages for the quick access in the settings search.
+            androidx.compose.runtime.DisposableEffect(navController) {
+                val listener = androidx.navigation.NavController.OnDestinationChangedListener { _, destination, _ ->
+                    com.bisc.freiraum.ui.settings.SettingsQuickAccess.recordVisit(this@MainActivity, destination.route)
+                }
+                navController.addOnDestinationChangedListener(listener)
+                onDispose { navController.removeOnDestinationChangedListener(listener) }
+            }
+            androidx.compose.runtime.LaunchedEffect(openSettingsRequest) {
+                if (openSettingsRequest > 0) {
+                    val route = navController.currentBackStackEntryFlow.first().destination.route
+                    if (route == null || !route.startsWith("settings")) navController.navigate("settings")
+                }
+            }
+            androidx.compose.runtime.LaunchedEffect(incomingRequest) {
+                val incoming = incomingIntent ?: return@LaunchedEffect
+                incomingIntent = null
+                val found = com.bisc.freiraum.util.IncomingExtension.read(this@MainActivity, incoming)
+                if (found == null) {
+                    android.widget.Toast.makeText(this@MainActivity, R.string.incoming_unknown, android.widget.Toast.LENGTH_LONG).show()
+                    return@LaunchedEffect
+                }
+                com.bisc.freiraum.util.IncomingExtension.pending.value = found
+                navController.popBackStack("home", inclusive = false)
+                navController.navigate("settings")
+                navController.navigate("settings/appearance")
+                navController.navigate(
+                    if (found.kind == com.bisc.freiraum.util.IncomingExtension.Kind.DESIGN) "settings/appearance/designs" else "settings/wallpaper_packs"
+                )
+            }
+            // The Home button leaves the launcher's own settings too, like any other app.
+            androidx.compose.runtime.LaunchedEffect(homeButtonPressCount) {
+                if (homeButtonPressCount > 0) navController.popBackStack("home", inclusive = false)
+            }
+
+            val launcherDark = when (theme) {
+                com.bisc.freiraum.ui.theme.ThemePreference.DARK -> true
+                com.bisc.freiraum.ui.theme.ThemePreference.LIGHT -> false
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
+            // In the settings, the bar icons follow the settings' own color mode.
+            val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+            // Back home, the settings lock again.
+            // Only once the settings are fully gone: while they still slide away (back swipe, Home)
+            // they would otherwise lock themselves and ask for the unlock on the way out.
+            val visibleEntries by navController.visibleEntries.collectAsState()
+            val settingsVisible = visibleEntries.any { it.destination.route?.startsWith("settings") == true }
+            androidx.compose.runtime.LaunchedEffect(settingsVisible, currentRoute) {
+                if (!settingsVisible && currentRoute != null && !currentRoute.startsWith("settings")) com.bisc.freiraum.ui.settings.SettingsLock.unlocked = false
+            }
+            // Locked while away in another app: back to the home screen, not to the lock page.
+            androidx.compose.runtime.LaunchedEffect(com.bisc.freiraum.ui.settings.SettingsLock.closeLocked) {
+                if (com.bisc.freiraum.ui.settings.SettingsLock.closeLocked) {
+                    if (navController.currentDestination?.route?.startsWith("settings") == true) navController.popBackStack("home", inclusive = false)
+                    com.bisc.freiraum.ui.settings.SettingsLock.closeLocked = false
+                }
+            }
+            val darkTheme = if (currentRoute?.startsWith("settings") == true)
+                com.bisc.freiraum.ui.theme.settingsDark(settingsThemeMode, launcherDark) else launcherDark
+            androidx.compose.runtime.DisposableEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = androidx.activity.SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { darkTheme },
+                    navigationBarStyle = androidx.activity.SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { darkTheme }
+                )
+                onDispose { }
+            }
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.bisc.freiraum.ui.home.LocalAppIconLoader provides appIconLoader,
+                com.bisc.freiraum.ui.home.LocalIconSizeResolver provides iconSizeResolver,
+                com.bisc.freiraum.ui.home.LocalIconShape provides globalIconShape,
+                com.bisc.freiraum.ui.settings.LocalShowSettingsTips provides showSettingsTips,
+                com.bisc.freiraum.ui.home.LocalNotificationDots provides (if (dotsOn) dotCounts else emptyMap()),
+                com.bisc.freiraum.ui.home.LocalNotificationDotLook provides dotLook,
+                com.bisc.freiraum.ui.theme.LocalDesignPageColor provides designPageColor,
+                com.bisc.freiraum.ui.LocalMotion provides motion,
+                com.bisc.freiraum.ui.LocalMotionPrefs provides motionPrefs,
+                com.bisc.freiraum.ui.theme.LocalDesignEffects provides designEffects,
+                com.bisc.freiraum.ui.theme.LocalSettingsThemeMode provides settingsThemeMode,
+                com.bisc.freiraum.ui.home.search.LocalCategoryIcons provides categoryIcons,
+                com.bisc.freiraum.ui.home.LocalMenuAppearance provides menuAppearance,
+                com.bisc.freiraum.ui.home.LocalMenuCornerPercent provides (menuCorner ?: com.bisc.freiraum.ui.home.DEFAULT_MENU_CORNER)
+            ) {
+            FreiraumTheme(themePreference = theme, fontPreference = font, accentColor = accentColor) {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    val navMotion = if (motionPrefs.settingsSlide) motion else com.bisc.freiraum.ui.MotionLevel.OFF
+                    // On wide tablets the settings' sections stay on the left, over the pages.
+                    androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
+                    NavHost(
+                        navController = navController,
+                        startDestination = "home",
+                        enterTransition = {
+                            if (navMotion == com.bisc.freiraum.ui.MotionLevel.OFF) androidx.compose.animation.EnterTransition.None
+                            else androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(320, easing = com.bisc.freiraum.ui.EmphasizedEasing)) { it / 5 } +
+                                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220))
+                        },
+                        exitTransition = {
+                            if (navMotion == com.bisc.freiraum.ui.MotionLevel.OFF) androidx.compose.animation.ExitTransition.None
+                            else androidx.compose.animation.scaleOut(androidx.compose.animation.core.tween(320, easing = com.bisc.freiraum.ui.EmphasizedEasing), targetScale = 0.96f) +
+                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(220))
+                        },
+                        popEnterTransition = {
+                            if (navMotion == com.bisc.freiraum.ui.MotionLevel.OFF) androidx.compose.animation.EnterTransition.None
+                            else androidx.compose.animation.scaleIn(androidx.compose.animation.core.tween(320, easing = com.bisc.freiraum.ui.EmphasizedEasing), initialScale = 0.96f) +
+                                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220))
+                        },
+                        popExitTransition = {
+                            if (navMotion == com.bisc.freiraum.ui.MotionLevel.OFF) androidx.compose.animation.ExitTransition.None
+                            else androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(280, easing = com.bisc.freiraum.ui.EmphasizedEasing)) { it / 5 } +
+                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200))
+                        }
+                    ) {
+                        composable("home") {
+                            com.bisc.freiraum.ui.home.AppMenuProvider(
+                                onEdit = { component -> navController.navigate("settings/apps/edit/" + android.net.Uri.encode(component.flattenToString())) }
+                            ) {
+                            HomeScreen(
+                                onNavigateToSettings = { route ->
+                                    // Deeper screens open on top of the settings start page, so back
+                                    // and Back leads through it as usual.
+                                    if (route != "settings") navController.navigate("settings")
+                                    navController.navigate(route)
+                                },
+                                homeButtonPressCount = homeButtonPressCount
+                            )
+                            }
+                        }
+                        settingsComposable("settings") {
+                            SettingsListScreen(
+                                navController = navController,
+                                onBack = { navController.popBackStack() },
+                                onNavigate = { route -> navController.navigate("settings/$route") }
+                            )
+                        }
+                        settingsComposable(com.bisc.freiraum.ui.settings.SETTINGS_FIND_ROUTE) {
+                            com.bisc.freiraum.ui.settings.SettingsFindScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/appearance") {
+                            SettingsAppearanceScreen(
+                                navController = navController,
+                                onBack = { navController.popBackStack() },
+                                onNavigate = { route -> navController.navigate("settings/$route") }
+                            )
+                        }
+                        settingsComposable("settings/appearance/background") {
+                            com.bisc.freiraum.ui.settings.SettingsGlobalBackgroundScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/search") {
+                            com.bisc.freiraum.ui.settings.SettingsSearchHubScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/search/look") {
+                            SettingsSearchFullScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/search/entries") {
+                            com.bisc.freiraum.ui.settings.SettingsSearchHubScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        // Ways in from the settings search and shortcuts: the stack, opened on that part.
+                        listOf("page" to "page", "field" to "search_field", "panel" to "search_panel", "rail" to "rail", "results" to "results", "bubble" to "bubble", "keyboard" to "keyboard").forEach { (route, element) ->
+                            settingsComposable("settings/search/$route") {
+                                SettingsSearchFullScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
+                            }
+                        }
+                        settingsComposable("settings/search/favorites") {
+                            com.bisc.freiraum.ui.settings.SettingsSearchFavoritesScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/search/web") {
+                            com.bisc.freiraum.ui.settings.SettingsSearchWebScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/search/ai") {
+                            com.bisc.freiraum.ui.settings.SettingsSearchWebScreen(navController = navController, onBack = { navController.popBackStack() }, part = com.bisc.freiraum.ui.settings.CommandPart.AI)
+                        }
+                        settingsComposable("settings/system/browser") {
+                            com.bisc.freiraum.ui.settings.SettingsOpenWithScreen(com.bisc.freiraum.ui.settings.OpenWithKind.BROWSER, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/system/maps") {
+                            com.bisc.freiraum.ui.settings.SettingsOpenWithScreen(com.bisc.freiraum.ui.settings.OpenWithKind.MAPS, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/search/behavior") {
+                            com.bisc.freiraum.ui.settings.SettingsSearchBehaviorScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/pages") {
+                            SettingsPagesScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/swipe",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = com.bisc.freiraum.ui.settings.GESTURE_SWIPES)
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/home",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/appearance",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "page")
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/home/appearance",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "page")
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/home/layout",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/home/panel",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "panel")
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/home/panel/look",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "panel")
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/home/panel/elements",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "panel")
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/dock_search",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "dock")
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/home/layout/dock",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "dock")
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/home/layout/dock/look",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "dock")
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/home/layout/dock/visibility",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "dock")
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/home/layout/dock/elements",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsHomeStackScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() }, startElement = "dock")
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/icon",
+                            arguments = listOf(navArgument("pageId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            SettingsPageIconScreen(pageId = pageId, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/rows/{rowId}",
+                            arguments = listOf(
+                                navArgument("pageId") { type = NavType.LongType },
+                                navArgument("rowId") { type = NavType.LongType }
+                            )
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            val rowId = backStackEntry.arguments?.getLong("rowId") ?: return@settingsComposable
+                            SettingsWidgetRowEditScreen(
+                                pageId = pageId,
+                                rowId = rowId,
+                                navController = navController,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+                        settingsComposable(
+                            "settings/pages/{pageId}/rows/{rowId}/elementbox",
+                            arguments = listOf(
+                                navArgument("pageId") { type = NavType.LongType },
+                                navArgument("rowId") { type = NavType.LongType }
+                            )
+                        ) { backStackEntry ->
+                            val pageId = backStackEntry.arguments?.getLong("pageId") ?: return@settingsComposable
+                            val rowId = backStackEntry.arguments?.getLong("rowId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsElementBoxEditScreen(
+                                pageId = pageId,
+                                rowId = rowId,
+                                navController = navController,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+                        settingsComposable("settings/app_overview") {
+                            com.bisc.freiraum.ui.settings.SettingsAppOverviewScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        // Ways in from the settings search and shortcuts: the stack, opened on that part.
+                        listOf("page" to "page", "search_button" to "search_button", "section_letters" to "letters", "az_index" to "az_index", "scroll_bubble" to "scroll_bubble").forEach { (route, element) ->
+                            settingsComposable("settings/app_overview/$route") {
+                                com.bisc.freiraum.ui.settings.SettingsAppOverviewScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
+                            }
+                        }
+                        // Widgets are elements; the old way in under System still leads there.
+                        listOf("settings/elements/widgets", "settings/system/widgets").forEach { route ->
+                            settingsComposable(route) {
+                                com.bisc.freiraum.ui.settings.SettingsWidgetsScreen(navController = navController, onBack = { navController.popBackStack() })
+                            }
+                        }
+                        settingsComposable(
+                            "settings/elements/widgets/{kind}",
+                            arguments = listOf(navArgument("kind") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            com.bisc.freiraum.ui.settings.SettingsWidgetsScreen(navController = navController, onBack = { navController.popBackStack() }, start = backStackEntry.arguments?.getString("kind"))
+                        }
+                        settingsComposable("settings/appearance/designs") {
+                            com.bisc.freiraum.ui.settings.SettingsDesignsScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/appearance/widget_paging") {
+                            com.bisc.freiraum.ui.settings.SettingsPartPageScreen(com.bisc.freiraum.ui.settings.ShapePart.WIDGET_ARROWS, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/app_grid") {
+                            com.bisc.freiraum.ui.settings.SettingsAppGridScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        listOf("page", "grid", "search_field", "search_panel").forEach { element ->
+                            settingsComposable("settings/app_grid/$element") {
+                                com.bisc.freiraum.ui.settings.SettingsAppGridScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
+                            }
+                        }
+                        settingsComposable("settings/permissions") {
+                            SettingsPermissionsScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/swipe_zones") {
+                            com.bisc.freiraum.ui.settings.SettingsHomeGesturesScreen(navController, com.bisc.freiraum.ui.settings.GESTURE_SWIPES)
+                        }
+                        settingsComposable("settings/gestures") {
+                            com.bisc.freiraum.ui.settings.SettingsHomeGesturesScreen(navController, com.bisc.freiraum.ui.settings.GESTURE_MORE)
+                        }
+                        settingsComposable(
+                            "settings/gestures/{gesture}",
+                            arguments = listOf(navArgument("gesture") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            com.bisc.freiraum.ui.settings.SettingsHomeGesturesScreen(navController, com.bisc.freiraum.ui.settings.GESTURE_MORE)
+                        }
+                        settingsComposable(
+                            "settings/apps/edit/{component}",
+                            arguments = listOf(navArgument("component") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            val component = backStackEntry.arguments?.getString("component") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsAppEditRoute(component = component, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/apps") {
+                            SettingsAppsScreen(
+                                navController = navController,
+                                onBack = { navController.popBackStack() },
+                                onNavigate = { route -> navController.navigate("settings/apps/$route") }
+                            )
+                        }
+                        settingsComposable("settings/appearance/icons") {
+                            SettingsAppsScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "all")
+                        }
+                        settingsComposable("settings/about") {
+                            com.bisc.freiraum.ui.settings.SettingsAboutScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/system") {
+                            com.bisc.freiraum.ui.settings.SettingsSystemScreen(
+                                navController = navController,
+                                onBack = { navController.popBackStack() },
+                                onNavigate = { route -> navController.navigate("settings/$route") }
+                            )
+                        }
+                        settingsComposable("settings/appearance/menus") {
+                            com.bisc.freiraum.ui.settings.SettingsPartPageScreen(com.bisc.freiraum.ui.settings.ShapePart.MENUS, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/wallpaper_packs") {
+                            com.bisc.freiraum.ui.settings.SettingsWallpaperPacksScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/appearance/statusbar") {
+                            com.bisc.freiraum.ui.settings.SettingsStatusBarScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/appearance/animations") {
+                            com.bisc.freiraum.ui.settings.SettingsAnimationsScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/folder") {
+                            SettingsFolderScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/folder/global") {
+                            com.bisc.freiraum.ui.settings.SettingsFolderGlobalScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable(
+                            "settings/folder/{folderId}",
+                            arguments = listOf(navArgument("folderId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val folderId = backStackEntry.arguments?.getLong("folderId") ?: return@settingsComposable
+                            SettingsFolderEditScreen(folderId = folderId, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable(
+                            "settings/folder/{folderId}/{part}",
+                            arguments = listOf(navArgument("folderId") { type = NavType.LongType }, navArgument("part") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            val folderId = backStackEntry.arguments?.getLong("folderId") ?: return@settingsComposable
+                            // The old pages of a folder: its stack, opened on that part.
+                            val element = when (backStackEntry.arguments?.getString("part")?.lowercase()) {
+                                "tile" -> "icon"
+                                "open" -> "window"
+                                "content" -> "content"
+                                else -> "folder"
+                            }
+                            SettingsFolderEditScreen(folderId = folderId, navController = navController, onBack = { navController.popBackStack() }, startElement = element)
+                        }
+                        settingsComposable(
+                            "settings/folder/{folderId}/widget/{itemId}",
+                            arguments = listOf(navArgument("folderId") { type = NavType.LongType }, navArgument("itemId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val folderId = backStackEntry.arguments?.getLong("folderId") ?: return@settingsComposable
+                            val itemId = backStackEntry.arguments?.getLong("itemId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsFolderWidgetEditScreen(folderId = folderId, itemId = itemId, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/elements") {
+                            com.bisc.freiraum.ui.settings.SettingsElementsScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/elements/addresses") {
+                            com.bisc.freiraum.ui.settings.SettingsAddressesScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable(
+                            "settings/elements/addresses/{targetId}",
+                            arguments = listOf(navArgument("targetId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val targetId = backStackEntry.arguments?.getLong("targetId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsAddressDetailScreen(targetId = targetId, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/elements/links") {
+                            com.bisc.freiraum.ui.settings.SettingsLinksScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable(
+                            "settings/elements/links/{websiteId}",
+                            arguments = listOf(navArgument("websiteId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val websiteId = backStackEntry.arguments?.getLong("websiteId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsLinkDetailScreen(websiteId = websiteId, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/elements/categories") {
+                            com.bisc.freiraum.ui.settings.SettingsCategoriesScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable(
+                            "settings/elements/categories/{categoryId}",
+                            arguments = listOf(navArgument("categoryId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val categoryId = backStackEntry.arguments?.getLong("categoryId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsCategoryDetailScreen(categoryId = categoryId, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable(
+                            "settings/elements/categories/{categoryId}/{part}",
+                            arguments = listOf(navArgument("categoryId") { type = NavType.LongType }, navArgument("part") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            val categoryId = backStackEntry.arguments?.getLong("categoryId") ?: return@settingsComposable
+                            // The old pages of a category: its stack, opened on that part.
+                            val element = when (backStackEntry.arguments?.getString("part")?.lowercase()) {
+                                "tile" -> "icon"
+                                "content" -> "card"
+                                else -> "category"
+                            }
+                            com.bisc.freiraum.ui.settings.SettingsCategoryDetailScreen(categoryId = categoryId, navController = navController, onBack = { navController.popBackStack() }, startElement = element)
+                        }
+                        settingsComposable("settings/categories") {
+                            com.bisc.freiraum.ui.settings.SettingsCategoriesPageScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable("settings/categories/page") {
+                            com.bisc.freiraum.ui.settings.SettingsCategoriesPageScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = "page")
+                        }
+                        // Ways in to one part, e.g. from Colors & corners.
+                        listOf("header", "chips", "bar_back", "search_field", "cards").forEach { element ->
+                            settingsComposable("settings/categories/$element") {
+                                com.bisc.freiraum.ui.settings.SettingsCategoriesPageScreen(navController = navController, onBack = { navController.popBackStack() }, startElement = element)
+                            }
+                        }
+                        settingsComposable("settings/elements/actionbuttons") {
+                            com.bisc.freiraum.ui.settings.SettingsActionButtonsScreen(navController = navController, onBack = { navController.popBackStack() })
+                        }
+                        settingsComposable(
+                            "settings/elements/actionbuttons/{buttonId}",
+                            arguments = listOf(navArgument("buttonId") { type = NavType.LongType })
+                        ) { backStackEntry ->
+                            val buttonId = backStackEntry.arguments?.getLong("buttonId") ?: return@settingsComposable
+                            com.bisc.freiraum.ui.settings.SettingsActionButtonDetailScreen(buttonId = buttonId, navController = navController, onBack = { navController.popBackStack() })
+                        }
+                    }
+                    com.bisc.freiraum.ui.settings.SettingsSideRail(navController)
+                    }
+                }
+            }
+            }
+        }
+    }
+}
+
+/** A settings destination: drawn in the settings' own color mode. */
+private fun androidx.navigation.NavGraphBuilder.settingsComposable(
+    route: String,
+    arguments: List<androidx.navigation.NamedNavArgument> = emptyList(),
+    content: @androidx.compose.runtime.Composable androidx.compose.animation.AnimatedContentScope.(androidx.navigation.NavBackStackEntry) -> Unit
+) = composable(route, arguments) { entry ->
+    com.bisc.freiraum.ui.theme.SettingsThemed {
+        com.bisc.freiraum.ui.theme.SettingsAreaTheme(com.bisc.freiraum.ui.theme.settingsAreaFor(route)) {
+            // Room for the sections on the left where there are any (wide tablets), none on phones.
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier.padding(start = com.bisc.freiraum.ui.settings.settingsSideRailWidth())
+            ) {
+                if (com.bisc.freiraum.ui.settings.SettingsLock.enabled && !com.bisc.freiraum.ui.settings.SettingsLock.unlocked) {
+                    com.bisc.freiraum.ui.settings.SettingsLockGate()
+                } else content(entry)
+            }
+        }
+    }
+}

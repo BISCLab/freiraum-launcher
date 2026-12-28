@@ -10,7 +10,7 @@ on:
       - "wallpaper-packs/**"
       - "app/src/main/assets/designs/**"
       - "tools/build_site.py"
-      - "visuals/logo_flauncher.svg"
+      - "visuals/logo_freiraum.svg"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

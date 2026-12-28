@@ -1,0 +1,28 @@
+package com.bisc.freiraum.ui.settings
+
+import androidx.compose.runtime.getValue
+
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.navigation.NavController
+import com.bisc.freiraum.data.model.PageRow
+import com.bisc.freiraum.data.model.PageRowType
+import com.bisc.freiraum.data.model.appearance
+import com.bisc.freiraum.ui.home.HomeViewModel
+
+/** Finds the Home page's own pinned Panel row - mirrors [SettingsDockScreen.kt]'s rememberDockRow,
+ *  same "always present once seeded, null only means not loaded yet" contract. */
+@Composable
+private fun rememberPanelRow(pageId: Long, viewModel: HomeViewModel): PageRow? {
+    val rowsByPage by viewModel.rowsByPage.collectAsState()
+    return rowsByPage[pageId]?.find { it.type == PageRowType.PANEL }
+}
+
+
+/** What the Panel holds, live: widgets and elements in place, and its rows. In the Panel's tab of a page's stack. */
+@Composable
+internal fun ColumnScope.PanelContent(pageId: Long, navController: NavController, viewModel: HomeViewModel, lookOverride: com.bisc.freiraum.data.model.ElementAppearance? = null, cornerOverride: Int? = null) {
+    val row = rememberPanelRow(pageId, viewModel) ?: return
+    RowContentEditor(row, RowCanvasKind.PANEL, lookOverride ?: row.appearance(), cornerOverride ?: row.cornerRadiusPercent, navController, viewModel)
+}

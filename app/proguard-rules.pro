@@ -1,4 +1,4 @@
--keep class com.bisc.flauncher.data.model.** { *; }
--keep class com.bisc.flauncher.data.db.** { *; }
+-keep class com.bisc.freiraum.data.model.** { *; }
+-keep class com.bisc.freiraum.data.db.** { *; }
 -keepattributes *Annotation*
 -dontwarn kotlin.**

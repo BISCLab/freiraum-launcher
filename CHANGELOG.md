@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.61.0
+- Welcome tour redone as a short introduction: the first page shows only the logo and Start the tour; then color mode, language, accessibility mode and tips; then home screen, browser and maps app (Skip from here on); then one idea per page: pages, page kinds, gestures, elements, widgets, look and search, each fitting on one screen with a quiet symbol tile. Content starts higher on phones, and the language dialog is readable in light mode
+- Inside, the app now goes only by Freiraum: code, database and settings file are renamed; data moves over by itself on the first start, and old backups still import. After this update, pick Freiraum as the default launcher again, and allow notification access again for the music widget
+- App connections (System): other apps reach Freiraum only where allowed; one switch for all, then weather (e.g. Breezy Weather) and each app with widgets. Off on new installs; on update, what is already in use stays on. While weather is off, its receiver is switched off in the system. Not part of backups
+- Widgets of other apps can ask for one pick when placed, for example which folder they show; Freiraum lists what the app offers (WIDGETS.md: `choose` and `freiraum.choices`)
+- Search symbol: pick one symbol for every search field and search button (Search function), from a few built-in ones or from an installed icon pack
+- App grid: the search field can also be a floating search button, like the one in the App list, on the same side
+- Dock: a Dock bar can sit around the icons, like a search field in the Dock, with its own look; the Dock background can be turned off so the icons float on the page. The icons keep their size and place either way (Dock > Look and the new Bar section)
+
 ## 0.60.0
 - Welcome: more steps with less on each: page cross, gestures, shape, designs, elements and widgets now have a step of their own, each with a round symbol on top and short texts; ways through the settings show as numbered boxes with arrows; help explains the tips and can turn them on, and reporting a bug has its own step
 - Tip bulbs are always filled yellow, with a soft glow while the tip is open (plain in the accessibility mode)

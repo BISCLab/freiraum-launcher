@@ -16,7 +16,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.bisc.flauncher"
+    namespace = "com.bisc.freiraum"
     compileSdk = 35
 
     defaultConfig {
@@ -24,8 +24,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Bump both for every release; F-Droid reads them from here (and expects a matching v<versionName> tag).
-        versionCode = 264
-        versionName = "0.60.0"
+        versionCode = 265
+        versionName = "0.61.0"
 
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")

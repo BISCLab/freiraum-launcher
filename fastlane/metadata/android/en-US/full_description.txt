@@ -32,7 +32,7 @@
 <li>Clock, notes, music, weather, categories and empty space, plus regular Android widgets</li>
 <li>Music widget limited to the players you choose</li>
 <li>Weather comes from a weather app that provides it (Breezy Weather via Gadgetbridge); Freiraum itself never goes online</li>
-<li>Widgets from other apps, drawn in Freiraum's look, for example Continue reading and Favorites from Folium</li>
+<li>Widgets from other apps, drawn in Freiraum's look, for example Continue reading, Favorites or a folder from Blattgold</li>
 </ul>
 
 <p><b>App list and search</b></p>

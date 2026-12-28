@@ -8,6 +8,6 @@
         <intent
             android:action="android.intent.action.APPLICATION_PREFERENCES"
             android:targetPackage="com.bisc.freiraum"
-            android:targetClass="com.bisc.flauncher.MainActivity" />
+            android:targetClass="com.bisc.freiraum.MainActivity" />
     </shortcut>
 </shortcuts>
