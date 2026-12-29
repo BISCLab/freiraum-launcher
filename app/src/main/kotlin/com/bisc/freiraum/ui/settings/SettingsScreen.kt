@@ -493,7 +493,9 @@ fun SettingsPreference(
      *  nothing (a switch that is off, a choice not picked). */
     treeText: String? = title,
     /** For a row with a switch: off leaves it out of the summary. */
-    checked: Boolean? = null
+    checked: Boolean? = null,
+    /** Only names the control right below it: no row height of its own, close to that control. */
+    heading: Boolean = false
 ) {
     val shownInfo = info.takeIf { LocalShowSettingsTips.current }
     var infoOpen by rememberSaveable { mutableStateOf(false) }
@@ -503,11 +505,11 @@ fun SettingsPreference(
                 .fillMaxWidth()
                 // Same height as a row with a Switch (48dp touch target + padding), so rows with and
                 // without a trailing control line up as equals inside one group.
-                .heightIn(min = SettingsRowHeight)
+                .heightIn(min = if (heading) 0.dp else SettingsRowHeight)
                 .treeRow(if (checked == false) null else treeText)
                 .background(MaterialTheme.colorScheme.surfaceContainer)
                 .then(if (enabled && onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (heading) 4.dp else 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             leading?.invoke()

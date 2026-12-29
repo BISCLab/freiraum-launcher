@@ -1,0 +1,5 @@
+• Einführung überarbeitet: Freiraum schreibt sich selbst in Schnörkelschrift, klarere Texte, Pfeil zurück
+• Wetter-Widget: nach der letzten Stunde des Tages folgen gleich die des nächsten
+• Kategorien-Seite: Karten gleiten flüssig und bleiben immer auf einer Kategorie stehen
+• Sprache, Browser und Karten-App wählst du in einem Fenster von unten, Sprachen mit Flagge
+• Auswahlleisten in den Einstellungen brauchen weniger Platz

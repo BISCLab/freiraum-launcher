@@ -603,6 +603,14 @@ fun CaptionsSection(
     }
 }
 
+/** Captions on or off alone, where the text color is set with the part's look. */
+@Composable
+fun CaptionsSection(showLabels: Boolean, onShowLabelsChange: (Boolean) -> Unit) {
+    SettingsPreferenceGroup(title = stringResource(R.string.captions_title), icon = androidx.compose.material.icons.Icons.Filled.TextFields) {
+        DraftSwitchRow(stringResource(R.string.settings_element_show_labels_label), showLabels, onShowLabelsChange)
+    }
+}
+
 /** The rows of [CaptionsSection] without its own card - for joining a card with other switches. */
 @Composable
 fun CaptionsRows(
@@ -801,8 +809,8 @@ fun <T> SettingsChoiceRow(title: String?, options: List<Pair<T, String>>, select
     val chosen = options.firstOrNull { it.first == selected }?.second.orEmpty()
     if (title == null || options.size >= 4 || below || needed > rowWidth * 0.55f) {
         Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).then(if (title == null) Modifier.treeRow(chosen).padding(top = 16.dp) else Modifier)) {
-            if (title != null) SettingsPreference(icon = null, title = title, info = info, onClick = null, trailing = null, treeText = "$title: $chosen")
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+            if (title != null) SettingsPreference(icon = null, title = title, info = info, onClick = null, trailing = null, treeText = "$title: $chosen", heading = true)
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
                 options.forEachIndexed { index, (value, label) ->
                     SegmentedButton(
                         selected = value == selected,
@@ -947,8 +955,7 @@ internal fun WholeWordsText(
     )
 }
 
-/** The mark of a choice: a filled circle with a check when chosen, an empty ring when not. Same as
- *  in the choice windows (see ChoicePanel). */
+/** The mark of a choice: a filled circle with a check when chosen, an empty ring when not. */
 @Composable
 fun SelectedMark(selected: Boolean) {
     val shape = androidx.compose.foundation.shape.CircleShape

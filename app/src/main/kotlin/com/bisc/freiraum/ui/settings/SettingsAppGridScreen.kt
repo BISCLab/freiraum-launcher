@@ -3,7 +3,6 @@ package com.bisc.freiraum.ui.settings
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.SwapVert
-import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.ViewColumn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -174,9 +173,7 @@ fun SettingsAppGridScreen(
             SettingsPreferenceGroup {
                 IconSizeSlider(iconSize.value, { iconSize.value = it ?: 100 }, range = 60f..140f)
             }
-            SettingsPreferenceGroup(title = stringResource(R.string.settings_captions_label), icon = Icons.Filled.TextFields) {
-                DraftSwitchRow(stringResource(R.string.settings_element_show_labels_label), labels.value, { labels.value = it })
-            }
+            CaptionsSection(labels.value, { labels.value = it })
         },
         StackElement(
             id = "folders", number = 4,

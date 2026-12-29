@@ -141,10 +141,6 @@ fun SettingsCategoriesPageScreen(
             ownLook = cardLook.value != null || cardCorner.value != null,
             onResetLook = { cardLook.value = null; cardCorner.value = null },
         ) {
-            // A list has the names in its rows anyway.
-            if (!com.bisc.freiraum.data.model.categoriesAsList(bar.value, sideList.value)) SettingsPreferenceGroup {
-                DraftSwitchRow(stringResource(R.string.categories_labels), labels.value, { labels.value = it })
-            }
             val toPart = LocalStackChoose.current
             SettingsPreferenceGroup(title = stringResource(R.string.settings_categories_side_layout), icon = Icons.Filled.GridView, info = stringResource(R.string.settings_categories_side_layout_info)) {
                 // The list goes with a bar at the side only; otherwise the way to the bar's place.
@@ -162,6 +158,8 @@ fun SettingsCategoriesPageScreen(
                 )
                 AppRowSubRows(com.bisc.freiraum.data.model.categoriesAsList(bar.value, sideList.value), rowLook.value) { rowLook.value = it }
             }
+            // A list has the names in its rows anyway.
+            if (!com.bisc.freiraum.data.model.categoriesAsList(bar.value, sideList.value)) CaptionsSection(labels.value, { labels.value = it })
             PartIntro(stringResource(R.string.categories_cards_look_intro))
             ElementAppearanceSection(com.bisc.freiraum.ui.home.dock.followBase(cardLook.value, boxLook), { cardLook.value = it }, corner = cardCorner.value ?: boxCorner, onCornerChange = { cardCorner.value = it }, effectTarget = "widgets")
         },
@@ -180,9 +178,7 @@ fun SettingsCategoriesPageScreen(
                 RadioPreference(stringResource(R.string.settings_categories_bar_left), "LEFT", bar.value, onSelect = { bar.value = it }, summary = stringResource(R.string.settings_categories_bar_side_summary))
                 RadioPreference(stringResource(R.string.settings_categories_bar_right), "RIGHT", bar.value, onSelect = { bar.value = it }, summary = stringResource(R.string.settings_categories_bar_side_summary))
             }
-            SettingsPreferenceGroup {
-                DraftSwitchRow(stringResource(R.string.categories_bar_labels), barLabels.value, { barLabels.value = it })
-            }
+            CaptionsSection(barLabels.value, { barLabels.value = it })
             PartIntro(stringResource(R.string.categories_bar_look_intro))
             // Automatic: like a search field lying on the background under it.
             val under = if (barBack.value) com.bisc.freiraum.ui.home.dock.followBase(chipLook.value, boxLook).readsDark(dark) else dark

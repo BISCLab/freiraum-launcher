@@ -62,7 +62,6 @@ fun SettingsSystemScreen(
     val settingsLocked by viewModel.settingsLocked.collectAsState()
     var language by remember { mutableStateOf(com.bisc.freiraum.util.AppLanguage.current(context)) }
     // Only the chosen language shows; the full list opens on tap, so it stays short as more come.
-    val languages = listOf("" to stringResource(R.string.settings_language_system), "en" to "English", "de" to "Deutsch")
     var languagePickerOpen by remember { mutableStateOf(false) }
     val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/octet-stream")
@@ -97,7 +96,7 @@ fun SettingsSystemScreen(
                 SettingsTile(
                     androidx.compose.material.icons.Icons.Filled.Translate,
                     stringResource(R.string.settings_language_label),
-                    badge = languages.firstOrNull { it.first == language }?.second ?: languages.first().second
+                    badge = languageName(language)
                 ) { languagePickerOpen = true }
             )
         )
@@ -153,17 +152,7 @@ fun SettingsSystemScreen(
     }
 
     if (languagePickerOpen) {
-        ChoiceDialog(
-            title = stringResource(R.string.settings_language_label),
-            options = languages,
-            selected = language,
-            onPick = { tag ->
-                languagePickerOpen = false
-                language = tag
-                (context as? android.app.Activity)?.let { com.bisc.freiraum.util.AppLanguage.set(it, tag) }
-            },
-            onDismiss = { languagePickerOpen = false }
-        )
+        LanguageSheet(selected = language, onPicked = { languagePickerOpen = false; language = it }, onDismiss = { languagePickerOpen = false })
     }
     if (confirmingExport) {
         var password by remember { mutableStateOf("") }
@@ -266,25 +255,5 @@ private fun BackupPasswordField(value: String, onChange: (String) -> Unit, label
             }
         },
         modifier = Modifier.fillMaxWidth()
-    )
-}
-
-/** A short list of radio choices that closes on pick. */
-@Composable
-internal fun <T> ChoiceDialog(
-    title: String,
-    options: List<Pair<T, String>>,
-    selected: T,
-    onPick: (T) -> Unit,
-    onDismiss: () -> Unit,
-    /** Shows each option in a typeface of its own, for picking a font. */
-    fontOf: ((T) -> androidx.compose.ui.text.font.FontFamily?)? = null
-) {
-    ChoicePanel(
-        title = title,
-        options = options.map { (value, label) ->
-            ChoiceOption(label = label, selected = value == selected, onClick = { onPick(value) }, fontFamily = fontOf?.invoke(value))
-        },
-        onDismiss = onDismiss
     )
 }

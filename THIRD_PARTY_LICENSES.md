@@ -13,7 +13,11 @@ used for the in-app font selector (Settings → Appearance):
 - **Comfortaa** (`comfortaa.ttf`) — Copyright 2011 The Comfortaa Project Authors
   (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa".
 
-The full OFL 1.1 license text (identical for all three) follows:
+The words "Freiraum Launcher" on the welcome screen use letter shapes from **Great Vibes** — Copyright 2015
+The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes), under the same
+license. The font file itself is not bundled.
+
+The full OFL 1.1 license text (identical for all of them) follows:
 
 ```
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

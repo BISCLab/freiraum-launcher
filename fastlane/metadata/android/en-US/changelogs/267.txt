@@ -1,0 +1,5 @@
+• Intro tour redone: Freiraum writes itself in ornate script, clearer texts, an arrow back
+• Weather widget: after the last hour of a day the next day follows
+• Categories page: cards slide smoothly and always rest on one category
+• Language, browser and maps app open from the bottom, languages with their flag
+• Choice bars in the settings take up less room

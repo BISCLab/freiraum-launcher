@@ -67,10 +67,10 @@ internal fun openWithOptions(sort: OpenWithSort, own: String?, isDefault: Boolea
     val follow = followWords(sort, isDefault, defaultApp)
     return listOf(
         ChoiceOption(follow.first, own == null, { onChange(null) }, summary = follow.second, leading = {
-            Icon(if (isDefault) Icons.Filled.Android else sort.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            ChoiceSymbol(if (isDefault) Icons.Filled.Android else sort.icon, CHOICE_PICTURE)
         })
     ) + apps.map { app ->
-        ChoiceOption(app.label, own == app.packageName, { onChange(app.packageName) }, summary = androidMark.takeIf { app.packageName == android }, leading = { AppIcon(app.packageName, 32.dp) })
+        ChoiceOption(app.label, own == app.packageName, { onChange(app.packageName) }, summary = androidMark.takeIf { app.packageName == android }, leading = { AppIcon(app.packageName, CHOICE_PICTURE) })
     }
 }
 

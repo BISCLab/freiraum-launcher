@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.61.2
+- Categories page: the cards slide smoothly and always come to rest on one category, also when touched again on the way; they keep their round corners and slide off at the edge of the screen
+- Categories page: the names under the apps and under the symbols in the bar are set under Captions, like everywhere else
+- Weather widget: after the last hour of a day the hours of the next day follow, set apart by a colored line, so the row is no longer half empty in the evening
+- Intro tour: on the welcome screen the name Freiraum Launcher writes itself in ornate script; every further step has an arrow back; "The idea" now says what Freiraum is about: creativity, security, free of charge; where to find things in the settings stands on a yellow card with a light bulb
+- Choices such as language, browser and maps app open from the bottom, in the settings and in the intro tour; each language has its flag
+- Settings with a choice bar under their name take up less room
+- About: the third-party licenses name the authors of all fonts, now also Great Vibes
 
 ## 0.61.1
 - App connections moved to System > Permissions (before: Permissions & system), with one switch per installed app: Breezy Weather, QuickWeather and every app with widgets, instead of one switch for weather from any app. The main switch now says what on and off mean

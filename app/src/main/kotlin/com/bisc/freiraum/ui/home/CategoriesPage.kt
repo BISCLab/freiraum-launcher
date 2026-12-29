@@ -43,13 +43,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.VerticalPager
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.unit.Velocity
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
@@ -287,7 +280,7 @@ private val CATEGORY_EDGE = com.bisc.freiraum.ui.home.dock.DockDimens.horizontal
 @Composable
 private fun CategoryDock(
     categories: List<ResolvedCategory>,
-    pagerState: androidx.compose.foundation.pager.PagerState,
+    slide: CardSlideState,
     backLook: ElementAppearance,
     backCorner: Int,
     showBack: Boolean,
@@ -326,8 +319,8 @@ private fun CategoryDock(
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl && !vertical
     // Where the cards are right now, between two while they move.
-    val position = { pagerState.currentPage + pagerState.currentPageOffsetFraction }
-    val current by remember(pagerState, categories.size) {
+    val position = { slide.position }
+    val current by remember(slide, categories.size) {
         androidx.compose.runtime.derivedStateOf { kotlin.math.round(position()).toInt().coerceIn(0, categories.lastIndex.coerceAtLeast(0)) }
     }
     val fieldShape = PartCornerShape(barCorner)
@@ -374,7 +367,6 @@ private fun CategoryDock(
             val swipe = Modifier.pointerInput(categories.size, vertical, stepPx, fits, rtl) {
                 var target = 0f
                 var shown = 0
-                var job: kotlinx.coroutines.Job? = null
                 val last = categories.lastIndex.toFloat().coerceAtLeast(0f)
                 fun under(p: androidx.compose.ui.geometry.Offset): Float {
                     val along = if (vertical) p.y else if (rtl) size.width - p.x else p.x
@@ -388,12 +380,10 @@ private fun CategoryDock(
                         shown = page
                         haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                     }
-                    job?.cancel()
-                    job = scope.launch { pagerState.scrollToPage(page, target - page) }
+                    slide.follow(target)
                 }
                 fun settle() {
-                    job?.cancel()
-                    job = scope.launch { pagerState.animateScrollToPage(kotlin.math.round(target).toInt()) }
+                    slide.slideTo(scope, kotlin.math.round(target).toInt())
                 }
                 val start: (androidx.compose.ui.geometry.Offset) -> Unit = { o ->
                     target = position()
@@ -418,7 +408,7 @@ private fun CategoryDock(
                     modifier = itemModifier.clickable(
                         interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                         indication = androidx.compose.material3.ripple(bounded = false, radius = icon / 2 + 10.dp),
-                        onClick = { scope.launch { pagerState.animateScrollToPage(index) } }
+                        onClick = { slide.slideTo(scope, index) }
                     ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -468,31 +458,6 @@ private fun CategoryDock(
 }
 
 /**
- * Between a card that scrolls up and down and the cards sliding the same way: a swipe that scrolled
- * the apps stops at their end, only one that starts there goes on to the next category. The same
- * rule as between a page and the page map.
- */
-private class CardEndConnection : NestedScrollConnection {
-    private var scrolled = false
-    private var holdFling = false
-
-    override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset, source: NestedScrollSource): androidx.compose.ui.geometry.Offset {
-        if (source != NestedScrollSource.UserInput) return androidx.compose.ui.geometry.Offset.Zero
-        if (consumed.y != 0f) scrolled = true
-        return if (scrolled) androidx.compose.ui.geometry.Offset(0f, available.y) else androidx.compose.ui.geometry.Offset.Zero
-    }
-
-    override suspend fun onPreFling(available: Velocity): Velocity {
-        holdFling = scrolled
-        scrolled = false
-        return Velocity.Zero
-    }
-
-    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
-        if (holdFling) Velocity(0f, available.y) else Velocity.Zero
-}
-
-/**
  * One category in its card: the name on top with the search button at its end, the members below
  * as a grid or a list. A long press on the name opens [menu].
  */
@@ -507,8 +472,6 @@ private fun CategoryPageCard(
     asList: Boolean,
     rowLook: com.bisc.freiraum.data.model.AppRowLook,
     fillHeight: Boolean,
-    /** A swipe that scrolled the apps does not go on to the next category. */
-    stopAtEnd: Boolean,
     iconSizeScale: Float,
     showLabels: Boolean,
     viewModel: HomeViewModel,
@@ -552,7 +515,6 @@ private fun CategoryPageCard(
         BoxWithConstraints(
             Modifier
                 .weight(1f, fill = fillHeight)
-                .then(if (stopAtEnd) Modifier.nestedScroll(remember { CardEndConnection() }) else Modifier)
                 .verticalScroll(androidx.compose.foundation.rememberScrollState())
         ) {
             if (resolved.members.isEmpty()) {
@@ -638,27 +600,26 @@ fun HomeCategoriesPage(
                 return@Box
             }
             val startIndex = resolved.indexOfFirst { it.category.id == shownId }.coerceAtLeast(0)
-            val pagerState = rememberPagerState(initialPage = startIndex) { resolved.size }
-            val scope = rememberCoroutineScope()
-            // Opened for one category (an element, a gesture, the search): go there.
-            LaunchedEffect(shownId) {
-                val index = resolved.indexOfFirst { it.category.id == shownId }
-                if (index >= 0 && index != pagerState.currentPage) pagerState.scrollToPage(index)
+            val slide = remember { CardSlideState(startIndex) }
+            // Opened for one category (an element, a gesture, the search), or the list changed under it: go there.
+            val ids = resolved.map { it.category.id }
+            LaunchedEffect(shownId, ids) {
+                val index = ids.indexOf(shownId)
+                if (index >= 0 && index != slide.rest) slide.snapTo(index)
             }
             if (preview == null) {
-                // The categories as they are now, also after one came or went while the page is open.
-                val latest by androidx.compose.runtime.rememberUpdatedState(resolved)
-                LaunchedEffect(pagerState) {
-                    snapshotFlow { pagerState.currentPage }.collect { page -> latest.getOrNull(page)?.let { viewModel.showCategory(it.category.id) } }
+                // Told once the cards rest, so nothing around them is built again while they slide.
+                val latest by androidx.compose.runtime.rememberUpdatedState(ids)
+                LaunchedEffect(slide) {
+                    snapshotFlow { slide.rest }.collect { card -> latest.getOrNull(card)?.let(viewModel::showCategory) }
                 }
             }
-            val current = pagerState.currentPage.coerceIn(0, resolved.lastIndex)
             var menuFor by remember { mutableStateOf<Long?>(null) }
 
             val dock = @Composable { m: Modifier ->
                 CategoryDock(
                     categories = resolved,
-                    pagerState = pagerState,
+                    slide = slide,
                     backLook = barLook,
                     backCorner = barCorner,
                     showBack = pageLook.barBackground,
@@ -675,10 +636,12 @@ fun HomeCategoriesPage(
                     modifier = m
                 )
             }
-            val card = @Composable { page: Int ->
+            // The margins lie inside each card's room, so the cards slide off at the screen's edge and
+            // keep their round corners all the way.
+            val card = @Composable { page: Int, margins: Modifier ->
                 resolved.getOrNull(page)?.let { r ->
                     BoxWithConstraints(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().then(margins),
                         contentAlignment = if (bar == "TOP") Alignment.TopCenter else Alignment.BottomCenter
                     ) {
                         CategoryPageCard(
@@ -690,7 +653,6 @@ fun HomeCategoriesPage(
                             asList = asList,
                             rowLook = rowLook,
                             fillHeight = side,
-                            stopAtEnd = side && !goesOnAtEnd,
                             iconSizeScale = iconSizeScale,
                             showLabels = pageLook.labels,
                             viewModel = viewModel,
@@ -715,40 +677,40 @@ fun HomeCategoriesPage(
                                     )
                                 }
                             },
-                            titleKey = preview?.titleKey.takeIf { r.category.id == resolved[current].category.id },
+                            titleKey = preview?.titleKey.takeIf { page == slide.rest },
                             modifier = if (side) Modifier.fillMaxHeight() else Modifier.heightIn(max = maxHeight)
                         )
                     }
                 }
             }
             // The cards slide the way the bar runs.
-            val pager = @Composable { m: Modifier ->
-                val pageKey = { page: Int -> resolved.getOrNull(page)?.category?.id ?: -1L - page }
-                if (side) VerticalPager(state = pagerState, modifier = m, key = pageKey) { card(it) }
-                else HorizontalPager(
-                    state = pagerState,
-                    modifier = m,
-                    verticalAlignment = if (bar == "TOP") Alignment.Top else Alignment.Bottom,
-                    key = pageKey
-                ) { card(it) }
+            val cards = @Composable { m: Modifier, margins: Modifier ->
+                CardSlide(
+                    state = slide,
+                    count = resolved.size,
+                    vertical = side,
+                    goesOnAtEnd = goesOnAtEnd,
+                    cardKey = { ids[it] },
+                    modifier = m
+                ) { card(it, margins) }
             }
             val gap = 8.dp
             val edge = CATEGORY_EDGE
             when (bar) {
                 "TOP" -> Column(Modifier.fillMaxSize()) {
                     dock(Modifier)
-                    pager(Modifier.fillMaxWidth().weight(1f).then(bottomInset).padding(start = edge, end = edge, top = gap, bottom = edge))
+                    cards(Modifier.fillMaxWidth().weight(1f), bottomInset.padding(start = edge, end = edge, top = gap, bottom = edge))
                 }
                 "LEFT" -> Row(Modifier.fillMaxSize()) {
                     dock(Modifier)
-                    pager(Modifier.fillMaxHeight().weight(1f).then(topInset).then(bottomInset).padding(start = gap, end = edge, top = edge, bottom = edge))
+                    cards(Modifier.fillMaxHeight().weight(1f), topInset.then(bottomInset).padding(start = gap, end = edge, top = edge, bottom = edge))
                 }
                 "RIGHT" -> Row(Modifier.fillMaxSize()) {
-                    pager(Modifier.fillMaxHeight().weight(1f).then(topInset).then(bottomInset).padding(start = edge, end = gap, top = edge, bottom = edge))
+                    cards(Modifier.fillMaxHeight().weight(1f), topInset.then(bottomInset).padding(start = edge, end = gap, top = edge, bottom = edge))
                     dock(Modifier)
                 }
                 else -> Column(Modifier.fillMaxSize()) {
-                    pager(Modifier.fillMaxWidth().weight(1f).then(topInset).padding(start = edge, end = edge, top = edge, bottom = gap))
+                    cards(Modifier.fillMaxWidth().weight(1f), topInset.padding(start = edge, end = edge, top = edge, bottom = gap))
                     dock(Modifier)
                 }
             }

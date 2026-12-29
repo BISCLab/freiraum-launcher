@@ -45,13 +45,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -158,10 +164,12 @@ private fun WeatherContent(weather: WeatherSnapshot, paging: com.bisc.freiraum.d
     }
     val day = selectedDay.coerceIn(0, dayCount - 1)
     val dayDate = today.plusDays(day.toLong())
-    val dayHours = remember(weather, day) {
+    val dayHours = remember(hoursByDate, dayDate, nowMillis) {
         val all = hoursByDate[dayDate].orEmpty()
         if (day == 0) all.filter { it.timestampMillis > nowMillis - 3_600_000L } else all
     }
+    // The next day follows right after, so the row stays full late in the evening too.
+    val stripHours = remember(dayHours, hoursByDate, dayDate) { dayHours + hoursByDate[dayDate.plusDays(1)].orEmpty() }
     val dayForecast = weather.daily.getOrNull(day)
 
     fun isNight(timestamp: Long): Boolean {
@@ -178,7 +186,11 @@ private fun WeatherContent(weather: WeatherSnapshot, paging: com.bisc.freiraum.d
         return hour < 6 || hour >= 21
     }
 
-    val hourSelected = selectedHour?.let { ts -> dayHours.firstOrNull { it.timestampMillis == ts } }
+    val hourSelected = selectedHour?.let { ts -> stripHours.firstOrNull { it.timestampMillis == ts } }
+    // The day tile lit is the one the chosen hour belongs to.
+    val litDay = hourSelected?.let {
+        java.time.temporal.ChronoUnit.DAYS.between(today, Instant.ofEpochMilli(it.timestampMillis).atZone(zone).toLocalDate()).toInt()
+    } ?: day
     val shown: Shown = when {
         hourSelected != null -> hourSelected.toShown(context, isNight(hourSelected.timestampMillis))
         day == 0 -> Shown(
@@ -198,13 +210,15 @@ private fun WeatherContent(weather: WeatherSnapshot, paging: com.bisc.freiraum.d
     }
     val headerCondition = if (hourSelected == null && day > 0 && dayForecast != null) {
         "${shown.conditionText} · ${dayForecast.minC.roundToInt()}° / ${dayForecast.maxC.roundToInt()}°"
+    } else if (hourSelected != null && litDay != day) {
+        "${DateTimeFormatter.ofPattern("EEE", locale).format(today.plusDays(litDay.toLong()))} · ${shown.conditionText}"
     } else shown.conditionText
 
     val onHeaderClick = remember(context) { openWeatherApp(context) }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val compact = maxHeight < COMPACT_MAX_HEIGHT
-        val showHourly = maxHeight >= HOURLY_MIN_HEIGHT && dayHours.isNotEmpty()
+        val showHourly = maxHeight >= HOURLY_MIN_HEIGHT && stripHours.isNotEmpty()
         val showDays = maxHeight >= DAILY_MIN_HEIGHT && dayCount > 1
         val timeFormat24 = remember { DateFormat.is24HourFormat(context) }
 
@@ -213,7 +227,7 @@ private fun WeatherContent(weather: WeatherSnapshot, paging: com.bisc.freiraum.d
         val hourState = rememberLazyListState()
         val dayState = rememberLazyListState()
         val buttons = pagingButtons &&
-            (showHourly && dayHours.size > HOURS_PER_PAGE || showDays && dayCount > DAYS_PER_PAGE)
+            (showHourly && stripHours.size > HOURS_PER_PAGE || showDays && dayCount > DAYS_PER_PAGE)
         // Upright frames for the hours, wide ones for the days - like the tiles they move.
         val tallSize = if (roomy) androidx.compose.ui.unit.DpSize(30.dp, 40.dp) else androidx.compose.ui.unit.DpSize(26.dp, 34.dp)
         val wideSize = if (roomy) androidx.compose.ui.unit.DpSize(44.dp, 26.dp) else androidx.compose.ui.unit.DpSize(38.dp, 22.dp)
@@ -238,8 +252,8 @@ private fun WeatherContent(weather: WeatherSnapshot, paging: com.bisc.freiraum.d
                 if (buttons) {
                     // Centered over the gap between the third and fourth hour, level with the temperature.
                     PagingCluster(
-                        hourState = if (showHourly && dayHours.size > HOURS_PER_PAGE) hourState else null,
-                        hourCount = dayHours.size,
+                        hourState = if (showHourly && stripHours.size > HOURS_PER_PAGE) hourState else null,
+                        hourCount = stripHours.size,
                         dayState = if (showDays && dayCount > DAYS_PER_PAGE) dayState else null,
                         dayCount = dayCount,
                         tallSize = tallSize,
@@ -252,7 +266,7 @@ private fun WeatherContent(weather: WeatherSnapshot, paging: com.bisc.freiraum.d
 
             if (showHourly) {
                 HourSelector(
-                    hours = dayHours,
+                    hours = stripHours,
                     selected = selectedHour,
                     onSelect = { selectedHour = if (selectedHour == it) null else it },
                     timeFormat24 = timeFormat24,
@@ -269,7 +283,7 @@ private fun WeatherContent(weather: WeatherSnapshot, paging: com.bisc.freiraum.d
             if (showDays) {
                 DaySelector(
                     dayCount = dayCount,
-                    selectedDay = day,
+                    selectedDay = litDay,
                     daily = weather.daily,
                     today = today,
                     locale = locale,
@@ -417,7 +431,11 @@ private fun HourSelector(
     LaunchedEffect(hours.firstOrNull()?.timestampMillis) { listState.scrollToItem(0) }
     val formatter = remember(timeFormat24, locale) { DateTimeFormatter.ofPattern(if (timeFormat24) "HH:mm" else "h a", locale) }
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-    val tileWidth = (maxWidth - TILE_GAP * (HOURS_PER_PAGE - 1)) / HOURS_PER_PAGE
+    // Fewer hours than fit (the end of the forecast) share the whole width.
+    val across = hours.size.coerceIn(1, HOURS_PER_PAGE)
+    val tileWidth = (maxWidth - TILE_GAP * (across - 1)) / across
+    val dayLine = MaterialTheme.colorScheme.primary
+    fun dateOf(hour: HourlyWeather) = Instant.ofEpochMilli(hour.timestampMillis).atZone(zone).toLocalDate()
     LazyRow(
         state = listState,
         modifier = Modifier.fillMaxWidth().then(if (large) Modifier.fillMaxSize() else Modifier),
@@ -426,12 +444,17 @@ private fun HourSelector(
         userScrollEnabled = swipe,
         flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(listState)
     ) {
-        itemsIndexed(hours, key = { _, h -> h.timestampMillis }) { _, hour ->
+        itemsIndexed(hours, key = { _, h -> h.timestampMillis }) { index, hour ->
             val isSelected = hour.timestampMillis == selected
+            // A line where the next day begins, in the tile's own width so whole tiles still fit.
+            val newDay = index > 0 && dateOf(hour) != dateOf(hours[index - 1])
             SelectorTile(
                 selected = isSelected,
                 onClick = { onSelect(hour.timestampMillis) },
-                modifier = Modifier.width(tileWidth).then(if (large) Modifier.fillParentMaxHeight() else Modifier)
+                modifier = Modifier
+                    .width(tileWidth)
+                    .then(if (large) Modifier.fillParentMaxHeight() else Modifier)
+                    .then(if (newDay) Modifier.dayStartLine(dayLine) else Modifier)
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(vertical = if (roomy) 11.dp else 6.dp, horizontal = 2.dp)) {
                     WeatherGlyph(
@@ -517,6 +540,15 @@ private fun DaySelector(
     }
     }
 }
+
+/** An upright line at the start of the tile, with a little room on both sides. */
+private fun Modifier.dayStartLine(color: Color): Modifier = this
+    .drawBehind {
+        val width = 2.dp.toPx()
+        val x = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
+        drawRoundRect(color, Offset(x, 0f), Size(width, size.height), CornerRadius(width / 2))
+    }
+    .padding(start = 2.dp + TILE_GAP)
 
 /** The paging buttons: the hour pair (upright) above the day pair (wide). Each press moves one
  *  whole page, quick and smooth. */
